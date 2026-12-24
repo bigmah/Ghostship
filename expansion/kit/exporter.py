@@ -3,6 +3,7 @@ import math
 import pathlib
 import time
 from collections import defaultdict
+from itertools import groupby
 
 import bpy
 import numpy as np
@@ -447,7 +448,7 @@ class Writer:
     def collision(self, group, limit=None):
         """Welded integer collision. -> (symbol or None, room bytes)"""
         level, name = self.level, f"{self.level.name}_{group.name}_collision"
-        by, index, verts, dropped = defaultdict(list), {}, [], 0
+        tris, index, verts, dropped = [], {}, [], 0
         for part in group.parts:
             if not part.col:
                 continue
@@ -481,10 +482,15 @@ class Writer:
                                 index[p] = len(verts)
                                 verts.append(p)
                             ids.append(index[p])
-                        by[(surface, force)].append((ids, part.room))
+                        ys = [p[1] for p in o]
+                        key = (0, -max(ys), -min(ys)) if n0[1] > 0.005 else (1, min(ys), max(ys)) if n0[1] < -0.005 else (2, surface, force or 0)
+                        tris.append((key, (surface, force), ids, part.room))
         for p in verts:
             if max(abs(c) for c in p) > 32767:
                 raise ValueError(f"{group.name}: collision point {p} is out of range")
+        # Floors that start at the same height are found in the order they are loaded: put the flat ones before the steep ones.
+        tris.sort(key=lambda t: t[0])
+        by = [(k, [t[2:] for t in run]) for k, run in groupby(tris, key=lambda t: t[1])]
         if not by and not group.water_boxes:
             return None, []
         if limit and len(verts) > limit:
@@ -495,7 +501,7 @@ class Writer:
         for i in range(0, len(verts), 6):
             o.append("    " + " ".join(f"COL_VERTEX({x}, {y}, {z})," for x, y, z in verts[i:i + 6]))
         rooms = []
-        for (surface, force), ts in by.items():
+        for (surface, force), ts in by:
             o.append(f"    COL_TRI_INIT({surface}, {len(ts)}),")
             if surface in FORCE_SURFACES:
                 row = [f"COL_TRI_SPECIAL({a}, {b}, {c}, {force or 0})," for (a, b, c), _ in ts]
