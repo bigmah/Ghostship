@@ -716,7 +716,7 @@ def export(level, blend=True):
         if area:
             used = {p.room for p in g.parts if p.room}
             if used:
-                w.out.append(f"const RoomData {pre}_rooms[] = {{\n" + "\n".join("    " + " ".join(f"{r}," for r in rooms[i:i + 40]) for i in range(0, len(rooms), 40)) + "\n};\n")
+                w.out.append(f"const s8 {pre}_rooms[] = {{\n" + "\n".join("    " + " ".join(f"{r}," for r in rooms[i:i + 40]) for i in range(0, len(rooms), 40)) + "\n};\n")
             tail.append(geo_area(level, g, nodes, used))
             rows = [f"    OBJECT_WITH_ACTS({o['model']}, {o['pos'][0]}, {o['pos'][1]}, {o['pos'][2]}, {o['pitch']}, {o['yaw']}, {o['roll']}, "
                     f"{o['param']}, {o['behavior']}, {'ALL_ACTS' if o['acts'] == 'ALL_ACTS' else '(' + o['acts'] + ')'})," for o in g.objects]
