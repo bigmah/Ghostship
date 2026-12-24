@@ -227,10 +227,13 @@ def build(L, a):
             r.add(f"pier_{i}_{s}", w.put(pier, u))
 
     # what was left behind
-    sheet = shroud(200, 150, 350, KNIGHT, seed=1)
     spots = [("knight_a", -540, 1300, 90, 1), ("knight_b", 540, 400, 270, 2), ("knight_c", -540, -500, 90, 3), ("knight_d", 540, -1400, 270, 4)]
     for name, x, z, yaw, seed in spots:
         s = shroud(200 + seed * 4, 150, 340 + seed * 6, KNIGHT, seed=seed, folds=7 + seed % 3)
+        if name == "knight_c":  # this one is an object: see bhvWingSheet
+            r.prop(name, plinth().rot_y(yaw).move(x, 0, z), cbox(x, -10, z, 190, 56, 190))
+            a.obj("MODEL_WING_SHEET", "bhvWingSheet", (x, 40, z), yaw, 0)
+            continue
         r.prop(name, (plinth() + s.move(0, 40, 0)).rot_y(yaw).move(x, 0, z), cbox(x, -10, z, 190, 380, 190))
     r.prop("armour", (plinth() + armour().scale(1.08).move(0, 46, 0)).rot_y(90).move(-540, 0, -1400), cbox(-540, -10, -1400, 190, 400, 190))
     slipped = shroud(230, 170, 96, [(0, 1.15), (0.5, 0.95), (1, 0.6)], seed=8, rings=4, ragged=6)
@@ -259,5 +262,19 @@ def build(L, a):
             if k % 2 == 0:
                 c += tube([(x * 0.18, 692, zz * 0.18), (x, 692, zz)], 5, 5, "gilded", caps=False) + tube([(x, 696, zz), (0, 850, 0)], 3, 4, "dark_iron", caps=False)
         r.prop(f"chandelier_{i}", c.move(0, 0, z))
+    for i, z in enumerate(WINDOWS):
+        a.obj("MODEL_WING_DUST", "bhvWingSpin", (-330 + 30 * (i % 2), 430, z), 70 * i, f"0x3C{(3, 254, 2, 253, 4)[i]:02X}0000", note="dust in the moonlight")
     a.light(0, 420, SOUTH - 260, (0.95, 0.62, 0.34), 900, 0.7)
     return dict(south=south, north=north, east=east, west=west)
+
+
+def models(L):
+    L.model("sheet", lit=False, cull=600).add("sheet", tint(shroud(212, 150, 358, KNIGHT, seed=3, folds=7), MOON), col=False)
+    L.material("speck", tex=tg.glow(16, 16, "#ffffff", 1.6), fit=True, shade=False, layer="transparent", alpha=0.55, tint=(0.75, 0.86, 1.0), collide=False, two_sided=True)
+    rng, m = random.Random(5), Mesh()
+    for i in range(16):
+        x, y, z, s = rng.uniform(-260, 260), rng.uniform(-240, 240), rng.uniform(-150, 150), rng.uniform(3, 6)
+        t = rng.random() * TAU
+        dx, dz = s * math.cos(t), s * math.sin(t)
+        m.face((x - dx, y - s, z - dz), (x + dx, y - s, z + dz), (x + dx, y + s, z + dz), (x - dx, y + s, z - dz), mat="speck", uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    L.model("dust", lit=False, cull=600).add("dust", m, col=False)

@@ -50,7 +50,25 @@ static const Vtx wing_painting_vtx[] = {
     {{{   0.0f, 614.0f, 0.0f }, 0, {  -32, -28 }, { 0x00, 0x00, 0x7F, 0xFF }}},
 };
 
-static const Lights1 wing_painting_lights = gdSPDefLights1(0x50, 0x50, 0x50, 0xFF, 0xFF, 0xFF, 0x32, 0x32, 0x32);
+// More ambient light than on the original paintings (0x50), which turn dark when they're seen from the left.
+static const Lights1 wing_painting_lights = gdSPDefLights1(0x98, 0x98, 0x98, 0xB0, 0xB0, 0xB0, 0x32, 0x32, 0x32);
+
+// Set-up for the mesh that ripples: paintings.c loads the two halves and draws the triangles.
+static const Gfx wing_painting_ripple_dl[] = {
+    gsDPPipeSync(),
+    gsSPSetGeometryMode(G_LIGHTING | G_SHADING_SMOOTH),
+    gsDPSetCombineMode(G_CC_MODULATERGB, G_CC_MODULATERGB),
+    gsSPLight(&wing_painting_lights.l[0], 1),
+    gsSPLight(&wing_painting_lights.a, 2),
+    gsDPSetTile(G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, G_TX_WRAP | G_TX_NOMIRROR, G_TX_NOMASK,
+                G_TX_NOLOD, G_TX_WRAP | G_TX_NOMIRROR, G_TX_NOMASK, G_TX_NOLOD),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsDPTileSync(),
+    gsDPSetTile(G_IM_FMT_RGBA, G_IM_SIZ_16b, 16, 0, G_TX_RENDERTILE, 0, G_TX_CLAMP, 5, G_TX_NOLOD, G_TX_CLAMP, 6,
+                G_TX_NOLOD),
+    gsDPSetTileSize(G_TX_RENDERTILE, 0, 0, (64 - 1) << G_TEXTURE_IMAGE_FRAC, (32 - 1) << G_TEXTURE_IMAGE_FRAC),
+    gsSPEndDisplayList(),
+};
 
 #define WING_PICTURE(id)                                                                                               \
     static const Texture *const wing_picture_##id[] = { wing_picture_##id##_bottom, wing_picture_##id##_top };         \
@@ -91,7 +109,7 @@ WING_PICTURE(4); // Midnight Carnival
         .normalDisplayList = wing_painting_##id_##_dl,                                                                 \
         .textureMaps = (const void *) inside_castle_seg7_painting_texture_maps_07022518,                               \
         .textureArray = wing_picture_##id_, .textureWidth = 64, .textureHeight = 32,                                   \
-        .rippleDisplayList = (const void *) inside_castle_seg7_painting_dl_07021AC0,                                   \
+        .rippleDisplayList = wing_painting_ripple_dl,                                                                  \
         .rippleTrigger = RIPPLE_TRIGGER_PROXIMITY, .alpha = 0xFF, .size = (size_),                                     \
     };
 
@@ -140,6 +158,7 @@ WING_STAR_DOOR(5);
 WING_STAR_DOOR(10);
 
 const LevelScript castle_wing_models[] = {
+    JUMP_LINK(wing_object_models),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_DOOR_5_STARS,  /*geo*/ wing_door_5_stars_geo),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_DOOR_10_STARS, /*geo*/ wing_door_10_stars_geo),
     RETURN(),

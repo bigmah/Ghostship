@@ -11,13 +11,18 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / "kit")]
 from sm64kit import *  # noqa: E402,F403
 import texgen as tg  # noqa: E402
+import conservatory  # noqa: E402
 import gallery  # noqa: E402
+import kitchen  # noqa: E402
+import nursery  # noqa: E402
 from shell import *  # noqa: E402,F403
 
 L = Level("wing", folder="castle_inside", source="castle")
 L.paintings, L.nodes, L.exits = [], {}, []
 L.sun((0.3, 1, 0.2), color=(0, 0, 0), ambient=(0.56, 0.56, 0.58), ground=(0.40, 0.39, 0.42), ao=0.5, ao_dist=420, max_edge=300)
-gallery.materials(L)
+for part in (gallery, nursery, conservatory, kitchen):
+    part.materials(L)
+    part.models(L)
 
 # area 4 ------------------------------------------------------------------------------------------------------------
 a = L.area(4)
@@ -46,11 +51,11 @@ def placeholder(area, index, name, wall_bands, x0, z0, x1, z1, h, door, pic, *pa
 
 ROOMS4 = [
     (20, walls["east"], gallery.NURSERY_Z - (gallery.SOUTH + gallery.NORTH) / 2,
-     placeholder(a, 2, "nursery", [(-30, 512, "hills")], 802, 0, 3002, 1700, 900, "west", "east", 0, 0x32, 0x64, 0x1F, "LEVEL_TBT")["west"], "wood"),
+     nursery.build(L, a)["door"], "beadboard"),
     (22, walls["east"], gallery.KITCHEN_Z - (gallery.SOUTH + gallery.NORTH) / 2,
-     placeholder(a, 4, "kitchen", [(-30, 512, "brick")], 802, -1800, 3002, -100, 900, "west", "east", 2, 0x34, 0x66, 0x21, "LEVEL_SSS")["west"], "wood"),
+     kitchen.build(L, a)["door"], "delft"),
     (21, walls["north"], 0,
-     placeholder(a, 3, "conservatory", [(-30, 512, "hexstone")], -1300, -5300, 1300, -2602, 1200, "south", "north", 1, 0x33, 0x65, 0x20, "LEVEL_WMH")["south"], "wood"),
+     conservatory.build(L, a)["door"], "garden_stone"),
 ]
 for room, wall, u, inner, mat in ROOMS4:
     a.add(f"doorway_{room}", doorway(wall, u, mat, "checker"), room=room)
@@ -105,6 +110,10 @@ for n in (5, 10):  # the emblem on a door, in the door model's own space (a quar
     q = [(141, 550, 64), (441, 550, 64), (441, 850, 64), (141, 850, 64)]
     m.add("front", Mesh().face(*q, mat=f"sign_{n}", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]))
     m.add("back", Mesh().face(*[(p[0], p[1], -64) for p in (q[1], q[0], q[3], q[2])], mat=f"sign_{n}", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]))
+
+# models of the objects: name -> MODEL_WING_<NAME>, ids in wing_objects.h
+OWN = [n for n in L.models if not n.startswith(("stub_", "door_sign_"))]
+L.c("static const LevelScript wing_object_models[] = {\n" + "\n".join(f"    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_{n.upper()}, /*geo*/ wing_{n}_geo)," for n in OWN) + "\n    RETURN(),\n};\n")
 
 # level script fragments and tables ----------------------------------------------------------------------------------
 for i, lines in L.nodes.items():
