@@ -303,21 +303,22 @@ def wheel_model(L):
 
 
 def gondola_model(L, name, cloth, paint):
-    m = L.model(name, cull=600)
-    g = lathe([(238, -104), (120, -34), (16, 24)], 8, cloth, smooth=False, start=22.5) + lathe([(150, -100), (238, -104)], 8, "dark_wood", smooth=False, start=22.5)
-    pts = circle(0, 0, 238, 8, start=math.pi / 8)
+    """Hangs from the origin, its floor l.HANG below. The parasol is smaller than the floor: whoever jumps off the rim doesn't hit his head."""
+    m = L.model(name, cull=700)
+    f, r = -l.HANG, 175
+    g = lathe([(r, -104), (90, -40), (16, 24)], 8, cloth, smooth=False, start=22.5) + lathe([(20, -100), (r, -104)], 8, "dark_wood", smooth=False, start=22.5)
+    pts = circle(0, 0, r, 8, start=math.pi / 8)
     for a, b in zip(pts, pts[1:] + pts[:1]):
-        ln = math.dist(a, b)
-        g.face((a[0], -170, a[1]), (b[0], -170, b[1]), (b[0], -100, b[1]), (a[0], -100, a[1]), mat=cloth.replace("cloth", "edge"), uv=[(0, 0), (200, 0), (200, 150), (0, 150)])
-    for x, z in circle(0, 0, 196, 4, start=math.pi / 4):
-        g += p.post(x, z, 11, -300, -100, "gold")
-    g += disc(0, -300, 0, 200, 8, "planks").rot_y(22.5)
-    g += lathe([(200, -300), (200, -278), (224, -278), (224, -312), (150, -372), (0, -386)][::-1], 8, [paint, paint, "gold", "gold", "gold"], smooth=False, start=22.5)
+        g.face((a[0], -160, a[1]), (b[0], -160, b[1]), (b[0], -100, b[1]), (a[0], -100, a[1]), mat=cloth.replace("cloth", "edge"), uv=[(0, 0), (200, 0), (200, 150), (0, 150)])
+    for x, z in circle(0, 0, 140, 4, start=math.pi / 4):
+        g += p.post(x, z, 11, f, -100, "gold")
+    g += disc(0, f, 0, 200, 8, "planks").rot_y(22.5)
+    g += lathe([(200, f), (200, f + 22), (224, f + 22), (224, f - 12), (150, f - 72), (0, f - 86)][::-1], 8, [paint, paint, "gold", "gold", "gold"], smooth=False, start=22.5)
     g += sphere(0, -132, 0, 26, 6, 4, "lamp") + p.post(0, 0, 14, -112, 30, "iron")
     m.add("gondola", g, col=False)
-    m.light(0, -140, 0, WARM, 420, 1.2)
-    m.collision("floor", lathe([(224, -372), (224, -300), (0, -300)], 8, None, smooth=False, start=22.5) + disc(0, -372, 0, 224, 8).flip().rot_y(22.5))
-    m.collision("roof", lathe([(238, -108), (120, -34), (0, 30)], 8, None, smooth=False, start=22.5) + lathe([(0, -110), (238, -110)], 8, None, smooth=False, start=22.5))
+    m.light(0, -140, 0, WARM, 520, 1.3)
+    m.collision("floor", lathe([(224, f - 72), (224, f), (0, f)], 8, None, smooth=False, start=22.5) + disc(0, f - 72, 0, 224, 8).flip().rot_y(22.5))
+    m.collision("roof", lathe([(r, -108), (90, -34), (0, 30)], 8, None, smooth=False, start=22.5) + lathe([(0, -110), (r, -110)], 8, None, smooth=False, start=22.5))
 
 
 def wheel(k):
@@ -349,7 +350,7 @@ def wheel(k):
     top = l.BOARDING
     x0, x1, z0, z1 = -430, 430, z + 250, z + 600
     k.a.add("stage", box(x0, 130, z0, x1, top, z1, {"top": "planks", "side": "blue_panel"}, skip=("bottom",)))
-    k.a.add("stage_ramp", ramp(0, 130, z1 + 330, 620, 330, top - 130, {"top": "planks", "side": "planks_up"}, 180))
+    k.a.add("stage_ramp", ramp(0, 150, z1 + 330, 620, 330, top - 150, {"top": "planks", "side": "planks_up"}, 180))
     k.a.add("stage_bulbs", p.ribbon([(x0, 0), (x1, 0)], 60, 0).move(0, top - 70, z1 + 4), col=False)
     for s in (-1, 1):
         rail_(k, [(s * 418, top, z0 + 20), (s * 418, top, z1 - 12), (s * 320, top, z1 - 12)])
@@ -450,24 +451,26 @@ def striker(k):
     machine(k, 0x08, "puck", on(0, 200, 44), yaw)
     machine(k, 0x09, "bell", on(0, h - 90, 90), yaw)
     machine(k, 0x0A, "pad", on(0, 22, 250), yaw)
-    # diving tower beside the pad: four boards, the highest hangs over the pad
+    # diving tower beside the pad: four boards, the highest ends where the pad begins
     tower, solid = Mesh(), Mesh()
     cx, cz = 420, 260                                # in the striker's own axes, to its right
-    boards = [((cx - 40, 250, cz + 190), 220, 200), ((cx + 170, 470, cz), 200, 300), ((cx - 20, 690, cz - 190), 300, 200), ((cx - 210, 890, cz + 10), 430, 190)]
+    boards = [((cx - 30, 240, cz + 200), 200, 240), ((cx + 210, 440, cz + 10), 230, 320), ((cx - 40, 660, cz - 200), 300, 200), ((cx - 120, 890, cz), 330, 200)]
     for (bx, by, bz), w, d in boards:
         b = cbox(bx, by - 24, bz, w, 24, d, {"top": "planks", "side": "gold", "bottom": "dark_wood"})
         tower += b
         solid += cbox(bx, by - 24, bz, w, 24, d)
     for dx in (-90, 90):
         for dz in (-90, 90):
-            tower += p.post(cx + dx, cz + dz, 16, 0, 960, "white_wood")
-            solid += p.post(cx + dx, cz + dz, 20, 0, 960, None)
+            tower += p.post(cx + dx, cz + dz, 16, 0, 1200, "white_wood")
+            solid += p.post(cx + dx, cz + dz, 20, 0, 1200, None)
+    for dz in (-90, 90):
+        tower += strut((cx + 90, 330, cz + dz), (cx + 270, 420, cz + dz), 14, "white_wood")
     for i in range(4):
         tower += Mesh().face((-90, 270, 90), (90, 270, 90), (90, 640, 90), (-90, 640, 90), mat="lattice", uv=[(0, 0), (300, 0), (300, 600), (0, 600)]).rot_y(90 * i).move(cx, 0, cz)
-    tower += p.band(cx, cz, 128, 940, 1000, 4, start=45) + cone(cx, 1000, cz, 150, 160, 4, "red_cloth", smooth=False).rot_y(0)
+    tower += p.band(cx, cz, 128, 1180, 1240, 4, start=45) + cone(cx, 1240, cz, 150, 160, 4, "red_cloth", smooth=False).rot_y(0)
     k.a.add("diving_tower", place(tower), col=False)
     k.a.collision("diving_tower_solid", place(solid))
-    k.a.collision("diving_cap_solid", place(cylinder(cx, 940, cz, 135, 60, 4, None)))
+    k.a.collision("diving_cap_solid", place(cylinder(cx, 1180, cz, 135, 60, 4, None)))
     bx, by, bz = on(cx + 170, 0, cz + 330)
     k.a.add("crates", (p.crate(190) + p.crate(130).rot_y(20).move(-10, 190, 10) + p.crate(150).rot_y(35).move(190, 0, 30)).rot_y(yaw).move(bx, by, bz))
     k.glow(*on(0, h + 370, 40), "glow_big", WARM, 1500, 0.8)
@@ -517,7 +520,7 @@ def helter(k):
     seg = 18
     arc0 = l.SLIDE_FROM - 270
     ang = [math.radians(arc0 + 270 * i / seg) for i in range(seg + 1)]
-    outline = [(x + 830 * math.sin(q), z + 830 * math.cos(q)) for q in ang] + [(x + 380 * math.sin(q), z + 380 * math.cos(q)) for q in reversed(ang)]
+    outline = [(x + 830 * math.sin(q), z + 830 * math.cos(q)) for q in ang] + [(x + 300 * math.sin(q), z + 300 * math.cos(q)) for q in reversed(ang)]
     a.add("balcony", prism(outline, top - 36, top, {"top": "planks", "side": "gold", "bottom": "dark_wood"}), max_edge=600)
     circ = lambda q: (x + 812 * math.sin(q), top, z + 812 * math.cos(q))
     first = [q for q in ang if math.degrees(q) < -90 - 9.5]
@@ -587,8 +590,19 @@ def outline_bulbs(k, poly, y, mat="bulbs_blue", skip=None):
 
 def mountain(k):
     a, t = k.a, l.TRACK_FINE
-    slab_ = prism(l.strip([(t[i][0], t[i][2]) for i in l.tunnel()[::3] + l.tunnel()[-1:]], 250, 90), l.STEP_1 - 100, l.STEP_1, {"top": "plaster_top", "side": "plaster", "bottom": "plaster_dark"})
-    a.add("tunnel_roof", slab_, max_edge=420)
+    roof, open_ = Mesh(), {}                         # a lid over the trench, out of the trench's own triangles
+    for f, zone in k.land.tris:
+        if zone.name == "trench":
+            q = [k.land.co[i] for i in f]
+            roof.face(*[(x, l.STEP_1, z) for x, z in q], mat="plaster_top").face(*[(x, l.STEP_1 - 100, z) for x, z in q[::-1]], mat="plaster_dark")
+            for i, j in zip(f, f[1:] + f[:1]):
+                if not open_.pop((j, i), None):
+                    open_[(i, j)] = (k.land.co[i], k.land.co[j])
+    for (xa, za), (xb, zb) in open_.values():        # its two ends
+        mx, mz, ln = (xa + xb) / 2, (za + zb) / 2, math.dist((xa, za), (xb, zb))
+        if k.land.zone(mx - (zb - za) / ln * 6, mz + (xb - xa) / ln * 6).name not in ("step_1", "trench"):
+            roof.face((xa, l.STEP_1 - 100, za), (xb, l.STEP_1 - 100, zb), (xb, l.STEP_1, zb), (xa, l.STEP_1, za), mat="plaster")
+    a.add("tunnel_roof", roof, max_edge=420)
     near_ramp = lambda x, z: l.inside(x, z, l.ramp_poly(l.MOUNTAIN_RAMP)) or l.inside(x, z, l.TRENCH)
     outline_bulbs(k, l.STEP_1_POLY, l.STEP_1, "bulbs_blue", near_ramp)
     outline_bulbs(k, l.STEP_2_POLY, l.STEP_2, "bulbs_blue", lambda x, z: l.inside(x, z, l.ramp_poly(l.MOUNTAIN_RAMP_2)))
@@ -618,7 +632,7 @@ def mountain(k):
     for s in (-1, 1):
         m += picture(s * 400, 1010, 8, 300, 400, "ghost_eye") if s > 0 else Mesh().face((-550, 810, 8), (-250, 810, 8), (-250, 1210, 8), (-550, 1210, 8), mat="ghost_eye", uv=[(1, 0), (0, 0), (0, 1), (1, 1)])
         m += p.slab([(s * 250, 1230), (s * 590, 1330), (s * 570, 1395), (s * 240, 1290)][::s], 0, 30, "ghost_shade", "ghost_shade")         # brows
-        m += tube([(s * 800, 560, -60), (s * 1010, 500, 60), (s * 1120, 420, 260), (s * 1060, 350, 420)], 130, 8, "ghost", scales=[1.0, 1.0, 0.8, 0.3])      # arms
+        m += sphere(0, 0, 0, 150, 8, 6, "ghost", ry=105).scale(1, 1, 1.5).rot_x(-14).rot_y(s * 24).move(s * 880, 500, 60)                      # stubby arms
         tooth = [(-60, 0), (0, -120), (60, 0)]
         for tx_, ty, w in ((95, 806, 1.0), (218, 750, 0.8)):
             m += p.slab([(s * tx_ + q * w, ty + r_ * w) for q, r_ in tooth], -30, 26, "cream_paint", "cream_paint")
@@ -629,7 +643,6 @@ def mountain(k):
     on = lambda dx, dy, dz: (fx + dx * math.cos(math.radians(yaw)) + dz * math.sin(math.radians(yaw)), g + dy, fz - dx * math.sin(math.radians(yaw)) + dz * math.cos(math.radians(yaw)))
     for s in (-1, 1):
         a.light(*on(s * 700, 420, 620), (0.75, 0.8, 1.0), 1500, 1.1, shadow=False)
-        k.glow(*on(s * 400, 990, 60), "glow", (1.0, 0.6, 0.3), 500, 0.6)
         q = on(s * 760, 0, 460)                         # footlights
         k.a.add("footlight", (p.post(0, 0, 16, 0, 60, "iron") + sphere(0, 74, 0, 34, 6, 4, "lamp_blue")).move(q[0], k.ground(q[0], q[2]), q[2]), col=False)
     # inside: green and blue lamps, painted spooks
@@ -640,11 +653,16 @@ def mountain(k):
         s = 1 if n_ % 2 else -1
         a.light(x + sx * s * 180, 640, z + sz * s * 180, (0.4, 1.0, 0.7) if n_ % 2 else (0.7, 0.45, 1.0), 900, 1.5, shadow=False)
         a.add("spook", picture(0, 0, 0, 150, 300, "poster_boo", math.degrees(math.atan2(-sx * s, -sz * s))).move(x + sx * s * 238, 680, z + sz * s * 238), col=False, ao=False)
+    # the way out: a timber frame along the slanting wall
     i = tun[-1]
-    x, y, z = t[i]
-    yaw2 = math.degrees(math.atan2(l.tangent(i)[0], l.tangent(i)[2]))
-    a.add("tunnel_portal", arch(660, 640, 60, 470, 500, "dark_wood", square=True).rot_y(yaw2).move(x + l.tangent(i)[0] * 110, l.TUNNEL - 20, z + l.tangent(i)[2] * 110), col=False)
-    a.add("tunnel_step", box(-250, k.ground(5700, 3000) - 60, -20, 250, l.TUNNEL, 120, {"side": "plaster", "top": "planks"}, skip=("bottom",)).rot_y(yaw2).move(x + l.tangent(i)[0] * 60, 0, z + l.tangent(i)[2] * 60))
+    (xa, za), (xb, zb) = next((q, w) for q, w in zip(l.STEP_1_POLY, l.STEP_1_POLY[1:]) if q[0] < t[i + 1][0] + 40 < w[0] and q[1] > 2600)
+    ln, d = math.dist((xa, za), (xb, zb)), l.tangent(i)
+    nx, nz = (zb - za) / ln, -(xb - xa) / ln
+    s = ((xa - t[i][0]) * nx + (za - t[i][2]) * nz) / (d[0] * nx + d[2] * nz)
+    x, z = t[i][0] + d[0] * s, t[i][2] + d[2] * s
+    yaw2, w = math.degrees(math.atan2(nx, nz)), 500 / abs(d[0] * nx + d[2] * nz)
+    a.add("tunnel_portal", arch(w + 170, 640, 70, w - 20, 535, "dark_wood", square=True).rot_y(yaw2).move(x + nx * 20, l.TUNNEL - 20, z + nz * 20), col=False)
+    a.add("tunnel_portal_lamps", p.ribbon([(w / 2 + 70, 0), (-w / 2 - 70, 0)], 70, 0, "bulbs_blue").move(0, 625, 58).rot_y(yaw2).move(x + nx * 20, l.TUNNEL - 10, z + nz * 20), col=False)
     # painted tops: spikes and a balloon pole at the peak
     cone_ = Mesh()
     for x, z, r, h, y in ((3080, 4300, 170, 420, l.STEP_1), (3420, 4540, 130, 300, l.STEP_1), (5560, 3820, 180, 460, l.STEP_1), (5300, 4300, 140, 330, l.STEP_1), (4960, 2560, 120, 280, l.STEP_1),

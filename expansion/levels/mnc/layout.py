@@ -7,8 +7,9 @@ from mesh import circle, length, norm, smoothstep, spline
 PLAZA, WATER, HILL, TERRACE = 150, -60, 700, 450   # floor heights
 START = (0, 6500)                                  # on a lookout above the gate
 GATE = 4250                                        # z of the entrance arch
-WHEEL = (0, 2000, -4250)                           # hub; the pins turn on WHEEL_R, a gondola's floor hangs 300 below its pin
+WHEEL = (0, 2080, -4250)                           # hub; the pins turn on WHEEL_R, a gondola's floor hangs HANG below its pin
 WHEEL_R = 1420
+HANG = 380
 CAROUSEL = (-1180, 100)                            # deck radius 820
 STRIKER = (1500, -350)
 HELTER = (2700, -4150)
@@ -148,14 +149,14 @@ def strip(points, half, extend=0):
     return left + right[::-1]
 
 
-TRENCH = [(round(x), round(z)) for x, z in strip([(TRACK_FINE[i][0], TRACK_FINE[i][2]) for i in tunnel()[::3] + tunnel()[-1:]], 250, 90)]
+TRENCH = [(round(x), round(z)) for x, z in strip([(TRACK_FINE[i][0], TRACK_FINE[i][2]) for i in tunnel()[::3] + tunnel()[-1:]], 250, 420)]
 
 # more fixed points of the rides
-BOARDING = WHEEL[1] - WHEEL_R - 300 - 14           # top of the boarding stage, a step below a gondola's floor
+BOARDING = WHEEL[1] - WHEEL_R - HANG - 14           # top of the boarding stage, a step below a gondola's floor
 HELTER_TOP = 2700                                  # balcony of the helter-skelter
 SLIDE_FROM = 90                                    # degrees, 0 = south, 90 = east: where its slide begins
 HELTER_DOOR = -28                                  # the way the nailed-up door looks
-PLANK_X = 1590                                     # end of the balcony's plank, towards the wheel
+PLANK_X = 1520                                     # end of the balcony's plank; a gondola passes 30 units from it
 STRIKER_YAW = -78
 SIGNAL = (-2560, 1440, -5830)                      # signal box: where the coaster's star waits
 CANNON = (3800, -1240)

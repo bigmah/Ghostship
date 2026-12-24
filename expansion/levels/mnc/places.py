@@ -139,7 +139,7 @@ def scrapyard(k):
     for x, z, s in ((5650, -2650, 1.1), (5900, -4050, 1.0), (3750, -2850, 0.9), (5150, -4350, 0.95), (6050, -3300, 1.2)):
         fir(k, x, z, s)
     x, z = 5450, -3250
-    k.a.obj("MODEL_LEVEL_GEOMETRY_05", "bhvMncScenery", (x, k.ground(x, z) + 380, z), 30, "0x05 << 16", roll=8, note="worn-out gondola")
+    k.a.obj("MODEL_LEVEL_GEOMETRY_05", "bhvMncScenery", (x, k.ground(x, z) + 462, z), 30, "0x05 << 16", roll=8, note="worn-out gondola")
     k.a.obj("MODEL_LEVEL_GEOMETRY_0F", "bhvMncScenery", (4950, k.ground(4950, -3650) + 40, -3650), 210, "0x0F << 16", pitch=-14, roll=12, note="worn-out horse")
     k.put("old_sign", p.sign_board("star_cloth", 420, 300, 30).rot_x(-22) + p.letters("CARN", 330, 24, "cream_paint").rot_x(-22).move(0, 80, 20), 5200, -2550, 200, col=False)
     for x, z, s, t in ((4950, -2650, 180, 10), (5120, -2760, 150, 44), (4300, -3050, 170, 70), (5800, -3650, 170, 25)):
