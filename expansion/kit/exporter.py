@@ -467,6 +467,10 @@ class Writer:
                     if length(cross(sub(tri[1], tri[0]), sub(tri[2], tri[0]))) < 1:
                         dropped += 1
                         continue
+                    # The game takes the first floor it finds and sorts them by the height of their first corner alone: start
+                    # with the highest one (the lowest of a ceiling), or a ramp standing on the ground is found after the ground.
+                    k = max(range(3), key=lambda i: tri[i][1] * (1 if n0[1] >= 0 else -1))
+                    tri = tri[k:] + tri[:k]
                     orders = [tri]
                     if m and m["two_sided"] and part.vis and abs(n0[1]) < 0.99:
                         orders.append(tri[::-1])
