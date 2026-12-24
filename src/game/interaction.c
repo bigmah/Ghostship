@@ -998,8 +998,16 @@ u32 get_door_save_file_flag(struct Object *door) {
             }
             break;
 
+        case 5:
+            saveFileFlag = SAVE_FLAG_UNLOCKED_CONSERVATORY;
+            break;
+
         case 8:
             saveFileFlag = SAVE_FLAG_UNLOCKED_BITDW_DOOR;
+            break;
+
+        case 10:
+            saveFileFlag = SAVE_FLAG_UNLOCKED_ROYAL_KITCHEN;
             break;
 
         case 30:
@@ -1053,8 +1061,14 @@ u32 interact_door(struct MarioState *m, UNUSED u32 interactType, struct Object *
                 case 3:
                     text = DIALOG_025 << 16;
                     break;
+                case 5: // conservatory
+                    text = DIALOG_171 << 16;
+                    break;
                 case 8:
                     text = DIALOG_026 << 16;
+                    break;
+                case 10: // royal kitchen
+                    text = DIALOG_172 << 16;
                     break;
                 case 30:
                     text = DIALOG_027 << 16;

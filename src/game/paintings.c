@@ -16,6 +16,7 @@
 #include "paintings.h"
 #include "save_file.h"
 #include "segment2.h"
+#include "levels/castle_inside/wing.h"
 
 /**
  * @file paintings.c
@@ -184,6 +185,7 @@ struct Painting **sPaintingGroups[] = {
     sHmcPaintings,
     sInsideCastlePaintings,
     sTtmPaintings,
+    sWingPaintings, // levels/castle_inside/wing.c
 };
 
 s16 gPaintingUpdateCounter = 1;
