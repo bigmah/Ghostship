@@ -126,6 +126,12 @@ def grove(k):
         for q in (0, 1):
             m += p.post(px + s * 312, z1 - 20 - 380 * q, 22, -620, h + 110, "dark_wood", 4) + sphere(px + s * 312, h + 128, z1 - 20 - 380 * q, 28, 5, 4, "lamp")
         k.glow(px + s * 312, h + 128, z1 - 400, "glow", WARM, 700, 1.0)
+    # boat landing: a low stage for climbing out of the water, one step below the pier
+    k.a.add("landing", box(px - 440, -40, z0 - 420, px - 130, 16, z0 - 180, {"top": "planks", "side": "white_wood", "bottom": "dark_wood"}), max_edge=700)
+    for x, z in ((px - 428, z0 - 408), (px - 428, z0 - 192), (px - 290, z0 - 408), (px - 290, z0 - 192)):
+        m += p.post(x, z, 18, -520, 70, "dark_wood", 4)
+    m += sphere(px - 428, 92, z0 - 408, 24, 5, 4, "lamp")
+    k.glow(px - 428, 92, z0 - 408, "glow", WARM, 600, 0.9)
     k.a.add("pier_posts", m, col=False)
     k.a.add("pier_mast", p.post(px, z1 - 210, 16, h, h + 760, "white_wood", 5) + sphere(px, h + 775, z1 - 210, 30, 6, 4, "gold"), col=False)
     k.a.obj("MODEL_NONE", "bhvPoleGrabbing", (px, h, z1 - 210), param="75 << 16", note="mast on the pier")
@@ -170,11 +176,11 @@ def corners(k):
     """Benches, lamps and firs that make the ways between the rides pleasant."""
     for x, z in ((-1150, -3300), (1150, -3250), (-1350, -4850), (1450, -4850), (2700, -3080), (620, -1950)):
         k.lamp(x, z)
-    for x, z in ((3350, -600), (3450, 1450), (3700, -1980), (5400, -300), (2050, 330), (2050, 1080)):
+    for x, z in ((3170, -520), (3230, 1380), (3700, -1980), (5400, -300), (2050, 330), (2050, 1080)):
         k.lamp(x, z)
     for x, z, t in ((-2380, -640, 0), (-2750, -2180, 0), (-1850, -2480, 0), (1980, 2900, 0), (2480, 2280, 0), (1750, 3750, 0)):
         k.lamp(x, z)
-    for x, z, t in ((-2150, -4800, 180), (600, -4840, 180), (2300, -4820, 180), (3500, -350, 90), (3400, 1700, 90), (-2380, -300, 90), (1900, 3550, 200), (700, 6350, -90)):
+    for x, z, t in ((-2150, -4800, 180), (600, -4840, 180), (2300, -4820, 180), (3500, -350, 90), (3200, 1650, 90), (-2380, -300, 90), (1900, 3550, 200), (700, 6350, -90)):
         k.put("bench", p.bench(), x, z, t, solid=cbox(0, 0, -5, 240, 72, 84, skip=("bottom",)) + cbox(0, 60, -42, 240, 90, 14))
     for x, z, s, c in ((-1250, 5300, 1.0, False), (-1450, 6250, 1.15, False), (1200, 5250, 0.95, True), (1420, 6450, 1.1, False), (-1050, 6950, 0.9, False), (2550, 4500, 1.05, False), (1950, 1950, 0.8, False),
                        (-2100, 2100, 0.9, True), (-2850, 1500, 1.0, False), (-4950, 1500, 1.0, False), (-2500, 900, 0.8, False), (2700, 1650, 0.85, False), (2350, -1600, 0.9, False), (5900, 800, 1.0, False), (6000, -1200, 1.05, False)):
@@ -205,8 +211,8 @@ def corners(k):
 
 
 def signs(k):
-    for did, x, z, yaw, y in ((216, 330, 6150, 0, None), (217, -520, -3480, 0, None), (218, 1080, 180, -40, None), (219, 3680, 640, -90, None), (220, -2350, -1560, 70, None), (221, -480, 1700, 20, None),
-                              (222, -1800, 3950, 60, None), (223, 3180, -1080, -60, None), (224, 2060, -3350, -30, None), (225, -300, 780, 30, None)):
+    for did, x, z, yaw, y in ((216, 330, 6150, 0, None), (217, -520, -3480, 0, None), (218, 880, -60, -60, None), (219, 3680, 640, -90, None), (220, -2520, -1500, 165, None), (221, -480, 1700, 20, None),
+                              (222, -1800, 3950, 60, None), (223, 3240, -640, 0, None), (224, 2060, -3350, -30, None), (225, -300, 780, 30, None)):
         k.a.obj("MODEL_WOODEN_SIGNPOST", "bhvMessagePanel", (x, k.ground(x, z) if y is None else y, z), yaw, f"DIALOG_{did} << 16", note=f"sign {did}")
 
 

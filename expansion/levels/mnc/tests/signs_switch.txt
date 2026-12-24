@@ -1,0 +1,43 @@
+# A sign can be read; the blue switch works and its coins can be collected.
+boot mnc
+wait 100
+god on
+fast on
+echo == blue switch
+tp 1750 420 -3450 0
+wait 40
+press A 8
+wait 16
+press Z 4
+wait 40
+goto 1900 -3050 80
+goto 2559 -3116 60
+goto 3003 -3176 60
+goto 3355 -3533 60
+goto 3508 -4077 60
+goto 3415 -4643 60
+goto 3105 -4900 60
+wait 5
+expect coins >= 30
+echo == sign
+tp 760 170 10 120
+wait 20
+aim 880 -60
+wait 4
+stop
+wait 5
+press B 2
+wait 30
+expect action == 264
+press A 2
+wait 90
+press A 2
+wait 90
+press A 2
+wait 90
+press A 2
+wait 90
+press A 2
+wait 90
+expect grounded == 1
+goto 500 100 100

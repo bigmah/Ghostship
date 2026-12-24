@@ -1,0 +1,19 @@
+# Out of the cannon into the nest on the mast of the big top.
+boot mnc
+wait 100
+god on
+fast on
+tp 3480 480 -500 180
+wait 20
+aim 3480 -1190
+wait 90
+stop
+wait 160
+stick 0 -40
+wait 3
+stop
+wait 3
+press A 3
+wait 220
+expect y > 2400
+expect near -4050 2500 -1250 300

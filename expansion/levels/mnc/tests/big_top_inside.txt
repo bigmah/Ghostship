@@ -1,0 +1,39 @@
+# Up a climbing pole, handstand, onto the platform, over the high plank to the other king pole.
+boot mnc
+wait 100
+god on
+fast on
+warp mnc 2 10
+wait 60
+tp -1287 20 -600 180
+wait 20
+aim -1287 -749
+wait 4
+press A 8
+wait 10
+stick 0 80
+wait 190
+stop
+wait 10
+stick 0 80
+wait 30
+stop
+wait 20
+expect y > 1100
+stick -60 0
+wait 24
+stop
+wait 5
+press A 8
+wait 14
+stick 0 -70
+wait 26
+stop
+wait 20
+expect y > 890
+goto -928 -760 30
+aim -928 1000
+until z > 880 200
+stop
+wait 20
+expect y > 890

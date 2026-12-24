@@ -590,6 +590,14 @@ def outline_bulbs(k, poly, y, mat="bulbs_blue", skip=None):
 
 def mountain(k):
     a, t = k.a, l.TRACK_FINE
+    # the ramp is a bridge where it crosses the alley
+    (ax, az), (bx, bz), w, _, _ = l.MOUNTAIN_RAMP
+    h, ln = l.ramp_height(l.MOUNTAIN_RAMP), math.dist((ax, az), (bx, bz))
+    span = [(lerp(ax, bx, q), h(lerp(ax, bx, q), lerp(az, bz, q)) + 8, lerp(az, bz, q)) for q in ((1960 - az) / (bz - az), (2420 - az) / (bz - az))]
+    a.add("alley_bridge", road(span, w + 24, {"top": "planks", "side": "gold", "bottom": "dark_wood"}, thick=60))
+    for s in (-1, 1):
+        ox, oz = s * (bz - az) / ln * (w / 2 - 14), -s * (bx - ax) / ln * (w / 2 - 14)
+        rail_(k, [(x + ox, y, z + oz) for x, y, z in span], posts=230)
     roof, open_ = Mesh(), {}                         # a lid over the trench, out of the trench's own triangles
     for f, zone in k.land.tris:
         if zone.name == "trench":
@@ -614,17 +622,22 @@ def mountain(k):
     mouth = [(-290, 0), (-300, 560), (-220, 740), (0, 815), (220, 740), (300, 560), (290, 0)]
     out = [(290, 0)] + half[1:] + [(-x, y) for x, y in reversed(half[1:])] + mouth[:-1]
     z0, z1 = -230, 0
-    m, solid = Mesh(), Mesh()
-    for tri in triangulate(out):
-        q = [out[i] for i in tri]
-        if (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]) < 0:
-            q = q[::-1]
-        m.face(*[(x, y, z1) for x, y in q], mat="ghost")
-        m.face(*[(x, y, z0) for x, y in q[::-1]], mat="ghost")
-    for (xa, ya), (xb, yb) in zip(out, out[1:] + out[:1]):
-        inner = abs(xa) <= 300 and abs(xb) <= 300 and max(ya, yb) <= 815
-        m.face((xa, ya, z1), (xa, ya, z0), (xb, yb, z0), (xb, yb, z1), mat="red_paint" if inner else "ghost", smooth=not inner)
-    solid += m.copy()
+    def plate(out):
+        m = Mesh()
+        for tri in triangulate(out):
+            q = [out[i] for i in tri]
+            if (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]) < 0:
+                q = q[::-1]
+            m.face(*[(x, y, z1) for x, y in q], mat="ghost")
+            m.face(*[(x, y, z0) for x, y in q[::-1]], mat="ghost")
+        for (xa, ya), (xb, yb) in zip(out, out[1:] + out[:1]):
+            inner = abs(xa) <= 300 and abs(xb) <= 300 and max(ya, yb) <= 815
+            m.face((xa, ya, z1), (xa, ya, z0), (xb, yb, z0), (xb, yb, z1), mat="red_paint" if inner else "ghost", smooth=not inner)
+        return m
+
+    m = plate(out)
+    upright = [(1000, 0), (1000, 720), (800, 1130), (520, 1370), (180, 1480)]             # collision: no side leans, or it counts as a floor
+    solid = plate([(300, 0)] + upright + [(-x, y) for x, y in reversed(upright)] + [(-300, 0), (-300, 560), (-220, 740), (0, 815), (220, 740), (300, 560)])
     jaw = l.TUNNEL - g
     m += box(-292, 0, -260, 292, jaw, 40, {"side": "ghost", "top": "red_paint"}, skip=("bottom",))
     solid += box(-292, 0, -260, 292, jaw, 40, skip=("bottom",))
@@ -686,7 +699,7 @@ def cannon(k):
         a.add("cannon_flag", p.post(rx, rz, 14, y + 60, y + 520, "gold") + p.flag(500, 160).move(rx, y, rz), col=False)
     a.add("cannon_sign", p.sign_board("sign_cannon", 640, 300, 24).rot_y(-70).move(x + 120, y + 470, z - 390)
           + p.post(x + 30, z - 640, 16, y, y + 700, "gold") + p.post(x + 215, z - 140, 16, y, y + 700, "gold"), col=False)
-    a.add("cannon_steps", ramp(0, 0, 0, 260, 180, 60, {"top": "planks", "side": "gold"}, 90).move(x - 590, y, z))
+    a.add("cannon_steps", ramp(0, 0, 0, 260, 180, 60, {"top": "planks", "side": "gold"}, 180).move(x, y, z + 590))
     a.obj("MODEL_CANNON_BASE", "bhvCannon", (x, y + 60, z), 270, "0x80 << 16", note="human cannonball")
     k.lamp(x - 470, z + 330, 400)
     k.lamp(x + 420, z + 400, 400)

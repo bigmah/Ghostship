@@ -1,0 +1,37 @@
+# Arch pole, hop from the hill to the roof of the carousel, mast on the pier.
+boot mnc
+wait 100
+god on
+fast on
+tp -620 60 3800 0
+wait 30
+aim -620 4020
+wait 3
+press A 8
+wait 12
+stick 0 80
+wait 160
+expect y > 780
+press A 3
+wait 60
+stop
+echo == carousel roof
+tp -2800 720 100 90
+wait 10
+aim -1180 100
+until x > -2400 60
+press A 12
+until grounded == 1 5
+wait 45
+stop
+wait 40
+expect y > 800
+echo == mast on the pier
+tp -3330 160 -5950 180
+wait 5
+aim -3330 -6110
+press A 8
+wait 12
+stick 0 80
+wait 130
+expect y > 700

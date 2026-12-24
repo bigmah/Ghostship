@@ -1,0 +1,15 @@
+# Both fairy rings: in at one, out at the other.
+boot mnc
+wait 100
+god on
+fast on
+tp 1500 300 4800 0
+wait 20
+goto 1500 5150 40
+stop
+until near -5150 150 -4380 150 200
+wait 60
+goto -4700 -4300 100
+goto -5150 -4380 40
+stop
+until near 1500 200 5150 150 200

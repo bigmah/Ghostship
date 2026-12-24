@@ -16,7 +16,7 @@ def exterior(k):
     y, r = l.HILL, l.TENT_R
     n = 20
     a.add("tent_wall", lathe([(r, y - 10), (r, y + 440)], n, "tent_cloth", x, z, smooth=False), max_edge=900)
-    prof = [(r + 80, y + 420), (820, y + 800), (490, y + 1140), (270, y + 1480), (190, y + 1800)]
+    prof = [(r + 80, y + 420), (r - 60, y + 560), (820, y + 800), (490, y + 1140), (270, y + 1480), (190, y + 1800)]
     a.add("tent_roof", lathe(prof, n, "tent_cloth", x, z, smooth=False), max_edge=900)
     m = lathe([(r, y + 424), (r + 80, y + 420)], n, "dark_wood", x, z, smooth=False)
     eave = circle(x, z, r + 82, n)
@@ -29,7 +29,7 @@ def exterior(k):
     m += p.band(x, z, 306, top - 40, top + 14, 12) + p.post(x, z, 20, top, top + 560, "gold", 5) + p.flag(top + 420, 260, "red_paint").move(x + 14, 0, z) + sphere(x, top + 580, z, 40, 6, 4, "lamp")
     a.collision("nest_rim", lathe([(302, top - 40), (302, top + 70)], 12, None, x, z) + lathe([(284, top), (284, top + 70)], 12, None, x, z).flip() + lathe([(302, top + 70), (284, top + 70)], 12, None, x, z))
     m += lathe([(302, top + 14), (302, top + 70), (284, top + 70), (284, top)], 12, ["red_panel", "gold", "red_panel"], x, z, smooth=False)
-    a.collision("nest_mast", p.post(x, z, 26, top, top + 560, None))
+    a.obj("MODEL_NONE", "bhvPoleGrabbing", (x, top, z), param="56 << 16", note="mast in the nest")          # no wall: a flying Mario grabs it
     k.glow(x, top + 580, z, "glow_big", WARM, 1300, 0.8)
     # strings of bulbs from the nest down to poles on the hill
     for i in range(8):
@@ -140,7 +140,8 @@ def interior(L):
         ux, uz = -math.sin(c), -math.cos(c)
         a.add("king_deck", cylinder(x + ux * 110, deck - 34, z + uz * 110, 190, 34, 10, {"top": "planks", "side": "gold", "bottom": "dark_wood"}, smooth=False)
               + p.band(x + ux * 110, z + uz * 110, 194, deck - 34, deck + 4, 10))
-        lx, lz = x + math.cos(c) * 230, z - math.sin(c) * 230           # climbing pole beside it
+        lx, lz = x + math.cos(c) * 380, z - math.sin(c) * 380           # climbing pole beside it, a handstand's jump away
+        a.add("climb", strut((x, deck + 150, z), (lx, deck + 150, lz), 6, "gold", n=3), col=False)
         a.add("climb", cylinder(lx, 0, lz, 15, deck + 170, 6, "gold", bottom=False) + sphere(lx, deck + 180, lz, 28, 6, 4, "lamp"), col=False)
         a.obj("MODEL_NONE", "bhvPoleGrabbing", (lx, 0, lz), param=f"{(deck + 160) // 10} << 16", note="king pole")
         a.light(x + ux * 160, deck + 300, z + uz * 160, WARM, 800, 0.9)
@@ -151,8 +152,10 @@ def interior(L):
         pa, pb = (xa + ux * 60, deck, za + uz * 60), (xb - ux * 60, deck, zb - uz * 60)
         ix, iz = -math.copysign(90, xa), 0
         q0, q1 = (pa[0] + ix, deck - 2, pa[2]), (pb[0] + ix, deck - 2, pb[2])
-        a.add("wire", strut(q0, q1, 12, "gold"), col=False)
-        a.collision("wire_solid", road([q0, q1], 56, None, thick=20), "SURFACE_NO_CAM_COLLISION")
+        a.add("wire", road([q0, q1], 60, {"top": "planks", "side": "gold", "bottom": "dark_wood"}, thick=16), col=False)          # a plank on two ropes
+        for w in (-1, 1):
+            a.add("wire", strut((q0[0] + w * 34, q0[1], q0[2]), (q1[0] + w * 34, q1[1], q1[2]), 7, "gold", n=3), col=False)
+        a.collision("wire_solid", road([q0, q1], 110, None, thick=20), "SURFACE_NO_CAM_COLLISION")
     # fairground organ on a stage in the north aisle
     zb = -(R - 60)
     a.add("organ_stage", box(-460, 0, zb + 40, 460, 120, zb + 520, {"top": "planks", "side": "red_panel"}, skip=("bottom",)))
@@ -183,7 +186,7 @@ def interior(L):
     for x, z, r, h in ((-560, -420, 190, 130), (560, -420, 190, 130), (0, -760, 230, 190), (-1330, 520, 150, 110), (1390, -300, 150, 110)):
         a.add("tub", tub(r, h).move(x, 0, z), col=False)
         a.collision("tub_solid", cylinder(x, 0, z, r * 0.92, h, 10, None, bottom=False))
-    for x, z, r, mat in ((-1450, -260, 110, "red_paint"), (1400, 430, 90, "blue_paint"), (1330, 600, 60, "gold_paint")):
+    for x, z, r, mat in ((-1450, -260, 110, "red_paint"), (1400, 430, 90, "blue_paint"), (1480, 560, 60, "gold_paint")):
         a.add("ball", sphere(x, r - 4, z, r, 10, 6, mat))
     for x, z, t in ((-1500, 260, 20), (1500, 60, -30), (420, 1960, 70), (-430, 1900, 15)):
         a.add("trunk", p.crate(170, 130).rot_y(t).move(x, 0, z))

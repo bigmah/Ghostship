@@ -159,7 +159,7 @@ HELTER_DOOR = -28                                  # the way the nailed-up door 
 PLANK_X = 1520                                     # end of the balcony's plank; a gondola passes 30 units from it
 STRIKER_YAW = -78
 SIGNAL = (-2560, 1440, -5830)                      # signal box: where the coaster's star waits
-CANNON = (3800, -1240)
+CANNON = (3480, -1190)
 FACE = (2965, 2930, -110)                          # the ghost's face at the mouth of the tunnel: x, z, yaw
 TRAPEZE_Y = 900                                    # area 2: platforms of the king poles
 

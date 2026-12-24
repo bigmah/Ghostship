@@ -1,0 +1,28 @@
+# Through the curtain into the big top, over the ring to the organ, and out again.
+boot mnc
+wait 100
+god on
+fast on
+tp -2300 720 -1300 270
+wait 10
+goto -2650 -1250 60
+aim -2950 -1250
+until area == 2 200
+stop
+wait 60
+expect near 0 0 1960 200
+goto 0 500 150
+goto 0 -500 150
+goto 300 -1000 100
+goto 330 -1500 150
+goto 0 -1700 100
+goto 0 -2100 100
+expect y > 110
+goto 0 -1650 100
+goto 300 -1000 100
+goto 0 1500 200
+aim 0 2400
+until area == 1 300
+stop
+wait 60
+expect near -2420 700 -1250 200

@@ -1,0 +1,67 @@
+# High striker: crate, four boards with single jumps, and a ground pound from the top board that lands on the pad.
+boot mnc
+wait 100
+god on
+fast on
+echo == ground to crate
+tp 860 180 389 102
+wait 20
+aim 1046 350
+wait 6
+press A 12
+wait 20
+stop
+wait 25
+expect y > 330
+echo == crate to 1
+tp 1034 370 342 160
+wait 20
+aim 1098 165
+wait 1
+press A 12
+wait 5
+stop
+wait 25
+expect y > 380
+echo == 1 to 2
+tp 1097 420 63 28
+wait 20
+aim 1231 310
+wait 4
+press A 12
+wait 18
+stop
+wait 25
+expect y > 580
+echo == 2 to 3
+tp 1374 620 403 146
+wait 20
+aim 1561 128
+wait 4
+press A 12
+wait 18
+stop
+wait 25
+expect y > 800
+echo == 3 to 4
+tp 1580 840 -70 -82
+wait 20
+aim 1292 -30
+wait 4
+press A 12
+wait 16
+stop
+wait 25
+expect y > 1030
+echo == ground pound
+tp 1308 1070 -2 -170
+wait 20
+aim 1255 -298
+wait 4
+press A 12
+wait 11
+stop
+press Z 4
+wait 60
+expect near 1255 218 -298 170
+expect y > 210

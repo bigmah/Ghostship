@@ -1,0 +1,58 @@
+# Out of the lake: onto the jetty, onto the landing and up to the pier, up both beaches.
+boot mnc
+wait 100
+god on
+fast on
+tp 550 -60 -5560 0
+wait 90
+stick 0 -80
+wait 2
+press A 3
+wait 6
+stick 0 80
+wait 24
+stop
+wait 40
+expect y > 39
+tp -3860 -60 -5380 90
+wait 100
+stick 0 -80
+wait 2
+press A 3
+wait 4
+aim -3620 -5380
+wait 24
+stop
+wait 20
+expect y > 15
+tp -3720 60 -5380 90
+wait 20
+aim -3330 -5380
+wait 6
+press A 10
+until near -3330 180 -5380 130 60
+stop
+tp 5400 -60 -5400 0
+wait 60
+press A 2
+wait 20
+press A 2
+wait 20
+aim 5400 -4300
+until z > -4500 200
+expect y > 120
+tp -6000 -60 -5300 0
+wait 60
+press A 2
+wait 20
+press A 2
+wait 20
+press A 2
+wait 20
+press A 2
+wait 20
+press A 2
+wait 20
+aim -6000 -4300
+until z > -4500 200
+expect y > 120
