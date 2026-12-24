@@ -18,5 +18,5 @@ for a in L.areas.values():                    # noqa: F821
     for q in a.parts:
         if q.col:
             col[re.sub(r"_\d+$", "", q.name)] += sum(len(f.pts) - 2 for f in q.mesh.faces if f.mat is None or L.materials.get(f.mat, {}).get("collide", True))   # noqa: F821
-    print(a.name, sum(vis.values()), "visible:", ", ".join(f"{n} {c}" for n, c in vis.most_common(45)))
-    print(a.name, sum(col.values()), "collision:", ", ".join(f"{n} {c}" for n, c in col.most_common(30)))
+    print(a.name, sum(vis.values()), "visible:", ", ".join(f"{n} {c}" for n, c in vis.most_common(110)))
+    print(a.name, sum(col.values()), "collision:", ", ".join(f"{n} {c}" for n, c in col.most_common(60)))

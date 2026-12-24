@@ -35,9 +35,9 @@ def post(x, z, r, y0, y1, mat, n=4, r2=None):
 
 def lantern(h=430, arm=False, paint="iron", lamp="lamp"):
     """Lamp post. The light is the caller's: park.lamp() adds glow, pool and baked light."""
-    m = cylinder(0, 0, 0, 34, 40, 5, paint, r2=18, bottom=False, top=False) + post(0, 0, 14, 30, h, paint, 3)
-    m += cylinder(0, h, 0, 20, 14, 4, paint, r2=34, top=False) + cylinder(0, h + 12, 0, 26, 62, 4, lamp, r2=38, smooth=False, top=False, bottom=False)
-    return m + cone(0, h + 74, 0, 52, 44, 4, paint, smooth=False)
+    m = post(0, 0, 26, 0, h, paint, 3, r2=11)
+    m += cylinder(0, h - 4, 0, 22, 78, 4, lamp, r2=38, smooth=False, top=False, bottom=False)
+    return m + cone(0, h + 74, 0, 52, 44, 4, paint, smooth=False, bottom=False)
 
 
 def crate(s=170, h=None):
@@ -45,13 +45,13 @@ def crate(s=170, h=None):
 
 
 def barrel(r=62, h=170):
-    return lathe([(r * 0.82, 0), (r, h * 0.5), (r * 0.82, h)], 8, "barrel") + disc(0, h, 0, r * 0.82, 8, "dark_wood")
+    return lathe([(r * 0.82, 0), (r, h * 0.5), (r * 0.82, h)], 7, "barrel") + disc(0, h, 0, r * 0.82, 7, "dark_wood")
 
 
 def bench():
     m = cbox(0, 58, 0, 240, 14, 80, "planks") + cbox(0, 90, -42, 240, 60, 12, "planks")
     for x in (-95, 95):
-        m += cbox(x, 0, -10, 16, 58, 70, "iron", skip=("top", "bottom")) + cbox(x, 72, -42, 14, 30, 10, "iron", skip=("top", "bottom"))
+        m += cbox(x, 0, -10, 16, 58, 60, "iron", skip=("top", "bottom")) + cbox(x, 58, -50, 14, 80, 6, "iron", skip=("top", "bottom", "front", "left", "right"))
     return m
 
 
@@ -101,11 +101,7 @@ def stall_solid(w=740, d=460):
 
 
 def wagon_wheel(r=95):
-    m = lathe([(r, -14), (r, 14)], 10, "dark_wood").rot_x(90)
-    for s in (1, -1):
-        m += Mesh().face(*[(r * math.sin(TAU * i / 10) * s, r * math.cos(TAU * i / 10), 14 * s) for i in range(10)][::-1], mat="hub",
-                         uv=[(0.5 + 0.5 * math.sin(TAU * i / 10), 0.5 + 0.5 * math.cos(TAU * i / 10)) for i in range(10)][::-1])
-    return m
+    return picture(0, 0, 6, 2 * r, 2 * r, "hub") + picture(0, 0, -6, 2 * r, 2 * r, "hub", 180)
 
 
 BARREL_ROOF = [(-1.0, 0.0), (-0.86, 0.5), (-0.5, 0.88), (0.0, 1.0), (0.5, 0.88), (0.86, 0.5), (1.0, 0.0)]
@@ -254,6 +250,7 @@ def letters(string_, width, depth, mat="lamp", side="red_paint", resolution=1):
     t = text3d(string_, 100, depth, mat, side, resolution)
     (x0, y0, _), (x1, _, _) = t.bounds()
     k = width / (x1 - x0)
+    t.remove(lambda n, c: n[2] < -0.9)
     return t.move(-(x0 + x1) / 2, -y0, 0).warp(lambda p: (p[0] * k, p[1] * k, p[2]))
 
 

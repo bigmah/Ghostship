@@ -31,11 +31,11 @@ BEACHES = [([(-6900, -4500), (-4400, -4500), (-4500, -5950), (-6900, -5950)], -4
 JETTY = [(-2300, -5000), (3500, -5000), (3500, -5400), (-2300, -5400)]
 HILL_POLY = [(-2280, -1700), (-2160, -800), (-2320, 100), (-2700, 480), (-3400, 640), (-4500, 660), (-5200, 250), (-5420, -700),
              (-5420, -1700), (-5150, -2500), (-4300, -2980), (-3200, -2900), (-2600, -2400)]
-TERRACE_POLY = [(3100, -1300), (3000, 1900), (3700, 2150), (6900, 2100), (6900, -2100), (3900, -2100)]
+TERRACE_POLY = [(2880, -1300), (2880, 1850), (3700, 2150), (6900, 2100), (6900, -2100), (3900, -2100)]
 # ramps: (middle of the low end, middle of the high end, width, low, high)
-HILL_RAMP = ((-1450, -2150), (-2900, -1850), 560, PLAZA, HILL)
+HILL_RAMP = ((-930, -2250), (-2430, -1850), 560, PLAZA, HILL)
 BACK_RAMP = ((-3900, 2300), (-3900, 480), 520, None, HILL)
-TERRACE_RAMP = ((1750, 700), (3200, 700), 620, PLAZA, TERRACE)
+TERRACE_RAMP = ((1700, 700), (3000, 700), 620, PLAZA, TERRACE)
 
 MOUNDS = [(-5700, 1300, 700, 130), (-1750, 3600, 420, 60), (1750, 2050, 500, 90), (-1700, -3900, 600, 110), (5400, -3300, 900, 190),
           (-3300, -3900, 600, 90), (2400, -2700, 500, 80), (1450, 3900, 420, 70), (-5300, 4200, 500, 90)]
@@ -158,6 +158,25 @@ HELTER_DOOR = -28                                  # the way the nailed-up door 
 PLANK_X = 1590                                     # end of the balcony's plank, towards the wheel
 STRIKER_YAW = -78
 SIGNAL = (-2560, 1440, -5830)                      # signal box: where the coaster's star waits
-CANNON = (3560, -1500)
+CANNON = (3800, -1240)
 FACE = (2965, 2930, -110)                          # the ghost's face at the mouth of the tunnel: x, z, yaw
 TRAPEZE_Y = 900                                    # area 2: platforms of the king poles
+
+# the caravans' backlot; caravans: x, z, yaw of the door side
+CARAVANS = [(-2830, 3560, -100), (-3950, 4480, 180), (-5020, 3790, 112), (-3330, 3090, 8)]
+FORTUNE = (-4830, 3010)
+CAGE = (-2130, 3420, 65)
+WASHING = ((-3010, 4180), (-2280, 4150))
+# red coins: x, y (None = on the ground), z
+RED_COINS = [(-2830, 640, 3560),                    # roof of the green caravan
+             (-3330, 340, 4260),                    # on the crates
+             (-2130, None, 3420),                   # under the cage wagon
+             (-5260, None, 2860),                   # behind the fortune teller
+             (-2280, 640, 4150),                    # on the washing pole
+             (-3960, 690, 2723),                    # on the coaster, from the caravan's roof
+             (-3950, None, 4830),                   # between a caravan and the cliff
+             (-5450, None, 3500)]                   # behind the dark caravan
+BOATHOUSE = (-4300, -4780)
+PIER = (-3330, -5080, -5900, 140)                   # x, z of both ends, height
+TEACUPS = (2450, -2150)
+RING_1, RING_2 = (1500, 5150), (-5150, -4380)

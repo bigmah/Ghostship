@@ -1,5 +1,5 @@
 """19 Midnight Carnival. blender -b --python expansion/levels/mnc/build.py
-layout.py has the map, tex.py the textures, land.py the terrain; park.py, rides.py and bigtop.py build what stands on it."""
+layout.py has the map, tex.py the textures, land.py the terrain; park.py, places.py, rides.py and bigtop.py build what stands on it."""
 import pathlib
 import sys
 
@@ -10,11 +10,13 @@ from sm64kit import *          # noqa: F401,F403,E402
 import bigtop  # noqa: E402
 import materials  # noqa: E402
 import park  # noqa: E402
+import places  # noqa: E402
 import rides  # noqa: E402
 
 L = Level("mnc")
 materials.add(L)
 k = park.build(L)
 rides.build(k)
+places.build(k)
 bigtop.build(k)
 L.export()

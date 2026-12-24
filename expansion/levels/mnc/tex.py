@@ -326,10 +326,24 @@ def pebbles(w=64, h=64):
 
 
 def ghost_eye(w=32, h=32):
+    """Tall black oval with a burning pupil, cut out."""
     x, y = grid(w, h)
-    img = solid(w, h, "#120a20")
-    d = np.hypot((x - 0.52) / 0.7, (y - 0.56))
-    return mix(img, ramp(np.clip(1 - d * 3, 0, 1), "#c02020", "#ffb030", "#fff8d0"), np.clip((0.33 - d) * 14, 0, 1))
+    img = with_alpha(solid(w, h, "#120a20"), mask_circle(w, h, 0.5, 0.5, 0.49) > 0.5)
+    d = np.hypot((x - 0.52) / 0.8, (y - 0.58))
+    c = mix(img[..., :3], ramp(np.clip(1 - d * 3, 0, 1), "#c02020", "#ffb030", "#fff8d0"), np.clip((0.3 - d) * 14, 0, 1))
+    return np.dstack([c, img[..., 3]]).astype(np.float32)
+
+
+def ghost_head(w=64, h=64):
+    """A painted boo with a hole for the visitor's face."""
+    img = np.zeros((h, w, 4), np.float32)
+    img = draw(img, np.maximum(mask_circle(w, h, 0.5, 0.46, 0.44), mask_poly(w, h, [(0.3, 0.8), (0.74, 0.84), (0.96, 0.98), (0.6, 0.95)])), "#e8eafa")
+    img = draw(img, mask_circle(w, h, 0.5, 0.5, 0.2), "#120a20")
+    for s in (-1, 1):
+        img = draw(img, mask_circle(w, h, 0.5 + s * 0.17, 0.2, 0.055), "#120a20")
+        img = draw(img, mask_circle(w, h, 0.5 + s * 0.31, 0.44, 0.06), "#f0a0b0")
+    img[..., 3] = (img[..., 3] > 0.5) * 1.0
+    return img
 
 
 def sky():
@@ -375,11 +389,13 @@ def hub(w=32, h=32, paint="#d8a838", spokes=8):
     """Wagon wheel."""
     x, y = grid(w, h)
     a, r = np.arctan2(y - 0.5, x - 0.5), np.hypot(x - 0.5, y - 0.5)
-    img = solid(w, h, "#1a1428")
+    img = np.zeros((h, w, 4), np.float32)
     s = np.abs(((a / math.tau * spokes) % 1) - 0.5) * math.tau * r / spokes
     img = draw(img, np.clip((0.035 - s) * w, 0, 1), paint)
     img = draw(img, np.clip((np.abs(r - 0.43) < 0.075) * 1.0, 0, 1), RED)
-    return draw(img, np.clip((0.12 - r) * w, 0, 1), paint)
+    img = draw(img, np.clip((0.12 - r) * w, 0, 1), paint)
+    img[..., 3] = (img[..., 3] > 0.4) * 1.0
+    return img
 
 
 def popcorn(w=32, h=32):

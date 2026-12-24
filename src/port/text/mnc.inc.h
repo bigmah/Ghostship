@@ -8,4 +8,36 @@ COURSE("19 MIDNIGHT CARNIVAL",
        "RED COINS AFTER DARK",
        "POP THE FIVE BALLOONS")
 
-DIALOG(DIALOG_216, 5, 30, "Welcome!")
+// at the start
+DIALOG(DIALOG_216, 5, 30, "MIDNIGHT CARNIVAL\nClosed for a hundred\nyears. Open tonight, and\nevery night, at twelve.\nAdmission: one living soul.\n"
+                          "Straight on: the plaza.\nWest: the big top.\nEast: the Ghost Coaster.\nNorth, by the lake:\nthe Giant Wheel.\n"
+                          "Please don't feed the\nstaff. They are dead and\nhave no use for it.")
+// giant wheel
+DIALOG(DIALOG_217, 5, 30, "THE GIANT WHEEL\nIt never stops, so step\naboard as a gondola goes\nby. Always keep your feet\nin the middle.\n"
+                          "The view is best on the\neast side, on the way up.\nSome guests get carried\naway and jump across to\nthe helter-skelter.")
+// high striker
+DIALOG(DIALOG_218, 5, 30, "TEST YOUR POUND!\nGround-pound the red pad\nand send the puck flying.\nThe higher you start, the\nhigher it climbs.\n"
+                          "Can you ring the bell?\nFrom flat ground nobody\never has. Perhaps that is\nwhy someone put a diving\ntower next to it...")
+// coaster
+DIALOG(DIALOG_219, 5, 30, "THE GHOST COASTER\nBoard here. Stand up,\nhold on, keep your cap on.\nThe rails over the lake\nare missing a piece.\n"
+                          "Don't worry! The cart\nknows. Right after it\nlands, hop off to the left\nand visit the signalman in\nhis box over the water.")
+// in front of the big top
+DIALOG(DIALOG_220, 5, 30, "TONIGHT ONLY!\nBig Boo and his flying\ntroupe, under one roof.\nThe audience has been in\nits seats since 1896.\n"
+                          "The great Boo is shy.\nTurn your back on him and\nhe will come closer...\nand then it is your turn\nto perform.")
+// balloons, on the plaza
+DIALOG(DIALOG_221, 5, 30, "FIVE BALLOONS\ngot away from the balloon\nman. Pop them all and he\nwill leave you a prize by\nthe moon fountain.\n"
+                          "One is over the gate, one\non the carousel, one on\nMount Boo, one above the\nbig top and one out at\nthe end of the pier.")
+// backlot
+DIALOG(DIALOG_222, 5, 30, "STAFF ONLY\nCaravans, camp fire and\nwashing. No lights! Our\nartists sleep by day and\nby night.\n"
+                          "Whoever finds all eight\nred coins we have mislaid\nhere may warm himself at\nour fire. There is\nsomething shiny in it.")
+// human cannonball
+DIALOG(DIALOG_223, 5, 30, "THE HUMAN CANNONBALL\nClimb in, aim high, fly\nright across the park.\nOur last artist landed in\nthe crow's nest on top of\n"
+                          "the big top. We know,\nbecause he is still\nwaiting for a ladder.")
+// helter-skelter
+DIALOG(DIALOG_224, 5, 30, "HELTER-SKELTER\nThe stairs inside have\nrotted away and the slide\nis far too slippery to\nclimb. Closed!\n"
+                          "Unless, of course, you\nknow a better way to the\nplank on the west side.\nSomething tall that goes\nround and round...")
+// carousel
+DIALOG(DIALOG_225, 5, 30, "THE CAROUSEL\nHorses go up, horses go\ndown. Jump on their backs\nand on. The roof is\nfor pigeons only.\n"
+                          "It is, however, only a hop\nfrom the hill where the\nbig top stands. Not that\nwe told you so.")
+// inside the big top
+DIALOG(DIALOG_226, 5, 30, "ARTISTS' ENTRANCE\nThe poles beside the great\nmasts lead up to the high\nwire. There is no net.\nIt is scared of heights.")

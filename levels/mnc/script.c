@@ -58,6 +58,9 @@ const LevelScript level_mnc_entry[] = {
         WARP_NODE(/*id*/ 0x0B, /*destLevel*/ LEVEL_MNC, /*destArea*/ 0x02, /*destNode*/ 0x0A, /*flags*/ WARP_NO_CHECKPOINT),
         OBJECT(/*model*/ MODEL_NONE, /*pos*/ -2420, 700, -1250, /*angle*/ 0, 90, 0, /*behParam*/ 0x000C0000, /*beh*/ bhvInstantActiveWarp),
         WARP_NODE(/*id*/ 0x0C, /*destLevel*/ LEVEL_MNC, /*destArea*/ 0x01, /*destNode*/ 0x0C, /*flags*/ WARP_NO_CHECKPOINT),
+        // fairy rings: gate meadow <-> behind the boathouse
+        WARP_NODE(/*id*/ 0x10, /*destLevel*/ LEVEL_MNC, /*destArea*/ 0x01, /*destNode*/ 0x11, /*flags*/ WARP_NO_CHECKPOINT),
+        WARP_NODE(/*id*/ 0x11, /*destLevel*/ LEVEL_MNC, /*destArea*/ 0x01, /*destNode*/ 0x10, /*flags*/ WARP_NO_CHECKPOINT),
         WARP_NODE(/*id*/ 0xF0, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x06, /*destNode*/ 0x32, /*flags*/ WARP_NO_CHECKPOINT),
         WARP_NODE(/*id*/ 0xF1, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x06, /*destNode*/ 0x64, /*flags*/ WARP_NO_CHECKPOINT),
         TERRAIN(/*terrainData*/ mnc_area_1_collision),

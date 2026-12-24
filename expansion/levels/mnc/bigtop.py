@@ -27,6 +27,8 @@ def exterior(k):
     top = y + 1800
     a.add("nest", cylinder(x, top - 40, z, 300, 40, 12, {"top": "planks", "side": "gold", "bottom": "dark_wood"}, smooth=False))
     m += p.band(x, z, 306, top - 40, top + 14, 12) + p.post(x, z, 20, top, top + 560, "gold", 5) + p.flag(top + 420, 260, "red_paint").move(x + 14, 0, z) + sphere(x, top + 580, z, 40, 6, 4, "lamp")
+    a.collision("nest_rim", lathe([(302, top - 40), (302, top + 70)], 12, None, x, z) + lathe([(284, top), (284, top + 70)], 12, None, x, z).flip() + lathe([(302, top + 70), (284, top + 70)], 12, None, x, z))
+    m += lathe([(302, top + 14), (302, top + 70), (284, top + 70), (284, top)], 12, ["red_panel", "gold", "red_panel"], x, z, smooth=False)
     a.collision("nest_mast", p.post(x, z, 26, top, top + 560, None))
     k.glow(x, top + 580, z, "glow_big", WARM, 1300, 0.8)
     # strings of bulbs from the nest down to poles on the hill
@@ -47,7 +49,7 @@ def exterior(k):
     gate += p.letters("BIG TOP", 560, 34).move(0, 610, 52)
     rim_ = [(-165, 0), (-165, 215)] + [(-165 * math.cos(math.pi * i / 6), 215 + 165 * math.sin(math.pi * i / 6)) for i in range(1, 6)] + [(165, 215), (165, 0)]
     gate += p.ribbon(rim_, 60, 154)
-    gate += Mesh().face((-165, 0, -146), (165, 0, -146), (165, 390, -146), (-165, 390, -146), mat="black")
+    gate += Mesh().face((-165, 0, -70), (165, 0, -70), (165, 390, -70), (-165, 390, -70), mat="black")
     for s in (-1, 1):
         gate += picture(s * 285, 250, 154, 130, 260, "poster_boo" if s < 0 else "poster_star")
         gate += Mesh().face((s * 165, 0, 60), (s * 60, 0, 40), (s * 110, 220, 50), (s * 165, 390, 60), mat="gold_cloth") if s < 0 else \
@@ -57,6 +59,12 @@ def exterior(k):
     a.add("tent_gate", place(gate), col=False)
     k.pool(fx + 380, z, 520)
     a.obj("MODEL_NONE", "bhvWarp", (fx - 60, y, z), 90, "0x0C0B0000", note="into the big top")
+
+
+def disc_fit(y, r, n, mat):
+    """Round plate with the whole picture on it."""
+    pts = circle(0, 0, r, n)
+    return Mesh().face(*[(x, y, z) for x, z in pts], mat=mat, uv=[(0.5 + x / r / 2, 0.5 - z / r / 2) for x, z in pts])
 
 
 def models(L):
@@ -80,13 +88,16 @@ def interior(L):
     flat = lambda r0, r1, mat, y=0: ring(0, y, 0, r0, r1, n, mat)
     a.add("sawdust", flat(520, 1130, "sawdust") + disc(0, 0, 0, 520, n, "sawdust"), max_edge=520)
     a.add("walk", flat(1130, 1700, "carpet"), max_edge=620)
+    for q in a.parts:                                # lay the pattern flat instead of round the middle
+        for f in q.mesh.faces:
+            f.uv = None
     # kerb round the ring, open towards the four aisles
     for q in range(4):
-        a.add("kerb", lathe([(1230, 0), (1230, 60), (1130, 60), (1130, 0)], 6, ["ring_kerb", "gold", "ring_kerb"], arc=68, start=90 * q + 11, smooth=False), max_edge=600)
-        for e in (11, 79):
+        a.add("kerb", lathe([(1230, 0), (1230, 60), (1130, 60), (1130, 0)], 6, ["ring_kerb", "gold", "ring_kerb"], arc=56, start=90 * q + 17, smooth=False), max_edge=600)
+        for e in (17, 73):
             c = math.radians(90 * q + e)
-            a.add("kerb_post", cylinder(1180 * math.sin(c), 0, 1180 * math.cos(c), 64, 110, 8, {"side": "gold", "top": "red_paint"}, bottom=False)
-                  + sphere(1180 * math.sin(c), 135, 1180 * math.cos(c), 34, 8, 5, "lamp"))
+            a.add("kerb_post", cylinder(1180 * math.sin(c), 0, 1180 * math.cos(c), 64, 110, 8, {"side": "gold", "top": "red_paint"}, bottom=False))
+            a.add("kerb_lamp", sphere(1180 * math.sin(c), 135, 1180 * math.cos(c), 34, 6, 4, "lamp"), col=False)
     # benches in rising rows: west and east blocks, with aisles in the south and the north
     rows, depth, rise = 5, 140, 95
     for start in (14, 194):
@@ -168,11 +179,12 @@ def interior(L):
     a.add("exit", door.rot_y(180).move(0, 0, ze - 60), col=False)
     a.light(0, 420, ze - 420, WARM, 900, 1.0)
     # what the troupe left lying about
-    tub = lambda r, h: lathe([(r, 0), (r * 0.8, h)], 12, "ring_kerb", smooth=False) + disc(0, h, 0, r * 0.8, 12, "pad_star_flat")
+    tub = lambda r, h: lathe([(r, 0), (r * 0.8, h)], 12, "ring_kerb", smooth=False) + disc_fit(h, r * 0.8, 12, "pad_star")
     for x, z, r, h in ((-560, -420, 190, 130), (560, -420, 190, 130), (0, -760, 230, 190), (-1330, 520, 150, 110), (1390, -300, 150, 110)):
-        a.add("tub", tub(r, h).move(x, 0, z))
+        a.add("tub", tub(r, h).move(x, 0, z), col=False)
+        a.collision("tub_solid", cylinder(x, 0, z, r * 0.92, h, 10, None, bottom=False))
     for x, z, r, mat in ((-1450, -260, 110, "red_paint"), (1400, 430, 90, "blue_paint"), (1330, 600, 60, "gold_paint")):
-        a.add("ball", sphere(x, r - 4, z, r, 10, 7, mat))
+        a.add("ball", sphere(x, r - 4, z, r, 10, 6, mat))
     for x, z, t in ((-1500, 260, 20), (1500, 60, -30), (420, 1960, 70), (-430, 1900, 15)):
         a.add("trunk", p.crate(170, 130).rot_y(t).move(x, 0, z))
     hoop = torus(0, 0, 0, 190, 20, 16, 5, "red_paint").rot_x(90)
@@ -188,6 +200,7 @@ def interior(L):
         a.obj("MODEL_LEVEL_GEOMETRY_0D", "bhvMncScenery", (x, deck + 40, 0), 90, "0x0D << 16", note="trapeze")
         a.add("rig", strut((x, deck + 930, -160), (x, deck + 930, 160), 16, "iron") + strut((x, deck + 930, -130), (x, 2700, -130), 8, "iron", n=3) + strut((x, deck + 930, 130), (x, 2700, 130), 8, "iron", n=3), col=False)
     a.obj("MODEL_NONE", "bhvCcStarMarker", (0, 320, 300), param="0x01000000", note="star of Big Boo")
+    a.obj("MODEL_WOODEN_SIGNPOST", "bhvMessagePanel", (330, 0, 1560), 0, "DIALOG_226 << 16", note="sign 226")
     a.obj("MODEL_NONE", "bhvWarp", (0, 0, ze - 60), 180, "0x0C0B0000", note="out of the big top")
     a.camera("CAMERA_MODE_FREE_ROAM").sky((0.03, 0.02, 0.08))
     a.fog = False

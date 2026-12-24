@@ -62,10 +62,12 @@ def make_land():
         Zone("gate", [(-560, 4400), (560, 4400), (420, 5200), (420, 6050), (700, 6300), (760, 6700), (480, 7050), (-480, 7050), (-760, 6700), (-700, 6300), (-420, 6050), (-420, 5200)], b, "cobble"),
         Zone("midway", [(-560, 4400), (-560, 1600), (560, 1600), (560, 4400)], b, "cobble"),
         Zone("plaza", circle(0, 0, 1950, 28), b, "cobble"),
-        Zone("ramp_path", [(-900, -1500), (-1550, -2470), (-1390, -1840), (-1250, -1300)], b, "cobble"),
+        Zone("ramp_path", [(-300, -1700), (-700, -3000), (-1010, -2540), (-860, -1950), (-1000, -1600)], b, "cobble"),
         Zone("promenade", [(-520, -1700), (620, -1700), (760, -2900), (3500, -3000), (3500, -5000), (-2300, -5000), (-2300, -3500), (-760, -2900)],
              b, "cobble", "blocks"),
         Zone("jetty", l.JETTY, 40, "planks", "planks_up"),
+        *[Zone(f"slipway_{i}", [(x - 220, -4680), (x + 220, -4680), (x + 220, -5000), (x - 220, -5000)], lambda x, z: 40 + 110 * max(0, min(1, (z + 5000) / 320)), "planks", "blocks")
+          for i, x in enumerate((-1700, 1800))],
         Zone("hill", l.HILL_POLY, l.HILL, "grass", "blocks"),
         Zone("terrace", l.TERRACE_POLY, l.TERRACE, "cobble", "blocks"),
     ]
@@ -77,6 +79,7 @@ def make_land():
         Zone("step_3", l.STEP_3_POLY, l.STEP_3, "plaster_top", "plaster"),
         Zone("mountain_ramp", l.ramp_poly(l.MOUNTAIN_RAMP), l.ramp_height(l.MOUNTAIN_RAMP), "planks", "planks_up"),
         Zone("mountain_ramp_2", l.ramp_poly(l.MOUNTAIN_RAMP_2), l.ramp_height(l.MOUNTAIN_RAMP_2), "planks", "planks_up"),
+        Zone("cannon_pit", circle(*l.CANNON, 135, 8), l.TERRACE + 60 - 345, "black", "iron"),
         Zone("trench", l.TRENCH, l.TUNNEL, "lakebed", "plaster_dark", within=l.STEP_1_POLY),
     ]
     pts = []
@@ -103,7 +106,7 @@ class Park:
         y = self.ground(x, z) if y is None else y
         self.a.add(f"{name}_{self.count}", mesh.rot_y(yaw).move(x, y, z), col=col and solid is None, **kw)
         if solid is not None:
-            self.a.collision(f"{name}_{self.count}_solid", solid.rot_y(yaw).move(x, y, z), "SURFACE_NO_CAM_COLLISION" if kw.get("ao") is False else "SURFACE_DEFAULT")
+            self.a.collision(f"{name}_{self.count}_solid", solid.rot_y(yaw).move(x, y, z), "SURFACE_NO_CAM_COLLISION" if kw.get("ao") is False or name == "tree" else "SURFACE_DEFAULT")
         return y
 
     def glow(self, x, y, z, size="glow", light=None, radius=950, power=1.0):
@@ -115,6 +118,10 @@ class Park:
     def pool(self, x, z, r, mat="pool"):
         """Light on the ground: the ground's own triangles, cut to a square round the lamp."""
         y0, out = self.ground(x, z), Mesh()
+        if all(abs(self.ground(x + dx * r, z + dz * r) - y0) < 0.5 for dx in (-1, -0.5, 0, 0.5, 1) for dz in (-1, -0.5, 0, 0.5, 1)):       # level ground
+            out.face(*[(x + dx * r, y0, z + dz * r) for dx, dz in ((-1, 1), (1, 1), (1, -1), (-1, -1))], mat=mat, uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+            self.a.add(f"pool_{self.count}", out, col=False, ao=False, max_edge=5000)
+            return
         for f, s in self.land.tris:
             pts = [(self.land.co[i][0], s.height(*self.land.co[i]), self.land.co[i][1]) for i in f]
             for axis, sign, lim in ((0, 1, x + r), (0, -1, -(x - r)), (2, 1, z + r), (2, -1, -(z - r))):
@@ -203,10 +210,10 @@ def entrance(k):
         m += p.flag(1590, 180).move(x, 0, 0) + sphere(x, 1596, 0, 30, 6, 4, "lamp")
         for i, name in enumerate(("poster_boo", "poster_star") if s < 0 else ("poster_moon", "poster_boo")):
             m += picture(0, 290, 184, 140, 280, name).rot_y(45 * i * -s).move(x, 0, 0)
-        solid += lathe([(200, -80), (184, 960), (226, 990), (226, 1062), (280, 1062), (120, 1330), (0, 1590)], 8, None, x, 0, smooth=False, start=22.5)
+        solid += lathe([(196, -80), (196, 960), (226, 990), (226, 1062), (280, 1062), (120, 1330), (0, 1590)], 8, None, x, 0, smooth=False, start=22.5)
     k.a.add("arch", m.move(0, y, z), col=False)
     k.a.collision("arch_solid", solid.move(0, y, z))
-    pole = (-600, z - 270)
+    pole = (-620, z - 230)
     k.a.add("arch_pole", cylinder(pole[0], y - 40, pole[1], 16, h + 210, 6, "gold", bottom=False) + sphere(pole[0], y + h + 180, pole[1], 34, 6, 4, "lamp"), col=False)
     k.a.obj("MODEL_NONE", "bhvPoleGrabbing", (pole[0], k.ground(*pole), pole[1]), param=f"{(h + 160) // 10} << 16", note="arch pole")
     for s in (-1, 1):
@@ -242,26 +249,26 @@ def fence_line(k, path, h=330, name="fence"):
             k.a.collision(f"{name}_solid", quad((q[0] + d[0], q[1] + h - 20, q[2] + d[1]), (r[0] + d[0], r[1] + h - 20, r[2] + d[1]),
                                                 (r[0] - d[0], r[1] + h - 20, r[2] - d[1]), (q[0] - d[0], q[1] + h - 20, q[2] - d[1])), "SURFACE_NO_CAM_COLLISION")
     for x, y, z in pts:
-        m += cbox(x, y - 20, z, 60, h + 60, 60, "blocks", skip=("bottom",)) + sphere(x, y + h + 66, z, 38, 6, 4, "kerb")
+        m += cbox(x, y - 20, z, 60, h + 60, 60, "blocks", skip=("bottom",)) + cone(x, y + h + 40, z, 48, 60, 4, "kerb", smooth=False, bottom=False)
         k.a.collision(f"{name}_post", cbox(x, y - 20, z, 60, h + 60, 60, skip=("bottom",)))
     k.a.add(name, m, col=False)
 
 
 def midway(k):
-    stalls = [("hoopla", "red", "purple_panel", -870, 3600, 90), ("toffee", "gold", "red_panel", -870, 2250, 90),
-              ("ducks", "blue", "blue_panel", 870, 3600, -90), ("prizes", "green", "green_panel", 870, 2250, -90),
+    stalls = [("hoopla", "red", "purple_panel", -870, 3440, 90), ("toffee", "gold", "red_panel", -870, 2250, 90),
+              ("ducks", "blue", "blue_panel", 870, 3440, -90), ("prizes", "green", "green_panel", 870, 2250, -90),
               ("lemonade", "gold", "green_panel", -1330, 1560, 139), ("lucky", "blue", "red_panel", 1330, 1560, -139)]
     for sign, cloth, paint, x, z, yaw in stalls:
         y = k.put("stall", p.stall(f"sign_{sign}", cloth, paint), x, z, yaw, solid=p.stall_solid())
         s, c = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
         k.a.light(x + 60 * s, y + 330, z + 60 * c, (1.0, 0.66, 0.32), 700, 1.5, shadow=False)
         k.pool(x + 420 * s, z + 420 * c, 430)
-    for i, z in enumerate((3980, 3560, 3130, 2700, 1900)):
-        y = k.ground(0, z) + 640
+    for i, z in enumerate((3440, 3010, 2680, 1900)):
+        y = k.ground(0, z) + (540 if i == 0 else 640)
         k.a.add("string", p.string((-640, y, z + 60), (640, y, z - 60), 110, 6), col=False, ao=False)
         k.a.light(0, y - 60, z, (1.0, 0.62, 0.3), 800, 0.7, shadow=False)
         for s in (-1, 1):
-            if i in (0, 2, 3):
+            if i in (1, 2):
                 k.put("mast", p.post(0, 0, 14, 0, 670, "white_wood") + sphere(0, 680, 0, 26, 6, 4, "gold"), s * 650, z + s * -60, solid=p.post(0, 0, 24, 0, 660, None), ao=False)
     k.put("popcorn", p.popcorn_cart(), 330, 1560, 200, solid=cbox(0, 0, 0, 230, 330, 150, skip=("bottom",)))
     for x, z, s, t in ((-1240, 3300, 170, 10), (-1310, 3480, 150, 40), (1250, 3260, 170, 70), (1270, 2560, 150, 20), (-1260, 2560, 170, 35)):
