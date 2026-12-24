@@ -319,8 +319,10 @@ class Model(Group):
 
 
 class Level:
-    def __init__(self, name):
-        self.name = name
+    def __init__(self, name, folder=None, source=None):
+        """name: prefix of all symbols and files. folder: output folder under levels/, source: folder of the build script
+        under expansion/levels/; both are the name unless given (new rooms for a level that exists)."""
+        self.name, self.folder, self.source = name, folder or name, source or name
         self.materials, self.textures = {}, {}
         self.areas, self.models = {}, {}
         self.sun_dir, self.sun_color = norm((0.45, 1.0, 0.6)), (0.62, 0.60, 0.55)
