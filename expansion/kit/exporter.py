@@ -233,6 +233,8 @@ def bake(level, group, tris):
         s = centre_sum[k]
         c = (s[0] / s[3], s[1] / s[3], s[2] / s[3])
         d = sub(c, p)
+        sink = min(0.0, dot(d, n))           # round shapes: the centres of the faces lie below the corner, don't dive in
+        d = tuple(d[i] - n[i] * sink for i in range(3))
         pull = min(0.25, 30 / max(1.0, length(d)))
         o = Vector([p[i] + d[i] * pull + n[i] * 6 for i in range(3)])
         occ = 0.0
