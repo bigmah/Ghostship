@@ -7,7 +7,7 @@ from machines import key_places, model_id
 from mesh import TAU
 
 RED_COINS = [(4960, 150, -2350), (5080, 1190, 960), (5190, 1220, -1700), (5480, 1750, -2560), (5080, 1710, -420),
-             (5330, 2290, 1720), (5560, 2550, -300), (5700, 2750, -2350)]
+             (5290, 2230, 1720), (5560, 2550, -300), (5900, 2750, -2350)]
 CANNON = room.CANNON
 
 
@@ -43,7 +43,7 @@ def build(L):
     ring(a, cx + 760, 14, cz - 720)
     line(a, cx + 1250, 514, cz, 0)
     for i in range(4):
-        x, z = ((-390, 390), (390, -60), (180, 400), (400, -400))[i]
+        x, z = ((-390, 390), (0, 360), (180, 400), (400, 250))[i]
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (cx + x, 14 + 1500, cz + z))
     a.obj("MODEL_HEART", "bhvRecoveryHeart", (cx + 760, 100, cz))
     a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (cx + CANNON[0], room.CANNON_TOP, cz + CANNON[1]), 0)
@@ -73,7 +73,7 @@ def build(L):
     for i, (y, z) in enumerate(((512, -3930), (912, -4280), (1312, -4630), (1712, -4980))):
         line(a, 4900, y, z, 90)
     line(a, 5000, 2200, -5600, 90)
-    line(a, 5560, 2380, -4130, 0)
+    line(a, 5560, 2420, -4130, 0)
     a.obj("MODEL_1UP", "bhv1Up", (6360, 0, -6200))     # behind the chest of drawers
 
     # bookshelf

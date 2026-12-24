@@ -176,7 +176,7 @@ def picture_flat(mat, x, y, z, size, yaw=0):
 
 def spinning_top(L):
     """Tip at the origin, rim 380 wide at y 330: Mario stands round the knob."""
-    m = lamp(L.model("top", cull=700, shadow=("SHADOW_CIRCLE_PLAYER" if False else 1, 150, 420)))
+    m = lamp(L.model("top", cull=700, shadow=(1, 150, 420)))
     prof = [(0, 0), (60, 60), (240, 170), (400, 260), (420, 300), (400, 330)]
     out = lathe(prof, 16, ["brass", "plastic_blue", "plastic_red", "plastic_yellow", "plastic_white"])
     for i in range(16):

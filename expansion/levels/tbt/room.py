@@ -476,8 +476,8 @@ def dresser(L, a):
             sock += sphere(0, 105, 0, 172, 10, 1, "cloth_white", 118, lo=-14, hi=14)
             out += sock.move(sx, top - 14, front - 205)
             col += cbox(sx, top - 40, front - 205, 270, 240, 250)
-    out += toys.brick(3, 2, "blue", 180).move(4350, 0, -3440) + toys.brick(2, 2, "yellow", 90, studs=False).move(4450, 180, -3440)
-    col += toys.brick_col(3, 2, 180).move(4350, 0, -3440) + toys.brick_col(2, 2, 90).move(4450, 180, -3440)
+    out += toys.brick(3, 2, "blue", 180).move(4350, 0, -3496) + toys.brick(2, 2, "yellow", 180).move(4450, 180, -3496)
+    col += toys.brick_col(3, 2, 180).move(4350, 0, -3496) + toys.brick_col(2, 2, 180).move(4450, 180, -3496)
     a.add("dresser", out, col=False, max_edge=2600)
     a.collision("dresser_col", col)
     a.add("dresser_shadow", toys.shade((x0 + x1) / 2, -4600, 2900, 2300, 0, 2, True) + toys.shade(4350, -3440, 850, 650, 0, 2.5, True), max_edge=2600)
@@ -506,12 +506,12 @@ DIVIDERS = (-1200, 500)
 def bookshelf(L, a):
     z0, z1 = SH_Z
     rng = random.Random(7)
-    out, col, t = Mesh(), Mesh(), 70
+    out, col, t = Mesh(), Mesh(), 130    # thinner than 120 and Mario slips between his two wall checks instead of grabbing the edge
     # sides, cut like a ladder; the northern one leaves the third board free for the ruler that comes from the dresser
     def panel(poly, z, d):
         p = prism([(x, y) for x, y in poly], 0, d, {"side": "shelf_v", "top": "shelf_v", "bottom": "shelf_v"})
         return p.warp(lambda q: (q[0], q[2], q[1] + z)).flip()
-    south = [(4640, 0), (4640, 160), (5440, 3560), (W, 3560), (W, 0)]
+    south = [(4640, 0), (4640, 160), (5426, 3500), (W, 3500), (W, 0)]
     north = [(4640, 0), (4640, 160), (5205, 2560), (5800, 2560), (5800, 3250), (5900, 3560), (W, 3560), (W, 0)]
     out += panel(north, z0 - 60, 60) + panel(south, z1, 60)
     out += box(4760, 0, z0, W, 150 - t, z1, "shelf", skip=("right", "bottom", "top", "front", "back"))
@@ -523,8 +523,8 @@ def bookshelf(L, a):
             col += box(lip, y - t, za - (60 if za == z0 else 0), W, y, zb + (60 if zb == z1 else 0), skip=("right",))
     for d in DIVIDERS:
         for i, ((ya, lip), (yb, lip2)) in enumerate(zip(LEVELS, LEVELS[1:])):
-            out += box(lip2 + 60, ya, d - 35, W, yb - t, d + 35, "shelf_v", skip=("right", "top", "bottom"))
-            col += box(lip2 + 60, ya, d - 50, W, yb - t, d + 50, skip=("right",))
+            out += box(max(lip2 + 60, lip + 340), ya, d - 35, W, yb - t, d + 35, "shelf_v", skip=("right", "top", "bottom"))
+            col += box(max(lip2 + 60, lip + 340), ya, d - 50, W, yb - t, d + 50, skip=("right",))
     # side panels: thicker than they look, or they'd pull Mario through
     for za, zb, front in ((z0 - 140, z0, north), (z1, z1 + 100, south)):
         c = prism([(x, y) for x, y in front], 0, zb - za).warp(lambda q: (q[0], q[2], q[1] + za)).flip()
@@ -576,15 +576,15 @@ def bookshelf(L, a):
             y += th
     y1, y2, y3 = LEVELS[1][0], LEVELS[2][0], LEVELS[3][0]
     pile(5190, -1700, y1, [(560, 140, 620, "red", 4), (520, 130, 560, "yellow", -5)])                       # +270
-    pile(5080, -2420, y1, [(560, 150, 700, "blue", -3), (560, 130, 640, "green", 4), (520, 130, 600, "orange", -6), (500, 130, 560, "purple", 2)])  # +540
+    pile(5080, -2420, y1, [(560, 140, 700, "blue", -3), (560, 120, 640, "green", 4), (520, 120, 600, "orange", -6), (500, 110, 560, "purple", 2)])  # +490: more would leave no headroom under the board
     pile(5080, 960, y1, [(620, 130, 420, "teal", 8), (560, 110, 380, "pink", -4)])                           # something to climb in bay C
     pile(5440, 1000, y2, [(560, 140, 600, "green", 5), (520, 130, 540, "red", -4)])
-    pile(5330, 1720, y2, [(560, 150, 620, "purple", -4), (540, 130, 600, "yellow", 3), (520, 130, 560, "blue", -3), (500, 130, 520, "orange", 5)])
-    pile(5700, -2350, y3, [(560, 110, 500, "yellow", 12), (500, 90, 440, "blue", -8)])
+    pile(5330, 1720, y2, [(560, 140, 620, "purple", -4), (540, 120, 600, "yellow", 3), (520, 120, 560, "blue", -3), (500, 100, 520, "orange", 5)])
+    pile(5930, -2350, y3, [(560, 110, 500, "yellow", 12), (500, 90, 440, "blue", -8)])
     a.add("piles", p, col=False)
     # the book over the gap: pulled out of the row
-    a.add("gap_book", toys.lying_book(900, 150, 300, "red", "left").move(5400, y2 - 190, -420), col=False)
-    pc += cbox(5400, y2 - 190, -420, 900, 150, 300)
+    a.add("gap_book", toys.lying_book(900, 150, 340, "red", "left").move(5400, y2 - 190, -420), col=False)
+    pc += cbox(5400, y2 - 190, -420, 900, 150, 340)
     pc += cbox(6050, y2 - 750, -420, 500, 560, 300)
     a.add("gap_books", box(5800, y1, -570, W, y2 - 190, -270, {"side": "cloth_blue", "left": "spine1_blue"}, skip=("right", "bottom")), col=False)
     # a leaning book in the lowest bay is a ramp and hides something
@@ -593,20 +593,20 @@ def bookshelf(L, a):
     g = Mesh()
     # globe on the third board, snow globe and cup on the top
     globe = cylinder(0, 0, 0, 190, 50, 12, "paint_yellow", smooth=False, bottom=False) + cylinder(0, 50, 0, 40, 100, 8, "paint_yellow")
-    globe += sphere(0, 390, 0, 260, 12, 8, "paint_blue")
+    globe += sphere(0, 330, 0, 205, 12, 8, "paint_blue")
     for f in globe.faces:
         if f.mat == "paint_blue":
             q = [sum(c[i] for c in f.pts) / len(f.pts) for i in range(3)]
             if math.sin(q[0] / 90) + math.sin(q[1] / 80 + 1) + math.cos(q[2] / 100) > 0.75:
                 f.mat = "paint_green"
-    g += globe.move(5790, y3, 1400)
+    g += globe.move(5960, y3, 1400)
     a.add("shelf_things", g, col=False)
-    a.collision("shelf_things_col", cylinder(5790, y3, 1400, 230, 640, 8))
+    a.collision("shelf_things_col", cylinder(5960, y3, 1400, 200, 540, 8))
     a.add("shelf_shadow", toys.shade(4500, -400, 900, 5600, 0, 2, True), max_edge=2600)
 
     # ruler from the dresser to the third board
     ru = Mesh()
-    A, B = (5560, 2202, -5420), (5560, 2560, -2850)
+    A, B = (5560, 2202, -5420), (5560, 2594, -2850)
     w, th = 200, 26
     n = 4
     for i in range(n):
@@ -695,12 +695,13 @@ def piano(L, a):
     out += box(4262, 420, z0 + 120, 4272, 600, z1 - 120, "paint_cream", skip=("right",))
     for i, c in enumerate(("yellow", "blue", "green", "orange", "purple")):
         out += picture(4260, 510, z0 + 300 + i * 275, 150, 150, art.letter(L, "star", c), yaw=-90)
-    for z in (z0 + 120, z1 - 120):
-        out += cylinder(4200, 0, z, 0.1, 0.1, 3, "paint_red") if False else Mesh()
     a.add("piano", out, col=False)
     c = box(4270, 0, z0, x1, 650, z1, skip=("bottom",)) + box(x0, 0, z0, 4270, 390, z0 + 90, skip=("bottom",)) + box(x0, 0, z1 - 90, 4270, 390, z1, skip=("bottom",))
     c += box(x0, 0, z0 + 90, 4270, 220, z1 - 90, skip=("bottom",))
     a.collision("piano_col", c)
+    book = toys.lying_book(350, 150, 520, "blue", "left").rot_y(4).move(4470, 650, 1660)
+    a.add("piano_book", book, col=False)
+    a.collision("piano_book_col", cbox(4470, 650, 1660, 350, 150, 520, yaw=4))
     s = toys.brick(2, 3, "green", 170).move(3440, 0, 900)
     a.add("piano_step", s, col=False)
     a.collision("piano_step_col", toys.brick_col(2, 3, 170).move(3440, 0, 900))
@@ -876,8 +877,8 @@ def castle(L, a):
                     ch = {(1, -250): "6", (1, 250): "4", (2, -250): "S", (2, 250): "M"}[(lv, x)]
                     sd = [ch, rng.choice(pics), "A", rng.choice(pics), "ball"]
                 put(x, z + kz, lv * U, sides=sd, color=None if sd is None else [("red", "blue", "green", "yellow")[(lv - 1) * 2 + (x > 0)], "purple", "red", "orange", "blue"], skip=tuple(sk))
-    vis += picture_top(L, "7", "blue", cx + 250, y0 + 3 * U + 2, cz - 250)
-    put(360, 330, 3 * U, size=230, sides=["8", "8", "8", "8", "8"], color=["green"] * 5, skip=base)
+    vis += picture_top(L, "7", "blue", cx + 320, y0 + 3 * U + 2, cz - 345, 290)
+    put(365, -60, 3 * U, size=250, sides=["8", "8", "8", "8", "8"], color=["green"] * 5, skip=base)
     # upper tower on the north-west part of the keep
     put(-170, -130, 3 * U, size=600, h=450, sides=["9", "9", "star", "moon", "9"], color=["purple", "red", "yellow", "blue", "purple"], skip=base)
     py = y0 + 3 * U + 450
@@ -1001,7 +1002,7 @@ def clutter(L, a):
     # crayons that rolled about: low steps, lying
     def lying(r, l, color, x, z, yaw, y=0):
         m = toys.crayon(r, l, color).rot_x(90).move(0, r, -l / 2)
-        k = cylinder(0, 0, 0, r, l * 0.86, 6, start_flat=True) if False else cbox(0, 0, -l * 0.07, r * 1.7, r * 1.85, l * 0.86)
+        k = cbox(0, 0, -l * 0.07, r * 1.7, r * 1.85, l * 0.86)
         add(m, k, x, z, yaw, y, (r * 4.2, l * 1.15), True)
     lying(95, 1300, "red", 700, 4350, 68)
     lying(95, 1200, "blue", 4050, -1150, 12)
@@ -1024,7 +1025,7 @@ def clutter(L, a):
     add(toys.ball(430, "red", "yellow", 14, 8), cylinder(0, 0, 0, 330, 330, 10, r2=420) + cylinder(0, 330, 0, 420, 430, 10, r2=200), 3720, -2820, 30, 0, (1150,))
     add(toys.ball(230, "blue", "blue"), cylinder(0, 0, 0, 190, 430, 8), 2300, 6150, 0, 0, (620,))
     # stacking rings
-    add(toys.stacking_rings(), toys.stacking_rings_col(), 850, -3300 + 100, 0, 0, (1500,)) if False else add(toys.stacking_rings(), toys.stacking_rings_col(), *RINGS, 0, 0, (1550,))
+    add(toys.stacking_rings(), toys.stacking_rings_col(), *RINGS, 0, 0, (1550,))
     # book standing like a tent
     t = toys.book_tent(900, 620, "blue")
     add(t, t, *TENT, 20, 0, (1250, 1250), True)

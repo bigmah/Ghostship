@@ -64,17 +64,17 @@ DIALOG(DIALOG_184, 6, 30,
        "bigger than the last.\n"
        "Pushing the little one\n"
        "would be VERY naughty.\n"
-       "The last one would fall\n"
-       "on the toy chest, and\n"
-       "then what? Think about it.")
+       "The last one would hit\n"
+       "the toy chest, and then\n"
+       "what? Think about it.")
 
 // bookshelf and marble run
 DIALOG(DIALOG_185, 5, 30,
        "MARBLES COMING DOWN!\n"
        "Run up the chute, and\n"
        "jump when one rolls by.\n"
-       "It starts on the third\n"
-       "shelf, if you like books.\n"
+       "They start on top of the\n"
+       "bookcase, very far up.\n"
        "Eight red coins are used\n"
        "as bookmarks here. Please\n"
        "return them.")

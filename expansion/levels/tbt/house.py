@@ -278,7 +278,6 @@ def lamp_(x, y, z, drop):
 
 def hall(L, a):
     v, c = Mesh(), Mesh()
-    v += quad((-200, 2, 1300), (320, 2, 1300), (320, 2, -900), (-0, 2, -900), "cloth_red") if False else Mesh()
     v += box(60, 0, -1000, 420, 5, 1180, {"side": "rug_cream", "top": "cloth_purple"}, skip=("bottom",))
     v += lamp_(0, C1, 900, 90) + lamp_(150, C2, -1000, 80)
     # tall clock at the end of the hall: it stopped at bedtime

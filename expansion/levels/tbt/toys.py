@@ -221,6 +221,3 @@ def teddy_col():
         out += cbox(s * 300, 0, 420, 300, 330, 620, "fur")
     return out
 
-
-def tuft_quad(L):
-    return None
