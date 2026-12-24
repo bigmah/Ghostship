@@ -238,7 +238,7 @@ def build(L, a):
     r.prop("armour", (plinth() + armour().scale(1.08).move(0, 46, 0)).rot_y(90).move(-540, 0, -1400), cbox(-540, -10, -1400, 190, 400, 190))
     slipped = shroud(230, 170, 96, [(0, 1.15), (0.5, 0.95), (1, 0.6)], seed=8, rings=4, ragged=6)
     r.prop("slipped_sheet", slipped.move(-430, 0, -1290), None)
-    r.prop("chair", shroud(260, 240, 250, CHAIR, seed=11, folds=5).rot_y(250).move(500, 0, 1900), cbox(500, -10, 1900, 230, 240, 220))
+    r.prop("chair", shroud(260, 240, 250, CHAIR, seed=11, folds=5).rot_y(250).move(500, 0, 1990), cbox(500, -10, 1990, 230, 240, 220))
     # empty frames on the east wall, one of them hanging crooked
     for i, (z, w, h, y, turn, mat) in enumerate(((1750, 0, 0, 0, 0, None), (-50, 520, 400, 560, 0, "portrait"), (-1850, 380, 470, 530, -7, "canvas_old"))):
         if mat:
@@ -246,6 +246,12 @@ def build(L, a):
             r.prop(f"frame_{i}", east.put(pic.rot_z(turn), z - mid, y))
     oval = frame(300, 380, 40, 30, "gilded") + Mesh().face((-150, -190, 8), (150, -190, 8), (150, 190, 8), (-150, 190, 8), mat="canvas_old")
     r.prop("frame_s", east.put(oval, 1690 - mid, 600))
+    plaque = cbox(0, 0, 0, 150, 64, 10, "gilded") + cbox(0, 8, 4, 132, 48, 10, "brass_flat")
+    for i in range(3):
+        plaque += cbox(0, 18 + 11 * i, 9, (60, 104, 88)[i], 4, 2, "brass_dark")
+    r.prop("plaque", east.put(plaque, 1690 - mid, 120))
+    a.obj("MODEL_NONE", "bhvMessagePanel", (X - 26, 0, 1690), 270, "DIALOG_178 << 24", note="plaque under the oval frame")
+    a.obj("MODEL_TOAD", "bhvToadMessage", (-360, 0, 1720), 35, "DIALOG_170 << 24")
     lean = frame(420, 300, 40, 26, "gilded") + Mesh().face((-210, -150, 8), (210, -150, 8), (210, 150, 8), (-210, 150, 8), mat="canvas_old")
     r.prop("frame_floor", lean.rot_x(-14).rot_y(270).move(X - 62, 184, -2060), cbox(X - 45, -10, -2060, 90, 350, 470))
     # webs

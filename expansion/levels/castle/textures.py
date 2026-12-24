@@ -42,7 +42,7 @@ def runner(seed=4):
     return np.clip(shade(img, pile), 0, 1)
 
 
-def night_vault(seed=9):
+def night_vault(seed=9, worn=1.0):
     """Ceiling paint: midnight blue with gold stars, flaking off."""
     w = h = 64
     img = shade(solid(w, h, "#26346e"), 0.78 + 0.45 * fbm(w, h, 5, 3, seed))
@@ -50,7 +50,7 @@ def night_vault(seed=9):
         img = draw(img, mask_poly(w, h, star_points(cx, cy, r, 0.42)), "#d6b45e")
     n = fbm(w, h, 5, 4, seed + 3)
     flake = np.clip((n - 0.74) * 14, 0, 1)
-    img = mix(img, shade(solid(w, h, "#8d8a96"), 0.8 + 0.4 * noise(w, h, 16, seed)), flake * 0.75)
+    img = mix(img, shade(solid(w, h, "#8d8a96"), 0.8 + 0.4 * noise(w, h, 16, seed)), flake * 0.75 * worn)
     return np.clip(img, 0, 1)
 
 
@@ -691,13 +691,94 @@ def planet(kind):
     return ramp(bands, "#c87840", "#f0c890", "#fff0c8", "#d89058")
 
 
+# -- old cellar ------------------------------------------------------------------------------------------------------------
+def poster(kind, seed=0):
+    """A fair's bill, faded and torn."""
+    def big(W, H):
+        paper, ink = {"wheel": ("#d8b87c", "#8a2c34"), "tent": ("#ccb68c", "#a83428"), "ghost": ("#b8a0b4", "#3c2c5c"), "strong": ("#d4a868", "#2c4a6c")}[kind]
+        img = shade(solid(W, H, paper), 0.86 + 0.24 * fbm(W, H, 4, 4, seed + 1))
+        a = H / W  # y runs 0..1 over the height; circles need it
+        c = lambda cx, cy, r: (np.hypot(grid(W, H)[0] - cx, (grid(W, H)[1] - cy) * a) < r).astype(np.float32)
+        img = draw(img, mask_rect(W, H, 0.05, 0.03, 0.95, 0.97) - mask_rect(W, H, 0.09, 0.055, 0.91, 0.945), ink, 0.85)
+        if kind == "wheel":
+            img = np.where((np.abs(np.hypot(grid(W, H)[0] - 0.5, (grid(W, H)[1] - 0.45) * a) - 0.30) < 0.022)[..., None], rgb(ink), img)
+            for k in range(8):
+                t = math.tau * k / 8
+                img = mix(img, solid(W, H, ink), lines(W, H, [(0.5, 0.45), (0.5 + 0.30 * math.cos(t), 0.45 + 0.30 * math.sin(t) / a)], 0.022))
+                img = mix(img, solid(W, H, ["#e0b03a", "#3a7a8a"][k % 2]), c(0.5 + 0.30 * math.cos(t), 0.45 + 0.30 * math.sin(t) / a, 0.07))
+            img = mix(img, solid(W, H, ink), lines(W, H, [(0.30, 0.74), (0.5, 0.45), (0.70, 0.74)], 0.04))
+        elif kind == "tent":
+            for i in range(6):
+                x0, x1 = 0.18 + 0.64 * i / 6, 0.18 + 0.64 * (i + 1) / 6
+                col = ink if i % 2 == 0 else "#f0dcb0"
+                img = draw(img, mask_poly(W, H, [(0.5, 0.20), (x1, 0.46), (x0, 0.46)]), col)
+                img = draw(img, mask_rect(W, H, x0, 0.46, x1, 0.70), col)
+            img = draw(img, mask_poly(W, H, [(0.5, 0.48), (0.60, 0.70), (0.40, 0.70)]), "#2a1a24")
+            img = draw(img, mask_poly(W, H, [(0.5, 0.12), (0.66, 0.15), (0.5, 0.18)]), "#e0b03a")
+        elif kind == "ghost":
+            img = mix(img, solid(W, H, "#f0e8f4"), c(0.5, 0.42, 0.27))
+            for s in (-1, 1):
+                img = mix(img, solid(W, H, ink), c(0.5 + s * 0.10, 0.385, 0.045))
+                img = mix(img, solid(W, H, "#f0e8f4"), c(0.5 + s * 0.27, 0.45, 0.075))
+            img = mix(img, solid(W, H, "#a83448"), c(0.5, 0.49, 0.085))
+        else:
+            img = draw(img, mask_rect(W, H, 0.46, 0.16, 0.54, 0.70), ink)
+            img = mix(img, solid(W, H, "#e0b03a"), c(0.5, 0.17, 0.11))
+            for k in range(5):
+                img = draw(img, mask_rect(W, H, 0.38, 0.28 + 0.08 * k, 0.62, 0.30 + 0.08 * k), "#a83428")
+            img = draw(img, mask_rect(W, H, 0.28, 0.66, 0.72, 0.72), ink)
+        for i, (y0, w) in enumerate(((0.78, 0.60), (0.84, 0.44), (0.895, 0.52))):
+            for k in range(9):
+                x0 = 0.5 - w / 2 + w * k / 9
+                if (k * 7 + i * 3 + seed) % 5:
+                    img = draw(img, mask_rect(W, H, x0, y0, x0 + w / 11, y0 + 0.030), ink, 0.8)
+        n = fbm(W, H, 4, 4, seed + 7)
+        img = mix(img, solid(W, H, "#efe0bc"), np.clip((n - 0.60) * 5, 0, 1) * 0.55)
+        x, y = grid(W, H)
+        edge = np.minimum(np.minimum(x, 1 - x), np.minimum(y, 1 - y) * a) + 0.10 * (n - 0.5)
+        torn = (edge > 0.005) & ~((x + (1 - y) * 0.8 > 1.62 + 0.4 * (n - 0.5)) & (seed % 2 == 0))
+        return with_alpha(img, torn.astype(np.float32))
+    return cut(supersample(big, 32, 64), 0.5)
+
+
+def cobbles(seed=4):
+    return tg.cobble(64, 64, "#8a7f7c", "#3a3236", n=26, seed=seed, vary=0.24)
+
+
+def canvas_stripes(a="#b8343c", b="#e8d6b0", seed=3):
+    img = tg.stripes(32, 32, a, b, repeat=2)
+    n = fbm(32, 32, 4, 3, seed)
+    return np.clip(mix(shade(img, 0.82 + 0.32 * n), solid(32, 32, "#8a7a68"), np.clip((n - 0.62) * 4, 0, 1) * 0.5), 0, 1)
+
+
+def ticket_sign():
+    img = solid(64, 32, "#7a2030")
+    img = draw(img, mask_rect(64, 32, 0.03, 0.06, 0.97, 0.94, 0.03), "#e8c060")
+    img = draw(img, mask_rect(64, 32, 0.055, 0.12, 0.945, 0.88, 0.03), "#5a1626")
+    img = tg.text(img, "TICKETS", 11, 7, "#ffe39a")
+    img = tg.text(img, "CLOSED", 14, 18, "#d88a70")
+    return np.clip(shade(img, 0.84 + 0.26 * noise(64, 32, 16, 3)), 0, 1)
+
+
+def barrel_wood(seed=5):
+    return tg.planks(32, 32, "#8a5a34", n=4, vertical=True, seed=seed, gap=0.55, nails=False)
+
+
+def damp_brick(seed=6):
+    """Whitewash that has come off a brick wall."""
+    img = tg.bricks(64, 64, "#8a5442", "#5a4640", rows=8, cols=4, joint=1, seed=seed, vary=0.28, bevel=0.2)
+    n = fbm(64, 64, 3, 4, seed + 2)
+    return np.clip(mix(img, shade(solid(64, 64, "#b8a898"), 0.86 + 0.3 * noise(64, 64, 20, 2)), np.clip((n - 0.60) * 9, 0, 1) * 0.8), 0, 1)
+
+
 if __name__ == "__main__":
     own = [runner(), night_vault(), lattice(), lattice(True), moon_patch(), beam(), linen(), gilded(), blank_canvas(), portrait(), cobweb(),
            velvet(), star_sign("5"), star_sign("10"),
            star_paper(), toy_frieze(), beadboard(), letter_face("A", "#d8303a"), boards(), fur(), quilt(), soft_sky(), dollhouse(), glow_dots(),
            terracotta(), garden_stone(), frond(), ivy(), fern_bed(), flowers(), flowers("#e8566a", "#fff0a0", 4), autumn_wood(), autumn_leaf(), pane(), ripples(), pumpkin(),
            kitchen_floor(), delft(), sponge(), gingham(), stove_iron(), embers(), flame(), steam(), sackcloth(), jar(), jar("#3fa85a", "#2f62b8", 3), ginger(), beams(),
-           deep_sky(), books(), walnut(), marble(), star_chart(), planet("moss"), planet("desert"), planet("ice"), planet("rings")]
+           deep_sky(), books(), walnut(), marble(), star_chart(), planet("moss"), planet("desert"), planet("ice"), planet("rings"),
+           poster("wheel", 1), poster("tent", 2), poster("ghost", 3), poster("strong", 4), cobbles(), canvas_stripes(), ticket_sign(), barrel_wood(), damp_brick()]
     if len(sys.argv) > 2:
         own = own[int(sys.argv[2]):]
     big = []

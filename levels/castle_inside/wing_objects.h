@@ -24,7 +24,9 @@
 #define MODEL_WING_ORRERY_2       0x4A
 #define MODEL_WING_ORRERY_3       0x4B
 #define MODEL_WING_ORRERY_4       0x4C
-#define MODEL_WING_LADLE          0x4D
+#define MODEL_WING_HEAVENS        0x4D
+#define MODEL_WING_ARMILLARY      0x4E
+#define MODEL_WING_BALLOON        0x4F
 
 // In the comments: AA = first, BB = second byte of the behavior parameter, 0xAABB0000
 

@@ -11,16 +11,18 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / "kit")]
 from sm64kit import *  # noqa: E402,F403
 import texgen as tg  # noqa: E402
+import cellar  # noqa: E402
 import conservatory  # noqa: E402
 import gallery  # noqa: E402
 import kitchen  # noqa: E402
 import nursery  # noqa: E402
+import observatory  # noqa: E402
 from shell import *  # noqa: E402,F403
 
 L = Level("wing", folder="castle_inside", source="castle")
 L.paintings, L.nodes, L.exits = [], {}, []
 L.sun((0.3, 1, 0.2), color=(0, 0, 0), ambient=(0.56, 0.56, 0.58), ground=(0.40, 0.39, 0.42), ao=0.5, ao_dist=420, max_edge=300)
-for part in (gallery, nursery, conservatory, kitchen):
+for part in (gallery, nursery, conservatory, kitchen, observatory, cellar):
     part.materials(L)
     part.models(L)
 
@@ -28,25 +30,6 @@ for part in (gallery, nursery, conservatory, kitchen):
 a = L.area(4)
 walls = gallery.build(L, a)
 THRESHOLDS = {20: (1, 2), 21: (1, 3), 22: (1, 4)}  # floors below the doors: both rooms are drawn
-
-
-def placeholder(area, index, name, wall_bands, x0, z0, x1, z1, h, door, pic, *painting):
-    """An empty room, until it has its own module."""
-    r = Room(L, area, index)
-    sides = {"south": Wall((x0 + x1) / 2, z1, 180, x1 - x0), "north": Wall((x0 + x1) / 2, z0, 0, x1 - x0),
-             "west": Wall(x0, (z0 + z1) / 2, 90, z1 - z0), "east": Wall(x1, (z0 + z1) / 2, 270, z1 - z0)}
-    sides[door].door()
-    sides[pic].painting()
-    for n, w in sides.items():
-        r.add(n, w.mesh(wall_bands + [(512, h, "clouds")], ys=(256,)))
-    w = sides[pic]
-    c = [w.at(u, 0, o) for u in (-307, 307) for o in (0, 102)]
-    fx, fz = [p[0] for p in c], [p[2] for p in c]
-    inside = lambda x, z: min(fx) < x < max(fx) and min(fz) < z < max(fz)
-    r.add("floor", slab([x0, x1, *fx], [z0, z1, *fz], 0, "checker", skip=inside))
-    r.add("ceiling", slab([x0, x1], [z0, z1], h, "wood", up=False))
-    r.painting(w, *painting, floor_mat="checker")
-    return sides
 
 
 ROOMS4 = [
@@ -72,8 +55,8 @@ vest.add("lobby_ceiling", slab([-230, 230], [gallery.SOUTH + 102, gallery.SOUTH 
 
 # areas 5 and 6 -----------------------------------------------------------------------------------------------------
 b, c = L.area(5), L.area(6)
-placeholder(b, 1, "observatory", [(-30, 512, "cloud_brick")], -1400, -1400, 1400, 1400, 1200, "south", "north", 3, 0x32, 0x64, 0x1F, "LEVEL_SLO")
-placeholder(c, 1, "cellar", [(-30, 512, "brick")], -1100, -1500, 1100, 1500, 900, "south", "north", 4, 0x32, 0x64, 0x1F, "LEVEL_MNC")
+observatory.build(L, b)
+cellar.build(L, c)
 for area, z in ((b, 1400), (c, 1500)):
     area.add("back", slab([-230, 230], [z, z + 420], 0, "hexstone") + Wall(0, z + 420, 180, 460).mesh([(-30, 420, "brick")]), room=1)
 
