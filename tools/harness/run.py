@@ -84,7 +84,7 @@ def main():
             stdout, _ = proc.communicate()
             print(f"TIMEOUT after {args.timeout:.0f}s")
             code = 124
-        keep = re.compile(r"^(STATE|TRACE|OBJ|FLOOR|SHOT|ECHO|PASS|FAIL|HARNESS|SURFACES|  at)")
+        keep = re.compile(r"^(STATE|TRACE|OBJ|FLOOR|SHOT|ECHO|PASS|FAIL|HARNESS|SURFACES|MUSIC|DBG|  at)")
         for line in stdout.decode("utf-8", "replace").splitlines():
             if keep.match(line):
                 for path, final in shots:

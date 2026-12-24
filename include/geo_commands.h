@@ -21,6 +21,12 @@
 #define BACKGROUND_GREEN_SKY        7
 #define BACKGROUND_ABOVE_CLOUDS     8
 #define BACKGROUND_PURPLE_SKY       9
+// skies of the added courses: levels/<course>/<course>_skybox.c, tiles of 64x64 RGBA32 instead of 32x32 RGBA16
+#define BACKGROUND_TBT              10
+#define BACKGROUND_WMH              11
+#define BACKGROUND_SSS              12
+#define BACKGROUND_MNC              13
+#define BACKGROUND_SLO              14
 
 // geo layout macros
 

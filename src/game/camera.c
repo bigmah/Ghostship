@@ -6829,6 +6829,22 @@ s16 camera_course_processing(struct Camera *c) {
                 set_mode_if_not_set_by_surface(c, CAMERA_MODE_OUTWARD_RADIAL);
                 break;
 
+            default:
+                // The added courses choose the camera with floor types; anywhere else it's the area's own mode.
+                if (gCurrLevelNum >= LEVEL_TBT && !insideBounds
+                    && set_mode_if_not_set_by_surface(c, CAMERA_MODE_NONE) == 0) {
+                    if (sMarioGeometry.currFloorType == SURFACE_BOSS_FIGHT_CAMERA) {
+                        set_camera_mode_boss_fight(c);
+                    } else if (sMarioGeometry.currFloorType == SURFACE_CAMERA_8_DIR) {
+                        transition_to_camera_mode(c, CAMERA_MODE_8_DIRECTIONS, 60);
+                    } else if (c->defMode == CAMERA_MODE_RADIAL && c->mode != CAMERA_MODE_CLOSE) {
+                        set_camera_mode_radial(c, 60);
+                    } else {
+                        transition_to_camera_mode(c, c->defMode, 60);
+                    }
+                }
+                break;
+
             case AREA_BOB:
                 if (set_mode_if_not_set_by_surface(c, CAMERA_MODE_NONE) == 0) {
                     if (sMarioGeometry.currFloorType == SURFACE_BOSS_FIGHT_CAMERA) {

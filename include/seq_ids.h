@@ -44,6 +44,12 @@ enum SeqId {
     SEQ_EVENT_CUTSCENE_ENDING,        // 0x20
     SEQ_MENU_FILE_SELECT,             // 0x21
     SEQ_EVENT_CUTSCENE_LAKITU,        // 0x22 (not in JP)
+    // the added courses: src/audio/custom/<course>.inc.c
+    SEQ_LEVEL_TBT,                     // 0x23
+    SEQ_LEVEL_WMH,                     // 0x24
+    SEQ_LEVEL_SSS,                     // 0x25
+    SEQ_LEVEL_MNC,                     // 0x26
+    SEQ_LEVEL_SLO,                     // 0x27
     SEQ_COUNT
 };
 

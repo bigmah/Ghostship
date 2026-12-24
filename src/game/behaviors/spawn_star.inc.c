@@ -126,7 +126,11 @@ struct Object *spawn_star(struct Object *sp30, f32 sp34, f32 sp38, f32 sp3C) {
     return sp30;
 }
 
+extern void cc_star_marker_override(f32 *x, f32 *y, f32 *z);
+
 void spawn_default_star(f32 sp20, f32 sp24, f32 sp28) {
+    // The coordinates are the vanilla ones; the added courses place a bhvCcStarMarker instead.
+    cc_star_marker_override(&sp20, &sp24, &sp28);
     CALL_CANCELLABLE_EVENT(ModifyDefaultStar, sp20, sp24, sp28) {
         struct Object* sp1C = spawn_star(sp1C, sp20, sp24, sp28);
         sp1C->oBehParams2ndByte = 0;

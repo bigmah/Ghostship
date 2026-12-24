@@ -131,6 +131,7 @@ extern "C" {
 #include "audio/load.h"
 #include "game/ingame_menu.h"
 #include "course_table.h"
+#include "seq_ids.h"
 #include "variables.h"
 bool prevAltAssets = false;
 }
@@ -2080,8 +2081,20 @@ extern "C" void GameEngine_UnloadBank(const uint8_t bankId) {
     engine->banksTable[bankId] = nullptr;
 }
 
+extern "C" AudioSequenceData* CustomSeq_Get(uint8_t seqId);
+
 extern "C" AudioSequenceData* GameEngine_LoadSequence(const uint8_t seqId) {
     auto engine = GameEngine::Instance;
+
+    // Music of the added courses is compiled in, unless a mod replaces it. Until a track exists, play the grass theme.
+    if (engine->sequenceTable[seqId].empty()) {
+        if (auto* native = CustomSeq_Get(seqId)) {
+            return native;
+        }
+        if (seqId >= SEQ_LEVEL_TBT && seqId < SEQ_COUNT) {
+            return GameEngine_LoadSequence(SEQ_LEVEL_GRASS);
+        }
+    }
 
     if (engine->sequenceTable[seqId].empty()) {
         return nullptr;

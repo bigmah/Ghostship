@@ -32,6 +32,13 @@ Yaw is in degrees: 0 faces +z, 90 faces +x, 180 faces -z.
 | `hud off\|on`, `god on`, `fast on\|off` | Hide the HUD, infinite health, run without drawing as fast as possible |
 | `cap wing\|metal\|vanish [frames]`, `coins <n>`, `stars <n>`, `star <i>`, `flags <hex>` | Change state. `stars` fills the save from course 1 |
 | `vel <forward> [y]`, `face <yaw>`, `action <hex> [arg]` | Mario's state |
-| `state`, `trace <every n frames>`, `objects [filter]`, `floor <x y z>`, `surfaces` | Print |
+| `state`, `trace <every n frames>`, `objects [filter]`, `floor <x y z>`, `surfaces`, `music` | Print |
 | `actselect on` | Show the star select screen on the next warp. `warp` then returns while it is open: `press A`, then `wait 90` |
 | `cvar <name> <int>`, `echo <text>`, `exit` | |
+
+Lines the game prints itself show up when they start with `DBG`: `printf("DBG timer %d\n", o->oTimer); fflush(stdout);`
+
+## Working in parallel
+
+`tools/harness/clone.sh <new folder> [branch]` makes an independent copy with its own build (about 2 minutes). Commit there,
+then merge with `git fetch <folder> <branch> && git merge FETCH_HEAD`.

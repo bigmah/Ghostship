@@ -764,7 +764,7 @@ void load_object_surfaces(s16 **data, s16 *vertexData) {
  */
 void load_object_collision_model(void) {
     UNUSED u8 filler[4];
-    s16 vertexData[600];
+    s16 vertexData[3000]; // the added levels have models with up to 1000 collision vertices
 
     s16 *collisionData = segmented_to_virtual(gCurrentObject->collisionData);
     f32 marioDist = gCurrentObject->oDistanceToMario;

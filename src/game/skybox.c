@@ -3,6 +3,7 @@
 #include <assert.h>
 #include "area.h"
 #include "engine/math_util.h"
+#include "geo_commands.h"
 #include "geo_misc.h"
 #include "gfx_dimensions.h"
 #include "level_update.h"
@@ -74,7 +75,14 @@ struct Skybox sSkyBoxInfo[2];
 
 typedef const u8 *const SkyboxTexture;
 
-u8* sSkyboxTextures[10] = {
+// Placeholders until a course has its own sky: the generated files replace these weak definitions.
+__attribute__((weak)) u8 *tbt_skybox[80];
+__attribute__((weak)) u8 *wmh_skybox[80];
+__attribute__((weak)) u8 *sss_skybox[80];
+__attribute__((weak)) u8 *mnc_skybox[80];
+__attribute__((weak)) u8 *slo_skybox[80];
+
+u8* sSkyboxTextures[] = {
     water_skybox_ptrlist,
     bitfs_skybox_ptrlist,
     wdw_skybox_ptrlist,
@@ -85,7 +93,15 @@ u8* sSkyboxTextures[10] = {
     bidw_skybox_ptrlist,
     clouds_skybox_ptrlist,
     bits_skybox_ptrlist,
+    (u8 *) tbt_skybox,
+    (u8 *) wmh_skybox,
+    (u8 *) sss_skybox,
+    (u8 *) mnc_skybox,
+    (u8 *) slo_skybox,
 };
+
+/// Backgrounds from this one on have tiles of 64x64 pixels
+#define FIRST_LARGE_BACKGROUND BACKGROUND_TBT
 
 /**
  * The skybox color mask.
@@ -203,16 +219,17 @@ s32 get_top_left_tile_idx(s8 player) {
  * [0, SKYBOX_ROWS) range to provide an interpolation buffer on each side of the
  * visible screen — the tile texture is looked up with wrapping separately.
  */
-Vtx *make_skybox_rect_ext(s32 absRow, s32 absCol, s8 colorIndex) {
+Vtx *make_skybox_rect_ext(s32 absRow, s32 absCol, s8 colorIndex, s32 tileSize) {
     Vtx *verts = alloc_display_list(4 * sizeof(*verts));
     s16 x = (s16)(absCol * SKYBOX_TILE_WIDTH);
     s16 y = (s16)(SKYBOX_HEIGHT - absRow * SKYBOX_TILE_HEIGHT);
+    s16 edge = (tileSize - 1) << 5;
 
     if (verts != NULL) {
         make_vertex(verts, 0, x,                     y,                     -1, 0,       0,       sSkyboxColors[colorIndex][0], sSkyboxColors[colorIndex][1], sSkyboxColors[colorIndex][2], 255);
-        make_vertex(verts, 1, x,                     y - SKYBOX_TILE_HEIGHT, -1, 0,       31 << 5, sSkyboxColors[colorIndex][0], sSkyboxColors[colorIndex][1], sSkyboxColors[colorIndex][2], 255);
-        make_vertex(verts, 2, x + SKYBOX_TILE_WIDTH,  y - SKYBOX_TILE_HEIGHT, -1, 31 << 5, 31 << 5, sSkyboxColors[colorIndex][0], sSkyboxColors[colorIndex][1], sSkyboxColors[colorIndex][2], 255);
-        make_vertex(verts, 3, x + SKYBOX_TILE_WIDTH,  y,                     -1, 31 << 5, 0,       sSkyboxColors[colorIndex][0], sSkyboxColors[colorIndex][1], sSkyboxColors[colorIndex][2], 255);
+        make_vertex(verts, 1, x,                     y - SKYBOX_TILE_HEIGHT, -1, 0,       edge,    sSkyboxColors[colorIndex][0], sSkyboxColors[colorIndex][1], sSkyboxColors[colorIndex][2], 255);
+        make_vertex(verts, 2, x + SKYBOX_TILE_WIDTH,  y - SKYBOX_TILE_HEIGHT, -1, edge,    edge,    sSkyboxColors[colorIndex][0], sSkyboxColors[colorIndex][1], sSkyboxColors[colorIndex][2], 255);
+        make_vertex(verts, 3, x + SKYBOX_TILE_WIDTH,  y,                     -1, edge,    0,       sSkyboxColors[colorIndex][0], sSkyboxColors[colorIndex][1], sSkyboxColors[colorIndex][2], 255);
     }
     return verts;
 }
@@ -228,9 +245,17 @@ extern const char* Port_LevelSkybox(void);
 
 void draw_skybox_tile_grid(Gfx **dlist, s8 background, s8 player, s8 colorIndex) {
     s32 row, col;
+    s32 tileSize = 32;
     const void *tiles = Port_LevelSkybox();
     if (tiles == NULL) {
         tiles = sSkyboxTextures[(background >= 0 && background < ARRAY_COUNT(sSkyboxTextures)) ? background : 0];
+        if (background >= FIRST_LARGE_BACKGROUND) {
+            if (((u8 **) tiles)[0] == NULL) {
+                tiles = sSkyboxTextures[0];
+            } else {
+                tileSize = 64;
+            }
+        }
     }
     u8 **tileList = (u8 **) segmented_to_virtual(tiles);
     s32 upperLeftRow = sSkyBoxInfo[player].upperLeftTile / SKYBOX_COLS;
@@ -244,9 +269,14 @@ void draw_skybox_tile_grid(Gfx **dlist, s8 background, s8 player, s8 colorIndex)
             s32 tileIndex = (upperLeftRow + row) * SKYBOX_COLS + texCol;
 
             u8 *texture = tileList[tileIndex];
-            Vtx *vertices = make_skybox_rect_ext(upperLeftRow + row, absCol, colorIndex);
+            Vtx *vertices = make_skybox_rect_ext(upperLeftRow + row, absCol, colorIndex, tileSize);
 
-            gLoadBlockTexture((*dlist)++, 32, 32, G_IM_FMT_RGBA, texture);
+            if (tileSize == 64) {
+                gDPLoadTextureBlock((*dlist)++, texture, G_IM_FMT_RGBA, G_IM_SIZ_32b, 64, 64, 0, G_TX_CLAMP, G_TX_CLAMP,
+                                    6, 6, G_TX_NOLOD, G_TX_NOLOD);
+            } else {
+                gLoadBlockTexture((*dlist)++, 32, 32, G_IM_FMT_RGBA, texture);
+            }
             gSPVertex((*dlist)++, VIRTUAL_TO_PHYSICAL(vertices), 4, 0);
             gSPDisplayList((*dlist)++, dl_draw_quad_verts_0123);
         }
@@ -281,7 +311,7 @@ void *create_skybox_ortho_matrix(s8 player) {
  * Creates the skybox's display list, then draws the 3x3 grid of tiles.
  */
 Gfx *init_skybox_display_list(s8 player, s8 background, s8 colorIndex) {
-    s32 dlCommandCount = 5 + (5 * 3) * 7; // 5 for start/end, plus 15 tiles (5-wide grid)
+    s32 dlCommandCount = 5 + (5 * 3) * 9; // 5 for start/end, plus 15 tiles (5-wide grid)
     void *skybox = alloc_display_list(dlCommandCount * sizeof(Gfx));
     Gfx *dlist = skybox;
 

@@ -1,0 +1,5 @@
+__pycache__/
+# Blender's backups, and previews that show the game's own textures
+*.blend1
+*.blend
+previews/

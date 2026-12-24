@@ -33,7 +33,7 @@
 
 s8 sBbhStairJiggleOffsets[] = { -8, 8, -4, 4 };
 s16 sPowersOfTwo[] = { 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80 };
-s8 sLevelsWithRooms[] = { LEVEL_BBH, LEVEL_CASTLE, LEVEL_HMC, -1 };
+s8 sLevelsWithRooms[] = { LEVEL_BBH, LEVEL_CASTLE, LEVEL_HMC, LEVEL_TBT, LEVEL_WMH, LEVEL_SSS, LEVEL_MNC, LEVEL_SLO, -1 };
 
 s32 clear_move_flag(u32 *, s32);
 

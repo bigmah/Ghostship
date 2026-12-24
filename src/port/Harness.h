@@ -13,6 +13,7 @@ s32 Harness_IsActive(void);
 s32 Harness_BootLevel(void);
 // TRUE when the star select screen should be skipped.
 s32 Harness_SkipActSelect(void);
+s32 Harness_HideHud(void);
 void Harness_ApplyPad(void* pad);
 void Harness_OverrideCamera(Vec3f pos, Vec3f focus, s16* roll);
 

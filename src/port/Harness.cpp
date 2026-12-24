@@ -34,6 +34,8 @@ extern "C" {
 #include "sm64.h"
 #include "course_table.h"
 #include "level_table.h"
+#include "audio/internal.h"
+#include "audio/load.h"
 #include "engine/math_util.h"
 #include "engine/surface_collision.h"
 #include "engine/surface_load.h"
@@ -500,6 +502,13 @@ bool Run(const Command& c) {
     } else if (op == "star") {
         // star <index 0..6>: marks a star of the current course as collected
         save_file_set_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum), 1 << I(c, 1));
+    } else if (op == "music") {
+        int notes = 0;
+        for (int i = 0; i < gMaxSimultaneousNotes; i++) {
+            notes += gNotes[i].enabled;
+        }
+        Out("MUSIC playing=%d seq=0x%02X tempo=%d notes=%d\n", gSequencePlayers[0].enabled, gSequencePlayers[0].seqId,
+            gSequencePlayers[0].tempo / 48, notes);
     } else if (op == "surfaces") {
         Out("SURFACES static=%d nodes=%d\n", gNumStaticSurfaces, gNumStaticSurfaceNodes);
     } else {
@@ -513,9 +522,6 @@ void Tick() {
     if (sGod && Playing()) {
         gMarioState->health = 0x880;
         gMarioState->numLives = 99;
-    }
-    if (sHudOff) {
-        gHudDisplay.flags = HUD_DISPLAY_NONE;
     }
     if (sTraceEvery > 0 && sFrame % sTraceEvery == 0) {
         PrintState("TRACE");
@@ -679,6 +685,10 @@ extern "C" s32 Harness_BootLevel(void) {
     gCurrActNum = sBootAct;
     save_file_set_flags(SAVE_FLAG_FILE_EXISTS);
     return sBootLevel;
+}
+
+extern "C" s32 Harness_HideHud(void) {
+    return sActive && sHudOff;
 }
 
 extern "C" s32 Harness_SkipActSelect(void) {

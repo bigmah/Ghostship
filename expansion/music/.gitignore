@@ -1,0 +1,6 @@
+__pycache__/
+*.wav
+*.m64
+*.dylib
+*.o
+flags.txt
