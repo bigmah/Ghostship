@@ -232,6 +232,8 @@ def bake(level, group, tris):
         s = centre_sum[k]
         c = (s[0] / s[3], s[1] / s[3], s[2] / s[3])
         d = sub(c, p)
+        sink = min(0.0, dot(d, n))  # on a convex smooth surface the middle of the faces lies below the point: stay outside
+        d = (d[0] - n[0] * sink, d[1] - n[1] * sink, d[2] - n[2] * sink)
         pull = min(0.25, 30 / max(1.0, length(d)))
         o = Vector([p[i] + d[i] * pull + n[i] * 6 for i in range(3)])
         occ = 0.0
