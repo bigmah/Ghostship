@@ -499,7 +499,8 @@ static void SetupScriptLoader(std::shared_ptr<Ship::Context> context) {
     const std::string buildOptions = "-nostdlib";
     const std::vector<std::string> libraries = { "tcc1", "main" };
 #else
-    const std::string buildOptions = "-g -rdynamic";
+    // No -g: it turns on TCC's backtrace support, which needs bt-log.o, and that is only staged on Windows.
+    const std::string buildOptions = "-rdynamic";
     const std::vector<std::string> libraries = {};
 #endif
 #endif
