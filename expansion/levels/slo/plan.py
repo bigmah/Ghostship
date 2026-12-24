@@ -35,7 +35,7 @@ RINGED = dict(a=120, r=5450, R=910, y=700, ring_y=520, tilt=7, ring_a=(1225, 162
 ICE = dict(a=180, r=5300, R=1060, y=300)
 MOON = dict(a=240, r=5300, R=1260, y=1000)
 DESERT = dict(a=300, r=5300, R=1060, y=450)
-GEARS = dict(moss=1050, ringed=1500, ice=1050, moon=1150, desert=1050)  # planet gears under them, on the wheel: catch who falls
+GEARS = dict(moss=1050, ringed=1920, ice=1050, moon=1150, desert=1050)  # planet gears under them, on the wheel: catch who falls
 PLANETS = dict(moss=MOSS, ringed=RINGED, ice=ICE, moon=MOON, desert=DESERT)
 
 # -- terraces and small places -----------------------------------------------------------------------------------
@@ -51,7 +51,7 @@ ROCKS = {                                                       # stepping stone
     "moon-crescent": [(262.5, 5600, 1140, 230), (271.5, 5000, 1320, 210), (281, 5600, 1500, 210)],
 }
 CRESCENT = dict(a=290.5, r=5150, R=260, y=1680)
-B612 = dict(c=(6250, 260, 4750), R=330)                        # the tiny planet with the rose
+B612 = dict(c=(6541, 240, 5118), R=420)                        # the tiny planet with the rose
 FAR = dict(c=(-6300, 2200, -6300), R=520)                      # where the comet passes
 MOBILE = dict(r=3700, y=1550, R=330)                           # three small planets hanging from the mast
 

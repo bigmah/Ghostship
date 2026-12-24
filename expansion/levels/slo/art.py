@@ -614,6 +614,21 @@ def core_wall(w=64, h=64):
     return edge(img, 1, 1.2, 0.6)
 
 
+def net(size=32):
+    """Knotted rope net, cut out."""
+    k = 4
+    x, y = grid(size * k, size * k)
+    u, v = (x + y) % 0.5, (x - y) % 0.5
+    d = np.minimum(np.minimum(u, 0.5 - u), np.minimum(v, 0.5 - v)) / math.sqrt(2)
+    knot = np.hypot(np.minimum(u, 0.5 - u), np.minimum(v, 0.5 - v)) < 0.085
+    twist = 0.82 + 0.18 * np.sin((x + 0.3 * y) * TAU * 10)
+    big = np.dstack([np.clip(rgb("#f0d898") * twist[..., None] * (1 - 0.25 * knot[..., None]), 0, 1), ((d < 0.036) | knot) * 1.0])
+    img = big.reshape(size, k, size, k, 4).mean((1, 3)).astype(np.float32)
+    img[..., 3] = (img[..., 3] > 0.45) * 1.0
+    img[..., :3] = np.where(img[..., 3:] > 0, img[..., :3], rgb("#c8a868"))
+    return img
+
+
 def core_glass(w=64, h=64):
     """Only the panes of core_wall, to lay glowing over it."""
     img = np.zeros((h, w, 4), np.float32)

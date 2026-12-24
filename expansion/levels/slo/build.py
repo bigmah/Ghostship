@@ -45,6 +45,7 @@ M("rose", tex=art.rose_compass(), fit=True, layer="transparent_decal", collide=F
 M("socket", tex=art.socket(), fit=True, layer="transparent_decal", collide=False)
 for h, name in enumerate(("XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI")):
     M(f"hour_{h}", tex=art.numeral(name), fit=True, layer="transparent_decal", collide=False)
+M("net", tex=art.net(), tile=300, layer="alpha", two_sided=True, foliage=True)
 # planets
 M("moss", tex=art.moss(), tile=520, surface="SURFACE_NOISE_DEFAULT")
 M("moss_rock", tex=art.moss_side(), tile=1, surface="SURFACE_NOISE_DEFAULT")
@@ -101,6 +102,7 @@ M("panel_units", tex="panel", tile=(330, 110))
 M("spoke", tex="arm", tile=(260, 260), surface=NOT_SLIPPERY)
 M("chute", tex="lake", tile=330, surface="SURFACE_VERY_SLIPPERY")
 M("crater_flat", tint=(0.42, 0.42, 0.52))
+M("carpet_plain", tint=(0.72, 0.10, 0.20))
 M("flag", tex=art.star_mask(32, 32, 0.5, 0.5, 0.4, 0.42, 5)[..., None] * (tg.rgb("#ffe070") - tg.rgb("#c02840")) + tg.rgb("#c02840"), fit=True, collide=False)
 
 # -- light and air -----------------------------------------------------------------------------------------------
@@ -319,6 +321,19 @@ def wheel():
     a.add("spoke_ring", spin([(400, y - 60), (820, y - 60), (820, y), (400, y)], 16, ["brass_dark", ("mould", 1, 0, 1), ("dial", 1, 0, 1)]))
 
 
+NET = [(3120, -985), (3420, -1070), (4000, -1084), (WHEEL_R0 + 40, WHEEL_Y + 52)]
+
+
+def net():
+    """Circus net between the dial and the wheel: under the arms without rails and under the mobile."""
+    n = 36
+    a.add("net", spin(NET[::-1], n, "net", start=5), max_edge=1200, ao=False)
+    ropes = Mesh()
+    for i in range(18):
+        ropes += tube([(3105, -200, 0), (3120, -960, 0)], 11, 4, "cream", caps=False).rot_y(20 * i + 5)
+    a.add("net_ropes", ropes + torus(0, NET[0][1], 0, NET[0][0], 16, n, 4, "cream").rot_y(5), col=False, max_edge=3000)
+
+
 def planet_gear(name, q, r):
     """Gear lying on the wheel under a planet; a low edge that Mario just walks over."""
     x, _, z = centre(q)
@@ -430,7 +445,7 @@ def moss():
         hull += spin([(54, g), (44, g + mh - 80), (r * 0.9, g + mh - 90), (r, g + mh - 56), (r * 0.72, g + mh - 4), (0, g + mh + 8)], 8, "mushroom").move(mx, 0, mz)
     solid("moss_mushrooms", at(caps, q["a"], q["r"]), at(hull, q["a"], q["r"]))
     stones = Mesh()
-    for bx, bz, s in ((300, 780, 90), (-300, 800, 70), (560, 640, 60), (-820, 330, 80)):
+    for bx, bz, s in ((300, 780, 90), (-150, 880, 60), (-500, 740, 60), (-820, 330, 80)):
         stones += sphere(0, 0, 0, s, 6, 3, "moon_rock", s * 0.8, smooth=False, lo=-30).rot_y(bx).move(bx, h(bx, bz) + 10, bz)
     a.add("moss_stones", at(stones, q["a"], q["r"]))
     for d, r in ((112, 860), (132, 900), (150, 700)):
@@ -843,7 +858,9 @@ def balcony():
     b8 += disc(0, l1 - 26, 0, 190, 8, "bulb").rot_y(22.5) + Mesh().face(*[(px, l0, pz) for px, pz in reversed(circle(0, 0, 100, 8, start=math.radians(22.5)))], mat="brass")
     barrel = b8.rot_x(-90 + pitch).move(tx, y + 420, tz)          # points at the sun
     barrel = barrel.rot_y(math.degrees(math.atan2(-tx, -tz)) - 180, tx, tz)
-    a.add("telescope", barrel)
+    a.add("telescope", barrel, surface=NOT_SLIPPERY)
+    a.add("stool", bevel_box(-925, y, 6095, 190, 70, 190, 18, {"top": "carpet_plain", "side": "walnut", "bottom": "walnut"}, yaw=7)
+          + bevel_box(-915, y + 70, 6085, 130, 70, 130, 16, {"top": "carpet_plain", "side": "walnut", "bottom": "walnut"}, yaw=7))
     s, c, d = math.sin(math.radians(pitch)), math.cos(math.radians(pitch)), math.atan2(-tx, -tz)
     TELESCOPE_TIP[:] = [tx + math.sin(d) * (l1 - 150) * c, y + 420 + (l1 - 150) * s + 178, tz + math.cos(d) * (l1 - 150) * c]
     # the pavilion with the copper dome
@@ -872,7 +889,7 @@ def balcony():
 
 # == everything =================================================================================================
 
-dial(); column(); hub(); sun(); wheel(); ramps()
+dial(); column(); hub(); sun(); wheel(); net(); ramps()
 moss(); ringed(); ice(); moon(); desert()
 rocks(); crescent(); towers(); b612(); far()
 chart_place(); balcony()
