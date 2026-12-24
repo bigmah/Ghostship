@@ -4,6 +4,7 @@
 #include "surface_terrains.h"
 
 extern const GeoLayout wmh_area_1_geo[];
+extern const GeoLayout wmh_area_2_geo[];
 extern const GeoLayout wmh_tree_orange_geo[];
 extern const GeoLayout wmh_tree_crimson_geo[];
 extern const GeoLayout wmh_tree_gold_geo[];
@@ -16,3 +17,20 @@ extern const GeoLayout wmh_wheel_geo[];
 extern const Collision wmh_wheel_collision[];
 extern const GeoLayout wmh_balloon_geo[];
 extern const Collision wmh_balloon_collision[];
+extern const GeoLayout wmh_maze_gate_geo[];
+extern const Collision wmh_maze_gate_collision[];
+extern const GeoLayout wmh_hay_bale_geo[];
+extern const Collision wmh_hay_bale_collision[];
+extern const GeoLayout wmh_leaf_geo[];
+extern const GeoLayout wmh_gear_mid_geo[];
+extern const Collision wmh_gear_mid_collision[];
+extern const GeoLayout wmh_gear_great_geo[];
+extern const Collision wmh_gear_great_collision[];
+extern const GeoLayout wmh_gear_pinion_geo[];
+extern const Collision wmh_gear_pinion_collision[];
+extern const GeoLayout wmh_brake_wheel_geo[];
+extern const Collision wmh_brake_wheel_collision[];
+extern const GeoLayout wmh_runner_stone_geo[];
+extern const Collision wmh_runner_stone_collision[];
+extern const GeoLayout wmh_hoist_geo[];
+extern const Collision wmh_hoist_collision[];

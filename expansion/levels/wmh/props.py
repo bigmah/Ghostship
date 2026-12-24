@@ -27,12 +27,12 @@ def beam(a, b, w, mat="wood", h=None, up=(0, 1, 0), caps=False):
     return out if dot(cross(r, u), t) > 0 else out.flip()
 
 
-def slab(poly, t, mat, edge=None):
+def slab(poly, t, mat, edge=None, under="planks"):
     """A roof plane: polygon seen from outside, t thick downwards along its normal."""
     n = polygon_normal(poly)
     low = [tuple(p[i] - n[i] * t for i in range(3)) for p in poly]
     out = Mesh().face(*poly, mat=mat)
-    out.face(*low[::-1], mat=edge or mat)
+    out.face(*low[::-1], mat=under)
     for k in range(len(poly)):
         j = (k + 1) % len(poly)
         out.face(low[k], low[j], poly[j], poly[k], mat=edge or mat)
@@ -218,7 +218,7 @@ def windmill():
         return mesh.rot_x(-lean).move(0, y, r).rot_y(deg)
     for deg, r, y, w, h, lean in ((90, 676, 235, 150, 150, 5.6), (-90, 676, 235, 150, 150, 5.6), (30, 592, 800, 190, 210, 11.7), (-30, 592, 800, 190, 210, 11.7), (150, 592, 800, 190, 210, 11.7),
                                   (-120, 592, 800, 190, 210, 11.7), (180, 676, 235, 150, 150, 5.6), (-60, 464, 1330, 130, 150, 6.8), (180, 464, 1330, 130, 150, 6.8), (-120, 464, 1330, 130, 150, 6.8)):
-        deco += on_wall(picture(0, 0, 14, w, h, "window") + frame(w, h, 20), deg, r - 8, y, lean)
+        deco += on_wall(opening(w, h, "window", 20), deg, r - 8, y, lean)
     m += doorway().move(0, 0, 668) + doorway().move(0, 1180, 462).rot_y(90)
     # climbing roses
     for deg in (70, -50, 200):
@@ -236,6 +236,11 @@ def frame(w, h, t, mat="white"):
     """Board behind a window or door that sticks out as a surround, facing +z."""
     a, b = w / 2 + t, h / 2 + t
     return box(-a, -b, -30, a, b, 6, mat, skip=("back",))
+
+
+def opening(w, h, mat, t=20):
+    """Window or door on a wall whose face is z = 0."""
+    return picture(0, 0, 13, w, h, mat) + frame(w, h, t)
 
 
 def doorway(w=190, h=215, d=70):
@@ -336,16 +341,16 @@ def watermill(x0, z0, x1, z1, y0, loft):
     # windows, doors
     for z in (z0 + 330, (z0 + z1) / 2, z1 - 330):
         if z != (z0 + z1) / 2:
-            deco += (picture(0, 0, 10, 170, 190, "window") + frame(170, 190, 20)).rot_y(-90).move(xm, loft + 270, z)
-        deco += (picture(0, 0, 10, 170, 190, "window") + frame(170, 190, 20)).rot_y(90).move(x1 - 20, loft + 270, z)
-        deco += (picture(0, 0, 10, 160, 160, "window") + frame(160, 160, 20)).rot_y(90).move(x1, y0 + 560, z)
-    deco += (picture(0, 0, 12, 190, 330, "door") + frame(190, 330, 26)).rot_y(-90).move(xm, loft + 165, (z0 + z1) / 2)
+            deco += (opening(170, 190, "window", 20)).rot_y(-90).move(xm, loft + 270, z)
+        deco += (opening(170, 190, "window", 20)).rot_y(90).move(x1 - 20, loft + 270, z)
+        deco += (opening(160, 160, "window", 20)).rot_y(90).move(x1, y0 + 560, z)
+    deco += (opening(190, 330, "door", 26)).rot_y(-90).move(xm, loft + 165, (z0 + z1) / 2)
     xc = (x0 + x1) / 2
-    deco += (picture(0, 0, 12, 230, 380, "door") + frame(230, 380, 30)).move(xc + 60, y0 + 190, z1)
+    deco += (opening(230, 380, "door", 30)).move(xc + 60, y0 + 190, z1)
     for x in (xc - 400, xc + 450):
-        deco += (picture(0, 0, 10, 170, 170, "window") + frame(170, 170, 20)).move(x, y0 + 470, z1)
-    deco += (picture(0, 0, 10, 200, 230, "window") + frame(200, 230, 20)).move(xr, loft + 300, z1 - 40)
-    deco += (picture(0, 0, 10, 200, 230, "window") + frame(200, 230, 20)).rot_y(180).move(xr, loft + 300, z0 + 40)
+        deco += (opening(170, 170, "window", 20)).move(x, y0 + 470, z1)
+    deco += (opening(200, 230, "window", 20)).move(xr, loft + 300, z1 - 40)
+    deco += (opening(200, 230, "window", 20)).rot_y(180).move(xr, loft + 300, z0 + 40)
     # hoist beam and sack over the yard
     deco += beam((xr, yr - 130, z1 - 60), (xr, yr - 130, z1 + 260), 44, "darkwood") + beam((xr, yr - 150, z1 + 220), (xr, y0 + 640, z1 + 220), 12, "rope")
     deco += sack(xr, y0 + 520, z1 + 220, 1.2)[1]
@@ -511,13 +516,12 @@ def stone_bridge(x, z0, z1, y, w=330):
             if d < r:
                 return max(-460, 120 - 150 + 150 * math.sqrt(1 - (d / r) ** 2))
         return -460
-    ts = sorted({i / n for i in range(n + 1)} | {c + s * r * k / l for c in piers for s in (-1, 1) for k in (1.001, .999, .86, .5)} | set(piers))
+    ts = sorted({i / n for i in range(n + 1)} | {c + s * r * k / l for c in piers for s in (-1, 1) for k in (1, .86, .5)} | set(piers))
     for a, b in zip(ts, ts[1:]):
         if b - a < 1e-6:
             continue
-        za, zb, ua, ub = z0 + l * a, z0 + l * b, under(a), under(b)
-        if abs(ua - ub) > 200:
-            continue
+        e = (b - a) * 1e-4
+        za, zb, ua, ub = z0 + l * a, z0 + l * b, under(a + e), under(b - e)
         for s in (1, -1):
             X = x + s * w / 2
             f = [(X, ua, zb if False else za), (X, ub, zb), (X, hump(b) + 62, zb), (X, hump(a) + 62, za)]
@@ -562,15 +566,15 @@ def barn(w, d, wall=640, knee=1010, ridge=1235):
         q = [(x, y, z) for x, y in q]
         m.face(*(q if s > 0 else q[::-1]), mat="redboards")
         n = lambda q: q.rot_y(0 if s > 0 else 180)
-        deco += n(picture(0, 250, b + 4, 560, 480, "barn_door") + frame(560, 480, 30).move(0, 250, b - 2))
-        deco += n(quad((-130, 660, b + 2), (130, 660, b + 2), (130, 900, b + 2), (-130, 900, b + 2), "black") + frame(260, 240, 28).move(0, 780, b - 2))
-        deco += n(cube_bale(-40, 660, b - 60, 170, 130, 150)[1] + beam((0, 980, b - 40), (0, 980, b + 260), 40, "darkwood") + beam((0, 970, b + 220), (0, 800, b + 220), 10, "rope"))
+        deco += n(opening(560, 480, "barn_door", 30).move(0, 250, b - 4))
+        deco += n(quad((-130, 660, b + 9), (130, 660, b + 9), (130, 900, b + 9), (-130, 900, b + 9), "black") + frame(260, 240, 28).move(0, 780, b - 4))
+        deco += n(cube_bale(-40, 660, b - 40, 170, 130, 150)[1] + beam((0, 980, b - 40), (0, 980, b + 260), 40, "darkwood") + beam((0, 970, b + 220), (0, 800, b + 220), 10, "rope"))
         for x in (-460, 460):
-            deco += n(picture(x, 330, b + 2, 150, 170, "window") + frame(150, 170, 20).move(x, 330, b - 4))
+            deco += n(opening(150, 170, "window").move(x, 330, b - 4))
         for x in (-a + 14, a - 14):  # white corner boards
             m += cbox(x, 0, s * (b - 12), 40, wall - 20, 40, "white", skip=("top", "bottom"))
     for z in (-520, 0, 520):
-        deco += (picture(0, 380, 0, 150, 170, "window") + frame(150, 170, 20).move(0, 380, -6)).rot_y(90).move(a - 2, 0, z)
+        deco += opening(150, 170, "window").rot_y(90).move(a - 4, 380, z)
     return m, deco
 
 
@@ -580,7 +584,7 @@ def silo(r=330, h=1420):
     for k in (.3, .62):
         m += lathe([(r + 4, h * k), (r + 10, h * k + 30)], 12, "iron", smooth=True)
     m += lathe([(r - 4, h - 16), (r + 40, h - 16), (r + 40, h + 20), (r * .86, h + 170), (r * .5, h + 270), (110, h + 296)], 12, ["dark", "beam", "roof_blue", "roof_blue", "roof_blue"], smooth=True) + disc(0, h + 296, 0, 110, 12, "deck")
-    x = -r - 46
+    x = -r - 62
     m += Mesh().face((x, -20, -52), (x, -20, 52), (x, h + 60, 52), (x, h + 60, -52), mat="ladder", uv=[(0, 0), (1, 0), (1, 10), (0, 10)]).two_sided()
     col = lathe([(r + 26, -40), (r, 64), (r, h - 16), (r + 40, h - 16), (r + 40, h + 20), (r * .86, h + 170), (r * .5, h + 270), (110, h + 296)], 8, "roof_blue", start=22.5) + disc(0, h + 296, 0, 110, 8, "deck")
     return Mesh(), m, col
@@ -712,25 +716,27 @@ def well(x, y, z, yaw=0):
 def log(x, y, z, l=520, r=120, yaw=0):
     """Hollow fallen trunk, lying along z before yaw."""
     n = 10
-    m = lathe([(r, -l / 2), (r, l / 2), (r * .72, l / 2), (r * .72, -l / 2), (r, -l / 2)], n, ["bark", "endgrain_plain", "dark", "endgrain_plain"], smooth=True).rot_x(90)
+    m = lathe([(r, -l / 2), (r, l / 2), (r * .80, l / 2), (r * .80, -l / 2), (r, -l / 2)], n, ["bark", "endgrain_plain", "dark", "endgrain_plain"], smooth=True).rot_x(90)
     m += beam((r * .6, r * .5, 60), (r * 1.8, r * 1.2, 100), 50, "bark")
     return m.rot_y(yaw).move(x, y + r * .8, z)
 
 
-def arch_gate(w=620, h=560):
-    """The gate at the start with the name of the valley."""
-    m, deco = Mesh(), Mesh()
+def pillar(x, y, z, h=250):
+    """Gate pillar of field stone with a lamp on top. -> (nothing, picture, collision)"""
+    m = cbox(x, y - 60, z, 130, h + 60, 130, "drystone", skip=("bottom", "top")) + bevel_box(x, y + h, z, 170, 34, 170, 10, "stone")
+    m += cbox(x, y + h + 34, z, 62, 80, 62, "lamp", skip=("bottom", "top")) + lathe([(66, 0), (8, 52)], 4, "iron", smooth=False, start=45).move(x, y + h + 114, z) + cbox(x, y + h + 34, z, 78, 10, 78, "iron")
+    return Mesh(), m, cbox(x, y - 60, z, 150, h + 94, 150, "drystone")
+
+
+def name_board(x, y, z, yaw=0):
+    """The board with the name of the valley, with a little roof. -> (nothing, picture, collision)"""
+    m = Mesh()
     for s in (-1, 1):
-        m += cbox(s * w / 2, -40, 0, 120, 150, 120, "drystone") + cbox(s * w / 2, 110, 0, 140, 22, 140, "stone")
-        m += cbox(s * w / 2, 130, 0, 60, h - 130, 60, "bark")
-        deco += beam((s * w / 2, h - 170, 0), (s * (w / 2 - 150), h - 10, 0), 34, "darkwood")
-    m += beam((-w / 2 - 110, h, 0), (w / 2 + 110, h, 0), 58, "bark")
-    deco += picture(0, h + 100, 34, 560, 140, "sign") + picture(0, h + 100, -34, 560, 140, "sign", yaw=180)
-    deco += box(-290, h + 22, -32, 290, h + 178, 32, "beam")
-    deco += slab([(-330, h + 172, 60), (330, h + 172, 60), (330, h + 232, 0), (-330, h + 232, 0)], 14, "roof_red", "white") + slab([(330, h + 172, -60), (-330, h + 172, -60), (-330, h + 232, 0), (330, h + 232, 0)], 14, "roof_red", "white")
-    for s in (-1, 1):
-        deco += pumpkin(s * w / 2, 132, 88, 0.01) if False else Mesh()
-    return m, deco
+        m += cbox(s * 250, -30, 0, 46, 420, 46, "bark")
+    m += picture(0, 268, 21, 560, 140, "sign") + box(-290, 188, -18, 290, 348, 18, "beam")
+    m += slab([(-340, 372, 74), (340, 372, 74), (340, 446, 0), (-340, 446, 0)], 14, "roof_red", "white") + slab([(340, 372, -74), (-340, 372, -74), (-340, 446, 0), (340, 446, 0)], 14, "roof_red", "white")
+    c = box(-290, -30, -30, 290, 440, 30, "beam")
+    return Mesh(), m.rot_y(yaw).move(x, y, z), c.rot_y(yaw).move(x, y, z)
 
 
 def dock(l=520, w=220):
@@ -760,3 +766,96 @@ def boat(yaw=0):
         out.face((-wa * .54, ka + 3, za), (-wb * .54, kb + 3, zb), (wb * .54, kb + 3, zb), (wa * .54, ka + 3, za), mat="planks")
     out += box(-86, 40, -60, 86, 52, -10, "wood") + box(-86, 40, 70, 86, 52, 120, "wood")
     return out.rot_y(yaw)
+
+
+# == the works inside the windmill ================================================================================
+def gear(r, h, teeth=20, tooth=70, width=None, hub=90):
+    """Wooden gear lying flat, its top at y = 0. -> (picture, collision)"""
+    n = teeth
+    m = Mesh()
+    ring_ = circle(0, 0, r, n)
+    top = [(x, 0, z) for x, z in ring_]
+    m.face(*top, mat="gearface", uv=[(.5 + x / r / 2.02, .5 - z / r / 2.02) for x, z in ring_])
+    m.face(*[(x, -h, z) for x, z in ring_[::-1]], mat="gearface", uv=[(.5 + x / r / 2.02, .5 - z / r / 2.02) for x, z in ring_[::-1]])
+    m += lathe([(r, -h), (r, 0)], n, "beam", smooth=False)
+    w = width or TAU * r / n * .42
+    for k in range(n):
+        m += box(-w / 2, -h * .86, r - 12, w / 2, -h * .14, r + tooth, "gear_wood", skip=("back",)).rot_y(360 * (k + .5) / n)
+    m += cylinder(0, -h - 30, 0, hub, h + 60, 8, {"top": "iron", "side": "iron"})
+    c = lathe([(r + tooth * .45, -h), (r + tooth * .45, 0)], 12, "gear_wood", smooth=False) + disc(0, 0, 0, r + tooth * .45, 12, "gear_wood") + disc(0, -h, 0, r + tooth * .45, 12, "gear_wood").flip()
+    return m, c
+
+
+def runner_stone(r=400, h=100):
+    """The upper millstone, its top at y = 0. -> (picture, collision)"""
+    n = 16
+    ring_ = circle(0, 0, r, n)
+    m = lathe([(r, -h), (r, -16), (r - 18, 0)], n, "stone", smooth=True)
+    m.face(*[(x * (r - 18) / r, 0, z * (r - 18) / r) for x, z in ring_], mat="millstone", uv=[(.5 + x / r / 2.02, .5 - z / r / 2.02) for x, z in ring_])
+    m += lathe([(r + 3, -h * .72), (r + 8, -h * .5), (r + 3, -h * .28)], n, "iron", smooth=True)
+    return m, cylinder(0, -h, 0, r, h, 10, "stone")
+
+
+def hoist(rope=1900, w=340):
+    """Pallet with a sack slung under it; its top is y = 0, the rope goes up. -> (picture, collision)"""
+    m = cbox(0, -34, 0, w, 34, w, {"top": "deck", "side": "beam", "bottom": "dark"})
+    a = w / 2 - 14
+    for x in (-a, a):
+        for z in (-a, a):
+            m += beam((x, 0, z), (0, 330, 0), 9, "rope")
+    m += beam((0, 330, 0), (0, rope, 0), 14, "rope") + cbox(0, 306, 0, 40, 44, 40, "iron")
+    m += sack(0, -200, 0, 1.45)[1] + beam((0, -40, 0), (0, -10, 0), 20, "rope")
+    return m, cbox(0, -34, 0, w, 34, w, "deck")
+
+
+def maze_gate(w=430, h=330):
+    """Farm gate that closes a passage of the maze: along x, foot at y = 0. -> (picture, collision)"""
+    m = Mesh()
+    for y in (20, 120, 220):
+        m += box(-w / 2, y, -14, w / 2, y + 62, 14, "redboards", skip=())
+    for x in (-w / 2 + 24, 0, w / 2 - 24):
+        m += box(x - 24, 0, -24, x + 24, h, 24, "white", skip=("bottom",))
+    for s in (-1, 1):
+        m += beam((-w / 2 + 40, 40, s * 20), (w / 2 - 40, h - 60, s * 20), 26, "white", 14)
+    m += box(-60, 226, -30, 60, 330, 30, "purple", skip=())
+    return m, box(-w / 2, 0, -30, w / 2, h + 330, 30, "wood", skip=("bottom", "top"))
+
+
+def sector(r0, r1, a0, a1, y, thick=46, mat="deck", n=None, edge="beam", under="dark"):
+    """Piece of a ring-shaped floor. Angles in degrees, 0 = +z, 90 = +x."""
+    n = n or max(2, round((a1 - a0) / 11.25))
+    p = lambda r, k, h: (r * math.sin(math.radians(lerp(a0, a1, k / n))), h, r * math.cos(math.radians(lerp(a0, a1, k / n))))
+    m = Mesh()
+    lo = y - thick
+    for k in range(n):
+        m.face(p(r1, k, y), p(r1, k + 1, y), p(r0, k + 1, y), p(r0, k, y), mat=mat)
+        m.face(p(r0, k, lo), p(r0, k + 1, lo), p(r1, k + 1, lo), p(r1, k, lo), mat=under)
+        m.face(p(r0, k + 1, lo), p(r0, k, lo), p(r0, k, y), p(r0, k + 1, y), mat=edge)
+        m.face(p(r1, k, lo), p(r1, k + 1, lo), p(r1, k + 1, y), p(r1, k, y), mat=edge)
+    m.face(p(r0, 0, lo), p(r1, 0, lo), p(r1, 0, y), p(r0, 0, y), mat=edge)
+    m.face(p(r1, n, lo), p(r0, n, lo), p(r0, n, y), p(r1, n, y), mat=edge)
+    return m
+
+
+def winding_stairs(r0, r1, a0, a1, y0, y1, rise=46):
+    """Open treads along a round wall. -> (nothing, picture, collision: a smooth ramp)"""
+    n = max(2, round((y1 - y0) / rise))
+    m, c = Mesh(), Mesh()
+    da = (a1 - a0) / n
+    for k in range(n):
+        y = lerp(y0, y1, (k + 1) / n)
+        m += sector(r0, r1, a0 + da * k - da * .12, a0 + da * (k + 1), y, 30, "deck", 1, "beam", "dark")
+    p = lambda r, a, h: (r * math.sin(math.radians(a)), h, r * math.cos(math.radians(a)))
+    for a, b, ya, yb in [(lerp(a0, a1, k / 8), lerp(a0, a1, (k + 1) / 8), lerp(y0, y1, k / 8), lerp(y0, y1, (k + 1) / 8)) for k in range(8)]:
+        for r in (r0 + 14,):  # the string under the open side
+            m.face(p(r, a, ya - 60), p(r, b, yb - 60), p(r, b, yb + 6), p(r, a, ya + 6), mat="darkwood").face(p(r, b, yb - 60), p(r, a, ya - 60), p(r, a, ya + 6), p(r, b, yb + 6), mat="darkwood")
+        t = 4
+        c.face(p(r0, a, ya + t), p(r1, a, ya + t), p(r1, b, yb + t), p(r0, b, yb + t), mat="deck")
+        c.face(p(r1, a, ya - 56), p(r0, a, ya - 56), p(r0, b, yb - 56), p(r1, b, yb - 56), mat="deck")
+        c.face(p(r0, b, yb - 56), p(r0, a, ya - 56), p(r0, a, ya + t), p(r0, b, yb + t), mat="deck")
+    c.face(p(r0, a1, y1 - 56), p(r1, a1, y1 - 56), p(r1, a1, y1 + 4), p(r0, a1, y1 + 4), mat="deck")
+    return Mesh(), m, c
+
+
+def leaf(s=46):
+    return Mesh().face((-s, 0, s), (s, 0, s), (s, 0, -s), (-s, 0, -s), mat="leaf", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]).two_sided()

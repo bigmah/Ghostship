@@ -2,6 +2,7 @@
 
 plan.py: all places. art.py: textures and sky. land.py: triangulated ground. props.py: things standing on it. inside.py: area 2.
 """
+import collections
 import math
 import pathlib
 import random
@@ -17,7 +18,7 @@ import plan as P  # noqa: E402
 from land import Land, Path, Shadows, contour, inside  # noqa: E402
 
 L = Level("wmh")
-L.sun(P.SUN, color=(0.98, 0.70, 0.36), ambient=(0.52, 0.46, 0.66), ground=(0.42, 0.31, 0.36), ao=0.5, ao_dist=700, shadow=0.0, max_edge=1500)
+L.sun(P.SUN, color=(0.98, 0.70, 0.36), ambient=(0.58, 0.51, 0.70), ground=(0.42, 0.31, 0.36), ao=0.5, ao_dist=700, shadow=0.0, max_edge=1500)
 L.fog((0.95, 0.66, 0.45), 989, 1000)
 L.skybox("sky", art.sky())
 
@@ -30,6 +31,7 @@ CUT = dict(layer="alpha", collide=False)
 THIN = dict(surface="SURFACE_NO_CAM_COLLISION")
 M("meadow", "meadow", 900, **GRASS)
 M("litter", "litter", 900, **GRASS)
+M("meadow_close", "meadow", 900, surface="SURFACE_CLOSE_CAMERA")
 M("road", "road", (1, 620))
 M("dirt", "dirt", 480)
 M("soil", "soil", 420, **GRASS)
@@ -45,7 +47,7 @@ M("water", "water", 760, layer="transparent", alpha=.80, scroll=(.05, .03), two_
 M("shadow", tint=(.20, .11, .30), layer="transparent_decal", alpha=.42, shade=False, **LOOK)
 M("shadow_tree", L.texture("tree_shadow", art.tree_shadow()), fit=True, clamp=True, tint=(.20, .11, .30), layer="transparent_decal", alpha=.46, shade=False, **LOOK)
 # stone, wood, metal
-M("stone", tint=(.78, .70, .70))
+M("stone", L.texture("slab", art.slabstone()), 380)
 M("cobble", L.texture("cobble", tg.cobble(32, 32, "#a89a94", "#5f5560", 18, 3)), 330)
 M("planks", "planks", 330)
 M("deck", "planks", 330, surface="SURFACE_NOT_SLIPPERY")
@@ -68,11 +70,13 @@ M("boat", "planks", 260, tint=(.62, .82, .95))
 M("white", tint=(1.0, .93, .82), **THIN)
 M("black", tint=(.07, .04, .09))
 M("dark", tint=(.34, .24, .30))
-M("iron", tint=(.36, .32, .40), **THIN)
+M("iron", tint=(.40, .37, .42), **THIN)
 M("brass", L.texture("brass", tg.metal(32, 32, "#d89c30")), 200, tint=(1, .95, .8), shade=False, **LOOK)
 M("red", tint=(.86, .22, .16))
 M("lamp", tint=(1.0, .86, .46), shade=False)
 M("rope", tint=(.84, .66, .42), **LOOK)
+M("purple", tint=(.62, .30, .82))
+M("leaf", "leaf", fit=True, shade=False, **CUT)
 # buildings
 M("plaster", "plaster", 520)
 M("halftimber", "halftimber", (1, 1))
@@ -173,6 +177,9 @@ def ground_height(x, z):
                     h = lerp(y0, y1, max(0, (s - s0) / (s1 - s0)))
                     break
         # the island in the millpond
+        for k, p in roads.items():  # roads run up to the bridges on a bank of their own
+            d, y, _, _ = p.near(x, z)
+            h = lerp(h, y, (1 - smoothstep(P.ROAD_W[k] / 2 + 30, P.ROAD_W[k] / 2 + 260, d)) * smoothstep(50, 150, s))
         r = math.hypot(x - P.POND[0], (z - P.POND[1]) * 1.15)
         return max(h, 130 - .42 * r if r < 260 else 130 - .42 * 260 - .9 * (r - 260))
     return meadow_height(x, z)
@@ -208,7 +215,7 @@ def outside(name, pts, height, mat, wall, fringe=True):
 
 outside("rim", RIM_IN, P.rim_height, "litter", "cliff")
 outside("crest", RIM_OUT, P.crest_height, "litter", "cliff")
-land.region("shelf", P.SHELF, P.SHELF_Y, "meadow", "cliff")
+land.region("shelf", P.SHELF, P.SHELF_Y, "meadow_close", "cliff")
 SPRING_Y = P.crest_height(P.FALLS_X, -7200) - 110
 land.region("spring", box4(P.FALLS_X - 290, -8100, P.FALLS_X + 290, -7050), SPRING_Y, "shore", "cliff")
 for i, (r, y) in enumerate(P.TERRACES):
@@ -234,7 +241,7 @@ GROVES = [blob(-4300, 6050, 1900, 620, 18, 1), blob(1600, -5900, 1500, 600, 16, 
           blob(6100, 5000, 560, 700, 12, .5), blob(-6450, 2450, 420, 560, 10, 2.2), blob(6250, 700, 560, 760, 12, 4)]
 for g in GROVES:
     land.paint(g, "litter", over=("base",))
-FIELD = [(1750, 3650), (2700, 3050), (3500, 2450), (4050, 2700), (3900, 3450), (3300, 4150), (2400, 4450), (1750, 4300)]
+FIELD = [(1750, 3650), (2500, 3100), (3060, 2700), (3260, 3300), (3300, 4000), (2400, 4500), (1750, 4300)]
 land.paint(FIELD, "stubble", over=("base",))
 land.paint(box4(P.PATCH[0] - P.PATCH[2], P.PATCH[1] - P.PATCH[3], P.PATCH[0] + P.PATCH[2], P.PATCH[1] + P.PATCH[3]), "soil", over=("base",), longest=700)
 mx, mz, cell, n = P.MAZE
@@ -299,12 +306,28 @@ a.water(-8100, -8100, 8100, 8100, 0)
 a.water_boxes[0] = (0, -8100, -8100, 8100, 8100, 0)
 
 exec(compile((HERE / "things.py").read_text(), str(HERE / "things.py"), "exec"))
+exec(compile((HERE / "inside.py").read_text(), str(HERE / "inside.py"), "exec"))
+exec(compile((HERE / "populate.py").read_text(), str(HERE / "populate.py"), "exec"))
+
+import exporter  # noqa: E402
+_bake = exporter.bake
+
+
+def bake(level, group, tris):
+    """Inside the windmill there is no sun, only what comes through the windows and from the lamps."""
+    if group is not b:
+        return _bake(level, group, tris)
+    keep = dict(vars(level))
+    level.sun((0, 1, 0), color=(0, 0, 0), ambient=(.50, .40, .42), ground=(.40, .31, .33), ao=.55, ao_dist=600)
+    _bake(level, group, tris)
+    vars(level).update(keep)
+
+
+exporter.bake = bake
 
 
 def census(area):
     """How many triangles each part costs (seen / after cutting for the light / solid)."""
-    import collections
-    import exporter
     raw = exporter.triangles(L, area)
     n0, n1, n2 = (collections.Counter() for _ in range(3))
     for t in raw:
@@ -321,5 +344,6 @@ def census(area):
 
 if "--census" in sys.argv:
     census(a)
+    census(b)
 a.camera("CAMERA_MODE_RADIAL", focus=(P.MILL[0], 0, P.MILL[1]), far=25000).sky("sky")
 L.export()

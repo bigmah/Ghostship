@@ -120,12 +120,12 @@ shed += H.slab([(sx0, 650, sz1), (sx1, 835, sz1), (sx1, 835, sz0), (sx0, 650, sz
 for z in (sz0 + 30, sz1 - 30):
     t = [(sx0 + 40, 600, z), (sx1, 600, z), (sx1, 802, z), (sx0 + 40, 636, z)]
     shed.face(*(t if z > cz else t[::-1]), mat="silo")
-put((shed, (picture(0, 0, 8, 420, 380, "barn_door") + H.frame(420, 380, 26)).rot_y(-90).move(sx0 + 40, 420, cz)), name="shed")
+put((shed, H.opening(420, 380, "barn_door", 26).rot_y(-90).move(sx0 + 40, 420, cz)), name="shed")
 shade.hull(box(sx0, 195, sz0, sx1, 660, sz1))
-put(total(H.cube_bale(sx0 - 150, 0, 0, 280, 200, 280, 4), H.cube_bale(sx0 - 150, 0, 300, 280, 200, 280, -5), H.cube_bale(sx0 - 150, 200, 30, 280, 200, 280, -8), H.cube_bale(sx0 - 440, 0, 60, 280, 200, 280, 12)), 0, 235, cz + 330)
-put(total(H.cube_bale(sx1 - 140, 770, cz - 60, 250, 230, 300, 3), H.cube_bale(sx1 - 145, 770, cz + 250, 250, 230, 280, -6)))
+put(total(H.cube_bale(sx0 - 150, 0, 0, 280, 200, 280, 4), H.cube_bale(sx0 - 150, 0, 300, 280, 200, 280, -5), H.cube_bale(sx0 - 150, 200, -8, 280, 200, 280, -6)), 0, 235, cz + 330)
+put(total(H.cube_bale(sx1 - 140, 755, cz - 60, 250, 185, 300, 3), H.cube_bale(sx1 - 145, 755, cz + 250, 250, 185, 280, -6)))
 # landing stage of the balloon on the ridge
-deck = box(cx - 260, 1450, cz - d / 2 - 380, cx + 260, 1492, cz - d / 2 + 260, {"top": "deck", "side": "beam", "bottom": "dark"})
+deck = box(cx - 260, 1450, cz - d / 2 - 380, cx + 260, 1476, cz - d / 2 + 260, {"top": "deck", "side": "beam", "bottom": "dark"})
 for x in (cx - 230, cx + 230):
     deck += box(x - 24, 195, cz - d / 2 - 350, x + 24, 1450, cz - d / 2 - 302, "bark", skip=("top", "bottom"))
     deck += box(x - 20, 1180, cz - d / 2 + 180, x + 20, 1450, cz - d / 2 + 220, "bark", skip=("top", "bottom"))
@@ -133,7 +133,7 @@ deco = Mesh()
 for y in (380, 800):
     deco += H.beam((cx - 230, y, cz - d / 2 - 326), (cx + 230, y + 330, cz - d / 2 - 326), 32, "darkwood") + H.beam((cx + 230, y, cz - d / 2 - 326), (cx - 230, y + 330, cz - d / 2 - 326), 32, "darkwood")
 put((deck, deco), name="landing_stage")
-put(H.silo(), P.SILO[0], 235, P.SILO[1])
+put(H.silo(), P.SILO[0], 235, P.SILO[1], yaw=P.SILO_LADDER + 90)
 shade.hull(lathe([(340, 0), (370, 1440), (200, 1690)], 10).move(P.SILO[0], 235, P.SILO[1]))
 put(H.cart(0, 0, 0), 4380, G(4380, 4150), 4150, yaw=-35)
 lamp(5000, 3990, 0, y=235); lamp(5700, 1960, 180, y=235)
@@ -270,7 +270,7 @@ for xa, za, xb, zb in runs:
         corn_top.face((p[0], y + HV - 12, p[1]), (q[0], y + HV - 12, q[1]), (q[0], y + HV + 96, q[1]), (p[0], y + HV + 96, p[1]), mat="tassels", uv=[(u, 3), (u + l, 3), (u + l, 109), (u, 109)])
         u += l
     corn_col += box(xa, y - 30, za, xb, y + 760, zb, "corn", skip=("bottom", "top"))
-a.add("maze", corn, col=False, max_edge=1300)
+a.add("maze", corn, col=False, max_edge=1300, ao=False)
 a.add("maze_top", corn_top, col=False, ao=False, max_edge=1e9)
 a.collision("maze_walls", corn_col, "SURFACE_DEFAULT")
 for xa, za, xb, zb in runs:
@@ -286,16 +286,22 @@ for (c, r), col in (((0, 0), "red"), ((5, 2), "balloon_band"), (SWITCH, "mush_st
     x, z = x - 190, z - 190
     pennants += cbox(x, y, z, 26, 980, 26, "bark") + (Mesh().face((x, y + 960, z), (x + 230, y + 880, z + 40), (x, y + 800, z), mat=col)).two_sided()
 look += pennants
-put(H.cart(0, 0, 0), *(lambda p: (p[0] + 60, y, p[1] + 130))(centre(0, 0)), yaw=20)
+for c_, r_, sx_, sz_ in ((0, 0, -1, -1), (3, 5, 1, 1), (4, 2, 1, -1)):  # things to remember a corner by
+    x, z = centre(c_, r_)
+    x, z = x + sx_ * 135, z + sz_ * 135
+    look += H.pumpkin(x, y - 6, z, 74, c_ * 40) + H.pumpkin(x - sx_ * 96, y - 6, z + 20 * sz_, 40, 20, rows=3, ribs=7)
+    unseen += H.pumpkin_hull(x, y - 6, z, 74)
 
 # == the pumpkin patch
 cx, cz, rx, rz = P.PATCH
 y = P.PATCH_Y
 GIANTS = [(-6330, -760, 330), (-5700, -880, 230), (-4900, -900, 260), (-4060, -720, 300), (-6460, -80, 240), (-6440, 700, 300), (-6330, 1370, 340), (-5820, 1500, 200), (-4640, 1500, 250), (-3990, 1390, 330), (-3840, 760, 200), (-3850, -220, 210)]
+giants = Mesh()
 for x, z, r in GIANTS:
     look += H.pumpkin(x, y - 20, z, r, x % 90)
-    unseen += H.pumpkin_hull(x, y - 20, z, r)
+    giants += H.pumpkin_hull(x, y - 20, z, r)
     shade.hull(sphere(x, y + r * .68, z, r * .95, 8, 4, ry=r * .72))
+a.collision("giants", giants)
 r2 = random.Random(5)
 for i in range(34):  # small ones along the edges, the middle stays free for the fight
     t = r2.random() * TAU
@@ -319,12 +325,32 @@ unseen += cylinder(-4480, y, -560, 50, 560, 6, "wood")
 
 # == the start
 sx, sz = P.START
-put(H.arch_gate(), 505, G(505, 5450), 5450, yaw=180, name="gate")
-shade.hull(box(-420, 520, -40, 420, 800, 40).move(505, G(505, 5450), 5450))
-for path in ([(-190, 5510), (-230, 6050), (-160, 6500)], [(1130, 5510), (1190, 6050), (1110, 6500)]):
-    a.add(f"start_wall{path[0][0]}", H.stone_wall([(x, G(x, z), z) for x, z in path], 110, 90))
-lamp(180, 5330, 0); lamp(830, 5330, 180)
-put((Mesh(), H.pumpkin(0, 0, 0, 90) + H.pumpkin(150, 0, 60, 60, 20, rows=3, ribs=7) + H.pumpkin(-40, 0, 140, 46, 60, rows=3, ribs=7), H.pumpkin_hull(0, 0, 0, 90)), 180, G(180, 5560), 5570)
+# where the road comes from: a tunnel in the cliff, boarded up
+px, pz = 480, 7150
+for i_, p_ in enumerate(RIM_IN):
+    q_ = RIM_IN[(i_ + 1) % len(RIM_IN)]
+    if (p_[0] - px) * (q_[0] - px) <= 0 and p_[1] > 5000:
+        pz = lerp(p_[1], q_[1], (px - p_[0]) / (q_[0] - p_[0]))
+portal = arch(860, 640, 260, 520, 470, {"side": "drystone", "inner": "dark", "top": "stone"}).move(px, P.START_Y - 20, pz - 20)
+portal += box(px - 262, P.START_Y - 20, pz + 70, px + 262, P.START_Y + 470, pz + 90, "black")
+a.add("tunnel", portal)
+boards_ = Mesh()
+for h_, l_, r_ in ((90, -6, 5), (215, 4, -3), (330, -3, 6)):
+    boards_ += box(-275, h_ - 34, -14, 275, h_ + 34, 14, "planks").rot_z(l_ * .8).move(px, P.START_Y, pz - 165)
+a.add("tunnel_boards", boards_, col=False)
+a.collision("tunnel_shut", box(px - 262, P.START_Y - 30, pz - 180, px + 262, P.START_Y + 480, pz - 140, "planks"))
+for s_ in (-1, 1):
+    x_, z_ = 470 + s_ * 375, 5190
+    put(H.pillar(x_, G(x_, z_), z_))
+    glows.append((x_, G(x_, z_) + 324, z_))
+    a.light(x_, G(x_, z_) + 400, z_, (1.0, .62, .25), 900, .8)
+    shade.hull(cbox(x_, G(x_, z_), z_, 130, 360, 130))
+    path = [(x_ + s_ * 60, z_), (x_ + s_ * 420, z_ + 30), (x_ + s_ * 780, z_ + 160)]
+    path = [(x, G(x, z), z) for x, z in path]
+    a.add("start_wall" + "ab"[s_ > 0], H.stone_wall(path if s_ > 0 else path[::-1], 110, 90))
+put(H.name_board(-60, G(-60, 5350), 5350, 14))
+shade.hull(box(-340, 180, -20, 340, 440, 20).rot_y(14).move(-60, G(-60, 5350), 5350))
+put((Mesh(), H.pumpkin(0, 0, 0, 90) + H.pumpkin(150, 0, 60, 60, 20, rows=3, ribs=7) + H.pumpkin(-40, 0, 140, 46, 60, rows=3, ribs=7), H.pumpkin_hull(0, 0, 0, 90)), 960, G(960, 5420), 5420)
 
 # == fences, walls, lamps, hay, crates along the way
 def fence_run(pts, h=110):
@@ -337,23 +363,23 @@ def fence_run(pts, h=110):
     put((Mesh(), v, c))
 
 
-for run_ in ([(1080, 4900), (1130, 4350), (1330, 4000)], [(230, 4950), (330, 4300), (180, 3950)], [(1700, 4420), (2350, 4640), (3300, 4330)], [(4080, 2150), (4000, 2560), (3960, 3000)], [(6300, 3000), (6330, 3900), (5800, 4300), (4900, 4330)],
+for run_ in ([(1080, 4900), (1130, 4350), (1330, 4000)], [(230, 4950), (330, 4300), (180, 3950)], [(1700, 4420), (2350, 4640), (3130, 4330)], [(6300, 3000), (6330, 3900), (5800, 4300), (4900, 4330)],
              [(3640, -2700), (3700, -2000), (3660, -1300)], [(-3730, -1330), (-3700, -1900), (-3640, -2500)], [(-1500, 5560), (-2600, 5560), (-3500, 5620)], [(950, -4680), (2000, -4280)], [(-1800, -4420), (-900, -4720)]):
     fence_run(run_)
 for x, z, yaw in ((1010, 3960, 180), (330, 2010, 0), (-1900, 1680, 60), (-3080, -900, 180), (-3130, -2500, 200), (3080, -650, 0), (-5250, 4900, 160), (-2300, -3650, 0), (2850, -4300, 180), (3300, 380, 180)):
     lamp(x, z, yaw)
-HAY = [(2350, 3750, 30), (2900, 3300, 75), (3420, 3700, 10), (2650, 4180, 120), (3650, 2900, 50), (2050, 4020, 80)]
+HAY = [(2350, 3780, 30), (2760, 3260, 75), (3050, 3620, 10), (2650, 4180, 120), (2960, 2920, 50), (2050, 4020, 80)]
 for x, z, yaw in HAY:
     put(H.bale(x, G(x, z) - 8, z, 165, 250, yaw))
     shade.hull(H.bale(x, G(x, z) - 8, z, 165, 250, yaw)[2])
 put(total(H.cube_bale(0, 0, 0, yaw=10), H.cube_bale(290, 0, 20, yaw=-8), H.cube_bale(140, 200, 10, yaw=20)), 1700, G(1700, -5450), -5450)
-put(H.well(0, 0, 0), 5950, 235, 1250, yaw=30)
-put(H.log(0, 0, 0, 620, 135), -4900, G(-4900, 5950) - 20, 5950, yaw=70, name="log")
-dx, dz = -3000, 4720
-put(H.dock(560), dx, 0, dz + 40, yaw=180, name="dock")
+put((Mesh(), H.well(0, 0, 0), cylinder(0, 0, 0, 125, 92, 8, "stone") + cylinder(0, 92, 0, 80, 200, 6, "stone")), 4720, G(4720, 1330), 1330, yaw=30)
+put(H.log(0, 0, 0, 700, 235), -4900, G(-4900, 5950) - 78, 5950, yaw=70, name="log")
+dx, dz = -3000, 4800
+put(H.dock(640), dx, 0, dz + 40, yaw=180, name="dock")
 put((H.boat(), Mesh()), -2560, 0, 4180, yaw=35)
 unseen += Mesh()
-put(total(H.crate(0, 0, 0, 160, 10), H.crate(30, 160, 10, 120, 40), H.barrel(190, 0, 40)), -3320, G(-3320, 4800), 4800)
+put(total(H.crate(0, 0, 0, 160, 10), H.crate(30, 160, 10, 120, 40), H.barrel(190, 0, 40)), -3520, G(-3520, 4850), 4850)
 for x, z, s in ((-2350, -5650, 0), (-2100, -5900, 1), (2350, -5650, 2)):
     put(total(H.crate(x, G(x, z), z, 170, 20 * s), H.crate(x + 190, G(x, z), z + 30, 150, 50 + s)))
 # low garden walls and rows of vines on the terraces
@@ -369,10 +395,10 @@ for i, (a0, a1, r_) in enumerate(((60, 100, 2640), (130, 165, 2640), (228, 262, 
             x2, z2 = P.polar(t2, P.wobble(t2, r_))
             q = Mesh().face((x, ty + 22, z), (x2, ty + 22, z2), (x2, ty + 132, z2), (x, ty + 132, z), mat="vine")
             look += q.two_sided() if False else q
-for deg, r_, ty in ((-60, 2700, 560), (15, 2130, 900), (-150, 1600, 1240), (160, 1130, 1560), (-100, 1150, 1560)):
+for deg, r_, ty in ((-60, 2470, 560), (15, 1960, 900), (-150, 1430, 1240), (160, 1130, 1560), (-100, 1150, 1560)):
     x, z = P.polar(deg, r_)
     put(total(H.crate(0, 0, 0, 130, deg), H.barrel(150, 0, 20)), x, ty, z)
-for deg, r_, ty in ((-28, 2560, 560), (-128, 2020, 900), (118, 1500, 1240), (-5, 1180, 1560)):
+for deg, r_, ty in ((-28, 2560, 560), (-128, 2020, 900), (118, 1500, 1240), (38, 1180, 1560)):
     x, z = P.polar(deg, r_)
     lamp(x, z, deg + 90, y=ty)
 
@@ -383,17 +409,17 @@ def tree(kind, x, z, s=1.0, y=None):
 
 
 O, C, Y_, PO = "tree_orange", "tree_crimson", "tree_gold", "poplar"
-for kind, x, z, s in ((C, -1150, 5900, 1.15), (O, -1750, 6250, 1.0), (Y_, -2350, 5850, 1.1), (O, -3050, 6350, 1.2), (C, -3650, 5800, 1.0), (Y_, -4250, 6300, 1.15), (O, -5000, 6350, 1.05), (C, -5650, 5650, 1.1), (Y_, -6150, 5350, 1.0), (O, -4400, 5650, .95),
+for kind, x, z, s in ((C, -1150, 5900, 1.15), (O, -1750, 6250, 1.0), (Y_, -2350, 5850, 1.1), (O, -3050, 6350, 1.2), (C, -3850, 6150, 1.0), (Y_, -4250, 6300, 1.15), (O, -5000, 6350, 1.05), (C, -5650, 5650, 1.1), (Y_, -6150, 5350, 1.0), (O, -4400, 5650, .95),
                       (O, 1900, 5950, 1.15), (Y_, 2650, 5650, 1.0), (C, 3350, 6000, 1.15), (O, 4150, 5600, 1.05), (Y_, 4950, 5250, 1.1), (C, 5700, 5100, 1.0), (O, 6250, 4400, 1.1),
-                      (O, 1500, 2350, 1.0), (C, -650, 2420, 1.0), (Y_, -1500, 2620, 1.1), (O, -2650, 1750, 1.0), (C, -3750, 2450, 1.0), (Y_, -4500, 2350, 1.05), (O, -6600, 2350, 1.1), (C, -6500, 2950, 1.0),
+                      (O, 1290, 2060, 1.0), (C, -650, 2420, 1.0), (Y_, -1500, 2620, 1.1), (O, -2650, 1750, 1.0), (C, -3750, 2450, 1.0), (Y_, -4500, 2350, 1.05), (O, -6600, 2350, 1.1), (C, -6500, 2950, 1.0),
                       (O, 900, -5700, 1.1), (Y_, 1500, -6300, 1.15), (C, 2150, -6150, 1.05), (O, 2900, -5900, 1.1), (Y_, 3200, -5100, 1.0), (C, -1450, -5750, 1.05), (O, -1900, -6400, 1.15), (Y_, -2500, -5250, 1.0), (O, 700, -6500, 1.0),
                       (C, 6250, 350, 1.0), (O, 6500, 1000, 1.05), (Y_, 6400, -3000, 1.1), (O, 6300, -3900, 1.0), (C, 5900, -4600, 1.0), (Y_, 3650, -4500, 1.0), (O, 6500, -5000, 1.05)):
     tree(kind, x, z, s)
 for i in range(6):
     tree(PO, 6560, -2600 + i * 430 if i < 5 else -480, 1.0 + .06 * (i % 3))
-for x, z in ((4600, 4700), (4000, 5000), (3350, 5250), (1050, 3330 + 900), (3560, 1700), (3050, 2250)):
+for x, z in ((4600, 4700), (4000, 5000), (3350, 5250), (3560, 1700), (3050, 2250)):
     tree(PO, x, z, 1.05)
-for deg, r_, ty, kind in ((40, 2650, 560, O), (112, 2660, 560, Y_), (-140, 2660, 560, C), (-40, 2110, 900, Y_), (88, 2100, 900, C), (60, 1590, 1240, O), (-165, 1610, 1240, Y_), (-70, 1600, 1240, C), (-140, 1120, 1560, O), (125, 1120, 1560, Y_)):
+for deg, r_, ty, kind in ((40, 2650, 560, O), (112, 2660, 560, Y_), (-140, 2660, 560, C), (-40, 2110, 900, Y_), (88, 2100, 900, C), (103, 1570, 1240, O), (-165, 1610, 1240, Y_), (-70, 1600, 1240, C), (-140, 1120, 1560, O), (125, 1120, 1560, Y_)):
     tree(kind, *P.polar(deg, r_), .82, ty)
 tree(C, P.STONE[0] - 170, P.STONE[1] - 120, 1.25, P.STONE[3])
 tree(O, 4050, -6550, .95, P.SHELF_Y)
@@ -405,7 +431,7 @@ for kind, x, ty, z, s in trees:
         shade.hull(lathe([(20, 0), (170, 300), (190, 600), (60, 1000)], 8).move(x, ty, z))
     else:
         shade.picture(x, ty, z, w_ * s, h_ * s, "shadow_tree")
-    a.obj("MODEL_WMH_" + kind.upper(), "bhvTree", (x, ty, z), note=kind) if s == 1 or True else None
+    a.obj("MODEL_WMH_" + kind.upper(), "bhvTree", (x, ty, z), note="tree")
 
 bushes = Mesh()
 r3 = random.Random(9)
@@ -414,6 +440,8 @@ def cluster(mat, x, z, n_, spread, w_, h_, y=None, planes=2):
     for _ in range(n_):
         px, pz_ = x + spread * (2 * r3.random() - 1), z + spread * (2 * r3.random() - 1)
         yy = G(px, pz_) if y is None else y
+        if y is None and any(p_.near(px, pz_)[0] < P.ROAD_W[k_] / 2 + 60 for k_, p_ in roads.items()):
+            continue
         k = .8 + .4 * r3.random()
         q = cross_planes(0, -8, 0, w_ * k, h_ * k, mat, planes)
         q.faces = q.faces[::2]  # the material is two-sided
@@ -422,7 +450,7 @@ def cluster(mat, x, z, n_, spread, w_, h_, y=None, planes=2):
 
 for x, z in ((-900, 5650), (1500, 5750), (2950, 5550), (-2700, 6100), (-5350, 6250), (6350, 3500), (6050, -4250), (-6650, 3000), (1150, -6100), (2500, -5800), (-2150, -6150), (3500, -5400), (6350, 700), (-1000, 2250), (1350, 2250)):
     cluster("bush_red" if (x + z) % 100 else "bush_gold", x, z, 3, 260, 300, 270)
-for x, z in ((250, 5200), (900, 4600), (1500, 4900), (-700, 5000), (-3900, 5000), (2350, 1100), (-2150, 1500), (-3050, 300), (-3100, -1900), (3050, -1500), (3000, -3000), (500, -4750), (-1500, -4650), (5700, 500), (4900, 4500), (3900, 3950),
+for x, z in ((250, 5200), (900, 4600), (1500, 4900), (-700, 5000), (-3900, 5000), (2350, 1100), (-2150, 1500), (-3050, 300), (-3100, -1900), (3050, -1500), (3000, -3000), (500, -4750), (-1500, -4650), (5700, 500), (4900, 4500), (4200, 3900),
              (-5800, 2500), (-4700, 2150), (5550, -2700), (5900, -3500), (3900, -3700), (1900, 3300), (-6000, 5000)):
     cluster("tuft", x, z, 5, 330, 170, 150)
 for x, z in ((-4550, 3400), (-4350, 4350), (-2150, 4500), (-2050, 3050), (-3400, 2760), (2300, 3050), (4700, 650), (4400, -4300), (5300, -4400), (-5250, 3500), (-6250, 4500), (3300, 2150)):
@@ -450,11 +478,12 @@ for x, z, s in ((-2500, 3250, 130), (-2280, 3420, 100), (-3900, 3250, 140), (-41
 a.add("lilies", pads, col=False, ao=False)
 for x, z, r_, m_ in ((-2050, 6020, 74, "red"), (-1900, 6120, 50, "red"), (-3900, 6200, 66, "gold"), (-4050, 6120, 46, "gold"), (-5900, 5900, 80, "red"), (3700, 5850, 66, "red"), (3600, 5750, 44, "red"), (1850, -6350, 72, "gold"), (-2250, -6550, 78, "red"), (-2080, -6480, 50, "red")):
     look += H.mushroom(x, G(x, z), z, r_, r_ * 1.5, m_, x)
-FAIRY = (-5200, 6300)   # ring of mushrooms: a fading warp
-for k in range(9):
-    t = TAU * k / 9
-    x, z = FAIRY[0] + 215 * math.sin(t), FAIRY[1] + 215 * math.cos(t)
-    look += H.mushroom(x, G(x, z), z, 42 + 8 * (k % 3), 66 + 10 * (k % 2), "red" if k % 3 else "gold", k)
+FAIRY, NORTH_RING = (-5200, 6300), (2450, -6250)   # rings of mushrooms: a pair of teleports
+for cx_, cz_ in (FAIRY, NORTH_RING):
+    for k in range(9):
+        t = TAU * k / 9
+        x, z = cx_ + 215 * math.sin(t), cz_ + 215 * math.cos(t)
+        look += H.mushroom(x, G(x, z), z, 42 + 8 * (k % 3), 66 + 10 * (k % 2), "red" if k % 3 else "gold", k)
 
 # == woods on the cliffs, all round
 line = Mesh()
@@ -507,10 +536,52 @@ bm, bc = H.balloon()
 m_ = L.model("balloon", cull=2200)
 m_.add("balloon", bm, col=False).collision("basket", bc)
 
-# == where the machines stand (still pictures until they get their behaviors)
-a.obj("MODEL_WMH_SAILS", "bhvStaticObject", P.HUB, note="sails")
+m_ = L.model("maze_gate", cull=700)
+gp, gc = H.maze_gate()
+m_.add("gate", gp, col=False).collision("gate", gc)
+bp = H.bale(0, -190, 0, 190, 330, 90)
+m_ = L.model("hay_bale", lit=True, cull=500)
+m_.add("bale", bp[1], col=False).collision("bale", bp[2])
+L.model("leaf", cull=200, shadow=None).add("leaf", H.leaf())
+
+# == where the machines stand (solid, but still, until they get their behaviors)
+def still(model, shape, pos, note, yaw=0):
+    a.obj("MODEL_WMH_" + model.upper(), "bhvWmhStill", pos, yaw, f"0x00{shape:02X}0000", note=note)
+
+
+still("sails", 7, P.HUB, "sails, turn about z")
 for k in range(4):
     t = math.radians(90 * k)
-    a.obj("MODEL_WMH_SAIL_PLANK", "bhvStaticObject", (P.HUB[0] + 1060 * math.sin(t), P.HUB[1] + 1060 * math.cos(t), P.HUB[2] + 170), note="plank of the sails")
-a.obj("MODEL_WMH_WHEEL", "bhvStaticObject", P.WHEEL[:3], note="water wheel")
-a.obj("MODEL_WMH_BALLOON", "bhvStaticObject", (P.BARN[0], 1492, P.BARN[1] - P.BARN[3] / 2 - 380 - 200), yaw=0, note="balloon")
+    still("sail_plank", 8, (P.HUB[0] + 1060 * math.sin(t), P.HUB[1] + 1060 * math.cos(t), P.HUB[2] + 170), f"plank {k} of the sails")
+still("wheel", 9, P.WHEEL[:3], "water wheel, turns about x")
+still("balloon", 10, P.BALLOON, "balloon, at its landing stage")
+gx, gz = (centre(*GATE[0])[0] + centre(*GATE[1])[0]) / 2, centre(*GATE[0])[1]
+still("maze_gate", 11, (gx + 220, P.MAZE_Y, gz - 180), f"gate of the maze, stands open; closed it belongs to ({gx:.0f}, {P.MAZE_Y}, {gz:.0f}) with yaw 90", 0)
+a.obj("MODEL_CASTLE_WOODEN_DOOR", "bhvDoorWarp", (mx0, P.TOP, mz0 + 668), 0, "0x00010000", note="into the windmill")
+a.obj("MODEL_CASTLE_WOODEN_DOOR", "bhvDoorWarp", (mx0 + 462, P.TOP + 1180, mz0), 90, "0x00020000", note="from the gallery into the windmill")
+print("maze: gate between", GATE, "way", {k: v for k, v in sorted(dist(maze_open, (5, 5)).items())})
+
+
+def way(start, goal):
+    """Cells from start to goal, for tests and notes."""
+    from_, todo = {start: None}, [start]
+    for c in todo:
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            k = (c[0] + dx, c[1] + dz)
+            if frozenset((c, k)) in maze_open and k not in from_:
+                from_[k] = c
+                todo.append(k)
+    out = [goal]
+    while from_[out[-1]]:
+        out.append(from_[out[-1]])
+    return out[::-1]
+
+
+if "--maze" in sys.argv:
+    print("WAY heart", way((5, 5), (2, 2)))
+    print("WAY switch", way((5, 5), SWITCH))
+    print("WAY exit", way((5, 5), (6, 0)))
+    for r in range(N):
+        print("MAZE", "+" + "+".join("  " if frozenset(((c, r - 1), (c, r))) in maze_open else "--" for c in range(N)) + "+")
+        print("MAZE", "".join((" " if frozenset(((c - 1, r), (c, r))) in maze_open else "|") + ("S " if (c, r) == SWITCH else "  ") for c in range(N)) + (" " if frozenset(((N - 1, r), (N, r))) in maze_open else "|"))
+    print("MAZE", "+" + "+".join("  " if frozenset(((c, N - 1), (c, N))) in maze_open else "--" for c in range(N)) + "+")

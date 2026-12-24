@@ -9,3 +9,12 @@
 #define MODEL_WMH_SAIL_PLANK   0x08 // hangs from a pin at the origin
 #define MODEL_WMH_WHEEL        0x09 // water wheel, turns about x
 #define MODEL_WMH_BALLOON      0x0A // the floor of the basket is y = 0
+#define MODEL_WMH_GEAR_MID     0x0B // gears lie flat, their top is y = 0
+#define MODEL_WMH_GEAR_GREAT   0x0C
+#define MODEL_WMH_GEAR_PINION  0x0D
+#define MODEL_WMH_BRAKE_WHEEL  0x0E // stands upright, turns about z
+#define MODEL_WMH_RUNNER_STONE 0x0F // upper millstone, its top is y = 0
+#define MODEL_WMH_HOIST        0x10 // pallet, its top is y = 0; the rope reaches 1900 up
+#define MODEL_WMH_MAZE_GATE    0x11 // along x, foot at y = 0
+#define MODEL_WMH_HAY_BALE     0x12 // round bale, axis along x, centre at the origin, radius 190
+#define MODEL_WMH_LEAF         0x13 // lies flat; for the wind
