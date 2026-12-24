@@ -155,7 +155,8 @@ def subdivide(tris, max_edge):
     again = [t for t in out if any(length(sub(t.p[i], t.p[(i + 1) % 3])) > shared[frozenset((key(t.p[i]), key(t.p[(i + 1) % 3])))]
                                    for i in range(3))]
     if again:
-        keep = [t for t in out if t not in set(again)]
+        cut_again = set(again)
+        keep = [t for t in out if t not in cut_again]
         return keep + subdivide_with(again, shared, max_edge)
     return out
 
