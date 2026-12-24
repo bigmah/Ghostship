@@ -728,14 +728,14 @@ def pillar(x, y, z, h=250):
     return Mesh(), m, cbox(x, y - 60, z, 150, h + 94, 150, "drystone")
 
 
-def name_board(x, y, z, yaw=0):
+def name_board(x, y, z, yaw=0, deep=30):
     """The board with the name of the valley, with a little roof. -> (nothing, picture, collision)"""
     m = Mesh()
     for s in (-1, 1):
-        m += cbox(s * 250, -30, 0, 46, 420, 46, "bark")
+        m += cbox(s * 250, -deep, 0, 46, 390 + deep, 46, "bark")
     m += picture(0, 268, 21, 560, 140, "sign") + box(-290, 188, -18, 290, 348, 18, "beam")
     m += slab([(-340, 372, 74), (340, 372, 74), (340, 446, 0), (-340, 446, 0)], 14, "roof_red", "white") + slab([(340, 372, -74), (-340, 372, -74), (-340, 446, 0), (340, 446, 0)], 14, "roof_red", "white")
-    c = box(-290, -30, -30, 290, 440, 30, "beam")
+    c = box(-290, -deep, -30, 290, 440, 30, "beam")
     return Mesh(), m.rot_y(yaw).move(x, y, z), c.rot_y(yaw).move(x, y, z)
 
 
@@ -853,6 +853,9 @@ def winding_stairs(r0, r1, a0, a1, y0, y1, rise=46):
         c.face(p(r0, a, ya + t), p(r1, a, ya + t), p(r1, b, yb + t), p(r0, b, yb + t), mat="deck")
         c.face(p(r1, a, ya - 56), p(r0, a, ya - 56), p(r0, b, yb - 56), p(r1, b, yb - 56), mat="deck")
         c.face(p(r0, b, yb - 56), p(r0, a, ya - 56), p(r0, a, ya + t), p(r0, b, yb + t), mat="deck")
+    # both ends reach a little over the landings, so that no gap of a unit is left between the two
+    c.face(p(r0, a0 - 1.5, y0 + 4), p(r1, a0 - 1.5, y0 + 4), p(r1, a0, y0 + 4), p(r0, a0, y0 + 4), mat="deck")
+    c.face(p(r0, a1, y1 + 4), p(r1, a1, y1 + 4), p(r1, a1 + 1.5, y1 + 4), p(r0, a1 + 1.5, y1 + 4), mat="deck")
     c.face(p(r0, a1, y1 - 56), p(r1, a1, y1 - 56), p(r1, a1, y1 + 4), p(r0, a1, y1 + 4), mat="deck")
     return Mesh(), m, c
 

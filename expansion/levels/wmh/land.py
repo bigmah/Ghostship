@@ -363,7 +363,7 @@ class Land:
             o = 7
             f = [(A[0] + n[0] * o, Ya - fringe_h, A[1] + n[2] * o), (B[0] + n[0] * o, Yb - fringe_h, B[1] + n[2] * o),
                  (B[0] + n[0] * o, Yb + 3, B[1] + n[2] * o), (A[0] + n[0] * o, Ya + 3, A[1] + n[2] * o)]
-            fringe.face(*f, mat=fringe_mat, uv=[(u0, 3), (u1, 3), (u1, 92), (u0, 92)], smooth=True)
+            fringe.face(*f, mat=fringe_mat, uv=[(u0, 8), (u1, 8), (u1, 90), (u0, 90)], smooth=True)
 
 
 # -- painted shadows ----------------------------------------------------------------------------------------------

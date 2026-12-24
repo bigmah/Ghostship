@@ -340,16 +340,17 @@ for h_, l_, r_ in ((90, -6, 5), (215, 4, -3), (330, -3, 6)):
 a.add("tunnel_boards", boards_, col=False)
 a.collision("tunnel_shut", box(px - 262, P.START_Y - 30, pz - 180, px + 262, P.START_Y + 480, pz - 140, "planks"))
 for s_ in (-1, 1):
-    x_, z_ = 470 + s_ * 375, 5190
+    x_, z_ = (-370, 845)[s_ > 0], 5190
     put(H.pillar(x_, G(x_, z_), z_))
     glows.append((x_, G(x_, z_) + 324, z_))
     a.light(x_, G(x_, z_) + 400, z_, (1.0, .62, .25), 900, .8)
     shade.hull(cbox(x_, G(x_, z_), z_, 130, 360, 130))
-    path = [(x_ + s_ * 60, z_), (x_ + s_ * 420, z_ + 30), (x_ + s_ * 780, z_ + 160)]
+    path = [(x_ + s_ * 60, z_), (x_ + s_ * 300, z_ + 30), (x_ + s_ * 560, z_ + 160)]
     path = [(x, G(x, z), z) for x, z in path]
     a.add("start_wall" + "ab"[s_ > 0], H.stone_wall(path if s_ > 0 else path[::-1], 110, 90))
-put(H.name_board(-60, G(-60, 5350), 5350, 14))
-shade.hull(box(-340, 180, -20, 340, 440, 20).rot_y(14).move(-60, G(-60, 5350), 5350))
+nb = (-165, P.START_Y - 60, 4880)
+put(H.name_board(*nb, 14, deep=330))
+shade.hull(box(-340, 180, -20, 340, 440, 20).rot_y(14).move(*nb))
 put((Mesh(), H.pumpkin(0, 0, 0, 90) + H.pumpkin(150, 0, 60, 60, 20, rows=3, ribs=7) + H.pumpkin(-40, 0, 140, 46, 60, rows=3, ribs=7), H.pumpkin_hull(0, 0, 0, 90)), 960, G(960, 5420), 5420)
 
 # == fences, walls, lamps, hay, crates along the way
@@ -506,6 +507,32 @@ for poly, dist_, hh, off in ((RIM_IN, 150, 620, 0), (RIM_OUT, 170, 760, 300), (R
                 w1, w2 = .85 + .25 * math.sin(i * 1.7), .85 + .25 * math.sin((i + 1) * 1.7)
                 line.face((p[0], ya, p[1]), (s[0], yb, s[1]), (s[0], yb + hh * w2, s[1]), (p[0], ya + hh * w1, p[1]), mat="treeline", uv=[(u, 10), (u + l, 10), (u + l, 890), (u, 890)])
         u += l
+# nobody leaves the valley: a wall for Mario only (the camera may pass) over the edge of the cliffs and round the shelf
+def runs(poly, keep, step=36):
+    for p, q in zip(poly, poly[1:] + poly[:1]):
+        n_ = max(1, math.ceil(math.dist(p, q) / step))
+        at = lambda k: (lerp(p[0], q[0], k / n_), lerp(p[1], q[1], k / n_))
+        k0 = None
+        for k in range(n_ + 1):
+            ok = k < n_ and keep(*at(k + .5))
+            if ok and k0 is None:
+                k0 = k
+            if not ok and k0 is not None:
+                yield at(k0), at(k)
+                k0 = None
+
+
+edge = Mesh()
+for p, q in [*runs(RIM_IN, lambda x, z: not inside(P.SHELF, x, z)), *runs(list(P.SHELF), lambda x, z: not inside(RIM_IN, x, z))]:
+    mx, mz = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+    nx, nz = -(q[1] - p[1]), q[0] - p[0]  # the normal of the face below
+    l_ = math.hypot(nx, nz)
+    if not (inside(RIM_IN, mx + nx / l_ * 20, mz + nz / l_ * 20) or inside(P.SHELF, mx + nx / l_ * 20, mz + nz / l_ * 20)):
+        p, q = q, p
+    low = min(G(*p), G(*q), G(mx, mz))
+    edge.face((p[0], low, p[1]), (q[0], low, q[1]), (q[0], 5600, q[1]), (p[0], 5600, p[1]), mat="cliff")
+print("edge of the world:", len(edge.faces), "walls")
+a.collision("edge", edge, surface="SURFACE_NO_CAM_COLLISION")
 a.add("woods", line, col=False, ao=False, max_edge=1e9)
 
 if solid.faces:
