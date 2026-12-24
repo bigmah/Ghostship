@@ -1612,6 +1612,8 @@ s32 update_fixed_camera(struct Camera *c, Vec3f focus, UNUSED Vec3f pos) {
             heightOffset = 0.f;
             break;
 
+        case (LEVEL_CASTLE << 4) + 4: // the hideaways of the Forgotten Wing
+        case (LEVEL_CASTLE << 4) + 6:
         case AREA_BBH:
             scaleToMario = 0.f;
             heightOffset = 0.f;
@@ -6100,6 +6102,18 @@ BAD_RETURN(s32) cam_castle_close_mode(struct Camera *c) {
 }
 
 /**
+ * Two hideaways of the Forgotten Wing are too small for the camera to follow Mario: behind the nursery's
+ * mouse holes (area 4) and behind the barrels in the cellar (area 6).
+ */
+BAD_RETURN(s32) cam_castle_wing_nursery_den(struct Camera *c) {
+    set_camera_mode_fixed(c, 3825, 290, 45); // y is the height above the floor
+}
+
+BAD_RETURN(s32) cam_castle_wing_cellar_den(struct Camera *c) {
+    set_camera_mode_fixed(c, -1655, 330, 245);
+}
+
+/**
  * Functions the same as cam_castle_close_mode, but sets doorStatus so that the camera will enter
  * fixed-mode when Mario leaves the room.
  */
@@ -6501,6 +6515,11 @@ struct CameraTrigger sCamCastle[] = {
     { 1, cam_castle_basement_look_downstairs, -1027, -587, -718, 318, 486, 577, 0 },
     { 1, cam_castle_lobby_entrance, -1023, 376, 1830, 300, 400, 300, 0 },
     { 3, cam_castle_hmc_start_pool_cutscene, 2485, -1689, -2659, 600, 50, 600, 0 },
+    { 4, cam_castle_wing_nursery_den, 3640, 640, 850, 218, 215, 860, 0 },
+    { 4, cam_castle_close_mode, 2900, 540, 96, 100, 115, 120, 0 },
+    { 4, cam_castle_close_mode, 2900, 540, 1604, 100, 115, 120, 0 },
+    { 6, cam_castle_wing_cellar_den, -1452, 200, 480, 248, 250, 280, 0 },
+    { 6, cam_castle_close_mode, -1000, 150, 470, 95, 160, 140, 0 },
     NULL_TRIGGER
 };
 
