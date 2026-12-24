@@ -53,13 +53,13 @@ for deg in (-60, -90, -120, 150, 120):                                          
     a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, P.TOP + 1180 + 60, z))
 
 REDS = [("shelf behind the waterfall", (5330, P.SHELF_Y + 80, -6850)), ("rock in the pool", (4560, 150 + 80, -5950)), ("in the wheel's race, under water", (4580, -260, -620)),
-        ("ridge of the covered bridge", (700, 270 + 640 + 70, 2900)), ("stepping stone", (2330, 80 + 80, 2360)), ("under the covered bridge", (700, 60, 3150)),
-        ("bottom of the millpond", (-4020, G(-4020, 4180) + 90, 4180)), ("under the west bridge", (-5650, 50, 3975))]
+        ("ridge of the covered bridge", (700, 270 + 640 + 70, 2900)), ("stepping stone", (2330, 80 + 80, 2360)), ("under the covered bridge", (700, 20, 3150)),
+        ("bottom of the millpond", (-4020, G(-4020, 4180) + 90, 4180)), ("under the west bridge", (-5650, 10, 4281))]
 for note, p_ in REDS:
     a.obj("MODEL_RED_COIN", "bhvRedCoin", p_, note=note)
 
 a.obj("MODEL_BLUE_COIN_SWITCH", "bhvBlueCoinSwitch", on(2480, 3420), 0, note="blue coin switch in the stubble field")
-for x, z in ((2080, 3650), (2300, 4300), (2900, 4100), (3130, 3300), (2560, 3080), (2700, 3650)):
+for x, z in ((2230, 3720), (2760, 4350), (2900, 3950), (3130, 3300), (2480, 3130), (2720, 3640)):
     a.obj("MODEL_BLUE_COIN", "bhvHiddenBlueCoin", on(x, z, 60))
 
 a.obj("MODEL_1UP", "bhv1Up", (P.SILO[0], 235 + 1420 + 296 + 60, P.SILO[1]), note="on the silo")

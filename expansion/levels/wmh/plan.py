@@ -129,6 +129,7 @@ RIM = [(300, 7150), (2300, 6950), (4300, 6650), (5900, 5900), (6700, 4600), (695
 def rim_height(x, z):
     a = math.atan2(x, z)
     y = 1120 + 210 * math.sin(2 * a + .5) + 150 * math.sin(3 * a + 1.2) + 130 * math.sin(7 * a) + 70 * math.sin(13 * a + 1)
+    y = max(y, 1200 - .25 * (1200 - y))  # not lower than the camera, which flies through the cliff behind Mario
     falls = 1 - smoothstep(math.radians(15), math.radians(34), abs(a - math.atan2(FALLS_X, -6700)))
     return y + (SHELF_Y + 480 - y) * falls  # a wall behind the shelf as well
 
