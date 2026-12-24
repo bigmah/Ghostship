@@ -27,6 +27,7 @@
 #include "port/ui/TouchControls.h"
 #include "port/interpolation/FrameInterpolation.h"
 #include "port/features/Features.h"
+#include "port/Harness.h"
 
 extern void mirror_mode_invert_input(void);
 
@@ -574,6 +575,7 @@ void read_controller_inputs(void) {
         // osRecvMesg(&gSIEventMesgQueue, &gMainReceivedMesg, OS_MESG_BLOCK);
         osContGetReadData(&gControllerPads[0]);
         TouchControls_ApplyPad(&gControllerPads[0]);
+        Harness_ApplyPad(&gControllerPads[0]);
 #if ENABLE_RUMBLE
         release_rumble_pak_control();
 #endif

@@ -1,0 +1,37 @@
+# Test harness
+
+Boots the real game into any level, drives Mario from a script, places the camera, takes screenshots and
+dumps state. No window appears and no sound plays, and several runs can go at once.
+
+```sh
+tools/harness/build.sh                       # build, print errors only (RECONFIGURE=1 after adding files)
+tools/harness/run.py -c 'boot LEVEL_BOB 1; wait 60; state; shot a.png' --out /tmp/shots
+tools/harness/run.py script.txt --out /tmp/shots
+```
+
+The exit code is 0 when every `expect`/`goto`/`until` passed, 3 when one failed, 124 on a timeout.
+One command per line (or `;` with `-c`), `#` starts a comment. The game runs at 30 frames per second.
+Yaw is in degrees: 0 faces +z, 90 faces +x, 180 faces -z.
+
+| Command | Effect |
+|---|---|
+| `boot <level> [act]` | Level to start in: `LEVEL_BOB`, its folder name `bob`, or a number |
+| `warp <level> <area> <node> [act]` | Go to a warp node; waits until Mario can move. Nodes for star or death exits need a star collected first |
+| `wait <frames>` | |
+| `tp <x> <y> <z> [yaw]` | Teleport Mario |
+| `tpobj <behavior> [index] [dx dy dz]` | Teleport to an object, e.g. `tpobj bhvStar 0` |
+| `goto <x> <z> [radius] [timeout] [mag]` | Run to a point, fails on timeout |
+| `aim <x> <z> [mag]` / `dir <yaw> [mag]` / `stick <x> <y>` | Keep running towards a point, in a direction, or with a raw stick; doesn't block |
+| `press <button> [frames]` | A B Z START L R CU CD CL CR DU DD DL DR; doesn't block |
+| `hold <button>` / `release <button>` / `stop` | `stop` lets go of everything |
+| `until <value> <op> <n> [timeout]` | Wait until true. Values: x y z vy fvel floory hp coins stars lives level area act room grounded action redcoins coursestars |
+| `until near <x> <y> <z> <radius> [timeout]` | |
+| `expect ...` | Like `until`, checked right now; prints PASS or FAIL |
+| `cam <ex ey ez> <fx fy fz>` / `cam off` | Place the camera |
+| `shot <name.png>` | Screenshot |
+| `hud off\|on`, `god on`, `fast on\|off` | Hide the HUD, infinite health, run without drawing as fast as possible |
+| `cap wing\|metal\|vanish [frames]`, `coins <n>`, `stars <n>`, `star <i>`, `flags <hex>` | Change state. `stars` fills the save from course 1 |
+| `vel <forward> [y]`, `face <yaw>`, `action <hex> [arg]` | Mario's state |
+| `state`, `trace <every n frames>`, `objects [filter]`, `floor <x y z>`, `surfaces` | Print |
+| `actselect on` | Show the star select screen on the next warp |
+| `cvar <name> <int>`, `echo <text>`, `exit` | |

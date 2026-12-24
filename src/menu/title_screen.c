@@ -16,6 +16,7 @@
 #include "sm64.h"
 #include "title_screen.h"
 #include "demo_table.h"
+#include "port/Harness.h"
 
 /**
  * @file title_screen.c
@@ -246,6 +247,10 @@ s32 intro_play_its_a_me_mario(void) {
  */
 s32 lvl_intro_update(s16 arg, UNUSED s32 unusedArg) {
     s32 retVar;
+
+    if (arg == LVL_INTRO_REGULAR && (retVar = Harness_BootLevel()) != 0) {
+        return retVar;
+    }
 
     switch (arg) {
         case LVL_INTRO_PLAY_ITS_A_ME_MARIO:

@@ -35,6 +35,7 @@
 #include "port/events/list/PlayerEvent.h"
 #include "port/mods/PortEnhancements.h"
 #include "port/features/Features.h"
+#include "port/Harness.h"
 
 #define PLAY_MODE_NORMAL 0
 #define PLAY_MODE_PAUSED 2
@@ -1331,7 +1332,7 @@ s32 lvl_set_current_level(UNUSED s16 arg0, s32 levelNum) {
         return 0;
     }
 
-    if (gDebugLevelSelect && !gShowProfiler) {
+    if ((gDebugLevelSelect && !gShowProfiler) || Harness_SkipActSelect()) {
         return 0;
     }
 

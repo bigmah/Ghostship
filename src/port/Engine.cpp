@@ -106,6 +106,7 @@
 #include <ship/scripting/ScriptLoader.h>
 #include "port/api/api.h"
 #include "port/api/ModOwner.hpp"
+#include "port/Harness.h"
 #endif
 
 #ifdef __SWITCH__
@@ -1707,6 +1708,7 @@ void GameEngine::Create(int argc, char* argv[]) {
     const auto instance = Instance = new GameEngine();
     instance->RunExtract(argc, argv);
     instance->FinishInit();
+    Harness_Init();
 }
 
 void GameEngine::Destroy() {
@@ -1937,6 +1939,10 @@ void GameEngine::RunCommands(Gfx* Commands, const std::vector<FrameInterpolation
     // Process window events for resize, mouse, keyboard events
     wnd->HandleEvents();
 
+    if (Harness_SkipRender()) {
+        return;
+    }
+
     interpreter->mInterpolationIndex = 0;
     for (const auto& r : replacements) {
 #ifdef __SWITCH__ // Switch LUS Needs to be updated, so for now lets keep it simple
@@ -1946,6 +1952,7 @@ void GameEngine::RunCommands(Gfx* Commands, const std::vector<FrameInterpolation
 #endif
         interpreter->mInterpolationIndex++;
     }
+    Harness_PostRender();
 
     bool curAltAssets = Port_FeatureInt("graphics.alt_assets", 0);
     if (prevAltAssets != curAltAssets) {
