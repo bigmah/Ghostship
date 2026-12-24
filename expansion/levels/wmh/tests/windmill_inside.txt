@@ -1,0 +1,161 @@
+boot wmh 1
+fast on
+tp 0 1570 -300 180
+wait 10
+aim 0 -700
+until area == 2 150
+stop
+wait 40
+echo == stairs1
+stop
+tp 0 0 1043 0
+wait 12
+goto 330 1150 70 150
+goto 613 1020 70 150
+goto 841 841 70 150
+goto 1031 595 70 150
+goto 1149 308 70 150
+goto 1190 0 70 150
+goto 1149 -308 70 150
+goto 1031 -595 70 150
+goto 841 -841 70 150
+goto 560 -970 70 150
+goto 0 -1120 70 150
+goto -473 -1015 70 150
+expect y > 890
+echo == stairs2
+stop
+tp -393 905 -1081 0
+wait 12
+goto -683 -975 70 150
+goto -884 -796 70 150
+goto -1031 -595 70 150
+goto -1111 -426 40 150
+stop
+wait 5
+expect y > 1190
+aim -908 243
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 8
+expect y > 1380
+echo == mid->great
+stop
+tp -966 1400 259 0
+wait 12
+aim -372 215
+wait 5
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 8
+expect y > 1560
+echo == great->pinion
+stop
+tp -372 1580 215 0
+wait 12
+goto 0 430 70 150
+goto 276 329 70 150
+stop
+wait 5
+aim 746 466
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 8
+expect y > 1740
+echo == pinion->landing2
+stop
+tp 670 1760 523 0
+wait 12
+aim 1100 0
+wait 4
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 8
+expect y > 1880
+echo == stairs3
+stop
+tp 1149 1900 -40 0
+wait 12
+goto 1113 -196 70 150
+goto 979 -565 70 150
+goto 565 -979 70 150
+goto 98 -1126 70 150
+goto -207 -1172 70 150
+goto -503 -1079 70 150
+goto -765 -912 70 150
+goto -975 -683 70 150
+goto -1118 -407 70 150
+goto -1190 -0 70 150
+expect y > 2470
+echo == landing3->hoist
+stop
+tp -1040 2490 -146 0
+wait 12
+goto -1009 252 60 150
+stop
+wait 6
+aim -807 608
+wait 6
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 12
+expect y > 2630
+echo == hoist->hoist
+stop
+tp -881 2660 572 0
+wait 12
+goto -755 656 60 150
+aim -401 861
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 12
+expect y > 2790
+echo == hoist->gallery
+stop
+tp -470 2820 848 0
+wait 12
+goto -337 878 60 150
+aim 52 999
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 12
+expect y > 2950
+echo == beam
+stop
+tp 636 2970 636 0
+wait 12
+goto 354 354 70 150
+goto 106 106 40 150
+expect y > 2900
+echo == gallery
+stop
+tp 84 2970 956 0
+wait 12
+goto 465 997 70 150
+goto 778 778 70 150
+goto 1034 376 70 150
+aim 1500 0
+until area == 1 200
+stop
+wait 40
+expect y > 2730
+echo == and back in by the door of the gallery
+aim 300 -1300
+until area == 2 200
+stop
+wait 40
+expect y > 2900

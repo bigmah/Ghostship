@@ -1,0 +1,35 @@
+boot wmh 1
+wait 20
+expect y > 900
+expect z > 5400
+expect grounded == 1
+echo == mill door
+stop
+tp 0 1570 -300 0
+wait 12
+goto 0 -450 70 150
+aim 0 -700
+until area == 2 150
+stop
+wait 30
+aim 0 1500
+until area == 1 200
+stop
+wait 30
+expect y > 1550
+echo == teleport
+stop
+tp -5500 450 6250 90
+wait 12
+goto -5200 6300 30 150
+stop
+wait 90
+expect z < -6000
+echo == teleport back
+stop
+tp 2450 400 -5900 0
+wait 12
+goto 2450 -6250 30 150
+stop
+wait 90
+expect z > 6000

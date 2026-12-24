@@ -1,0 +1,371 @@
+boot wmh 1
+wait 10
+echo == dialog 192
+stop
+tp 191 960 5356 194
+wait 12
+wait 12
+press B 2
+until action == 0x1308 30
+wait 30
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+until action != 0x1308 10
+echo == dialog 193
+stop
+tp 956 331 1882 160
+wait 12
+wait 12
+press B 2
+until action == 0x1308 30
+wait 30
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+until action != 0x1308 10
+echo == dialog 194
+stop
+tp 430 1650 -200 180
+wait 12
+wait 12
+press B 2
+until action == 0x1308 30
+wait 30
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+until action != 0x1308 10
+echo == dialog 195
+stop
+tp -2742 294 -2853 280
+wait 12
+wait 12
+press B 2
+until action == 0x1308 30
+wait 30
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+until action != 0x1308 10
+echo == dialog 196
+stop
+tp -3438 303 744 250
+wait 12
+wait 12
+press B 2
+until action == 0x1308 30
+wait 30
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+until action != 0x1308 10
+echo == dialog 197
+stop
+tp 5045 325 173 210
+wait 12
+wait 12
+press B 2
+until action == 0x1308 30
+wait 30
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+until action != 0x1308 10
+echo == dialog 198
+stop
+tp 5440 1566 2210 180
+wait 12
+wait 12
+press B 2
+until action == 0x1308 30
+wait 30
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+until action != 0x1308 10
+echo == dialog 199
+stop
+tp 150 417 -4920 180
+wait 12
+wait 12
+press B 2
+until action == 0x1308 30
+wait 30
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+until action != 0x1308 10
+echo == dialog 200
+stop
+tp -2617 483 5238 190
+wait 12
+wait 12
+press B 2
+until action == 0x1308 30
+wait 30
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+until action != 0x1308 10

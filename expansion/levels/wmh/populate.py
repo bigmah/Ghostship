@@ -53,8 +53,8 @@ for deg in (-60, -90, -120, 150, 120):                                          
     a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, P.TOP + 1180 + 60, z))
 
 REDS = [("shelf behind the waterfall", (5330, P.SHELF_Y + 80, -6850)), ("rock in the pool", (4560, 150 + 80, -5950)), ("in the wheel's race, under water", (4580, -260, -620)),
-        ("ridge of the covered bridge", (700, 270 + 640 + 70, 2900)), ("stepping stone", (2330, 80 + 80, 2360)), ("under the covered bridge", (700, 20, 3150)),
-        ("bottom of the millpond", (-4020, G(-4020, 4180) + 90, 4180)), ("under the west bridge", (-5650, 10, 4281))]
+        ("ridge of the covered bridge", (700, 270 + 640 + 70, 2900)), ("stepping stone", (2330, 80 + 80, 2360)), ("under the covered bridge", (700, -10, 3150)),
+        ("bottom of the millpond", (-4020, G(-4020, 4180) + 90, 4180)), ("under the west bridge", (-5650, -10, 4281))]
 for note, p_ in REDS:
     a.obj("MODEL_RED_COIN", "bhvRedCoin", p_, note=note)
 
@@ -73,15 +73,15 @@ a.obj("MODEL_NONE", "bhvPoleGrabbing", on(px, pz), param=f"{int(235 + 1500 - G(p
 for x, z, node in (FAIRY + (3,), NORTH_RING + (4,)):
     a.obj("MODEL_NONE", "bhvFadingWarp", on(x, z), 0, f"0x{node << 16:08X}", note="teleport in the mushroom ring")
 
-sign(a, on(860, 5080), 160, 192)
-sign(a, on(1090, 2080), 20, 193)
+sign(a, on(160, 5230), 14, 192)
+sign(a, on(1000, 1760), -20, 193)
 sign(a, (430, P.TOP, -330), 0, 194)
 sign(a, on(-2870, -2830), 100, 195)
 sign(a, on(-3560, 700), 70, 196)
 sign(a, on(4980, 60), 30, 197)
-sign(a, (5250 + 190, 1476, 2250), 0, 198)
+sign(a, (5250 + 190, 1476, 2080), 0, 198)
 sign(a, on(150, -5050), 0, 199)
-sign(a, on(-2700, 4980), 0, 200)
+sign(a, on(-2640, 5110), 10, 200)
 
 # -- area 2
 ring_coins(b, 0, 180 + 60, 0, 300)
