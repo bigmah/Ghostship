@@ -314,7 +314,7 @@ def build(L, a):
     a.obj("MODEL_WING_ARMILLARY", "bhvWingSpin", (-820, 306, 640), 0, "0x00180000")
     # orrery under the dome
     a.obj("MODEL_WING_ORRERY_SUN", "bhvWingSpin", (0, 800, 0), 0, "0x00100000")
-    for i, v in enumerate((56, 36, 24, 14)):
+    for i, v in enumerate((40, 26, 17, 10)):
         a.obj(f"MODEL_WING_ORRERY_{i + 1}", "bhvWingSpin", (0, 800, 0), 80 * i, f"0x00{v:02X}0000")
     a.light(0, 800, 0, (1.0, 0.74, 0.36), 1500, 0.95, shadow=False)
     a.light(0, 300, 200, (0.9, 0.7, 0.5), 1300, 0.35, shadow=False)

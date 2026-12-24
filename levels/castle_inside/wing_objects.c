@@ -176,7 +176,7 @@ static struct ObjectHitbox sSheetHitbox = {
     /* downOffset:        */ 0,
     /* damageOrCoinValue: */ 0,
     /* health:            */ 1,
-    /* numLootCoins:      */ 0,
+    /* numLootCoins:      */ 5,
     /* radius:            */ 110,
     /* height:            */ 330,
     /* hurtboxRadius:     */ 100,
@@ -337,20 +337,20 @@ void bhv_wing_dangle_init(void) {
 void bhv_wing_dangle_loop(void) {
     f32 rest = PARAM_BB == 1 ? 0x60 : PARAM_AA * 0x40;
 
-    o->oWingDanglePhase += PARAM_BB == 1 ? 0xB00 : 0x260;
+    o->oWingDanglePhase += PARAM_BB == 1 ? 0x900 : 0x260;
     if (PARAM_BB == 1) {
         // pans: Mario's head sets them ringing
         f32 dx = gMarioObject->oPosX - o->oPosX;
         f32 dz = gMarioObject->oPosZ - o->oPosZ;
         f32 dy = o->oPosY - gMarioObject->oPosY;
 
-        if (dx * dx + dz * dz < 90.0f * 90.0f && dy > 40.0f && dy < 330.0f && o->oTimer > 20) {
+        if (dx * dx + dz * dz < 90.0f * 90.0f && dy > 40.0f && dy < 450.0f && o->oTimer > 20) {
             o->oWingDangleSwing = PARAM_AA * 0x40;
             o->oWingDanglePhase = 0;
             o->oTimer = 0;
             cur_obj_play_sound_2(SOUND_ACTION_METAL_BONK);
         }
-        o->oWingDangleSwing += (rest - o->oWingDangleSwing) * 0.03f;
+        o->oWingDangleSwing += (rest - o->oWingDangleSwing) * 0.018f;
     }
     o->oFaceAngleRoll = o->oWingDangleSwing * sins(o->oWingDanglePhase);
     if (PARAM_BB == 2 && sLampPool != NULL) {
@@ -361,7 +361,7 @@ void bhv_wing_dangle_loop(void) {
         sLampPool->oPosX = o->oPosX + out;
         sLampPool->oPosZ = o->oPosZ - 1.45f * LAMP_ROPE * sins(o->oFaceAnglePitch);
         sLampPool->oPosY = find_floor_height(sLampPool->oPosX, o->oPosY - 300.0f, sLampPool->oPosZ) + 4.0f;
-        if (o->oTimer % 54 == 0 && o->oDistanceToMario < 1200.0f) {
+        if (o->oTimer % 108 == 0 && o->oDistanceToMario < 900.0f) {
             cur_obj_play_sound_2(SOUND_GENERAL_CLOSE_WOOD_DOOR);
         }
     }

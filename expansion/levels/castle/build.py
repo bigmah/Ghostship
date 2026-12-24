@@ -43,6 +43,8 @@ ROOMS4 = [
 for room, wall, u, inner, mat in ROOMS4:
     a.add(f"doorway_{room}", doorway(wall, u, mat, "checker"), room=room)
     a.room(room, sees=THRESHOLDS[room])
+    a.room(THRESHOLDS[room][1], sees=(room,))  # the jambs around the closed door
+a.room(1, sees=tuple(THRESHOLDS))
 
 # the vestibule behind the door to the lobby: Mario walks in here on the way out
 s = walls["south"]
