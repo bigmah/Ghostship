@@ -82,7 +82,7 @@ a forest of lollipops and candy canes (poles); a gingerbread house; a wafer brid
 *Custom*: **jelly** that throws Mario up (with wobble); **cookie rafts** that drift on the fudge river, dip under Mario's weight and crumble if he waits; **peppermint discs** that turn; **candles** Mario
 puts out by jumping onto them, all five before they relight; a giant rolling jawbreaker on the path.
 *Area 2*: an icing slide inside the cake (long, with branches, gumdrop bumpers), or the gingerbread house's oven as the boss arena.
-1. TO THE TOP OF THE CAKE  2. BLOW OUT THE CANDLES  3. HOT FUDGE RAPIDS  4. RED COINS ON THE ICE CREAM PEAKS  5. THE BURNT BISCUIT BULLY (Big Bully)  6. SLIP DOWN THE ICING SLIDE
+1. TO THE TOP OF THE CAKE  2. BLOW OUT THE CANDLES  3. HOT FUDGE RAPIDS  4. ICE CREAM PEAK RED COINS  5. THE BURNT BISCUIT BULLY (Big Bully)  6. SLIP DOWN THE ICING SLIDE
 
 ## 19 Midnight Carnival (`mnc`)
 
@@ -103,7 +103,7 @@ observatory balcony where Mario starts; a comet passing by.
 *Custom*: **arms** that carry the planets round (slow, rideable, walkable spheres made of flat-topped caps so that floors stay floors); the **toothed ring** that turns in steps like a clock; the **comet** that
 flies a loop with Mario on its back; **star switches** that draw a constellation line by line when stepped on in turn; meteors.
 *Area 2*: the clockwork inside the sun: glowing gears, pendulum, pistons.
-1. REACH THE BRASS SUN  2. HOP ACROSS THE MOON  3. RIDE THE COMET'S TAIL  4. RED COINS ON THE RINGED PLANET  5. DRAW THE CONSTELLATION  6. CLOCKWORK AT THE CORE
+1. REACH THE BRASS SUN  2. HOP ACROSS THE MOON  3. RIDE THE COMET'S TAIL  4. RED COINS ROUND THE RINGS  5. DRAW THE CONSTELLATION  6. CLOCKWORK AT THE CORE
 
 ## Music
 

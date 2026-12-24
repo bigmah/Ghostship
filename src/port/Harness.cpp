@@ -534,6 +534,13 @@ void Tick() {
                 sBlockFrames++;
             }
             const std::string& op = sCommands.front().args[0];
+            if (op == "warp" && sActSelect && sBlockFrames > 0) { // waiting for the star select screen
+                if (++sBlockFrames > 120) {
+                    sBlockFrames = 0;
+                    sCommands.pop_front();
+                }
+                return;
+            }
             if (op != "wait" && op != "shot" && op != "echo" && op != "fast" && op != "exit" && op != "press" &&
                 op != "stick" && op != "cam" && op != "actselect" && op != "hud") {
                 return;
