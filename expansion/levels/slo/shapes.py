@@ -114,12 +114,12 @@ def offset_path(path, d):
 
 
 def ball(x, y, z, r, mat, n=6):
-    return sphere(x, y, z, r, n, 3, mat)
+    return sphere(x, y, z, r, n, 4 if n > 6 else 3, mat)
 
 
 def post(x, y, z, h, mat, w=34, ball_mat=None, ball_r=34):
     """Rail post with a golden ball."""
-    return cbox(x, y, z, w, h, w, mat, skip=("bottom",)) + sphere(x, y + h + ball_r * 0.7, z, ball_r, 5, 2, ball_mat or mat)
+    return cbox(x, y, z, w, h, w, mat, skip=("bottom",)) + sphere(x, y + h + ball_r * 0.7, z, ball_r, 4, 2, ball_mat or mat)
 
 
 def stair_flight(p0, p1, width, n, tread, riser, side, runner=None, runner_w=0.5, thick=90):

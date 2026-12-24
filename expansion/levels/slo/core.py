@@ -11,7 +11,7 @@ M("face_gear", tex=art.gear_face(), fit=True, layer="alpha", collide=False, two_
 M("ember", tex="molten", tile=260, shade=False, scroll=(0.02, 0.06))
 M("glass", tex="molten", tile=500, shade=False, tint=(1.0, 0.86, 0.6))
 
-b.light(0, 1900, 0, (1.0, 0.62, 0.26), 4200, 1.15)              # the heart
+b.light(0, 2050, 0, (1.0, 0.62, 0.26), 4200, 1.15)              # the heart
 b.light(0, 200, 0, (1.0, 0.42, 0.14), 2000, 0.8, shadow=False)  # the pool
 for d in (45, 165, 285):
     b.light(*P(d, 1300, 2700), (0.75, 0.55, 0.45), 2600, 0.55, shadow=False)
@@ -21,9 +21,9 @@ LEDGES = [(150, 196, 230, 1420), (212, 246, 440, 1420), (300, 334, 800, 1420), (
 # rest positions of the machines: (angle, r, height of the top)
 CORE_GEARS = [(273, 1500, 620), (179, 1490, 1510)]
 CORE_PISTONS = [(347, 1640, 900), (359, 1640, 1000), (13, 1640, 1060)]
-PENDULUM = (94, 1660, 2700)                                     # the hook; the bob swings along the wall over the gap
+PENDULUM = (94, 1650, 2460)                                     # the hook; the bob swings across the catwalk, 28 degrees each way
 CATWALK = (94, 72, 116)
-HEART_Y, DECK_Y = 2080, 1790
+HEART_Y, DECK_Y = 2270, 1980
 
 
 def core_room():
@@ -44,8 +44,8 @@ def core_room():
     b.collision("shaft_wall", spin([(430, 3220), (430, 3900)], 12, None, start=7.5).flip())
     ribs = Mesh()
     for i in range(12):
-        ribs += (box(-46, 0, CORE_R - 64, 46, 2340, CORE_R + 10, "core_brass", skip=("bottom", "top", "back"))
-                 + sweep([(-40, -34), (40, -34), (40, 34), (-40, 34)], [(0, 2340, CORE_R - 34), (0, 2820, 1476), (0, 3120, 884), (0, 3215, 430)], "core_brass", caps=False)).rot_y(30 * i + 15)
+        ribs += (box(-46, 0, CORE_R - 64, 46, 2340, CORE_R + 10, "core_brass", skip=("bottom", "top", "front"))
+                 + sweep([(-40, 34), (40, 34), (40, -34), (-40, -34)], [(0, 2340, CORE_R - 34), (0, 2820, 1476), (0, 3120, 884), (0, 3215, 430)], "core_brass", caps=False)).rot_y(30 * i + 15)
     b.add("ribs", ribs, col=False)
     b.add("cornice", spin([(CORE_R - 120, 2300), (CORE_R - 120, 2360), (CORE_R, 2420)], n, ["core_brass", "core_brass"], start=7.5).flip()
           + spin([(CORE_R, 2240), (CORE_R - 120, 2300)], n, "core_brass", start=7.5).flip(), col=False)
@@ -53,7 +53,7 @@ def core_room():
           + spin([(1010, 0), (POOL_R + 90, 0)], n, [("dial", 1, 0, 1)], start=7.5))
     b.add("pool_rim", spin([(POOL_R + 90, 0), (POOL_R + 70, 90), (POOL_R, 90), (POOL_R, -70)], n, ["core_brass", ("plate", 1, 0, 0.5), "core_brass"], start=7.5))
     b.add("pool", spin([(POOL_R, -56), (150, -56)], 16, "lava", smooth=False), ao=False)
-    base = spin([(330, -80), (300, 40), (210, 110), (150, 180), (120, 420), (120, 1200), (190, 1260), (190, 1330), (120, 1380), (120, 1560), (300, 1700)], 12,
+    base = spin([(330, -80), (300, 40), (210, 110), (150, 180), (120, 420), (120, 1200), (190, 1260), (190, 1330), (120, 1380), (120, 1740), (300, 1890)], 12,
                 ["core_brass", "core_brass", "core_brass", "enamel", "core_brass", "enamel", "plate", "enamel", "core_brass", "core_brass"])
     b.add("column", base, col=False)
     b.collision("column_hull", spin([(330, -80), (160, 170), (130, 1200)], 8, None))
@@ -65,6 +65,8 @@ def core_ledges():
         arc = lambda pr, ms: spin(pr, k, ms, start=d0, arc=d1 - d0)
         m = arc([(r0 + 200, y - 130), (r0, y - 60), (r0, y), (r0 + 70, y), (CORE_R + 6, y)], ["core_brass", ("mould", 2, 0, 1), ("plate", 2, 0, 0.5), "core_floor"])
         m += arc([(CORE_R + 6, y - 300), (r0 + 200, y - 130)], "core_brass")
+        if y < 300:                                             # nobody fits under the lowest one: closed down to the floor
+            m += arc([(r0 + 40, -10), (r0 + 40, y - 60)], "core_brass").flip()
         m = m.flip()
         for d, fl in ((d0, True), (d1, False)):
             q = [P(d, r0, y - 60), P(d, r0 + 200, y - 130), P(d, CORE_R, y - 300), P(d, CORE_R, y), P(d, r0, y)]
@@ -85,8 +87,8 @@ def core_ledges():
 def heart():
     y = DECK_Y
     # bridge from the last ledge to the deck round the heart
-    b.add("heart_bridge", road([P(227, lerp(1380, 560, i / 4), lerp(1690, y, i / 4)) for i in range(5)], 300, {"top": "arm", "side": "core_brass", "bottom": "core_brass"}, thick=60))
-    b.add("heart_deck", spin([(300, y - 90), (560, y - 60), (600, y - 50), (600, y), (520, y), (250, y)], 20,
+    b.add("heart_bridge", road([P(227, lerp(1380, 695, i / 4), lerp(1690, y, i / 4)) for i in range(5)], 300, {"top": "arm", "side": "core_brass", "bottom": "core_brass"}, thick=60))
+    b.add("heart_deck", spin([(300, y - 90), (690, y - 60), (730, y - 50), (730, y), (650, y), (250, y)], 24,
                              ["core_brass", "core_brass", ("mould", 1, 0, 1), ("plate", 1, 0, 0.5), ("dial", 1, 0, 1)]))
     h = sphere(0, HEART_Y, 0, 300, 14, 8, "ember")
     for f in h.faces:
@@ -99,11 +101,14 @@ def heart():
     cage += spin([(330, y), (330, y + 40), (270, y + 80)], 14, "core_brass")
     b.add("cage", cage, col=False)
     top = HEART_Y + 330
-    b.add("heart_cap", spin([(60, top - 50), (230, top - 30), (230, top + 10), (0, top + 10)], 14, ["core_brass", "core_brass", ("plate", 1, 0, 1)]))
+    b.add("heart_cap", spin([(60, top - 50), (230, top - 30), (230, top + 10), (0, top + 10)], 14, ["core_brass", "core_brass", "core_brass"]))
+    q = quad((-200, top + 12, 200), (200, top + 12, 200), (200, top + 12, -200), (-200, top + 12, -200), "rose")
+    q.faces[0].uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    b.add("cap_rose", q, col=False, ao=False)
     # stairs of three cogs from the deck to the cap: the star hangs over it
-    for d, r, yy in ((40, 470, y + 170), (100, 450, y + 330), (160, 420, y + 480)):
+    for d, r, yy in ((40, 575, y + 170), (100, 575, y + 330), (160, 560, y + 480)):
         x, _, z = P(d, r)
-        b.add("cog", spin([(60, yy - 60), (118, yy - 60), (118, yy), (0, yy)], 8, ["core_brass", ("mould", 1, 0, 1), "plate"]).move(x, 0, z)
+        b.add("cog", spin([(70, yy - 60), (175, yy - 60), (175, yy), (0, yy)], 10, ["core_brass", ("mould", 1, 0, 1), "plate"]).move(x, 0, z)
               + tube([(x, yy - 30, z), P(d, 330, yy - 30)], 22, 5, "core_brass", caps=False))
 
 
@@ -129,13 +134,13 @@ def core_models():
         g += prism([(-w, r * 0.965), (-w * 0.6, r + 62), (w * 0.6, r + 62), (w, r * 0.965)], -60, 0, {"top": "plate", "side": "core_brass", "bottom": "core_brass"}).rot_y(360 / n * i)
     m.add("gear", g)
     m = lamp_(L.model("core_piston", cull=1200))
-    m.add("piston", spin([(96, -900), (96, -150), (150, -120), (176, -100), (176, 0), (0, 0)], 12, ["core_brass", "core_brass", "core_brass", ("mould", 1, 0, 1), ("plate", 1, 0, 1)]))
+    m.add("piston", spin([(96, -1150), (96, -150), (150, -120), (176, -100), (176, 0), (0, 0)], 12, ["core_brass", "core_brass", "core_brass", ("mould", 1, 0, 1), ("plate", 1, 0, 1)]))
     m = lamp_(L.model("core_pendulum", cull=1900))
     m.add("rod", tube([(0, 0, 0), (0, -1030, 0)], 20, 5, "core_brass", caps=False), col=False)
     m.add("bob", sphere(0, -1130, 0, 150, 12, 7, "core_brass") + torus(0, -1130, 0, 152, 20, 14, 4, "enamel"))
     # the ring of the clock that turns round the deck
     m = lamp_(L.model("core_wheel", cull=1400))
-    m.add("wheel", spin([(700, -50), (940, -50), (940, 0), (700, 0), (700, -50)], 24, ["core_brass", ("mould", 1, 0, 1), ("gear", 1, 0, 1), "core_brass"], skip=lambda i, k: i % 8 == 7))
+    m.add("wheel", spin([(830, -50), (1070, -50), (1070, 0), (830, 0), (830, -50)], 24, ["core_brass", ("mould", 1, 0, 1), ("gear", 1, 0, 1), "core_brass"], skip=lambda i, k: i % 8 == 7))
 
 
 core_room(); core_ledges(); heart(); clockwork(); core_models()
@@ -143,12 +148,12 @@ for d, r, y in CORE_GEARS:
     b.obj("MODEL_SLO_CORE_GEAR", "bhvSloFixture", P(d, r, y), param=FIXTURE(5), note="gear")
 for d, r, y in CORE_PISTONS:
     b.obj("MODEL_SLO_CORE_PISTON", "bhvSloFixture", P(d, r, y), yaw=d, param=FIXTURE(6), note="piston")
-b.obj("MODEL_SLO_CORE_PENDULUM", "bhvSloFixture", P(PENDULUM[0], PENDULUM[1] - 260, PENDULUM[2]), yaw=PENDULUM[0], param=FIXTURE(7), note="pendulum")
+b.obj("MODEL_SLO_CORE_PENDULUM", "bhvSloFixture", P(*PENDULUM), yaw=PENDULUM[0], roll=-28, param=FIXTURE(7), note="pendulum")
 
 # the way out: a brass funnel at the foot of the wall
 wx, _, wz = P(0, 1500)
-b.add("exit", spin([(170, 0), (170, 60), (200, 90), (200, 120), (120, 120), (110, 20)], 14, ["core_brass", "core_brass", "core_brass", "plate", "core_brass"]).move(wx, 0, wz) + disc(wx, 20, wz, 110, 14, "enamel"))
-b.obj("MODEL_NONE", "bhvWarp", (wx, 20, wz), param="0x0B0D0000", note="warp out of the sun")
+b.add("exit", spin([(250, 0), (190, 42), (165, 46), (140, 34), (110, 6)], 16, ["core_brass", "plate", "core_brass", "ember"]).move(wx, 0, wz) + disc(wx, 6, wz, 110, 16, "ember"))
+b.obj("MODEL_NONE", "bhvWarp", (wx, 6, wz), param="0x0B0D0000", note="warp out of the sun")
 
 p = P(168, 1240, 0)
 b.obj("MODEL_WOODEN_SIGNPOST", "bhvMessagePanel", p, yaw=face(p, P(176, 700)), param="DIALOG_236 << 16", note="sign")

@@ -307,15 +307,15 @@ def wheel():
     for i in range(n):
         r0, r1, w0, w1 = WHEEL_R1 - 6, WHEEL_TEETH, 235, 165
         t = prism([(-w0, r0), (-w1, r1), (w1, r1), (w0, r0)], y - 180, y, {"top": "plate", "side": "mould_units", "bottom": "brass_dark"})
-        teeth += t.rot_y(i * 9)
+        teeth += t.remove(lambda n, c: n[2] < -0.5).rot_y(i * 9)
         tops += t.remove(lambda n, c: n[1] < -0.5 or n[2] < -0.5).rot_y(i * 9)
     solid("wheel_teeth", teeth, tops, max_edge=1200)
     for name, q in PLANETS.items():
         planet_gear(name, q, GEARS[name])
     for d in range(0, 360, 60):                                 # catwalks to the middle
-        path = [P(d, 510 + (WHEEL_R0 + 10 - 510) * i / 6, y) for i in range(7)]
+        path = [P(d, 510 + (WHEEL_R0 + 10 - 510) * i / 3, y) for i in range(4)]
         a.add(f"spoke_{d}", road(path, 260, {"top": "spoke", "side": "brass", "bottom": "brass_dark"}, thick=60))
-        a.add(f"spoke_{d}_tube", tube([(p[0], y - 100, p[2]) for p in path], 48, 6, "brass_dark", caps=False), col=False)
+        a.add(f"spoke_{d}_tube", tube([(p[0], y - 100, p[2]) for p in path], 48, 4, "brass_dark", caps=False), col=False)
     a.add("spoke_ring", spin([(400, y - 60), (820, y - 60), (820, y), (400, y)], 16, ["brass_dark", ("mould", 1, 0, 1), ("dial", 1, 0, 1)]))
 
 
@@ -330,7 +330,7 @@ def planet_gear(name, q, r):
     for i in range(n):
         t = prism([(-w, r * math.cos(math.pi / n) - 8), (-w * 0.66, r + 115), (w * 0.66, r + 115), (w, r * math.cos(math.pi / n) - 8)], y - 170, y,
                   {"top": "plate", "side": "mould_units", "bottom": "brass_dark"}, bottom=False)
-        teeth += t.rot_y(360 / n * i)
+        teeth += t.remove(lambda nn, c: nn[2] < -0.5).rot_y(360 / n * i)
         tt += t.remove(lambda nn, c: nn[1] < 0.5).rot_y(360 / n * i)
     solid(name + "_gear", (top + side + teeth).rot_y(q["a"]).move(x, 0, z), (top + tt).rot_y(q["a"]).move(x, 0, z), max_edge=1200)
 
@@ -346,7 +346,23 @@ def ramps():
     for k, (a0, r0, a1, r1) in enumerate(RAMPS):
         n = 18
         path = [P(lerp(a0, a1, i / n), lerp(r0, r1, i / n), lerp(WHEEL_Y + 4, 2, i / n)) for i in range(n + 1)]
-        walkway(f"ramp_{'EW'[k]}", path, "ramp", 480, 80, truss=True)
+        walkway(f"ramp_{'EW'[k]}", path, "ramp", 480, 80, truss=False)
+        foot = Mesh()                                           # closed below the first stretch, where nobody could stand
+        for s in (-1, 1):
+            e = offset_path(path[:6], s * 232)
+            for p, q in zip(e, e[1:]):
+                f = [(p[0], WHEEL_Y, p[2]), (q[0], WHEEL_Y, q[2]), (q[0], q[1] - 70, q[2]), (p[0], p[1] - 70, p[2])]
+                out = offset_path([p, q], s * 50)[0]
+                n = polygon_normal(f)
+                foot.face(*(f if n[0] * (out[0] - p[0]) + n[2] * (out[2] - p[2]) > 0 else f[::-1]), mat="panel_units", smooth=True)
+        u, v = offset_path(path[:6], -232)[-1], offset_path(path[:6], 232)[-1]
+        f = [(u[0], WHEEL_Y, u[2]), (v[0], WHEEL_Y, v[2]), (v[0], v[1] - 70, v[2]), (u[0], u[1] - 70, u[2])]
+        n = polygon_normal(f)
+        ahead = (path[6][0] - path[5][0], path[6][2] - path[5][2])
+        foot.face(*(f if n[0] * ahead[0] + n[2] * ahead[1] > 0 else f[::-1]), mat="panel_units")
+        a.add(f"ramp_{'EW'[k]}_foot", foot)
+        low = tube([(x, y - 130, z) for x, y, z in path[5:]], 44, 5, "brass_dark", caps=False)
+        a.add(f"ramp_{'EW'[k]}_beam", low, col=False)
 
 
 def pole(q, side, top):
@@ -554,7 +570,7 @@ MESAS = [(-430, 180, 215, 640), (-120, 520, 235, 830), (380, 420, 250, 1030)]
 def cactus(x, y, z, h, yaw=0):
     c = spin([(40, 0), (46, h * 0.5), (40, h - 30), (0, h)], 7, "cactus")
     for s, k in ((1, 0.42), (-1, 0.58)):
-        c += tube([(s * 30, h * k, 0), (s * 105, h * k + 8, 0), (s * 118, h * k + 40, 0), (s * 118, h * k + 120, 0)], 25, 5, "cactus")
+        c += tube([(s * 30, h * k, 0), (s * 105, h * k + 8, 0), (s * 118, h * k + 40, 0), (s * 118, h * k + 120, 0)], 25, 4, "cactus")
     return c.rot_y(yaw).move(x, y, z)
 
 
