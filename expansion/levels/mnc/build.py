@@ -14,7 +14,7 @@ import rides  # noqa: E402
 
 L = Level("mnc")
 materials.add(L)
-park.build(L)
-rides.build(L)
-bigtop.build(L)
+k = park.build(L)
+rides.build(k)
+bigtop.build(k)
 L.export()

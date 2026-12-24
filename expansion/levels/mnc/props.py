@@ -35,8 +35,8 @@ def post(x, z, r, y0, y1, mat, n=4, r2=None):
 
 def lantern(h=430, arm=False, paint="iron", lamp="lamp"):
     """Lamp post. The light is the caller's: park.lamp() adds glow, pool and baked light."""
-    m = cylinder(0, 0, 0, 34, 40, 6, paint, r2=22, bottom=False) + post(0, 0, 13, 40, h, paint)
-    m += cylinder(0, h, 0, 22, 12, 4, paint, r2=34) + cylinder(0, h + 12, 0, 26, 62, 4, lamp, r2=38, smooth=False, top=False, bottom=False)
+    m = cylinder(0, 0, 0, 34, 40, 5, paint, r2=18, bottom=False, top=False) + post(0, 0, 14, 30, h, paint, 3)
+    m += cylinder(0, h, 0, 20, 14, 4, paint, r2=34, top=False) + cylinder(0, h + 12, 0, 26, 62, 4, lamp, r2=38, smooth=False, top=False, bottom=False)
     return m + cone(0, h + 74, 0, 52, 44, 4, paint, smooth=False)
 
 
@@ -262,7 +262,7 @@ def fir_solid(h=700):
 
 
 def duck(s=1.0):
-    m = sphere(0, 16, 0, 34, 7, 4, "duck", ry=22) + sphere(0, 52, 18, 20, 6, 4, "duck")
+    m = sphere(0, 16, 0, 34, 6, 3, "duck", ry=22) + sphere(0, 52, 18, 20, 5, 3, "duck")
     m += cone(0, 0, 0, 9, 18, 4, "duck_bill", bottom=False).rot_x(90).move(0, 50, 34)
     return m.scale(s)
 

@@ -7,10 +7,11 @@ from mesh import Mesh
 
 
 class Zone:
-    """height: number or height(x, z). Later zones lie over earlier ones. wall: material of the steps down from this zone."""
+    """height: number or height(x, z). Later zones lie over earlier ones. wall: material of the steps down from this zone.
+    within: a second outline; the zone only counts where both overlap."""
 
-    def __init__(self, name, outline, height, mat, wall=None, col=True):
-        self.name, self.outline, self.mat, self.wall = name, outline, mat, wall
+    def __init__(self, name, outline, height, mat, wall=None, within=None):
+        self.name, self.outline, self.mat, self.wall, self.within = name, outline, mat, wall, within
         self.height = height if callable(height) else (lambda x, z: height)
 
 
@@ -53,7 +54,7 @@ class Land:
 
     def zone(self, x, z):
         for s in reversed(self.zones):
-            if _inside((x, z), s.outline):
+            if _inside((x, z), s.outline) and (s.within is None or _inside((x, z), s.within)):
                 return s
 
     def height(self, x, z):

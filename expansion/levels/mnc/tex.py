@@ -403,3 +403,57 @@ def scale(w=32, h=128):
         img = draw(img, mask_rect(w, h, 0.0, i / 9, 0.35 if i % 2 else 0.6, i / 9 + 0.012), "#fff4d0")
     img = draw(img, 1 - mask_rect(w, h, 0.08, -1, 0.92, 2), GOLD)
     return img
+
+
+def plaster(color="#6a549c", amount=0.3, w=64, h=64):
+    """Painted plaster with brush marks."""
+    n = 0.6 * fbm(w, h, 4, 4, 14) + 0.4 * noise(w, h, 4, 3, cells_y=16)
+    return shade(solid(w, h, color), 1 - amount / 2 + amount * n * 1.3)
+
+
+def barber(a=RED, b=CREAM, w=64, h=64):
+    """Slanting stripes for the helter-skelter's tower."""
+    x, y = grid(w, h)
+    t = (x + y) % 1
+    img = mix(solid(w, h, a), solid(w, h, b), np.clip((np.abs(t - 0.5) - 0.25) * 40 + 0.5, 0, 1))
+    return shade(img, 0.82 + 0.25 * fbm(w, h, 4, 4, 9) + 0.06 * np.cos(x * math.tau * 8))
+
+
+def slide(w=64, h=64):
+    """Worn, waxed boards along the slide."""
+    img = tg.planks(w, h, "#d8923c", 6, vertical=True, seed=12, nails=False)
+    x = grid(w, h)[0]
+    return shade(img, 0.85 + 0.35 * np.exp(-((x - 0.5) / 0.2) ** 2))
+
+
+def pad_star(w=32, h=32):
+    img = solid(w, h, RED)
+    img = draw(img, mask_circle(w, h, 0.5, 0.5, 0.48), CREAM)
+    img = draw(img, mask_circle(w, h, 0.5, 0.5, 0.42), RED)
+    return draw(img, mask_poly(w, h, star_points(0.5, 0.5, 0.36)), "#ffd848")
+
+
+def carpet(w=32, h=32):
+    img = shade(solid(w, h, "#6a1c3c"), 0.8 + 0.4 * noise(w, h, 16, 4))
+    return draw(img, mask_poly(w, h, star_points(0.5, 0.5, 0.18)), "#a8622c", 0.7)
+
+
+def crowd(w=128, h=32):
+    """Rows of dim boos with eyes that catch the light."""
+    img = np.zeros((h, w, 4), np.float32)
+    for i, (dy, c) in enumerate(((0.10, "#5a5490"), (0.0, "#8480b8"), (0.16, "#665f9c"), (0.05, "#7a74ae"), (0.13, "#5a5490"), (0.02, "#8a86c0"), (0.11, "#6c66a4"), (0.06, "#766fae"))):
+        cx, cy = (i + 0.5) / 8, 0.44 + dy
+        img = draw(img, np.maximum(mask_circle(w, h, cx, cy, 0.062), mask_rect(w, h, cx - 0.058, cy, cx + 0.058, 2)), c)
+        for s in (-1, 1):
+            img = draw(img, mask_circle(w, h, cx + s * 0.02, cy - 0.02, 0.011), "#fff4b0")
+        img = draw(img, mask_rect(w, h, cx - 0.018, cy + 0.2, cx + 0.018, cy + 0.28), "#1c1438")
+    img[..., 3] = (img[..., 3] > 0.5) * 1.0
+    return img
+
+
+def balloon_star(w=32, h=32):
+    img = np.zeros((h, w, 4), np.float32)
+    img[..., :3] = rgb("#ffe27a")
+    img = draw(img, mask_poly(w, h, star_points(0.5, 0.5, 0.46)), "#ffe27a")
+    img[..., 3] = (img[..., 3] > 0.5) * 1.0
+    return img

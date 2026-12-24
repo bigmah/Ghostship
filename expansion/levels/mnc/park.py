@@ -71,6 +71,14 @@ def make_land():
     ]
     for name, r in (("hill_ramp", l.HILL_RAMP), ("back_ramp", l.BACK_RAMP), ("terrace_ramp", l.TERRACE_RAMP)):
         zones.append(Zone(name, l.ramp_poly(r), l.ramp_height(r), "planks", "planks_up"))
+    zones += [
+        Zone("step_1", l.STEP_1_POLY, l.STEP_1, "plaster_top", "plaster"),
+        Zone("step_2", l.STEP_2_POLY, l.STEP_2, "plaster_top", "plaster"),
+        Zone("step_3", l.STEP_3_POLY, l.STEP_3, "plaster_top", "plaster"),
+        Zone("mountain_ramp", l.ramp_poly(l.MOUNTAIN_RAMP), l.ramp_height(l.MOUNTAIN_RAMP), "planks", "planks_up"),
+        Zone("mountain_ramp_2", l.ramp_poly(l.MOUNTAIN_RAMP_2), l.ramp_height(l.MOUNTAIN_RAMP_2), "planks", "planks_up"),
+        Zone("trench", l.TRENCH, l.TUNNEL, "lakebed", "plaster_dark", within=l.STEP_1_POLY),
+    ]
     pts = []
     for cx, cz, r, h in l.MOUNDS:
         pts += [(cx, cz)] + circle(cx, cz, r * 0.5, 6, start=0.3) + circle(cx, cz, r, 9)
@@ -135,11 +143,11 @@ class Park:
 
 def ground(k):
     a = k.a
-    fine = {"midway": 450, "plaza": 450, "gate": 500, "promenade": 560, "yard_w": 560, "yard_e": 600, "hill": 620, "jetty": 600, "terrace": 620}
+    fine = {"midway": 560, "plaza": 620, "gate": 600, "promenade": 800, "yard_w": 700, "yard_e": 700, "hill": 800, "jetty": 1000, "terrace": 850, "step_1": 700, "step_2": 700, "trench": 600}
     for name, mesh in k.floors.items():
-        a.add(name, mesh, max_edge=fine.get(name, 2000 if name in ("rim", "lake") else 850))
+        a.add(name, mesh, max_edge=fine.get(name, 2600 if name in ("rim", "lake") else 1100))
     for name, mesh in k.walls.items():
-        a.add(f"{name}_wall", mesh, max_edge=900)
+        a.add(f"{name}_wall", mesh, max_edge=1400 if name == "rim" else 900)
     a.water(-7900, -7900, 7900, -4300, l.WATER)
     a.add("water", quad((-7000, l.WATER, -4300), (7000, l.WATER, -4300), (7000, l.WATER, -7900), (-7000, l.WATER, -7900), "water"), col=False, ao=False, max_edge=2500)
     for x0, z0, x1, z1 in ((-7900, 7900, 7900, 7900), (7900, 7900, 7900, -7900), (7900, -7900, -7900, -7900), (-7900, -7900, -7900, 7900)):

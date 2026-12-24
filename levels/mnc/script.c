@@ -28,23 +28,54 @@
 
 #include "make_const_nonconst.h"
 
+#include "objects.h"
 #include "mnc_assets.inc.c"
 
 const LevelScript level_mnc_entry[] = {
     INIT_LEVEL(),
     ALLOC_LEVEL_POOL(),
     MARIO(/*model*/ MODEL_MARIO, /*behParam*/ 0x00000001, /*beh*/ bhvMario),
-    JUMP_LINK(script_func_global_1),  // coins, signs, boxes, goombas, switches
+    JUMP_LINK(script_func_global_1),  // coins, signs, boxes, goombas, switches, cannon
+    JUMP_LINK(script_func_global_10), // boos
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_LEVEL_GEOMETRY_03, mnc_wheel_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_LEVEL_GEOMETRY_04, mnc_gondola_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_LEVEL_GEOMETRY_05, mnc_gondola_blue_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_LEVEL_GEOMETRY_06, mnc_carousel_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_LEVEL_GEOMETRY_07, mnc_horse_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_LEVEL_GEOMETRY_08, mnc_puck_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_LEVEL_GEOMETRY_09, mnc_bell_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_LEVEL_GEOMETRY_0A, mnc_pad_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_LEVEL_GEOMETRY_0B, mnc_cart_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_LEVEL_GEOMETRY_0C, mnc_balloon_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_LEVEL_GEOMETRY_0D, mnc_trapeze_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_LEVEL_GEOMETRY_0E, mnc_spotlight_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_LEVEL_GEOMETRY_0F, mnc_horse_dark_geo),
 
     AREA(/*index*/ 1, mnc_area_1_geo),
         JUMP_LINK(mnc_area_1_objects),
         OBJECT(/*model*/ MODEL_NONE, /*pos*/ 0, 1640, 6500, /*angle*/ 0, 180, 0, /*behParam*/ 0x000A0000, /*beh*/ bhvSpinAirborneWarp),
         WARP_NODE(/*id*/ 0x0A, /*destLevel*/ LEVEL_MNC, /*destArea*/ 0x01, /*destNode*/ 0x0A, /*flags*/ WARP_NO_CHECKPOINT),
+        WARP_NODE(/*id*/ 0x0B, /*destLevel*/ LEVEL_MNC, /*destArea*/ 0x02, /*destNode*/ 0x0A, /*flags*/ WARP_NO_CHECKPOINT),
+        OBJECT(/*model*/ MODEL_NONE, /*pos*/ -2420, 700, -1250, /*angle*/ 0, 90, 0, /*behParam*/ 0x000C0000, /*beh*/ bhvInstantActiveWarp),
+        WARP_NODE(/*id*/ 0x0C, /*destLevel*/ LEVEL_MNC, /*destArea*/ 0x01, /*destNode*/ 0x0C, /*flags*/ WARP_NO_CHECKPOINT),
         WARP_NODE(/*id*/ 0xF0, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x06, /*destNode*/ 0x32, /*flags*/ WARP_NO_CHECKPOINT),
         WARP_NODE(/*id*/ 0xF1, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x06, /*destNode*/ 0x64, /*flags*/ WARP_NO_CHECKPOINT),
         TERRAIN(/*terrainData*/ mnc_area_1_collision),
         SET_BACKGROUND_MUSIC(/*settingsPreset*/ 0x0000, /*seq*/ SEQ_LEVEL_MNC),
         TERRAIN_TYPE(/*terrainType*/ TERRAIN_GRASS),
+    END_AREA(),
+
+    // inside the big top
+    AREA(/*index*/ 2, mnc_area_2_geo),
+        JUMP_LINK(mnc_area_2_objects),
+        OBJECT(/*model*/ MODEL_NONE, /*pos*/ 0, 0, 1960, /*angle*/ 0, 180, 0, /*behParam*/ 0x000A0000, /*beh*/ bhvInstantActiveWarp),
+        WARP_NODE(/*id*/ 0x0A, /*destLevel*/ LEVEL_MNC, /*destArea*/ 0x02, /*destNode*/ 0x0A, /*flags*/ WARP_NO_CHECKPOINT),
+        WARP_NODE(/*id*/ 0x0B, /*destLevel*/ LEVEL_MNC, /*destArea*/ 0x01, /*destNode*/ 0x0C, /*flags*/ WARP_NO_CHECKPOINT),
+        WARP_NODE(/*id*/ 0xF0, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x06, /*destNode*/ 0x32, /*flags*/ WARP_NO_CHECKPOINT),
+        WARP_NODE(/*id*/ 0xF1, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x06, /*destNode*/ 0x64, /*flags*/ WARP_NO_CHECKPOINT),
+        TERRAIN(/*terrainData*/ mnc_area_2_collision),
+        SET_BACKGROUND_MUSIC(/*settingsPreset*/ 0x0000, /*seq*/ SEQ_EVENT_MERRY_GO_ROUND),
+        TERRAIN_TYPE(/*terrainType*/ TERRAIN_SPOOKY),
     END_AREA(),
 
     FREE_LEVEL_POOL(),

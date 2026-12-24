@@ -13,7 +13,8 @@ CAROUSEL = (-1180, 100)                            # deck radius 820
 STRIKER = (1500, -350)
 HELTER = (2700, -4150)
 TENT = (-4050, -1250)
-TENT_R = 1250
+TENT_R = 1120
+RING_R = 2400                                      # area 2: radius of the tent inside
 STATION = (4700, 300)                              # middle of the coaster's platform
 FIRE = (-3900, 3350)                               # the caravans' camp fire
 POND = (120, -550)
@@ -120,9 +121,18 @@ def tangent(i):
     return norm(tuple(q - p for p, q in zip(a, b)))
 
 
+def inside(x, z, poly):
+    c, n = False, len(poly)
+    for i in range(n):
+        (xa, za), (xb, zb) = poly[i], poly[(i + 1) % n]
+        if (za > z) != (zb > z) and x < (xb - xa) * (z - za) / (zb - za) + xa:
+            c = not c
+    return c
+
+
 def tunnel():
     """Indices of the track points inside the mountain."""
-    return [i for i, p in enumerate(TRACK_FINE) if 2950 < p[0] < 5480 and 2850 < p[2] < 3600]
+    return [i for i, p in enumerate(TRACK_FINE) if inside(p[0], p[2], STEP_1_POLY)]
 
 
 def strip(points, half, extend=0):
@@ -136,3 +146,18 @@ def strip(points, half, extend=0):
         left.append((q[0] + tx * e - tz * half, q[1] + tz * e + tx * half))
         right.append((q[0] + tx * e + tz * half, q[1] + tz * e - tx * half))
     return left + right[::-1]
+
+
+TRENCH = [(round(x), round(z)) for x, z in strip([(TRACK_FINE[i][0], TRACK_FINE[i][2]) for i in tunnel()[::3] + tunnel()[-1:]], 250, 90)]
+
+# more fixed points of the rides
+BOARDING = WHEEL[1] - WHEEL_R - 300 - 14           # top of the boarding stage, a step below a gondola's floor
+HELTER_TOP = 2700                                  # balcony of the helter-skelter
+SLIDE_FROM = 90                                    # degrees, 0 = south, 90 = east: where its slide begins
+HELTER_DOOR = -28                                  # the way the nailed-up door looks
+PLANK_X = 1590                                     # end of the balcony's plank, towards the wheel
+STRIKER_YAW = -78
+SIGNAL = (-2560, 1440, -5830)                      # signal box: where the coaster's star waits
+CANNON = (3560, -1500)
+FACE = (2965, 2930, -110)                          # the ghost's face at the mouth of the tunnel: x, z, yaw
+TRAPEZE_Y = 900                                    # area 2: platforms of the king poles
