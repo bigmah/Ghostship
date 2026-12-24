@@ -14,7 +14,7 @@ SPRING, APEX = 520, 900
 ASPRING, AAPEX = 500, 640
 BAYS = [1200, 600, 0, -600, -1200]
 LAMP_Z = 130
-DEN = (-1202, -1560, 240, 700)   # x0, x1, z0, z1 behind the west wall
+DEN = (-1202, -1700, 200, 760)   # x0, x1, z0, z1 behind the west wall
 DUSK = (1.02, 0.90, 0.96)
 
 
@@ -234,15 +234,15 @@ def build(L, a):
     # the den behind the hole
     x0, x1, z0, z1 = DEN
     r.add("hole", west.reveal(-den_z, 0, 170, 230, 102, "brick", 85, "cobbles"))
-    dw = Wall(x0, den_z, 270, z1 - z0).window(0, 0, 170, 230, 85).mesh([(-10, 330, "damp_brick")], bottom=-10) + Wall(x1, den_z, 90, z1 - z0).mesh([(-10, 330, "damp_brick")], bottom=-10)
-    dw += Wall((x0 + x1) / 2, z0, 0, x0 - x1).mesh([(-10, 330, "damp_brick")], bottom=-10) + Wall((x0 + x1) / 2, z1, 180, x0 - x1).mesh([(-10, 330, "damp_brick")], bottom=-10)
-    r.add("den", dw + slab([x1, x0], [z0, den_z, z1], 0, "canvas_red") + slab([x1, x0], [z0, z1], 330, "wood", up=False))
+    dw = Wall(x0, den_z, 270, z1 - z0).window(0, 0, 170, 230, 85).mesh([(-10, 480, "damp_brick")], bottom=-10) + Wall(x1, den_z, 90, z1 - z0).mesh([(-10, 480, "damp_brick")], bottom=-10)
+    dw += Wall((x0 + x1) / 2, z0, 0, x0 - x1).mesh([(-10, 480, "damp_brick")], bottom=-10) + Wall((x0 + x1) / 2, z1, 180, x0 - x1).mesh([(-10, 480, "damp_brick")], bottom=-10)
+    r.add("den", dw + slab([x1, x0], [z0, den_z, z1], 0, "canvas_red") + slab([x1, x0], [z0, z1], 480, "wood", up=False))
     toys = teddy_and_prizes()
     r.prop("prizes", toys.rot_y(90).move(x1 + 90, 0, den_z), cbox(x1 + 60, -10, den_z, 120, 160, 330))
     lan = cbox(0, 0, 0, 44, 8, 44, "dark_iron") + cbox(0, 8, 0, 30, 46, 30, "glass_lamp") + cone(0, 54, 0, 34, 26, 4, "dark_iron") + torus(0, 0, 0, 14, 3, 10, 5, "dark_iron").rot_x(90).move(0, 90, 0)
-    r.prop("lantern", lan.move(x0 - 70, 0, z0 + 60), cbox(x0 - 70, -10, z0 + 60, 46, 90, 46))
-    a.light((x0 + x1) / 2, 120, den_z, (1.0, 0.70, 0.36), 420, 1.1, shadow=False)
-    a.obj("MODEL_1UP", "bhv1Up", ((x0 + x1) / 2 - 60, 0, z0 + 90), 0, 0, note="den behind the barrels")
+    r.prop("lantern", lan.move(x0 - 80, 0, z1 - 80), cbox(x0 - 80, -10, z1 - 80, 46, 90, 46))
+    a.light((x0 + x1) / 2, 200, den_z + 60, (1.0, 0.72, 0.38), 640, 1.25, shadow=False)
+    a.obj("MODEL_1UP", "bhv1Up", (-1400, 0, z1 - 90), 0, 0, note="den behind the barrels")
     for i in range(3):
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", ((x0 + x1) / 2 + 40, 0, den_z - 90 + 90 * i), 0, 0)
 
@@ -262,7 +262,7 @@ def build(L, a):
     r.prop("crates", m, solid)
 
     # what's left of the fair
-    r.prop("booth", booth().rot_y(38).move(-420, 0, -1130), cbox(-420, -10, -1130, 300, 420, 262, yaw=38) + prism([(-160, -140), (160, -140), (160, 140), (-160, 140)], 390, 400).rot_y(38).move(-420, 0, -1130))
+    r.prop("booth", booth().rot_y(56).move(-540, 0, -1190), cbox(-540, -10, -1190, 300, 420, 262, yaw=56) + prism([(-160, -140), (160, -140), (160, 140), (-160, 140)], 390, 400).rot_y(56).move(-540, 0, -1190))
     r.prop("horse", carousel_horse().rot_y(215).move(390, 0, 520), cbox(390, -10, 520, 130, 350, 260, yaw=35) + cbox(390, -10, 520, 70, 60, 200, yaw=35))
     # posters on the east wall and over the crates
     rng = random.Random(2)

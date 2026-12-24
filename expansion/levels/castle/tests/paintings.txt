@@ -1,0 +1,377 @@
+# Every painting: in, out by dying, in, out with a star, in, out through the pause menu. Mario must be in the painting's room every time.
+boot LEVEL_CASTLE 1
+wait 30
+stars 12
+# TBT
+warp LEVEL_CASTLE 4 0x1F
+expect room == 2
+dir 90
+wait 25
+press A
+until level == 39 300
+stop
+wait 130
+press A
+wait 40
+expect level == 39
+echo TBT: death
+tp 9000 3000 9000
+until level == 6 400
+wait 150
+expect level == 6
+expect area == 4
+expect room == 2
+expect x > 1900
+expect z > 0
+shot TBT_death.png
+warp LEVEL_CASTLE 4 0x1F
+dir 90
+wait 25
+press A
+until level == 39 300
+stop
+wait 130
+press A
+wait 40
+echo TBT: star
+tpobj bhvStar 0
+until level == 6 600
+wait 30
+shot TBT_star.png
+wait 200
+shot TBT_star2.png
+press A
+wait 60
+press A
+wait 60
+state
+expect level == 6
+expect area == 4
+expect room == 2
+expect x > 1900
+expect z > 0
+warp LEVEL_CASTLE 4 0x1F
+dir 90
+wait 25
+press A
+until level == 39 300
+stop
+wait 130
+press A
+wait 40
+echo TBT: pause
+press START
+wait 30
+stick 0 -80
+wait 8
+stop
+wait 10
+shot TBT_pause.png
+press A
+until level == 6 300
+wait 90
+state
+expect level == 6
+expect area == 4
+expect room == 2
+expect x > 1900
+expect z > 0
+# WMH
+warp LEVEL_CASTLE 4 0x20
+expect room == 3
+dir 180
+wait 25
+press A
+until level == 40 300
+stop
+wait 130
+press A
+wait 40
+expect level == 40
+echo WMH: death
+tp 9000 3000 9000
+until level == 6 400
+wait 150
+expect level == 6
+expect area == 4
+expect room == 3
+expect z < -4000
+expect z < 0
+shot WMH_death.png
+warp LEVEL_CASTLE 4 0x20
+dir 180
+wait 25
+press A
+until level == 40 300
+stop
+wait 130
+press A
+wait 40
+echo WMH: star
+tpobj bhvStar 0
+until level == 6 600
+wait 30
+shot WMH_star.png
+wait 200
+shot WMH_star2.png
+press A
+wait 60
+press A
+wait 60
+state
+expect level == 6
+expect area == 4
+expect room == 3
+expect z < -4000
+expect z < 0
+warp LEVEL_CASTLE 4 0x20
+dir 180
+wait 25
+press A
+until level == 40 300
+stop
+wait 130
+press A
+wait 40
+echo WMH: pause
+press START
+wait 30
+stick 0 -80
+wait 8
+stop
+wait 10
+shot WMH_pause.png
+press A
+until level == 6 300
+wait 90
+state
+expect level == 6
+expect area == 4
+expect room == 3
+expect z < -4000
+expect z < 0
+# SSS
+warp LEVEL_CASTLE 4 0x21
+expect room == 4
+dir 90
+wait 25
+press A
+until level == 41 300
+stop
+wait 130
+press A
+wait 40
+expect level == 41
+echo SSS: death
+tp 9000 3000 9000
+until level == 6 400
+wait 150
+expect level == 6
+expect area == 4
+expect room == 4
+expect x > 1900
+expect z < 0
+shot SSS_death.png
+warp LEVEL_CASTLE 4 0x21
+dir 90
+wait 25
+press A
+until level == 41 300
+stop
+wait 130
+press A
+wait 40
+echo SSS: star
+tpobj bhvStar 0
+until level == 6 600
+wait 30
+shot SSS_star.png
+wait 200
+shot SSS_star2.png
+press A
+wait 60
+press A
+wait 60
+state
+expect level == 6
+expect area == 4
+expect room == 4
+expect x > 1900
+expect z < 0
+warp LEVEL_CASTLE 4 0x21
+dir 90
+wait 25
+press A
+until level == 41 300
+stop
+wait 130
+press A
+wait 40
+echo SSS: pause
+press START
+wait 30
+stick 0 -80
+wait 8
+stop
+wait 10
+shot SSS_pause.png
+press A
+until level == 6 300
+wait 90
+state
+expect level == 6
+expect area == 4
+expect room == 4
+expect x > 1900
+expect z < 0
+# MNC
+warp LEVEL_CASTLE 6 0x1F
+expect room == 1
+dir 180
+wait 25
+press A
+until level == 42 300
+stop
+wait 130
+press A
+wait 40
+expect level == 42
+echo MNC: death
+tp 9000 3000 9000
+until level == 6 400
+wait 150
+expect level == 6
+expect area == 6
+expect room == 1
+expect z < -400
+expect x < 600
+shot MNC_death.png
+warp LEVEL_CASTLE 6 0x1F
+dir 180
+wait 25
+press A
+until level == 42 300
+stop
+wait 130
+press A
+wait 40
+echo MNC: star
+tpobj bhvStar 0
+until level == 6 600
+wait 30
+shot MNC_star.png
+wait 200
+shot MNC_star2.png
+press A
+wait 60
+press A
+wait 60
+state
+expect level == 6
+expect area == 6
+expect room == 1
+expect z < -400
+expect x < 600
+warp LEVEL_CASTLE 6 0x1F
+dir 180
+wait 25
+press A
+until level == 42 300
+stop
+wait 130
+press A
+wait 40
+echo MNC: pause
+press START
+wait 30
+stick 0 -80
+wait 8
+stop
+wait 10
+shot MNC_pause.png
+press A
+until level == 6 300
+wait 90
+state
+expect level == 6
+expect area == 6
+expect room == 1
+expect z < -400
+expect x < 600
+# SLO (five deaths need more than four lives: take the 1-up on the balcony first)
+warp LEVEL_CASTLE 5 0x1F
+tpobj bhv1Up 0
+wait 60
+warp LEVEL_CASTLE 5 0x1F
+expect room == 1
+dir 180
+wait 25
+press A
+until level == 43 300
+stop
+wait 130
+press A
+wait 40
+expect level == 43
+echo SLO: death
+tp 9000 3000 9000
+until level == 6 400
+wait 150
+expect level == 6
+expect area == 5
+expect room == 1
+expect z < -400
+expect x < 600
+shot SLO_death.png
+warp LEVEL_CASTLE 5 0x1F
+dir 180
+wait 25
+press A
+until level == 43 300
+stop
+wait 130
+press A
+wait 40
+echo SLO: star
+tpobj bhvStar 0
+until level == 6 600
+wait 30
+shot SLO_star.png
+wait 200
+shot SLO_star2.png
+press A
+wait 60
+press A
+wait 60
+state
+expect level == 6
+expect area == 5
+expect room == 1
+expect z < -400
+expect x < 600
+warp LEVEL_CASTLE 5 0x1F
+dir 180
+wait 25
+press A
+until level == 43 300
+stop
+wait 130
+press A
+wait 40
+echo SLO: pause
+press START
+wait 30
+stick 0 -80
+wait 8
+stop
+wait 10
+shot SLO_pause.png
+press A
+until level == 6 300
+wait 90
+state
+expect level == 6
+expect area == 5
+expect room == 1
+expect z < -400
+expect x < 600
