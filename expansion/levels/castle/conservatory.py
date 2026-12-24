@@ -136,9 +136,14 @@ def outside(r):
     """Sky, sun, and wooded hills beyond the glass."""
     zc = (N + S) / 2
     sky = lathe([(2700, -260), (2700, 120), (2640, 520), (2440, 1000), (2080, 1480), (1480, 1900), (700, 2150), (0, 2220)], 24, "evening", 0, zc).flip()
-    sky = sky.remove(lambda n, c: c[2] > S + 20)
-    # the gallery lies behind the south wall, so the sky is flat there
-    side = slab([-2720, -2200, -1750, -1290, -700, 0, 700, 1290, 1750, 2200, 2720], [0, 330, 660, 1000, 1400, 1800, 2230], 0, "evening").warp(lambda p: (p[0], p[2] - 262, S - 1 if abs(p[0]) > 1200 or p[2] > 1300 else S + 12)).flip()
+    sky = sky.warp(lambda p: (p[0], p[1], min(p[2], S + 14))).remove(lambda n, c: c[2] > S + 13)
+    # the gallery lies behind the south wall, so the sky is flat there, and open behind the door
+    side = Mesh()
+    xs, ys = [-2720, -2200, -1750, -1290, -700, 0, 700, 1290, 1750, 2200, 2720], [-262, 68, 398, 738, 1138, 1538, 1968]
+    for x0, x1 in zip(xs, xs[1:]):
+        for y0, y1 in zip(ys, ys[1:]):
+            if abs(x0 + x1) / 2 > 700 or y0 > 700:
+                side.face((x1, y0, S + 12), (x0, y0, S + 12), (x0, y1, S + 12), (x1, y1, S + 12), mat="evening")
     r.a.add("r3_sky_south", side.paint(col=sky_colour), col=False, room=3, ao=False)
     r.a.add("r3_sky", sky.paint(col=sky_colour), col=False, room=3, ao=False, max_edge=520)
     hills = Mesh()

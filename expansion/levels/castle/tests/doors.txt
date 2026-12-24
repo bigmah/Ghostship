@@ -77,7 +77,13 @@ echo nursery ok
 tp 0 0 -2300 180
 wait 5
 dir 180
-until room == 3 400
+wait 300
+stop
+wait 60
+press A
+wait 5
+dir 180
+until room == 3 300
 wait 40
 stop
 expect z < -2650
@@ -89,7 +95,13 @@ echo conservatory ok
 tp 550 0 -950 90
 wait 5
 dir 90
-until room == 4 400
+wait 300
+stop
+wait 60
+press A
+wait 5
+dir 90
+until room == 4 300
 wait 40
 stop
 expect x > 850
