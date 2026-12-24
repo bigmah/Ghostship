@@ -1,0 +1,102 @@
+# Every new door in both directions, with real input. The two star doors are opened with 10 stars.
+boot LEVEL_CASTLE 1
+wait 30
+stars 12
+# lobby -> gallery -> lobby
+tp -1900 0 830 -45
+wait 10
+aim -2110 1040
+until area == 4 200
+stop
+wait 80
+expect room == 1
+expect z > 2000
+tp 0 0 2200 0
+wait 5
+dir 0
+until area == 1 200
+stop
+wait 80
+expect room == 1
+echo back in the lobby
+state
+# second floor -> observatory -> second floor
+warp LEVEL_CASTLE 2 1
+tp -2250 1203 1040 -120
+wait 10
+aim -2470 916
+until area == 5 200
+stop
+wait 80
+state
+tp 0 0 1200 0
+wait 5
+dir 0
+until area == 2 200
+stop
+wait 80
+expect y > 1190
+expect room == 2
+echo back on the second floor
+state
+# basement -> cellar -> basement
+warp LEVEL_CASTLE 3 0
+tp -814 -1279 2600 0
+wait 10
+dir 0
+until area == 6 200
+stop
+wait 80
+state
+tp 0 0 1300 0
+wait 5
+dir 0
+until area == 3 200
+stop
+wait 80
+expect y < -1200
+expect room == 1
+echo back in the basement
+state
+# rooms of the gallery
+warp LEVEL_CASTLE 4 0
+tp 550 0 850 90
+wait 5
+dir 90
+until room == 2 200
+wait 40
+stop
+expect x > 850
+expect room == 2
+dir 270
+until room == 1 200
+wait 40
+stop
+expect x < 700
+echo nursery ok
+tp 0 0 -2300 180
+wait 5
+dir 180
+until room == 3 400
+wait 40
+stop
+expect z < -2650
+dir 0
+until room == 1 200
+wait 40
+stop
+echo conservatory ok
+tp 550 0 -950 90
+wait 5
+dir 90
+until room == 4 400
+wait 40
+stop
+expect x > 850
+dir 270
+until room == 1 200
+wait 40
+stop
+expect room == 1
+echo kitchen ok
+state
