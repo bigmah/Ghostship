@@ -94,7 +94,7 @@ def side(a, b):
 
 
 def chute(P):
-    """Short cut: narrow, no kerbs. Starts under the inner edge of the main track, ends above its inner edge."""
+    """Short cut: narrow, low kerbs. Starts under the inner edge of the main track, ends above its inner edge."""
     s0, s1 = side(P[FORK - 1], P[FORK]), side(P[MERGE - 1], P[MERGE])
     k = 1 if (s0[0] * P[FORK][0] + s0[1] * P[FORK][2]) < 0 else -1            # inside of the turn
     off = lambda i, d: (P[i][0] + side(P[i - 1], P[i + 1])[0] * d * k, P[i][2] + side(P[i - 1], P[i + 1])[1] * d * k)
@@ -103,8 +103,7 @@ def chute(P):
     q = resample3(pts, 520)
     l = sum(math.dist(u[:2], v[:2]) for u, v in zip(q, q[1:]))
     y0, y1 = P[FORK - 2][1] - 170, P[MERGE][1] + 330
-    out, _ = stations([(x, z, (y0 - y1) / l) for x, z, _ in pts], y0, 520)
-    return out
+    return stations([(x, z, (y0 - y1) / l) for x, z, _ in pts], y0, 520)
 
 
 # -- shapes -------------------------------------------------------------------------------------------------------
@@ -143,6 +142,11 @@ def track(P, bank, width, floor, kerb, kerb_mat, under, open_left=(), open_right
         n = i + first
         for name, opened, s in (("left", n in open_left, -1), ("right", n in open_right, 1)):
             key = name + "0" if opened or not kerb else name
+            if kerb and i and opened != (n - 1 in (open_left if name == "left" else open_right)):      # the kerb begins or ends here
+                cap_ = [(A[name][j], ((j * 40) % 120, j * 30)) for j in range(len(A[name]))]
+                f = facing([c for c, _ in cap_], (sz, 0, -sx) if not opened else (-sz, 0, sx), mat=kerb_mat, uv=[u for _, u in cap_])
+                vis += f
+                col += f
             a, b = A[key], B[key]
             v = 0.0
             for j in range(len(a) - 1):
@@ -208,8 +212,9 @@ def build(L):
     L.material("lamp", tint=(1, .93, .62), shade=False, fog=False, collide=False)
     L.material("lamp_halo", tex=candy.halo(), layer="transparent", fit=True, shade=False, fog=False, collide=False, two_sided=True)
 
+    L.material("sl_arrow", tex=candy.arrow(), fit=True, layer="alpha", collide=False, tint=(1.2, 1.2, 1.2))
     P, bank = stations(ROUTE, TOP_Y)
-    Q = chute(P)
+    Q, qbank = chute(P)
     # the gap: everything behind it lies lower and starts a little later
     low = [(x, y - FALL, z) for x, y, z in P[JUMP:]]
     t = GAP / math.dist(low[0], low[1])
@@ -224,9 +229,24 @@ def build(L):
         vis, col = track(p, b, WIDTH, fl, (110, 190), kb, un, first=first, **(kw if i == 0 else {}))
         a.add(f"track{i}", vis, col=False, max_edge=1400)
         a.collision(f"track_solid{i}", col)
-    vis, col = track(Q, None, 620, "sl_jam", None, "kerb", "under_white")
+    vis, col = track(Q, qbank, 620, "sl_jam", (80, 84), "kerb", "under_white")
     a.add("chute", vis, col=False, max_edge=1400)
     a.collision("chute_solid", col)
+
+    # arrows on the icing: towards the short cut, and in front of the gap
+    m = Mesh()
+    k = 1 if inner_right else -1
+    for i, off, turn in ((FORK - 7, 60 * k, 10 * k), (FORK - 5, 170 * k, 25 * k), (FORK - 3, 290 * k, 40 * k), (JUMP - 4, 0, 0), (JUMP - 3, 0, 0), (JUMP - 2, 0, 0)):
+        p, q = P[i], P[i + 1]
+        (sx, sz), l = side(p, q), math.dist(p, q)
+        f = (sz, (q[1] - p[1]) / l, -sx)
+        r = (sx, -bank[i], sz)
+        s, c = math.sin(math.radians(turn)), math.cos(math.radians(turn))
+        ff, rr = tuple(f[j] * c + r[j] * s for j in range(3)), tuple(r[j] * c - f[j] * s for j in range(3))
+        ctr = tuple(lerp(p, q, .5)[j] + r[j] * off + (7 if j == 1 else 0) for j in range(3))
+        at = lambda u, v: tuple(ctr[j] + rr[j] * u * 170 + ff[j] * v * 170 for j in range(3))
+        m += facing([at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)], (0, 1, 0), mat="sl_arrow", uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    a.add("arrows", m, col=False, ao=False)
 
     # -- where it begins and ends
     def platform(name, at, d, r, y):
@@ -336,7 +356,7 @@ def place(L, a, e):
                     (120, [0] * 5), (133, [250, 120, 0, -120, -250]), (147, [-250, -120, 0, 120, 250]), (160, [0] * 5)):
         a.coins([lane(i + n, 0, o) for n, o in enumerate(offs)])
     q = e["chute"]
-    a.coins([(p[0], p[1] + 60, p[2]) for p in q[3:14]])
+    a.coins([(p[0], p[1] + 60, p[2]) for i, p in enumerate(q) if 3 <= i < 14 and i != 9])
     p, r_ = T[JUMP], T[JUMP + 1]                                    # an arc of coins over the gap
     b = T[JUMP - 1]
     d = ((p[0] - b[0]), (p[2] - b[2]))
@@ -344,5 +364,5 @@ def place(L, a, e):
     a.coins([(p[0] + d[0] / l * 210 * k, p[1] + 110 + 60 * k - 26 * k * k, p[2] + d[1] / l * 210 * k) for k in range(1, 5)])
     ex, ez = e["end"]
     a.coin_ring((ex, e["end_y"] + 60, ez), 420, 8)
-    ef = s(e["end_yaw"])
-    a.obj("MODEL_1UP", "bhv1Up", (ox + ef[0] * 330, e["end_y"] + 80, oz + ef[1] * 330), note="behind the gate")
+    x, y, z = q[9]
+    a.obj("MODEL_1UP", "bhv1Up", (x, y + 90, z), note="in the short cut")

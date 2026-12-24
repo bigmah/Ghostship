@@ -19,7 +19,7 @@ RIVER_W = [560, 560, 620, 560, 600, 620, 700, 620, 690, 690, 690]
 RIVER_Y = [40, 20, -10, -70, -110, -150, -220, -260, -320, -320, -320]
 ROLL_A, ROLL_YAW, ROLL_L = (-4880, 4800), 17.0, 1990
 SCOOP = (5350, 700)
-CONES = [(6500, 2100, 640, 440), (6700, -700, 640, 440), (3950, 2150, 330, 440)]      # x, z, top of the wafer, radius of the scoop
+CONES = [(6490, 2107, 440, 440), (6743, -275, 470, 440), (3900, 2350, -40, 440)]      # x, z, top of the wafer, radius of the scoop; the last one fell down
 HOUSE, HOUSE_YAW = (4000, -4100), 114.0
 CUP = (900, -6450)
 SLICE, SLICE_T, SLICE_R, SLICE_H = (1700, 3700), (62, 107), 1750, 700
@@ -74,9 +74,12 @@ def height(x, z):
     y += 240 * S(1700, -2600, z) * S(-2700, -3500, x) if x < -2700 else 0
     y += 150 * S(2300, 1300, math.hypot(x - 4400, z + 4300))
     d = math.hypot(x - SCOOP[0], z - SCOOP[1])
-    y = lerp(y, 230 - 60 * S(900, 1500, d), S(2300, 1300, d))
+    y = lerp(y, 190, S(2500, 1650, d))
+    d = math.hypot(x - LAKE[0], z - LAKE[1])
+    y += (max(y, 165) - y) * S(LAKE_R + 1000, LAKE_R + 150, d)
     y = lerp(y, 40, S(1500, 1000, math.hypot(x - CUP[0], z - CUP[1])))
     y += 60 * S(1900, 900, math.hypot(x + 2650, z - 4500))
+    y = lerp(y, 150, S(1000, 420, math.hypot(x - 1430, z - 5520)))
     return y
 
 
@@ -139,7 +142,8 @@ def ground(a):
     m = Mesh()
     for t, mat in tris:
         m.face(*[(x, height(x, z), z) for x, z in t], mat=mat, smooth=True)
-    a.add("ground", m.paint(col=tone))
+    a.add("ground", m.paint(col=tone), col=False)
+    a.collision("ground_solid", m, surface=None, room=1)
     # banks of the river and the lake: a band of cream, then chocolate
     b = Mesh()
     lip = Mesh()
@@ -203,7 +207,7 @@ def rim(a):
             m_.face(*pts[::-1], mat=mt, smooth=True, uv=[(ua, v[1]), (ub, v[1]), (ub, v[0]), (ua, v[0])])
             run += l
     a.add("rim", m, max_edge=900)
-    a.add("rim_out", out, max_edge=2000, ao=False)
+    a.add("rim_out", out, col=False, max_edge=2000, ao=False)
 
 
 def river(a):
@@ -436,20 +440,25 @@ def arena(a):
     m = road([(p0[0], y0 + 6, p0[1]), lerp((p0[0], y0 + 6, p0[1]), (p1[0], 240, p1[1]), .5), (p1[0], 240, p1[1])], 330, {"top": "wafer", "side": "wafer_edge", "bottom": "wafer_edge"}, 46)
     a.add("arena_bridge", m)
     s, c = math.sin(rad(yaw)), math.cos(rad(yaw))
-    posts = Mesh()
+    posts, solid = Mesh(), Mesh()
     for side in (-1, 1):
         for t in (0.05, .95):
             x, z = lerp(p0[0], p1[0], t) + c * side * 210, lerp(p0[1], p1[1], t) - s * side * 210
             posts += cylinder(x, -30, z, 34, 520, 7, "cane_solid", top=False, bottom=False) + gumdrop(x, 486, z, 62, "gum_r", 7)
-    a.add("arena_posts", posts)
+            solid += cylinder(x, -30, z, 40, 560, 6, None)
+    a.collision("arena_posts_solid", solid)
+    a.add("arena_posts", posts, col=False)
     # burnt crusts round the shore
     rng = random.Random(3)
-    m = Mesh()
+    m, solid = Mesh(), Mesh()
     for t in (20, 48, 152, 178, 205, 330):
         x, y, z = pol(lx, lz, LAKE_R + 190, t)
         h = rng.uniform(150, 330)
-        m += bevel_box(x, height(x, z) - 40, z, rng.uniform(230, 380), h, rng.uniform(110, 160), 30, {"top": "burnt", "side": "burnt_edge"}, t + rng.uniform(-14, 14)).rot_z(0)
-    a.add("crusts", m)
+        w, d, yaw = rng.uniform(230, 380), rng.uniform(110, 160), t + rng.uniform(-14, 14)
+        m += bevel_box(x, height(x, z) - 40, z, w, h, d, 30, {"top": "burnt", "side": "burnt_edge"}, yaw)
+        solid += box(-w / 2, -40, -d / 2, w / 2, h - 40, d / 2, None).rot_y(yaw).move(x, height(x, z), z)
+    a.add("crusts", m, col=False)
+    a.collision("crusts_solid", solid)
 
 
 def bridge(a):
@@ -630,11 +639,11 @@ def slice_(a):
     d = norm((p1[0] - p0[0], 0, p1[2] - p0[2]))
     side = (-d[2], 0, d[0])
     at = lambda f, w, dy=0: (lerp(p0[0], p1[0], f) + side[0] * w, lerp(p0[1], p1[1], f) + dy, lerp(p0[2], p1[2], f) + side[2] * w)
-    widths = [(0, 128), (.10, 118), (.45, 84), (.62, 78), (.70, 175), (.80, 190)]
+    widths = [(0, 190), (.06, 205), (.16, 165), (.45, 96), (.62, 84), (.70, 175), (.80, 190)]
     m = Mesh()
     for (f0, w0), (f1, w1) in zip(widths, widths[1:]):
         for lo, hi, nn in ((0, 0, 1), (-46, -46, -1)):
-            m += facing([at(f0, -w0, lo), at(f0, w0, lo), at(f1, w1, lo), at(f1, -w1, lo)], (0, nn, 0), mat="silver", smooth=True)
+            m += facing([at(f0, -w0, lo), at(f0, w0, lo), at(f1, w1, lo), at(f1, -w1, lo)], (0, nn, 0), mat="steel", smooth=True, uv=[(.5 - w0 / 420, f0), (.5 + w0 / 420, f0), (.5 + w1 / 420, f1), (.5 - w1 / 420, f1)])
         for k in (-1, 1):
             m += facing([at(f0, w0 * k, -46), at(f1, w1 * k, -46), at(f1, w1 * k, 0), at(f0, w0 * k, 0)], (side[0] * k, 0, side[2] * k), mat="silver")
     for i in range(4):
@@ -644,11 +653,11 @@ def slice_(a):
             m += facing([at(q0, w - 36, lo), at(q0, w + 36, lo), at(q1, w + 16, lo - 70), at(q1, w - 16, lo - 70)], (0, nn, 0), mat="silver")
         for k in (-1, 1):
             m += facing([at(q0, w + 36 * k, -46), at(q0, w + 36 * k, 0), at(q1, w + 16 * k, -70), at(q1, w + 16 * k, -116)], (side[0] * k, 0, side[2] * k), mat="silver")
-    m += facing([at(0, -128, -46), at(0, 128, -46), at(0, 128, 0), at(0, -128, 0)], (-d[0], 0, -d[2]), mat="silver")
+    m += facing([at(0, -190, -46), at(0, 190, -46), at(0, 190, 0), at(0, -190, 0)], (-d[0], 0, -d[2]), mat="silver")
     a.add("fork", m, col=False)
     solid = Mesh()
-    fs = [0, .10, .45, .62, .70, .80, 1.0]
-    ws = [128, 118, 100, 100, 175, 190, 190]
+    fs = [0, .06, .16, .45, .62, .70, .80, 1.0]
+    ws = [190, 205, 165, 105, 100, 175, 190, 190]
     for (f0, w0), (f1, w1) in zip(zip(fs, ws), zip(fs[1:], ws[1:])):
         for lo, nn in ((0, 1), (-60, -1)):
             solid += facing([at(f0, -w0, lo), at(f0, w0, lo), at(f1, w1, lo), at(f1, -w1, lo)], (0, nn, 0))
@@ -674,7 +683,7 @@ def doughnut(a):
 
 def ice_cream(a):
     x, z = SCOOP
-    g = 190
+    g = 190                                            # the ground here is level
     Rd, Hd = 1080, 1000
     a.add("scoop", lathe([(Rd * math.cos(t), g + Hd * math.sin(t)) for t in [math.radians(k) for k in (-4, 10, 24, 38, 52, 68)]], 22, "mint_ice", x, z), max_edge=520)
     cone_r = lambda y: 640 - 490 * (y - 860) / 1040
@@ -695,13 +704,13 @@ def ice_cream(a):
     dome_r = lambda y: Rd * math.sqrt(max(0.0, 1 - ((y - g) / Hd) ** 2))
     st = []
     for i in range(27):
-        t = 262 + 300 * i / 26
-        y = 205 + 655 * min(1, (t - 262) / 130)
+        t = 300 + 170 * i / 26
+        y = 188 + 672 * min(1, (t - 300) / 142)
         st.append((t, y))
-    pts = [pol(x, z, dome_r(y) + 128, t, y) for t, y in st]
+    pts = [pol(x, z, dome_r(max(y, g)) + 128, t, y) for t, y in st]
     m = road(pts, 400, {"top": "ic_choc", "side": "drip_side", "bottom": "drip_side"}, 100)
     a.add("sauce", m, max_edge=520)
-    edge = [(p[0], p[2]) for p in [pol(x, z, dome_r(y) + 326, t, y) for t, y in st]]
+    edge = [(p[0], p[2]) for p in [pol(x, z, dome_r(max(y, g)) + 326, t, y) for t, y in st]]
     path = [(p[0], p[1], math.sin(rad(t)), math.cos(rad(t))) for p, (t, _) in zip(edge, st)]
     lens = [0]
     for p, q in zip(edge, edge[1:]):
@@ -717,7 +726,7 @@ def ice_cream(a):
     plats = []
     m = Mesh()
     for i in range(4):
-        y, t = 1060 + 200 * i, 562 + 27 + 60 * i
+        y, t = 1060 + 200 * i, 130 - 45 * i
         r = cone_r(y) + 118
         px, _, pz = pol(x, z, r, t)
         m += bevel_box(px, y - 58, pz, 300, 58, 330, 8, {"top": "wafer", "side": "wafer_edge"}, t)
@@ -727,7 +736,11 @@ def ice_cream(a):
     for i, (kx, kz, top_, r) in enumerate(CONES):
         gy = height(kx, kz)
         flav = ("strawberry_ice", "vanilla_ice", "choc_ice")[i]
-        c = lathe([(90, gy - 60), (r - 50, top_)], 12, "waffle", kx, kz) + lathe([(r - 50, top_ - 40), (r + 6, top_ - 30), (r + 6, top_ + 40), (r - 30, top_ + 62)], 12, "waffle", kx, kz)
+        if top_ < gy:                    # this one lies on the ground, its cone beside it
+            top_ = gy - 60
+            cone_ = lathe([(20, 0), (r - 90, 760)], 11, "waffle") + disc(0, 760, 0, r - 90, 11, "choc_ice")
+            a.add("lost_cone", cone_.rot_x(-101).rot_y(-70).move(kx - 1120, gy + 40, kz + 330), max_edge=520)
+        c = Mesh() if top_ < gy else lathe([(90, gy - 60), (r - 50, top_)], 12, "waffle", kx, kz) + lathe([(r - 50, top_ - 40), (r + 6, top_ - 30), (r + 6, top_ + 40), (r - 30, top_ + 62)], 12, "waffle", kx, kz)
         c += lathe([(r * math.cos(rad(k)), top_ + 40 + (r - 30) * math.sin(rad(k))) for k in (0, 28, 52, 74, 90)], 14, flav, kx, kz)
         a.add(f"cone{i}", c, max_edge=520)
         us, lim = [], []
@@ -750,17 +763,20 @@ def house(a):
     y = height(x, z)
     put = lambda m: m.rot_y(HOUSE_YAW).move(x, y, z)
     w, d = W / 2, D / 2
-    m = arch(W, H, T, 270, 380, {"side": "ginger", "inner": "ic_white", "top": "ginger"}, 6).move(0, 0, d - T / 2)
-    m += box(-w, -80, -d, w, H, -d + T, "ginger") + box(-w, -80, -d + T, -w + T, H, d - T, "ginger") + box(w - T, -80, -d + T, w, H, d - T, "ginger")
-    m += facing([(-w, -80, d), (w, -80, d), (w, 0, d), (-w, 0, d)], (0, 0, 1), mat="ginger")
-    for s in (1, -1):
-        m += facing([(-w, H, s * d), (w, H, s * d), (0, H + rise, s * d)], (0, 0, s), mat="ginger")
+    front = arch(W, H, T, 270, 380, {"side": "ginger", "inner": "ic_white", "top": "ginger"}, 6).move(0, 0, d - T / 2)
+    front += facing([(-w, -80, d), (w, -80, d), (w, 0, d), (-w, 0, d)], (0, 0, 1), mat="ginger")
+    front += facing([(-w, H, d), (w, H, d), (0, H + rise, d)], (0, 0, 1), mat="ginger")
+    a.add("house_front_wall", put(front), max_edge=420, room=1, surface="SURFACE_NO_CAM_COLLISION")
+    m = box(-w, -80, -d, w, H, -d + T, "ginger") + box(-w, -80, -d + T, -w + T, H, d - T, "ginger") + box(w - T, -80, -d + T, w, H, d - T, "ginger")
+    m += facing([(-w, H, -d), (w, H, -d), (0, H + rise, -d)], (0, 0, -1), mat="ginger")
     a.add("house_walls", put(m), max_edge=420)
     a.add("house_ceiling", put(box(-w + 20, H - 6, -d + 20, w - 20, H + 24, d - 20, "ginger")), max_edge=420)
     # floor: a biscuit that looks out of the door as a step
-    f = box(-w + 40, -30, -d + 40, w - 40, 14, d - 6, {"top": "house_floor", "side": "biscuit_side"}) + \
-        prism([(-260, d - 6), (260, d - 6), (200, d + 210), (-200, d + 210)], -40, 14, {"top": "biscuit", "side": "biscuit_side"})
-    a.add("house_floor", put(f), max_edge=420)
+    f = box(-w + 40, -30, -d + 40, w - 40, 14, d - 60, {"top": "biscuit", "side": "biscuit_side"})
+    a.add("house_floor", put(f), max_edge=420, room=2)
+    a.add("house_floor_seen", put(f), col=False, max_edge=420, room=1)
+    f = box(-w + 40, -30, d - 60, w - 40, 14, d - 6, {"top": "biscuit", "side": "biscuit_side"}) + prism([(-260, d - 6), (260, d - 6), (200, d + 210), (-200, d + 210)], -40, 14, {"top": "biscuit", "side": "biscuit_side"})
+    a.add("house_step", put(f), max_edge=420)
     # roof: two slabs of icing with an overhang
     o, th = 150, 46
     k = rise / w
@@ -791,14 +807,16 @@ def house(a):
     for i in range(5):
         c += cherry(0, H + rise + th - 14, -d - 60 + i * (2 * d + 120) / 4, 58, stem=False)
     a.add("house_sweets", put(c), col=False)
-    fr = Mesh()
+    fr, bk = Mesh(), Mesh()
     for s in (-1, 1):
-        fr += picture(s * 415, 330, d + 3, 230, 230, "window") + picture(s * (w + 3), 330, 0, 250, 250, "window", s * 90)
-        fr += box(s * 415 - 135, 196, d, s * 415 + 135, 222, d + 40, "ic_white") + candy_cane(s * 178, 0, d + 60, 300, 0 if s < 0 else 180, 26, 76)
+        bk += picture(s * (w + 3), 330, 0, 250, 250, "window", s * 90)
+        fr += picture(s * 415, 330, d + 3, 230, 230, "window")
+        fr += box(s * 415 - 135, 196, d, s * 415 + 135, 222, d + 40, "ic_white") + candy_cane(s * 262, 0, d + 60, 330, 0 if s < 0 else 180, 26, 70)
         fr += picture(s * 415, 90, d + 60, 90, 180, "gingerman")
     fr += picture(0, H + 210, d + 3, 210, 210, "mintdisc")
-    fr += picture(0, 330, -d - 3, 250, 250, "window", 180)
-    a.add("house_front", put(fr), col=False)
+    bk += picture(0, 330, -d - 3, 250, 250, "window", 180)
+    a.add("house_front", put(fr), col=False, room=1)
+    a.add("house_windows", put(bk), col=False)
     ch = bevel_box(330, H + 130, -270, 230, 560, 230, 16, {"top": "dark", "side": "ginger"}) + bevel_box(330, H + 640, -270, 290, 90, 290, 24, "ic_white")
     a.add("chimney", put(ch))
     # inside: stove, table, shelf
@@ -820,7 +838,7 @@ def house(a):
     lx, _, lz = in_house(0, 0, d + 260)
     a.light(lx, y + 230, lz, (.35, .22, .08), 600, .8, shadow=False)
     # garden fence of candy sticks
-    fp = [(-900, 1450), (-1100, 1050), (-1160, 600), (-1160, 100), (-1040, -420)]
+    fp = [(-1150, 560), (-1190, 110), (-1090, -360), (-770, -740)]
     fence_, solid = Mesh(), Mesh()
     for side in (1, -1):
         pts = []
@@ -925,7 +943,8 @@ def props(a):
         return out
 
     gum = lambda x, y, z, r: gumdrop(x, y - 6, z, r, "gum_" + rng.choice("rgypo"))
-    a.add("gumdrops", scatter(20, 60, 125, gum))
+    a.add("gumdrops", scatter(20, 60, 125, gum), col=False)
+    a.collision("gumdrops_solid", sum((cylinder(x, height(x, z) - 20, z, r * .9, r * 1.05, 6, None, r2=r * .55) for x, z, r in spots), Mesh()))
 
     def flowers(x, y, z, r):
         o = Mesh()
@@ -939,7 +958,7 @@ def props(a):
     a.add("flowers", f, col=False, ao=False)
 
     def marsh(x, y, z, r):
-        return cylinder(x, y - 10, z, r, r * 1.25, 9, {"top": "ic_white", "side": rng.choice(("ic_white", "piping_flat"))})
+        return cylinder(x, y - 10, z, r, r * 1.25, 8, {"top": "ic_white", "side": rng.choice(("ic_white", "piping_flat"))})
     a.add("marshmallows", scatter(5, 70, 110, marsh, near=(3800, -6000, 1500)) + scatter(4, 70, 110, marsh, near=(2700, 2000, 1500)))
 
     def crystal(x, y, z, r):
@@ -952,9 +971,14 @@ def props(a):
         return o
     a.add("crystals", scatter(4, 90, 130, crystal, near=(-1500, -6600, 1400)) + scatter(5, 90, 130, crystal, near=(5800, -5000, 1700)) + scatter(3, 90, 120, crystal, near=(4300, -1300, 900)), col=False)
     # broken chocolate and biscuits stuck in the cocoa
+    blocks = []
+
     def stuck(x, y, z, r):
-        return bevel_box(0, 0, 0, r * 2.2, r * 1.9, r * .5, 12, rng.choice(("choc", "wafer_block"))).rot_x(rng.uniform(-16, 16)).rot_y(rng.uniform(0, 180)).move(x, y - r * .4, z)
-    a.add("stuck", scatter(6, 90, 150, stuck, near=(-3300, -6300, 1700)) + scatter(4, 80, 130, stuck, near=(-3300, -1200, 1300)) + scatter(3, 80, 120, stuck, near=(-6700, -2600, 900)))
+        put = lambda m, tilt=rng.uniform(-16, 16), yaw=rng.uniform(0, 180): m.rot_x(tilt).rot_y(yaw).move(x, y - r * .4, z)
+        blocks.append(put(box(-r * 1.1, 0, -r * .25, r * 1.1, r * 1.9, r * .25, None)))
+        return put(bevel_box(0, 0, 0, r * 2.2, r * 1.9, r * .5, 12, rng.choice(("choc", "wafer_block"))))
+    a.add("stuck", scatter(6, 90, 150, stuck, near=(-3300, -6300, 1700)) + scatter(4, 80, 130, stuck, near=(-3300, -1200, 1300)) + scatter(3, 80, 120, stuck, near=(-6700, -2600, 900)), col=False)
+    a.collision("stuck_solid", sum(blocks, Mesh()))
 
 
 def river_near(x, z):
@@ -1007,7 +1031,6 @@ def build(L):
     L.material("cream_decal", tex="cream", tile=380, layer="decal", collide=False)
     L.material("dough_ring", tex=candy.dough(), tile=420, surface="SURFACE_NOT_SLIPPERY")
     L.material("drip_side", tex="ic_choc", tile=420, tint=(.82, .8, .8))
-    L.material("house_floor", tex="biscuit", tile=430, surface="SURFACE_CLOSE_CAMERA")
     L.material("roof", tex=candy.roof(), tile=430, surface="SURFACE_NOT_SLIPPERY")
     L.material("cup_band", tex="plate_band", tile=(620, 1))
     L.material("piping_flat", tex="ic_pink", tile=420)

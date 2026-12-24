@@ -81,7 +81,8 @@ mat("sugar_white", tile=200, tint=(1.4, 1.36, 1.38), surface=STONE)
 for c in "rgypo":
     mat("gum_" + c, tile=230)
 L.material("cherry", tex=candy.gloss("#e0102c"), envmap=True)
-L.material("silver", tex=candy.gloss("#c3cbd8", "#ffffff", "#5c6680"), envmap=True, surface=STONE)
+L.material("silver", tint=(.92, .95, 1.05), surface=STONE)
+L.material("steel", tex=candy.steel(), fit=True, tint=(1.25, 1.25, 1.25), surface=STONE)
 L.material("fudge", tex="fudge", tile=(620, 900), surface="SURFACE_BURNING", scroll=(0, -0.16), fog=True)
 L.material("fudge_still", tex="fudge", tile=(700, 700), surface="SURFACE_BURNING", scroll=(0.012, 0.02))
 L.material("fudge_fall", tex="fudge", tile=(620, 1100), surface="SURFACE_BURNING", scroll=(0, -0.55), collide=False, two_sided=True)
@@ -117,5 +118,5 @@ if "stats" in sys.argv:            # triangles per part, to see where the budget
             after[t.part.name] += 1
         solid = {p.name: sum(len(f.pts) - 2 for f in p.mesh.faces) for p in area.parts if p.col}
         print(area.name, sum(before.values()), "->", sum(after.values()))
-        for name, n in after.most_common(60):
-            print(f"  {name:18} {before[name]:6} -> {n:6}   collision {solid.get(name, 0)}")
+        for name in sorted(set(after) | set(solid), key=lambda k: -after[k] - 2 * solid.get(k, 0))[:70]:
+            print(f"  {name:18} {before[name]:6} -> {after[name]:6}   collision {solid.get(name, 0)}")

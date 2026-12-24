@@ -43,7 +43,7 @@ def build(L):
     L.material("red", tint=(.92, .12, .22))
     L.material("jelly", tex="jelly", tile=240, layer="transparent", alpha=.80)
     L.material("jelly_top", tex="jelly", tile=240, layer="transparent", alpha=.92)
-    L.material("wax", tex="cane", tile=(200, 260), tint=(1, .93, .96))
+    L.material("wax", tex="cane", tile=(200, 260), tint=(1.5, 1.36, 1.42))
     L.material("flame", shade=False, collide=False)
     for i, c in enumerate(((1, .32, .50), (1, .96, .90), (.25, .72, .95), (1, .84, .25), (.55, .85, .35))):
         L.material(f"jaw{i}", tint=c)

@@ -432,6 +432,13 @@ def halo(w=64, h=64):
     return np.dstack([solid(w, h, "#ffe6a8"), d * .6]).astype(np.float32)
 
 
+def steel(w=64, h=32):
+    """Polished silver: streaks along the handle. u runs across it."""
+    x, y = grid(w, h)
+    img = ramp(np.abs(x - .5) * 2, (0, "#eef3fa"), (.16, "#c4ccda"), (.42, "#8f9ab0"), (.62, "#dfe6f0"), (.8, "#a8b2c6"), (1, "#6e788e"))
+    return img
+
+
 def dough(w=64, h=64):
     c = tg.speckle(w, h, "#e2a04a", .13, 6, 3)
     return np.asarray(c, np.float32)

@@ -47,7 +47,7 @@ def place(L, a, info):
     # -- signs
     sign(330, 6260, 20, "DIALOG_205")
     sign(700, 960, 18, "DIALOG_206")
-    x, y, z = C(830, 0, W.Y4)
+    x, y, z = C(780, 16, W.Y4)
     sign(x, z, 0, "DIALOG_207", y)
     sign(-3560, 330, 60, "DIALOG_208")
     sign(3330, 1330, 0, "DIALOG_209")
@@ -90,7 +90,7 @@ def place(L, a, info):
     a.obj("MODEL_CANNON_BASE", "bhvCannon", (W.CANNON[0], cannon_y - 340, W.CANNON[1]), 180, "0x00600000", note="cannon") if False else None
     a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (W.CANNON[0], cannon_y, W.CANNON[1]), 180, "0x00000000", note="cannon")
     bx, bz = W.CANNON[0] - 640, W.CANNON[1] + 330
-    a.obj("MODEL_BOBOMB_BUDDY", "bhvBobombBuddyOpensCannon", ground(bx, bz), 200, 0)
+    a.obj("MODEL_BOBOMB_BUDDY", "bhvBobombBuddyOpensCannon", ground(bx, bz, 24), 200, 0)
 
     # -- yellow coins, in the order of the walk
     coin_group(*ground(60, 5000, 30), 180, LINE)
@@ -135,7 +135,7 @@ def place(L, a, info):
 
     # -- red coins of the ice cream peak
     reds = []
-    x, z = 5100, 2640
+    x, z = 5250, 2550
     reds.append(ground(x, z, 70))
     reds.append((road[7][0], road[7][1] + 80, road[7][2]))
     reds.append((road[24][0], road[24][1] + 80, road[24][2]))
@@ -144,7 +144,7 @@ def place(L, a, info):
     reds.append((W.SCOOP[0], 1980, W.SCOOP[1]))
     for p in reds:
         a.obj("MODEL_RED_COIN", "bhvRedCoin", p)
-    a.coins([(road[i][0], road[i][1] + 70, road[i][2]) for i in (3, 5, 9, 14, 17, 20)])
+    a.coins([(road[i][0], road[i][1] + 70, road[i][2]) for i in (3, 5, 10, 14, 17, 20)])
 
     # -- blue coins: the switch is in the forest, the coins run to the edge of the wood
     x, z = -3120, 4420
