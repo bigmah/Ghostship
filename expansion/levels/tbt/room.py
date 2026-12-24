@@ -837,7 +837,7 @@ def castle(L, a):
             color = [art.CYCLE[(k + i) % 6] for i in range(5)]
         vis += toys.block(L, size, sides, color, skip=skip, h=h, bevel=26).rot_y(yaw).move(cx + x, y0 + y, cz + z)
         if solid:
-            col += toys.solid_block(size, h).rot_y(yaw).move(cx + x, y0 + y - (y0 if y == 0 else 0), cz + z)
+            col += toys.solid_block(size, (h or size) + (y0 if y == 0 else 0)).rot_y(yaw).move(cx + x, y0 + y - (y0 if y == 0 else 0), cz + z)
 
     E = 1250
     line = [-1250, -750, -250, 250, 750, 1250]
@@ -851,7 +851,6 @@ def castle(L, a):
     for x, s in ((-E, 1), (E, -1)):
         for z in (750, 250, -250, -750):
             if x < 0 and z == 250:
-                put(x, z, 0, size=U, h=140, skip=base + ("front", "back"), sides=["star", "star", "star", "star", "star"], color="blue")
                 continue
             put(x, z, 0, skip=base + ("front", "back") if not (x < 0 and z in (750, -250)) else base)
     # north wall, two blocks high
@@ -859,11 +858,12 @@ def castle(L, a):
         put(x, -E, 0, skip=base + ("left", "right"))
         put(x, -E, U, skip=base + tuple(s for s, k in (("left", x > -E), ("right", x < E)) if k))
     # route
-    put(-750 - 20, 760, 0, size=250, sides=["1", "1", "1", "1", "1"], color=["red"] * 5, skip=base)
+    put(-874, 760, 0, size=250, sides=["1", "1", "1", "1", "1"], color=["red"] * 5, skip=base)
     vis += picture_top(L, "2", "blue", cx - E, y0 + U + 2, cz + 750) + picture_top(L, "3", "green", cx - E, y0 + U + 2, cz - 250)
-    put(-E, -800, U, size=250, sides=["4", "4", "4", "4", "4"], color=["purple"] * 5, skip=base)
+    put(-E, -874, U, size=250, sides=["4", "4", "4", "4", "4"], color=["purple"] * 5, skip=base)
     vis += picture_top(L, "5", "orange", cx - E, y0 + 2 * U + 2, cz - E)
-    put(250, -E - 40, 2 * U, size=250, sides=["6", "6", "6", "6", "6"], color=["red"] * 5, skip=base)
+    for i, (bx, bz) in enumerate(((125, -1000), (375, -1000), (125, -1250), (375, -1250))):
+        put(bx, bz, 2 * U, size=250, sides=["6"] * 5, color=[("red", "yellow", "blue", "green")[i]] * 5, skip=base)
     # keep: 1000 wide, three blocks high, then a smaller tower
     face = {(-250, 0): "SM", (250, 0): "64"}
     kz = 0
@@ -912,6 +912,15 @@ def castle(L, a):
         g += cone(cx + x, y0 + y + 420, cz + z, 300, 480, 12, f"paint_{c2}", smooth=False)
         g += sphere(cx + x, y0 + y + 910, cz + z, 48, 6, 4, "paint_yellow")
         col += cylinder(cx + x, y0 + y, cz + z, 215, 420, 8) + cylinder(cx + x, y0 + y + 420, cz + z, 290, 480, 8, None, 20)
+    # what shows in the slits between the blocks
+    core = cbox(cx, y0, cz, 940, 3 * U - 40, 940, "oak_dark", skip=("bottom",))
+    for sx in (-1, 1):
+        if sx > 0:
+            core += box(cx + E - 215, y0, cz - 1460, cx + E + 215, y0 + U - 35, cz + 1460, "oak_dark", skip=("bottom",))
+        core += box(cx + sx * 1000 - 460, y0, cz + E - 215, cx + sx * 1000 + 460, y0 + U - 35, cz + E + 215, "oak_dark", skip=("bottom",))
+    core += box(cx - 1460, y0, cz - E - 215, cx + 1460, y0 + 2 * U - 35, cz - E + 215, "oak_dark", skip=("bottom",))
+    core += box(cx - E - 215, y0, cz + 515, cx - E + 215, y0 + U - 35, cz + 1460, "oak_dark", skip=("bottom",)) + box(cx - E - 215, y0, cz - 1460, cx - E + 215, y0 + U - 35, cz - 15, "oak_dark", skip=("bottom",))
+    a.add("castle_core", core, col=False, max_edge=2600)
     # battlements along the outside
     bt = Mesh()
     for z in (930, 570, -70, -430):
@@ -920,7 +929,7 @@ def castle(L, a):
         bt += cbox(cx + E + 190, y0 + U, cz + z, 90, 130, 170, "paint_cream", skip=("bottom",))
     for x in (-950, -620, 620, 950):
         bt += cbox(cx + x, y0 + U, cz + E + 190, 170, 130, 90, "paint_cream", skip=("bottom",))
-    for x in (-1050, -700, -350, 0, 350, 700):
+    for x in (-1050, -700, -350, 0, 600, 850):
         bt += cbox(cx + x, y0 + 2 * U, cz - E - 200, 170, 130, 80, "paint_cream", skip=("bottom",))
     a.add("castle", vis, col=False)
     a.add("castle_tower", pil + roof + g, col=False)
@@ -931,12 +940,27 @@ def castle(L, a):
             c2 += cbox(cx - 170 + sx * 240, py, cz - 130 + sz * 240, 80, 420, 80)
     c2 += cbox(cx - 170, py + 420, cz - 130, 660, 60, 660)
     c2 += Mesh([f.copy() for f in roof.faces[:4]])
+    # the cannon's box in the yard: a block with a hole. The game keeps the cannon 340 below its hatch, so it stands on the floor inside.
+    px, pz, o, i_ = cx + CANNON[0], cz + CANNON[1], 170, 118
+    pit = Mesh()
+    for q0, q1, r0, r1 in ((-o, o, i_, o), (-o, o, -o, -i_), (-o, -i_, -i_, i_), (i_, o, -i_, i_)):
+        pit += box(px + q0, 0, pz + r0, px + q1, CANNON_TOP, pz + r1, {"side": "house_dark", "top": "shelf"}, skip=("bottom",))
+    pit += quad((px - i_, 15, pz + i_), (px + i_, 15, pz + i_), (px + i_, 15, pz - i_), (px - i_, 15, pz - i_), "house_dark")
+    a.add("cannon_box", pit)
+    sides = Mesh()
+    for k, (kind, color) in enumerate((("ball", "red"), ("star", "blue"), ("ball", "green"), ("star", "yellow"))):
+        sides += picture(0, (CANNON_TOP + 14) / 2, o + 3, 2 * o, CANNON_TOP - 14, art.letter(L, kind, color)).rot_y(90 * k).move(px, 0, pz)
+    a.add("cannon_box_sides", sides + toys.brick(1, 1, "yellow", CANNON_TOP / 2).move(px, y0, pz - o - 102) + Mesh(), col=False)
+    col += cbox(px, 0, pz - o - 102, 200, y0 + CANNON_TOP / 2, 200)
     a.collision("castle_col", col + c2)
     # guards
     s = toys.soldier("red").move(cx - 420, y0, cz + E + 560) + toys.soldier("red").move(cx + 420, y0, cz + E + 560)
     a.add("soldiers", s, col=False)
     a.collision("soldiers_col", cylinder(cx - 420, 0, cz + E + 560, 80, 430, 6) + cylinder(cx + 420, 0, cz + E + 560, 80, 430, 6))
     a.add("soldier_shadow", toys.shade(cx - 420, cz + E + 560, 330, y=y0 + 2) + toys.shade(cx + 420, cz + E + 560, 330, y=y0 + 2), max_edge=2600)
+
+
+CANNON, CANNON_TOP = (750, 740), 354      # from the castle's axis; height of the hatch
 
 
 def picture_top(L, ch, color, x, y, z, size=380):

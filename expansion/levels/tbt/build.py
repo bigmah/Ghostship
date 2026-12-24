@@ -9,6 +9,7 @@ import art  # noqa: E402
 import house  # noqa: E402
 import machines  # noqa: E402
 import room  # noqa: E402
+import things  # noqa: E402
 
 L = Level("tbt")
 art.materials(L)
@@ -17,6 +18,7 @@ L.fog((0.15, 0.13, 0.30), 991, 1014)
 L.skybox("sky", art.night_sky())
 room.build(L)
 machines.build(L)
+things.build(L)
 house.build(L)
 machines.write_ids(HERE.parents[2] / "levels" / "tbt" / "tbt_models.h")
 L.export()
