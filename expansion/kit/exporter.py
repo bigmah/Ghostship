@@ -305,6 +305,47 @@ def second_cycle(c):
     return f"{head}({', '.join(first)}, 0, 0, 0, COMBINED, 0, 0, 0, COMBINED)"
 
 
+def settle_order(tris):
+    """The game sorts floors (and ceilings) by the height of their FIRST corner and takes the first one that fits, so a flat board
+    over a big slope can be missed. Turns the triangles (lists of three points) until the upper floor comes first wherever two
+    overlap. -> number of pairs that stay wrong, mostly because they run through each other."""
+    left = 0
+    for sign in (1, -1):
+        info, grid = {}, defaultdict(list)
+        for i, (a, b, c) in enumerate(tris):
+            n = cross(sub(b, a), sub(c, a))
+            if n[1] * sign <= 0.01 * length(n):
+                continue
+            info[i] = [a, n, 0]
+            for gx in range(min(a[0], b[0], c[0]) // 512, max(a[0], b[0], c[0]) // 512 + 1):
+                for gz in range(min(a[2], b[2], c[2]) // 512, max(a[2], b[2], c[2]) // 512 + 1):
+                    grid[(gx, gz)].append(i)
+        pairs = set()
+        for i in info:
+            t = tris[i]
+            mid = tuple(sum(p[k] for p in t) / 3 for k in range(3))
+            for q in [mid] + [lerp(p, mid, .06) for p in t] + [lerp(lerp(p, r, .5), mid, .06) for p, r in zip(t, t[1:] + t[:1])]:
+                hits = []
+                for j in grid[(int(q[0] // 512), int(q[2] // 512))]:
+                    if all((v[2] - u[2]) * (q[0] - u[0]) * sign - (v[0] - u[0]) * (q[2] - u[2]) * sign >= 0 for u, v in zip(tris[j], tris[j][1:] + tris[j][:1])):
+                        o, n, _ = info[j]
+                        hits.append((sign * (o[1] - (n[0] * (q[0] - o[0]) + n[2] * (q[2] - o[2])) / n[1]), j))
+                pairs |= {(a, b) for ha, a in hits for hb, b in hits if ha > hb + 2 and info[a][1][1] * sign > .5 * length(info[a][1])}
+        key = lambda i: sign * tris[i][info[i][2]][1]
+        best = lambda i, f: f(range(3), key=lambda k: sign * tris[i][k][1])
+        for _ in range(6):
+            wrong = [(a, b) for a, b in pairs if key(a) <= key(b)]
+            for a, b in wrong:
+                if key(a) <= key(b):
+                    info[b][2] = best(b, min)
+                if key(a) <= key(b):
+                    info[a][2] = best(a, max)
+        left += sum(key(a) <= key(b) for a, b in pairs)
+        for i, (_, _, k) in info.items():
+            tris[i][:] = tris[i][k:] + tris[i][:k]
+    return left
+
+
 class Writer:
     def __init__(self, level):
         self.level, self.out, self.used_tex, self.scrolls = level, [], [], []
@@ -450,7 +491,7 @@ class Writer:
     def collision(self, group, limit=None):
         """Welded integer collision. -> (symbol or None, room bytes)"""
         level, name = self.level, f"{self.level.name}_{group.name}_collision"
-        by, index, verts, dropped = defaultdict(list), {}, [], 0
+        by, index, verts, dropped, kept = defaultdict(list), {}, [], 0, []
         for part in group.parts:
             if not part.col:
                 continue
@@ -473,14 +514,18 @@ class Writer:
                     orders = [tri]
                     if m and m["two_sided"] and part.vis and abs(n0[1]) < 0.99:
                         orders.append(tri[::-1])
-                    for o in orders:
-                        ids = []
-                        for p in o:
-                            if p not in index:
-                                index[p] = len(verts)
-                                verts.append(p)
-                            ids.append(index[p])
-                        by[(surface, force)].append((ids, part.room))
+                    kept += [(list(o), surface, force, part.room) for o in orders]
+        hidden = settle_order([k[0] for k in kept])
+        if hidden:
+            print(f"  {group.name}: {hidden} places where a sloping floor runs through another one and may win over it")
+        for o, surface, force, room in kept:
+            ids = []
+            for p in o:
+                if p not in index:
+                    index[p] = len(verts)
+                    verts.append(p)
+                ids.append(index[p])
+            by[(surface, force)].append((ids, room))
         for p in verts:
             if max(abs(c) for c in p) > 32767:
                 raise ValueError(f"{group.name}: collision point {p} is out of range")
