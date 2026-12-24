@@ -187,7 +187,7 @@ def inside_roll(x, z, r):
 def rim(a):
     m, out = Mesh(), Mesh()
     n = len(PLATE_POLY)
-    prof = [(PLATE, 0, None), (7790, 96, "porcelain"), (7960, 190, "plate_band"), (8060, 214, "gold"), (8100, 180, "porcelain"), (8010, 20, "porcelain"),
+    prof = [(PLATE, 0, None), (7780, 50, "porcelain"), (7970, 116, "plate_band"), (8060, 134, "gold"), (8100, 100, "porcelain"), (8010, -30, "porcelain"),
             (7600, -330, "porcelain"), (6200, -620, "porcelain")]
     circ = TAU * PLATE
     reps = round(circ / 620)
@@ -203,7 +203,7 @@ def rim(a):
             pts = [f(p, r0, y0, ha), f(q, r0, y0, hb), f(q, r1, y1, hb), f(p, r1, y1, ha)]
             l = math.hypot(r1 - r0, y1 - y0)
             v = (0, .97) if mt == "plate_band" else (run, run + l)
-            m_ = m if r1 >= 7960 and y0 >= 0 else out
+            m_ = m if y1 > 0 and y0 >= 0 else out
             m_.face(*pts[::-1], mat=mt, smooth=True, uv=[(ua, v[1]), (ub, v[1]), (ub, v[0]), (ua, v[0])])
             run += l
     a.add("rim", m, max_edge=900)

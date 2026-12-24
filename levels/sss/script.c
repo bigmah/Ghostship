@@ -56,6 +56,7 @@ const LevelScript level_sss_entry[] = {
         WARP_NODE(/*id*/ 0xF0, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x04, /*destNode*/ 0x34, /*flags*/ WARP_NO_CHECKPOINT),
         WARP_NODE(/*id*/ 0xF1, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x04, /*destNode*/ 0x66, /*flags*/ WARP_NO_CHECKPOINT),
         TERRAIN(/*terrainData*/ sss_area_1_collision),
+        ROOMS(/*surfaceRooms*/ sss_area_1_rooms),
         SHOW_DIALOG(/*index*/ 0x00, DIALOG_204),
         SET_BACKGROUND_MUSIC(/*settingsPreset*/ 0x0000, /*seq*/ SEQ_LEVEL_SSS),
         TERRAIN_TYPE(/*terrainType*/ TERRAIN_GRASS),

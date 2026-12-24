@@ -71,7 +71,7 @@ def place(L, a, info):
     while d < W.RIVER_LENGTH - 300:
         (x, y, z), yaw = river_at(d)
         solid(RAFT, 0, x, y - 14, z, yaw + 37 * n, "raft")
-        d += 820
+        d += 700
         n += 1
     for t in (-9.5, 9.5):
         x, y, z = C(1790, t, W.Y2 - 64)
