@@ -29,3 +29,8 @@
 #include "assets/levels/bowser_2.h"
 #include "assets/levels/bowser_3.h"
 #include "assets/levels/ttm.h"
+#include "levels/tbt/header.h"
+#include "levels/wmh/header.h"
+#include "levels/sss/header.h"
+#include "levels/mnc/header.h"
+#include "levels/slo/header.h"

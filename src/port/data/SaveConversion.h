@@ -16,15 +16,19 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RandoSaveData, randoSaveChecks, randoSaveEntr
 
 using json = nlohmann::json;
 
-#define SAVE_FILE_VERSION 2
+#define SAVE_FILE_VERSION 3
 #define SAVE_FILE_VERSION_LEGACY 1
 #define SAVE_FILE_VERSION_ACHIEVEMENT_MIGRATION 2
+#define SAVE_FILE_VERSION_ADDED_COURSES 3
 
 static std::string entries[] = {
     "BOB", "WF", "JRB", "CCM", "BBH", "HMC", "LLL", "SSL", "DDD", "SL",
-    "WDW", "TTM", "THI", "TTC", "RR", "BITDW", "BITFS", "BITS", "PSS", "COTMC",
-    "TOTWC", "VCUTM", "WMOTR", "SA", "CG", "CAKE_END"
+    "WDW", "TTM", "THI", "TTC", "RR",
+    "TBT", "WMH", "SSS", "MNC", "SLO",
+    "BITDW", "BITFS", "BITS", "PSS", "COTMC",
+    "TOTWC", "VCUTM", "WMOTR", "SA", "CAKE_END"
 };
+static_assert(sizeof(entries) / sizeof(entries[0]) == COURSE_COUNT, "entries[] must list every course in order");
 
 template<typename T>
 T GetSafeEntry(const json& node, const std::string& key) {
@@ -224,8 +228,15 @@ inline void from_json(const json& j, SaveFile& save) {
     uint32_t version = GetSafeEntry<uint32_t>(j, "version", 1u);
     if (version == 1) {
         LoadSaveFileLegacy(j, save);
-    } else if (version == 2) {
+    } else if (version == 2 || version == 3) {
         LoadSaveFileV2(j, save);
+    }
+
+    if (version < SAVE_FILE_VERSION_ADDED_COURSES) {
+        // A course's cannon bit is kept in the byte after the course. Rainbow Ride's was in Bowser in the Dark
+        // World's byte until the added courses went between them.
+        save.courseStars[COURSE_RR] |= save.courseStars[COURSE_STAGES_MAX] & 0x80;
+        save.courseStars[COURSE_STAGES_MAX] &= 0x7F;
     }
 }
 
@@ -245,7 +256,7 @@ inline void to_json(json& j, const MainMenuSaveData& menu) {
 inline void LoadMainMenuSaveDataV1(const json& j, MainMenuSaveData& menu) {
     json coinsJson = GetSafeEntry<json>(j, "coinScoreAges");
     for (size_t i = 0; i < NUM_SAVE_FILES; i++) {
-        menu.coinScoreAges[i] = coinsJson.at(i).get<u32>();
+        menu.coinScoreAges[i] = coinsJson.at(i).get<u64>();
     }
 
     menu.soundMode = GetSafeEntry<u16>(j, "soundMode", 0);
@@ -255,7 +266,7 @@ inline void from_json(const json& j, MainMenuSaveData& menu) {
     uint32_t version = GetSafeEntry<uint32_t>(j, "version");
     // global.json is written with SAVE_FILE_VERSION, which moved to 2 with the achievement
     // migration, but only 1 was accepted here, so sound mode and coin score ages never loaded back.
-    if (version == SAVE_FILE_VERSION_LEGACY || version == SAVE_FILE_VERSION) {
+    if (version >= SAVE_FILE_VERSION_LEGACY && version <= SAVE_FILE_VERSION) {
         LoadMainMenuSaveDataV1(j, menu);
     }
 }

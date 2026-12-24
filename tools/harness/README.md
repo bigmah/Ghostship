@@ -33,5 +33,5 @@ Yaw is in degrees: 0 faces +z, 90 faces +x, 180 faces -z.
 | `cap wing\|metal\|vanish [frames]`, `coins <n>`, `stars <n>`, `star <i>`, `flags <hex>` | Change state. `stars` fills the save from course 1 |
 | `vel <forward> [y]`, `face <yaw>`, `action <hex> [arg]` | Mario's state |
 | `state`, `trace <every n frames>`, `objects [filter]`, `floor <x y z>`, `surfaces` | Print |
-| `actselect on` | Show the star select screen on the next warp |
+| `actselect on` | Show the star select screen on the next warp. `warp` then returns while it is open: `press A`, then `wait 90` |
 | `cvar <name> <int>`, `echo <text>`, `exit` | |

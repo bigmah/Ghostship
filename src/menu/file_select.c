@@ -120,6 +120,11 @@ s8 sSelectedFileNum = 0;
 // coin high score, 1 for high score across all files.
 s8 sScoreFileCoinScoreMode = 0;
 
+// Page of courses shown in a file's scores: 15 courses fit on the screen.
+s8 sScoreFilePage = 0;
+#define SCORE_COURSES_PER_PAGE 15
+#define SCORE_PAGE_COUNT ((COURSE_STAGES_COUNT + SCORE_COURSES_PER_PAGE - 1) / SCORE_COURSES_PER_PAGE)
+
 // In EU, if no save file exists, open the language menu so the user can find it.
 #ifdef VERSION_EU
 s8 sOpenLangSettings = FALSE;
@@ -1646,6 +1651,9 @@ void handle_cursor_button_input(void) {
         } else if (gPlayer3Controller->buttonPressed & A_BUTTON) {
             sScoreFileCoinScoreMode = 1 - sScoreFileCoinScoreMode;
             play_sound(SOUND_MENU_CLICK_FILE_SELECT, gGlobalSoundSource);
+        } else if (gPlayer3Controller->buttonPressed & (L_TRIG | R_TRIG | Z_TRIG)) {
+            sScoreFilePage = (sScoreFilePage + 1) % SCORE_PAGE_COUNT;
+            play_sound(SOUND_MENU_CLICK_FILE_SELECT, gGlobalSoundSource);
         }
     } else { // If cursor is clicked
         if (gPlayer3Controller->buttonPressed
@@ -2631,6 +2639,8 @@ void print_score_file_star_score(s8 fileIndex, s16 courseIndex, s16 x, s16 y) {
  * Prints save file score strings that shows when a save file is chosen inside the score menu.
  */
 void print_save_file_scores(s8 fileIndex) {
+    s32 course;
+    s32 row;
 #ifndef VERSION_EU
     unsigned char* textMario = GameEngine_LoadTranslation("TEXT_MARIO");
     unsigned char* textFileLetter = GameEngine_LoadTranslation("TEXT_ZERO");
@@ -2668,34 +2678,19 @@ void print_save_file_scores(s8 fileIndex) {
     gSPDisplayList(gDisplayListHead++, dl_menu_ia8_text_begin);
     gDPSetEnvColor(gDisplayListHead++, 255, 255, 255, sTextBaseAlpha);
 
-//! Huge print list, for loops exist for a reason!
-#define PRINT_COURSE_SCORES(courseIndex, pad) \
-    print_menu_generic_string(LEVEL_NAME_X + (pad * LEVEL_NUM_PAD), 23 + 12 * courseIndex, \
-                              GameEngine_LoadLevelName(courseIndex - 1)); \
-    print_score_file_star_score(fileIndex, courseIndex - 1, STAR_SCORE_X, 23 + 12 * courseIndex); \
-    print_score_file_course_coin_score(fileIndex, courseIndex - 1, 213, 23 + 12 * courseIndex);
-
-    // Course values are indexed, from Bob-omb Battlefield to Rainbow Ride
-    PRINT_COURSE_SCORES(COURSE_BOB, 1)
-    PRINT_COURSE_SCORES(COURSE_WF,  1)
-    PRINT_COURSE_SCORES(COURSE_JRB, 1)
-    PRINT_COURSE_SCORES(COURSE_CCM, 1)
-    PRINT_COURSE_SCORES(COURSE_BBH, 1)
-    PRINT_COURSE_SCORES(COURSE_HMC, 1)
-    PRINT_COURSE_SCORES(COURSE_LLL, 1)
-    PRINT_COURSE_SCORES(COURSE_SSL, 1)
-    PRINT_COURSE_SCORES(COURSE_DDD, 1)
-    PRINT_COURSE_SCORES(COURSE_SL,  0)
-    PRINT_COURSE_SCORES(COURSE_WDW, 0)
-    PRINT_COURSE_SCORES(COURSE_TTM, 0)
-    PRINT_COURSE_SCORES(COURSE_THI, 0)
-    PRINT_COURSE_SCORES(COURSE_TTC, 0)
-    PRINT_COURSE_SCORES(COURSE_RR,  0)
-#undef PRINT_COURSE_SCORES
+    for (course = sScoreFilePage * SCORE_COURSES_PER_PAGE + 1, row = 1;
+         course <= COURSE_STAGES_MAX && row <= SCORE_COURSES_PER_PAGE; course++, row++) {
+        s16 y = 23 + 12 * row;
+        // Names start with a two character number; the ones below 10 are indented to line up.
+        print_menu_generic_string(LEVEL_NAME_X + (course < 10 ? LEVEL_NUM_PAD : 0), y,
+                                  GameEngine_LoadLevelName(COURSE_NUM_TO_INDEX(course)));
+        print_score_file_star_score(fileIndex, COURSE_NUM_TO_INDEX(course), STAR_SCORE_X, y);
+        print_score_file_course_coin_score(fileIndex, COURSE_NUM_TO_INDEX(course), 213, y);
+    }
 
     // Print castle secret stars text
     print_menu_generic_string(LEVEL_NAME_X + SECRET_STARS_PAD, 23 + 12 * 16,
-                                GameEngine_LoadLevelName(25));
+                                GameEngine_LoadLevelName(COURSE_MAX));
     // Print castle secret stars score
     print_score_file_castle_secret_stars(fileIndex, STAR_SCORE_X, 23 + 12 * 16);
 
@@ -2729,6 +2724,7 @@ void print_file_select_strings(void) {
         case MENU_BUTTON_SCORE:
             print_score_menu_strings();
             sScoreFileCoinScoreMode = 0;
+            sScoreFilePage = 0;
             break;
         case MENU_BUTTON_COPY:
             print_copy_menu_strings();

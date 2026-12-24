@@ -44,6 +44,11 @@ std::unordered_map<int16_t, std::pair<u8, bool>> allowedStarFlags = {
     { COURSE_BITDW, { 0x01, false } }, { COURSE_BITFS, { 0x01, false } }, { COURSE_BITS, { 0x01, false } },
     { COURSE_PSS, { 0x03, false } },   { COURSE_COTMC, { 0x01, false } }, { COURSE_TOTWC, { 0x01, false } },
     { COURSE_VCUTM, { 0x01, false } }, { COURSE_WMOTR, { 0x01, true } },  { COURSE_SA, { 0x01, false } },
+    { COURSE_TBT, { 0x7F, true } },
+    { COURSE_WMH, { 0x7F, true } },
+    { COURSE_SSS, { 0x7F, true } },
+    { COURSE_MNC, { 0x7F, true } },
+    { COURSE_SLO, { 0x7F, true } },
     { COURSE_NONE, { 0x1F, false } }
 };
 

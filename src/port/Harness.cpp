@@ -182,7 +182,7 @@ void PrintState(const char* tag) {
         m->vel[1], m->vel[2], m->forwardVel, YawToDeg(m->faceAngle[1]), m->action, m->floorHeight,
         m->floor != nullptr ? (u16)m->floor->type : 0xFFFF, gMarioCurrentRoom, m->ceilHeight, m->waterLevel,
         (u16)m->health, m->numCoins, m->numLives, m->numStars, stars, m->actionTimer, gLakituState.curPos[0],
-        gLakituState.curPos[1], gLakituState.curPos[2], m->area != nullptr ? m->area->camera->mode : -1,
+        gLakituState.curPos[1], gLakituState.curPos[2], m->area != nullptr && m->area->camera != nullptr ? m->area->camera->mode : -1,
         sCurrPlayMode);
 }
 
@@ -321,6 +321,10 @@ bool Run(const Command& c) {
         }
         // Wait until the warp is done and Mario can act.
         if (sBlockFrames > 20 && Playing() && gCurrLevelNum == LevelByName(S(c, 1)) && sCurrPlayMode == 0) {
+            return true;
+        }
+        // The star select screen stays open: the script picks the star itself, then waits for the level.
+        if (sActSelect && sBlockFrames > 120) {
             return true;
         }
         if (sBlockFrames > 600) {

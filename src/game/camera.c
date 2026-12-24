@@ -3670,7 +3670,7 @@ void zoom_out_if_paused_and_outside(struct GraphNodeCamera *camera) {
     s32 areaMaskIndex = gCurrLevelArea / 32;
     s32 areaBit = 1 << (((gCurrLevelArea & 0x10) / 4) + (((gCurrLevelArea & 0xF) - 1) & 3));
 
-    if (areaMaskIndex >= LEVEL_MAX / 2) {
+    if (areaMaskIndex > LEVEL_MAX / 2) {
         areaMaskIndex = 0;
         areaBit = 0;
     }
@@ -11039,7 +11039,9 @@ u8 sZoomOutAreaMasks[] = {
     ZOOMOUT_AREA_MASK(0,0,0,0, 1,0,0,0), // Unused         | BOWSER_2
     ZOOMOUT_AREA_MASK(1,0,0,0, 0,0,0,0), // BOWSER_3       | Unused
     ZOOMOUT_AREA_MASK(1,0,0,0, 0,0,0,0), // TTM            | Unused
-    ZOOMOUT_AREA_MASK(0,0,0,0, 0,0,0,0), // Unused         | Unused
+    ZOOMOUT_AREA_MASK(0,0,0,0, 1,0,0,0), // UNKNOWN_38     | TBT
+    ZOOMOUT_AREA_MASK(1,0,0,0, 1,0,0,0), // WMH           | SSS
+    ZOOMOUT_AREA_MASK(1,0,0,0, 1,0,0,0), // MNC           | SLO
 };
 
 STATIC_ASSERT(ARRAY_COUNT(sZoomOutAreaMasks) - 1 == LEVEL_MAX / 2, "Make sure you edit sZoomOutAreaMasks when adding / removing courses.");

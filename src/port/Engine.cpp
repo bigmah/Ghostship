@@ -28,6 +28,7 @@
 #include "port/interpolation/FrameInterpolation.h"
 #include "audio/GameAudio.h"
 #include "texts_table.h"
+#include "port/text/CustomText.h"
 #include "port/ui/cvar_prefixes.h"
 #include "port/mods/PortEnhancements.h"
 #include "port/events/Events.h"
@@ -129,6 +130,7 @@ extern "C" {
 #include "audio/internal.h"
 #include "audio/load.h"
 #include "game/ingame_menu.h"
+#include "course_table.h"
 #include "variables.h"
 bool prevAltAssets = false;
 }
@@ -2119,11 +2121,27 @@ extern "C" uint32_t GameEngine_GetGameVersion() {
     return ResolveGameVersion();
 }
 
-extern "C" uint8_t* GameEngine_LoadActName(const uint32_t actId) {
+// The archives number the original courses only: 0-14 main, 15-23 bonus, 24 the ending, 25 castle secret stars.
+// The added courses sit between COURSE_RR and the bonus courses, so ids after them are shifted back.
+static constexpr uint32_t kAddedCourses = COURSE_STAGES_MAX - COURSE_RR;
+
+extern "C" uint8_t* GameEngine_LoadActName(uint32_t actId) {
+    if (uint8_t* name = CustomText::ActName(actId / 6, actId % 6)) {
+        return name;
+    }
+    if (actId >= COURSE_STAGES_MAX * 6) {
+        actId -= kAddedCourses * 6;
+    }
     return static_cast<uint8_t*>(ResourceGetDataByName(StringHelper::Sprintf(gActRoot, actId).c_str()));
 }
 
-extern "C" uint8_t* GameEngine_LoadLevelName(const uint32_t courseId) {
+extern "C" uint8_t* GameEngine_LoadLevelName(uint32_t courseId) {
+    if (uint8_t* name = CustomText::CourseName(courseId)) {
+        return name;
+    }
+    if (courseId >= COURSE_STAGES_MAX) {
+        courseId -= kAddedCourses;
+    }
     return static_cast<uint8_t*>(ResourceGetDataByName(StringHelper::Sprintf(gCourseRoot, courseId).c_str()));
 }
 
@@ -2154,6 +2172,9 @@ static void FixYoshiTypo(DialogEntry* dialog) {
 }
 
 extern "C" DialogEntry* GameEngine_LoadDialog(const uint32_t dialogId) {
+    if (DialogEntry* dialog = CustomText::Dialog(dialogId)) {
+        return dialog;
+    }
     auto dialog =
         static_cast<DialogEntry*>(ResourceGetDataByName(StringHelper::Sprintf(gDialogRoot, dialogId).c_str()));
     FixYoshiTypo(dialog);
