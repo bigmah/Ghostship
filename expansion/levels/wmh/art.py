@@ -1,0 +1,820 @@
+"""Textures, sky and materials of Windmill Hollow. Only numpy and texgen: `python3 art.py out.png` draws a contact sheet."""
+import math
+import pathlib
+import sys
+
+import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "kit"))
+import texgen as tg  # noqa: E402
+from texgen import rgb, draw, grid, fbm, noise, ramp, mix, shade, solid, with_alpha  # noqa: E402
+
+PURPLE = "#4a3560"  # the colour of every shadow in the valley
+
+
+def rnd(seed):
+    return np.random.default_rng(seed)
+
+
+def down(big, w, h):
+    """Averages a big RGBA picture down, colours weighted by alpha, and makes the edge hard."""
+    k = big.shape[0] // h
+    a = big[..., 3:4]
+    s = lambda v: v.reshape(h, k, w, k, -1).mean((1, 3))
+    alpha = s(a)
+    col = s(big[..., :3] * a) / np.maximum(alpha, 1e-3)
+    return np.dstack([col, (alpha[..., 0] > 0.45) * 1.0]).astype(np.float32)
+
+
+def bleed(img, n=6):
+    """Spreads colours into the transparent pixels, so that filtering doesn't make a dark rim."""
+    img = img.copy()
+    known = img[..., 3] > 0.5
+    for _ in range(n):
+        s, c = np.zeros(img.shape[:2] + (3,), np.float32), np.zeros(img.shape[:2], np.float32)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            k = np.roll(np.roll(known, dy, 0), dx, 1)
+            s += np.roll(np.roll(img[..., :3], dy, 0), dx, 1) * k[..., None]
+            c += k
+        new = (~known) & (c > 0)
+        img[new, :3] = s[new] / c[new][:, None]
+        known |= new
+    return img
+
+
+# -- ground -------------------------------------------------------------------------------------------------------
+MEADOW = ("#6f6a22", "#8f8a2e", "#aea03a", "#c6b24c")
+
+
+def meadow(w=64, h=64, seed=3):
+    n = 0.45 * fbm(w, h, w // 10, 3, seed) + 0.35 * noise(w, h, w // 2, seed + 5, cells_y=max(2, h // 5)) + 0.20 * noise(w, h, w // 2, seed + 8, cells_y=h // 2)
+    img = ramp((n - n.min()) / np.ptp(n), *MEADOW)
+    r, (x, y) = rnd(seed), np.meshgrid(np.arange(w) + .5, np.arange(h) + .5)
+    for i in range(w * h // 90):  # single blades, light tip and dark foot
+        cx, cy, l = r.random() * w, r.random() * h, 1.6 + 1.8 * r.random()
+        dx, dy = (x - cx + w / 2) % w - w / 2, (y - cy + h / 2) % h - h / 2
+        m = np.clip(1.0 - np.abs(dx + .25 * dy * (1 if i % 2 else -1)), 0, 1) * (np.abs(dy) < l)
+        img = draw(img, m * (dy < 0), "#dcc868", .55)
+        img = draw(img, m * (dy >= 0), "#5f5a1e", .45)
+    return img
+
+
+def scatter_leaves(img, n, seed, colors=("#d8571c", "#f0912a", "#b5301c", "#f4be45"), size=(1.6, 2.6)):
+    h, w = img.shape[:2]
+    r, (x, y) = rnd(seed), np.meshgrid(np.arange(w) + 0.5, np.arange(h) + 0.5)
+    for i in range(n):
+        cx, cy, a = r.random() * w, r.random() * h, r.random() * math.pi
+        c, s = rgb(colors[r.integers(len(colors))]), size[0] + (size[1] - size[0]) * r.random()
+        dx, dy = (x - cx + w / 2) % w - w / 2, (y - cy + h / 2) % h - h / 2
+        u, v = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+        img = draw(img, np.clip((1 - np.hypot(u / s, v / s / 0.55)) * 2.2, 0, 1), c * 0.42, 0.55) if i % 3 == 0 else img
+        img = draw(img, np.clip((1 - np.hypot((u + .4) / s, (v + .4) / s / 0.55)) * 2.2, 0, 1), c * (0.8 + 0.3 * r.random()))
+    return img
+
+
+def litter():
+    return scatter_leaves(meadow(64, 64, 9) * 0.92, 85, 4)
+
+
+def dirt(w=32, h=32, seed=5, a="#8a5a3c", b="#c99a68"):
+    n = 0.6 * fbm(w, h, 5, 4, seed) + 0.4 * noise(w, h, 16, seed + 3)
+    img = ramp((n - n.min()) / np.ptp(n), a, "#ad7a50", b)
+    r = rnd(seed)
+    for _ in range(w * h // 110):  # pebbles
+        cx, cy = r.random() * w, r.random() * h
+        x, y = np.meshgrid(np.arange(w) + .5, np.arange(h) + .5)
+        d = np.hypot((x - cx + w / 2) % w - w / 2, ((y - cy + h / 2) % h - h / 2) * 1.3)
+        img = draw(img, np.clip(1.9 - d, 0, 1), "#6b4630", .6)
+        img = draw(img, np.clip(1.5 - np.hypot((x - cx + .6 + w / 2) % w - w / 2, ((y - cy + .6 + h / 2) % h - h / 2) * 1.3), 0, 1), "#e0bd94", .9)
+    return img
+
+
+def road():
+    """u runs across: ragged grass on both sides, two wheel ruts."""
+    w, h = 64, 64
+    d, g = dirt(w, h, 8), meadow(w, h, 3)
+    x, y = grid(w, h)
+    edge = 0.10 + 0.07 * noise(w, h, 1, 2, cells_y=8)[:, :1] + 0.03 * noise(w, h, 1, 7, cells_y=20)[:, :1]
+    e2 = 0.10 + 0.07 * noise(w, h, 1, 12, cells_y=7)[:, :1] + 0.03 * noise(w, h, 1, 17, cells_y=20)[:, :1]
+    blade = 0.03 * noise(w, h, 32, 6, cells_y=32)
+    dist = np.minimum(x - edge, (1 - x) - e2) + blade - 0.015
+    rut = np.exp(-((x - 0.33) / 0.055) ** 2) + np.exp(-((x - 0.67) / 0.055) ** 2)
+    d = shade(d, 1 - 0.20 * rut + 0.05)
+    d = shade(d, np.clip(0.72 + dist * 5, 0, 1))  # the grass throws a little shadow
+    mid = np.exp(-((x - 0.5) / 0.05) ** 2) * (noise(w, h, 8, 21, cells_y=6) > 0.62)
+    img = mix(d, g, np.clip(mid, 0, .8))
+    return mix(img, g, (dist < 0.0) * 1.0)
+
+
+def soil():
+    """Ploughed field: rows run along v."""
+    w, h = 32, 32
+    x, y = grid(w, h)
+    row = 0.5 + 0.5 * np.cos(x * math.tau * 2)
+    n = fbm(w, h, 6, 3, 4)
+    img = ramp(np.clip(0.15 + 0.62 * row + 0.45 * (n - 0.5), 0, 1), "#4a2a1c", "#7a4a2c", "#a56c40")
+    return img
+
+
+def stubble():
+    w, h = 32, 32
+    n = 0.35 * fbm(w, h, 4, 3, 2) + 0.65 * noise(w, h, 16, 5, cells_y=4)
+    img = ramp((n - n.min()) / np.ptp(n), "#a9782c", "#d6a744", "#f2d174")
+    return img
+
+
+def pebbles():
+    return tg.cobble(32, 32, "#b3967c", "#6a5548", 26, 5, 0.32)
+
+
+def straw():
+    w, h = 32, 32
+    img = dirt(w, h, 14, "#8b6335", "#c79c58")
+    r, (x, y) = rnd(5), np.meshgrid(np.arange(w) + .5, np.arange(h) + .5)
+    for i in range(46):
+        cx, cy, a, l = r.random() * w, r.random() * h, r.random() * math.pi, 2.5 + 3 * r.random()
+        dx, dy = (x - cx + w / 2) % w - w / 2, (y - cy + h / 2) % h - h / 2
+        u, v = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+        img = draw(img, (np.abs(u) < l) * np.clip(1.1 - np.abs(v), 0, 1), ("#e9c878", "#c8963e", "#f3dc9c")[i % 3], .85)
+    return img
+
+
+# -- plants -------------------------------------------------------------------------------------------------------
+def blob_tree(palette, seed, w=64, h=64, blobs=None, trunk="#6b4426", lean=0.0, k=4):
+    """A round tree like the game's own: bubbles of leaves lit from the left, a short trunk. The picture is the whole tree."""
+    W, H = w * k, h * k
+    x, y = np.meshgrid((np.arange(W) + .5) / W, (np.arange(H) + .5) / H)
+    img = np.zeros((H, W, 4), np.float32)
+    r = rnd(seed)
+    # trunk with a flared foot
+    cx = 0.5 + lean * (y - 0.6)
+    half = 0.040 + 0.055 * np.clip((y - 0.9) / 0.1, 0, 1) ** 2 + 0.01 * np.clip((0.7 - y) / 0.2, 0, 1)
+    m = ((np.abs(x - cx) < half) & (y > 0.5)) * 1.0
+    s = np.clip(0.95 - (x - cx) / half * 0.42, 0, 2) * (0.85 + 0.3 * noise(W, H, 32, seed, cells_y=4))
+    img[..., :3] = np.clip(rgb(trunk) * s[..., None] * 1.15, 0, 1) * m[..., None]
+    img[..., 3] = m
+    blobs = blobs or [(0.50, 0.42, 0.24), (0.24, 0.50, 0.17), (0.76, 0.50, 0.17), (0.33, 0.30, 0.18), (0.67, 0.30, 0.18), (0.50, 0.17, 0.16),
+                      (0.40, 0.60, 0.15), (0.62, 0.60, 0.15), (0.50, 0.46, 0.19)]
+    leaf = noise(W, H, 30, seed + 1, cells_y=30) * 0.6 + noise(W, H, 14, seed + 2, cells_y=14) * 0.4
+    for bx, by, br in blobs:
+        bx, by, br = bx + (r.random() - .5) * .03, by + (r.random() - .5) * .03, br * (0.95 + .1 * r.random())
+        dx, dy = (x - bx) / br, (y - by) / br
+        rim = 1 + 0.10 * (leaf - 0.5) + 0.03 * np.sin(np.arctan2(dy, dx) * 11 + seed)
+        d = np.hypot(dx, dy) / rim
+        m = (d < 1) * 1.0
+        z = np.sqrt(np.clip(1 - d * d, 0, 1))
+        l = np.clip(0.52 * z + 0.50 * (-dx * 0.75 - dy * 0.65) + 0.20 - 0.16 * (by - .35), 0, 1.25)
+        l = np.clip(l + 0.30 * (leaf - 0.5), 0, 1) - 0.25 * np.clip((d - 0.86) / 0.14, 0, 1) * (dx + dy > -0.3)
+        c = ramp(np.clip(l, 0, 1), *palette)
+        img[..., :3] = img[..., :3] * (1 - m[..., None]) + c * m[..., None]
+        img[..., 3] = np.maximum(img[..., 3], m)
+    return bleed(down(img, w, h))
+
+
+ORANGE = ("#5e1f1c", "#a63c17", "#e06d1b", "#f7a035", "#ffd273")
+CRIMSON = ("#3d1022", "#7d1722", "#bb2a22", "#e4553a", "#ff9a68")
+GOLD = ("#6a3d14", "#a86a18", "#dc9f26", "#f6cb48", "#fff0a0")
+OLIVE = ("#2e331c", "#4c5524", "#748030", "#a3a644", "#d2cc70")
+POPLAR = [(0.5, 0.80, 0.13), (0.45, 0.68, 0.16), (0.56, 0.60, 0.16), (0.47, 0.47, 0.155), (0.54, 0.35, 0.14), (0.49, 0.23, 0.115), (0.50, 0.12, 0.08)]
+
+
+def tree_shadow():
+    """The same outline as a soft shadow: grey + alpha."""
+    t = blob_tree(ORANGE, 1)
+    a = tg.blur(np.pad(t[..., 3], 4)[..., None], 1)[4:-4, 4:-4, 0]
+    a[:, 0] = a[:, -1] = 0; a[0] = 0
+    return np.dstack([np.ones((64, 64, 3), np.float32), np.clip(a, 0, 1)])
+
+
+def treeline(seed=1):
+    """Distant wood along the ridges, tiles sideways."""
+    w, h, k = 64, 64, 4
+    W, H = w * k, h * k
+    x, y = np.meshgrid((np.arange(W) + .5) / W, (np.arange(H) + .5) / H)
+    img, r = np.zeros((H, W, 4), np.float32), rnd(seed)
+    pals = (ORANGE, CRIMSON, GOLD, ORANGE, OLIVE, GOLD)
+    leaf = noise(W, H, 32, seed + 1, cells_y=32)
+    rows = [(0.34, 0.16, 7), (0.52, 0.17, 7), (0.72, 0.18, 6), (0.92, 0.2, 6)]
+    for ri, (cy, br, n) in enumerate(rows):
+        for i in range(n):
+            bx, by, rr, pal = (i + 0.5 * (ri % 2) + .3 * r.random()) / n, cy + .07 * (r.random() - .5), br * (.8 + .4 * r.random()), pals[r.integers(6)]
+            dx, dy = ((x - bx + .5) % 1 - .5) / rr, (y - by) / rr
+            d = np.hypot(dx, dy) / (1 + .12 * (leaf - .5))
+            m = (d < 1) * 1.0
+            l = np.clip(0.45 * np.sqrt(np.clip(1 - d * d, 0, 1)) - 0.35 * dx - 0.35 * dy + 0.30 + 0.35 * (leaf - .5), 0, 1) * (0.78 + 0.22 * (3 - ri) / 3)
+            img[..., :3] = img[..., :3] * (1 - m[..., None]) + ramp(l, *pal) * m[..., None]
+            img[..., 3] = np.maximum(img[..., 3], m)
+    img[int(H * .8):, :, 3] = 1
+    out = bleed(down(img, w, h))
+    return out
+
+
+def bush(palette, seed):
+    b = [(0.28, 0.72, 0.24), (0.72, 0.72, 0.24), (0.5, 0.55, 0.28), (0.5, 0.80, 0.24)]
+    w = h = 32
+    t = blob_tree(palette, seed, w, h, b, k=8)
+    x, y = grid(w, h)
+    return t
+
+
+def fringe(top="#b9a43e"):
+    """Grass hanging over a wall: opaque at the top, ragged below."""
+    w, h = 64, 16
+    g = meadow(64, 64, 3)[:16]
+    _, y = grid(w, h)
+    x, _ = grid(w, h)
+    hang = 0.42 + 0.30 * noise(w, h, 9, 2, cells_y=1) + 0.42 * (noise(w, h, 32, 4, cells_y=1) - .35)
+    m = (y < hang) * 1.0
+    img = shade(g, 1.08 - 0.62 * np.clip(y / hang, 0, 1))
+    return bleed(np.dstack([img, m]).astype(np.float32))
+
+
+def corn():
+    """A wall of ripe maize: stalks, leaves, a few cobs."""
+    w, h, k = 64, 64, 3
+    W, H = w * k, h * k
+    x, y = np.meshgrid((np.arange(W) + .5) / W, (np.arange(H) + .5) / H)
+    img = ramp(noise(W, H, 24, 3, cells_y=3) * 0.7 + 0.2 * (1 - y), "#241606", "#4f3310", "#6d4a16")
+    r = rnd(7)
+    for i in range(22):  # stalks, the far ones darker
+        cx, t = r.random(), 0.45 + 0.55 * i / 22
+        wob = cx + 0.012 * np.sin(y * 9 + i)
+        d = np.abs((x - wob + .5) % 1 - .5)
+        img = draw(img, np.clip((0.011 - d) * W * .8, 0, 1), rgb("#d3a640") * t)
+        img = draw(img, np.clip((0.004 - np.abs((x - wob + .5 + .004) % 1 - .5)) * W, 0, 1), rgb("#f6d880") * t)
+    for i in range(80):  # arching leaves
+        cx, cy, t = r.random(), r.random(), 0.50 + 0.5 * i / 80
+        s, l = r.choice((-1, 1)), 0.10 + 0.13 * r.random()
+        u = ((x - cx + .5) % 1 - .5) * s / l
+        dy = (y - cy + .5) % 1 - .5
+        arc = -0.16 * np.sin(np.clip(u, 0, 1) * 2.3) + 0.12 * np.clip(u, 0, 1) ** 2
+        th = 0.017 * np.clip(1 - u, 0, 1) ** .6 + .003
+        m = ((u > 0) & (u < 1)) * np.clip((th - np.abs(dy - arc)) * H * .8, 0, 1)
+        col = ("#dfae3e", "#c08a2a", "#a7862e", "#f0cb62", "#8f8a32")[r.integers(5)]
+        img = draw(img, m, rgb(col) * t)
+        img = draw(img, m * (dy < arc - th * .3), np.clip(rgb(col) * t * 1.3, 0, 1), .7)
+    for i in range(7):  # cobs
+        cx, cy = (i + .4 * r.random()) / 7, 0.3 + 0.35 * r.random()
+        dx, dy = (x - cx + .5) % 1 - .5, y - cy
+        img = draw(img, np.clip((1 - np.hypot(dx / .026, dy / .075)) * 5, 0, 1), "#7f7a2a")
+        cob = np.clip((1 - np.hypot(dx / .019, (dy + .028) / .055)) * 5, 0, 1)
+        img = draw(img, cob, np.clip(rgb("#ffc62e") * 1.0, 0, 1))
+        img = draw(img, cob * (((x * W // 3) + (y * H // 3)) % 2 == 0), "#e79a1c", .8)
+    return img.reshape(h, k, w, k, 3).mean((1, 3))
+
+
+def tassels():
+    """The ragged top of the maize."""
+    w, h, k = 64, 32, 4
+    W, H = w * k, h * k
+    x, y = np.meshgrid((np.arange(W) + .5) / W, (np.arange(H) + .5) / H)
+    img, r = np.zeros((H, W, 4), np.float32), rnd(3)
+    for i in range(70):
+        t, cx, tip, bend = .55 + .45 * i / 70, r.random(), 0.05 + 0.5 * r.random(), .07 * (r.random() - .5)
+        q = np.clip((1 - y) / (1 - tip), 0, 1)
+        d = np.abs((x - cx - bend * q * q + .5) % 1 - .5)
+        m = (y > tip) * np.clip((0.013 * (1 - .75 * q) - d) * W, 0, 1)
+        img = draw(img, m, np.clip(rgb(("#e2b347", "#f7dc87", "#c78f2d", "#9b8c34")[i % 4]) * t * (0.6 + .5 * q)[..., None], 0, 1))
+    img[int(H * .86):, :, 3] = 1
+    return bleed(down(img, w, h))
+
+
+def pumpkin():
+    """u goes round one rib, v from below to above."""
+    w, h = 32, 32
+    x, y = grid(w, h)
+    l = 0.30 + 0.62 * np.sin(x * math.pi) ** .8 + 0.10 * (fbm(w, h, 6, 3, 2) - .5) + 0.12 * (1 - y)
+    return ramp(np.clip(l, 0, 1), "#8a2f0e", "#d55f14", "#f58a22", "#ffb950")
+
+
+def vine():
+    """Ivy and pumpkin vines."""
+    img = tg.leaves(32, 32, "#54601f", "#7c8a2c", "#a8a83c", "#c98a2c", n=26, seed=8, cutout=True)
+    return bleed(img)
+
+
+def reeds():
+    w, h, k = 32, 64, 4
+    W, H = w * k, h * k
+    x, y = np.meshgrid((np.arange(W) + .5) / W, (np.arange(H) + .5) / H)
+    img, r = np.zeros((H, W, 4), np.float32), rnd(6)
+    for i in range(16):
+        cx, tip, bend = .1 + .8 * r.random(), .05 + .5 * r.random(), .28 * (r.random() - .5)
+        q = np.clip((1 - y) / (1 - tip), 0, 1)
+        c = cx + bend * q ** 2
+        m = (y > tip) * np.clip((.028 * (1 - .8 * q) - np.abs(x - c)) * W * .6, 0, 1)
+        img = draw(img, m, np.clip(rgb(("#8f8a34", "#b9a748", "#6e7430")[i % 3]) * (.55 + .5 * q)[..., None], 0, 1))
+        if i % 3 == 0:
+            m = np.clip((1 - np.hypot((x - c) / .038, (y - tip - .09) / .085)) * 4, 0, 1)
+            img = draw(img, m, shade(solid(W, H, "#7a4524"), 1.25 - 6 * np.clip(x - c + .02, 0, .1)))
+    return bleed(down(img, w, h))
+
+
+def lily():
+    w = h = 32
+    x, y = grid(w, h)
+    a, d = np.arctan2(y - .5, x - .5), np.hypot(x - .5, y - .5) * 2
+    m = (d < .93) & ~((np.abs(a - .6) < .28) & (d > .12))
+    img = ramp(np.clip(.35 + .35 * np.cos(a * 9) * .3 + .4 * d - .5 * (d > .85), 0, 1), "#3f5a22", "#6f8a34", "#a9b554")
+    return bleed(np.dstack([img, m * 1.0]).astype(np.float32))
+
+
+def tuft():
+    """Grass tuft with little flowers, for crossed planes."""
+    w, h, k = 32, 32, 4
+    W, H = w * k, h * k
+    x, y = np.meshgrid((np.arange(W) + .5) / W, (np.arange(H) + .5) / H)
+    img, r = np.zeros((H, W, 4), np.float32), rnd(8)
+    for i in range(26):
+        cx, tip, bend = .22 + .56 * r.random(), .18 + .5 * r.random(), .5 * (r.random() - .5)
+        q = np.clip((1 - y) / (1 - tip), 0, 1)
+        c = cx + bend * q ** 2
+        m = (y > tip) * np.clip((.032 * (1 - .85 * q) - np.abs(x - c)) * W * .6, 0, 1)
+        img = draw(img, m, np.clip(rgb(("#8f8a2e", "#c6b24c", "#a4742a", "#d9c866")[i % 4]) * (.5 + .55 * q)[..., None], 0, 1))
+        if i % 6 == 0:
+            f = np.clip((1 - np.hypot(x - c, y - tip) / .06) * 4, 0, 1)
+            img = draw(img, f, ("#f8f0d8", "#c77ad0", "#ffb84a")[i // 6 % 3])
+    return bleed(down(img, w, h))
+
+
+# -- rock, wood, buildings ----------------------------------------------------------------------------------------
+def cliff():
+    """Layered warm rock."""
+    w, h = 64, 64
+    x, y = grid(w, h)
+    wob = noise(w, h, 4, 3) * .10 + noise(w, h, 10, 5) * .04
+    s = (y + wob) % 1
+    lay = noise(8, 64, 1, 11, cells_y=9)[:, :1].repeat(1, 1)
+    band = np.interp(s.ravel(), np.linspace(0, 1, 64, endpoint=False), lay[:, 0], period=1).reshape(h, w)
+    n = fbm(w, h, 6, 4, 2)
+    crack = np.clip(np.abs(noise(w, h, 7, 21, cells_y=3) - .5) * 9, 0, 1)
+    t = np.clip(.42 * band + .55 * n + .05, 0, 1)
+    img = ramp(t, "#5b4148", "#8a6257", "#b88768", "#dcae84")
+    img = shade(img, .72 + .28 * crack)
+    return np.clip(shade(img, tg.emboss(tg.blur((band + n)[..., None], 1)[..., 0], 1.1)), 0, 1)
+
+
+def drystone():
+    """Terrace walls: flat stones without mortar."""
+    w, h = 64, 64
+    img, r = solid(w, h, "#3f3542"), rnd(4)
+    grain = fbm(w, h, 10, 3, 6)
+    y = 0
+    while y < h:
+        bh = int(r.integers(7, 12))
+        bh = h - y if h - y - bh < 6 else bh
+        x, off = 0, int(r.integers(64))
+        while x < w:
+            bw = int(r.integers(10, 21))
+            bw = w - x if w - x - bw < 8 else bw
+            xs, ys = (np.arange(bw - 1) + x + off) % w, np.arange(bh - 1) + y
+            c = rgb(("#a89a98", "#b9a795", "#95899a", "#c4b29a", "#8c8088")[r.integers(5)]) * (.85 + .25 * r.random())
+            b = solid(bw - 1, bh - 1, c) * (.80 + .36 * grain[np.ix_(ys, xs)])[..., None]
+            b[0] *= 1.22; b[:, 0] *= 1.1; b[-1] *= .70; b[:, -1] *= .78
+            for cy, cx in ((0, 0), (0, -1), (-1, 0), (-1, -1)):
+                b[cy, cx] = b[cy, cx] * .5
+            img[np.ix_(ys, xs)] = b
+            x += bw
+        y += bh
+    # moss
+    m = np.clip((noise(w, h, 5, 9) - .62) * 5, 0, 1) * np.clip(noise(w, h, 24, 10) * 2 - .5, 0, 1)
+    return np.clip(draw(img, m, "#8f8a3a", .75), 0, 1)
+
+
+def boards(color, n=4, seed=1, vertical=True, w=64, h=64, dark=.55):
+    img = tg.planks(w, h, color, n, vertical, seed, dark, True)
+    wear = np.clip((noise(w, h, 16 if vertical else 3, seed + 2, cells_y=3 if vertical else 16) - .72) * 4, 0, 1)
+    return np.clip(draw(img, wear, np.clip(rgb(color) * 1.35 + .08, 0, 1), .5), 0, 1)
+
+
+def plaster():
+    w, h = 64, 64
+    n = fbm(w, h, 5, 4, 8)
+    img = ramp(np.clip(n * .8 + .15, 0, 1), "#c7ab92", "#ead7bd", "#fff3dc")
+    crack = (np.abs(noise(w, h, 6, 31) - noise(w, h, 9, 32)) < .012) & (noise(w, h, 3, 33) > .5)
+    return draw(img, crack * 1.0, "#a98c78", .7)
+
+
+def halftimber():
+    """Plaster with beams; one repeat is one bay."""
+    w, h = 64, 64
+    img = plaster()
+    x, y = grid(w, h)
+    wood = shade(solid(w, h, "#6a4028"), .75 + .5 * noise(w, h, 24, 2, cells_y=4))
+    wood2 = shade(solid(w, h, "#6a4028"), .75 + .5 * noise(w, h, 4, 2, cells_y=24))
+    def beam(img, d, half, tex):
+        img = draw(img, np.clip((half + .03 - np.abs(d - .012)) * 40, 0, 1), "#8c705e", .55)
+        return draw(img, np.clip((half - np.abs(d)) * 64 + .5, 0, 1), tex)
+    img = beam(img, (x + .5) % 1 - .5, .055, wood)
+    img = beam(img, (y + .5) % 1 - .5, .055, wood2)
+    dg = (y - .5) - (x - .5)
+    img = beam(img, dg * .7, .035, wood) if True else img
+    img = beam(img, (x + .5) % 1 - .5, .055, wood)
+    return np.clip(beam(img, (y + .5) % 1 - .5, .055, wood2), 0, 1)
+
+
+def window():
+    """Glowing window with shutters in a wooden frame."""
+    def big(W, H):
+        img = solid(W, H, "#5a3422")
+        x, y = grid(W, H)
+        img = shade(img, .8 + .4 * noise(W, H, 12, 3, cells_y=3))
+        pane = tg.mask_rect(W, H, .14, .12, .86, .86)
+        g = ramp(np.clip(1.1 - np.hypot(x - .5, y - .62) * 1.3, 0, 1), "#d86a1c", "#ffb63a", "#fff0a8")
+        img = draw(img, pane, g)
+        for a in (.5,):
+            img = draw(img, tg.mask_rect(W, H, a - .035, .1, a + .035, .88), "#6d4128")
+        for a in (.37, .62):
+            img = draw(img, tg.mask_rect(W, H, .12, a - .03, .88, a + .03), "#6d4128")
+        img = draw(img, tg.mask_rect(W, H, .02, .86, .98, .97), "#8f5f3c")
+        img = draw(img, tg.mask_rect(W, H, .02, .86, .98, .89), "#c79368")
+        return img
+    return tg.supersample(big, 32, 32)
+
+
+def door():
+    def big(W, H):
+        img = tg.planks(W, H, "#8c5230", 4, True, 4, .5, False)
+        x, y = grid(W, H)
+        img = shade(img, .85 + .2 * (1 - x))
+        for cy in (.18, .52, .84):
+            img = draw(img, tg.mask_rect(W, H, .04, cy - .022, .74, cy + .022), "#3a2c30")
+            img = draw(img, tg.mask_rect(W, H, .04, cy - .022, .74, cy - .008), "#77656a")
+            for cx in (.12, .4, .66):
+                img = draw(img, tg.mask_circle(W, H, cx, cy, .022), "#b8a8a8")
+        img = draw(img, tg.mask_circle(W, H, .83, .56, .05), "#5a4430")
+        img = draw(img, tg.mask_circle(W, H, .82, .553, .038), "#e8b84c")
+        return img
+    return tg.supersample(big, 32, 64)
+
+
+def barn_door():
+    def big(W, H):
+        img = tg.planks(W, H, "#8e2a20", 8, True, 6, .6, False)
+        for r in ((0, 0, 1, .07), (0, .93, 1, 1), (0, 0, .07, 1), (.93, 0, 1, 1), (0, .47, 1, .53)):
+            img = draw(img, tg.mask_rect(W, H, *r), "#f2e2c8")
+        for y0, y1 in ((.07, .47), (.53, .93)):
+            for a in ((.07, .93), (.93, .07)):
+                img = draw(img, tg.mask_poly(W, H, [(a[0], y0), (a[0] + .06, y0), (a[1] + .03, y1), (a[1] - .05, y1)]), "#e4cfae")
+        for r in ((0, .065, 1, .08), (0, .525, 1, .54)):
+            img = draw(img, tg.mask_rect(W, H, *r), "#8b6a5c", .7)
+        return img
+    return tg.supersample(big, 64, 64, 2)
+
+
+def roof(color, seed=0):
+    img = tg.shingles(64, 64, color, 5 if False else 4, 4, seed)
+    m = np.clip((noise(64, 64, 4, seed + 5) - .6) * 4, 0, 1) * np.clip(noise(64, 64, 24, seed + 6) * 2 - .6, 0, 1)
+    return np.clip(draw(img, m, "#a58a3a", .5), 0, 1)
+
+
+def hay_side():
+    w, h = 32, 32
+    n = .7 * noise(w, h, 5, 3, cells_y=16) + .3 * noise(w, h, 16, 4)
+    img = ramp((n - n.min()) / np.ptp(n), "#a06a20", "#d9a23c", "#f8d878")
+    x, _ = grid(w, h)
+    for c in (.25, .75):
+        img = draw(img, np.clip((.05 - np.abs(x - c)) * 32, 0, 1), "#7a3f1c", .9)
+    return img
+
+
+def hay_end():
+    def big(W, H):
+        x, y = grid(W, H)
+        d, a = np.hypot(x - .5, y - .5) * 2, np.arctan2(y - .5, x - .5) / math.tau
+        s = .5 + .5 * np.sin((d * 5.5 + a) * math.tau)
+        img = ramp(np.clip(s * .75 + .35 * (noise(W, H, 24, 2) - .3), 0, 1), "#8d5a1c", "#d59c38", "#f9da80")
+        return shade(img, np.where(d > .93, .7, 1.0))
+    return tg.supersample(big, 32, 32)
+
+
+def sailcloth():
+    """Lattice of a mill sail with cloth: v runs along the arm. Transparent between the bars where the cloth is reefed."""
+    def big(W, H):
+        x, y = grid(W, H)
+        cloth = shade(solid(W, H, "#fff0d0"), .86 + .16 * np.sin((x * 1.0) * math.pi) + .10 * (noise(W, H, 4, 3) - .5))
+        img = with_alpha(cloth, 1.0)
+        bars = np.zeros((H, W))
+        for c in (0.03, .35, .66, .97):
+            bars = np.maximum(bars, np.clip((.035 - np.abs(x - c)) * W, 0, 1))
+        r = np.minimum(y * 4 % 1, 1 - y * 4 % 1)
+        bars = np.maximum(bars, np.clip((.085 - r) * W / 4, 0, 1))
+        sh = np.roll(np.roll(bars, W // 40, 1), H // 60, 0)
+        img[..., :3] = draw(img[..., :3], sh, "#a8866c", .8)
+        return draw(img, bars, shade(solid(W, H, "#8a4a2a"), .8 + .4 * noise(W, H, 16, 5)))
+    return tg.supersample(big, 32, 64)[..., :3]
+
+
+def lattice():
+    """Open lattice, for the covered bridge and the sails' outer half."""
+    def big(W, H):
+        x, y = grid(W, H)
+        m = np.zeros((H, W))
+        for d in ((x + y) % 1, (x - y) % 1):
+            m = np.maximum(m, np.clip((.10 - np.abs(d - .5)) * W * .7, 0, 1))
+        c = shade(solid(W, H, "#a56a40"), .8 + .4 * noise(W, H, 8, 2))
+        c = draw(c, np.clip((.03 - np.abs((x + y) % 1 - .42)) * W * .7, 0, 1), "#e0a878")
+        c = draw(c, np.clip((.03 - np.abs((x + y) % 1 - .59)) * W * .7, 0, 1), "#5c3420")
+        return np.dstack([c, m])
+    return bleed(down(big(128, 128).astype(np.float32), 32, 32))
+
+
+def ropes():
+    """Two sagging ropes between posts, for the hanging bridge. One repeat is one post gap."""
+    def big(W, H):
+        x, y = grid(W, H)
+        img = np.zeros((H, W, 4), np.float32)
+        for y0 in (.12, .55):
+            d = np.abs(y - y0 - .10 * np.sin(x * math.pi))
+            m = np.clip((.045 - d) * H * .6, 0, 1)
+            tw = .75 + .35 * np.sin((x * 14 + y * 6) * math.tau)
+            img = draw(img, m, np.clip(rgb("#c99a62") * tw[..., None], 0, 1))
+        post = np.clip((.07 - np.minimum(x, 1 - x)) * W * .6, 0, 1)
+        img = draw(img, post, shade(solid(W, H, "#8a5a38"), .8 + .4 * noise(W, H, 16, 2, cells_y=3)))
+        return img
+    return bleed(down(big(256, 128), 64, 32))
+
+
+def fence():
+    """Split-rail fence, one bay per repeat."""
+    def big(W, H):
+        x, y = grid(W, H)
+        img = np.zeros((H, W, 4), np.float32)
+        g = .75 + .5 * noise(W, H, 4, 2, cells_y=32)
+        for y0, sl in ((.30, .05), (.62, -.04)):
+            d = y - y0 - sl * (x - .5) - .015 * np.sin(x * 9)
+            img = draw(img, np.clip((.085 - np.abs(d)) * H * .5, 0, 1), np.clip(rgb("#a8764a") * (g - d * 5)[..., None], 0, 1))
+        p = np.minimum(x, 1 - x)
+        s = np.where(x < .5, x, x - 1)
+        m = np.clip((.075 - p) * W * .6, 0, 1) * (y > .07)
+        img = draw(img, m, np.clip(rgb("#8c5c38") * (.95 - s * 5 + .3 * (noise(W, H, 32, 7, cells_y=4) - .5))[..., None], 0, 1))
+        img = draw(img, m * (y < .12), "#d3a070")
+        return img
+    return bleed(down(big(256, 128), 64, 32))
+
+
+def balloon():
+    """Two panels of the envelope: cream and crimson, with a seam and a star band further up in the mesh colours."""
+    w, h = 32, 32
+    x, y = grid(w, h)
+    a = .82 + .25 * np.sin((x * 2 % 1) * math.pi)
+    img = np.where((x < .5)[..., None], rgb("#ffe9c0"), rgb("#d8361f")).astype(np.float32)
+    img = shade(img, a + .05 * (noise(w, h, 8, 3) - .5))
+    for c in (0, .5, 1):
+        img = draw(img, np.clip((.035 - np.abs(x - c)) * 32, 0, 1), "#8a4a20", .8)
+    return img
+
+
+def wicker():
+    w, h = 32, 32
+    x, y = grid(w, h)
+    cell = ((x * 8).astype(int) + (y * 8).astype(int)) % 2
+    l = np.where(cell == 0, .5 + .5 * np.sin((y * 8 % 1) * math.pi), .35 + .5 * np.sin((x * 8 % 1) * math.pi))
+    return ramp(np.clip(l, 0, 1), "#5a3318", "#a86c30", "#e8b468")
+
+
+def sign():
+    """The board over the gate."""
+    img = tg.planks(128, 32, "#9a6238", 3, False, 3, .6, False)
+    x, y = grid(128, 32)
+    img = draw(img, (np.minimum(np.minimum(x * 128, 128 - x * 128), np.minimum(y * 32, 32 - y * 32)) < 2) * 1.0, "#5a3420")
+    return tg.text(img, "WINDMILL HOLLOW", 19, 12, "#ffe7a0", 1, "#4a2414")
+
+
+def scareface():
+    """Carved pumpkin face, for the front of the scarecrow's head."""
+    def big(W, H):
+        img = np.dstack([solid(W, H, "#f08a26"), np.zeros((H, W))]).astype(np.float32)
+        def cut(p):
+            nonlocal img
+            m = tg.mask_poly(W, H, p) if not callable(p) else p
+            img = draw(img, m, "#5a1c08")
+            q = [(a + (.5 - a) * .16, b + .018) for a, b in p]
+            img = draw(img, tg.mask_poly(W, H, q), "#ffd84a")
+        cut([(.14, .40), (.30, .20), (.43, .42)])
+        cut([(.86, .40), (.70, .20), (.57, .42)])
+        cut([(.45, .56), (.50, .46), (.55, .56)])
+        cut([(.12, .60), (.24, .68), (.30, .62), (.38, .72), (.46, .65), (.54, .72), (.62, .65), (.70, .72), (.76, .62), (.88, .60), (.76, .82), (.50, .90), (.24, .82)])
+        return img
+    return bleed(down(big(128, 128), 32, 32))
+
+
+def patchwork():
+    img = tg.checker(32, 32, "#b7402c", "#7a2a30", 8)
+    img = shade(img, .85 + .3 * noise(32, 32, 16, 3))
+    img[4:14, 5:16] = rgb("#5a6a9a") * 1.0
+    img[4:14, 5:16] *= .85 + .3 * noise(11, 10, 5, 2)[..., None]
+    for i in range(5, 16, 2):
+        img[3, i] = img[14, i] = rgb("#f0d8a0")
+    for i in range(4, 14, 2):
+        img[i, 4] = img[i, 16] = rgb("#f0d8a0")
+    return img
+
+
+def water():
+    a, b = fbm(32, 32, 4, 3, 3), fbm(32, 32, 4, 3, 12)
+    t = np.clip(1 - np.abs(a - b) * 3.4, 0, 1) ** 2.4
+    return ramp(np.clip(.82 * t + .30 * a, 0, 1), "#1c5480", "#2f7c9c", "#5fa9b4", "#f4dcae")
+
+
+def falls():
+    w, h = 32, 64
+    n = .65 * noise(w, h, 8, 2, cells_y=2) + .35 * noise(w, h, 16, 5, cells_y=5)
+    return ramp((n - n.min()) / np.ptp(n), "#3f7fae", "#8cc6dc", "#eafaf6", "#ffffff")
+
+
+def foam():
+    w = h = 32
+    n = fbm(w, h, 6, 3, 5)
+    x, y = grid(w, h)
+    d = np.hypot(x - .5, y - .5) * 2
+    return with_alpha(solid(w, h, "#fff6e4"), np.clip((n + .45 - d) * 2.2, 0, 1) * (d < .97))
+
+
+def soft_disc():
+    w = h = 32
+    x, y = grid(w, h)
+    return with_alpha(solid(w, h, "#ffffff"), np.clip(1.15 - np.hypot(x - .5, y - .5) * 2.3, 0, 1) ** .7)
+
+
+def endgrain():
+    def big(W, H):
+        x, y = grid(W, H)
+        d = np.hypot(x - .5, y - .5) * 2
+        s = .5 + .5 * np.sin(d * 30 + 2 * noise(W, H, 4, 2))
+        return shade(ramp(s, "#b98050", "#e0b07a"), np.where(d > .88, .5, 1.0))
+    return tg.supersample(big, 32, 32)
+
+
+def gear_wood():
+    return boards("#a5713f", 4, 9, False)
+
+
+def millstone():
+    def big(W, H):
+        x, y = grid(W, H)
+        d, a = np.hypot(x - .5, y - .5) * 2, np.arctan2(y - .5, x - .5)
+        img = shade(solid(W, H, "#a59a94"), .8 + .4 * fbm(W, H, 16, 3, 2))
+        g = np.abs(((a / math.tau * 12 + d * .8) % 1) - .5)
+        img = shade(img, np.where((g < .07) & (d > .25) & (d < .9), .6, 1.0))
+        return shade(img, np.where(d > .93, .7, 1.0))
+    return tg.supersample(big, 64, 64, 3)
+
+
+def sack():
+    img = tg.speckle(32, 32, "#cfae7c", .18, 16, 3)
+    x, y = grid(32, 32)
+    img = shade(img, 1 - .10 * (((x * 32).astype(int) + (y * 32).astype(int)) % 2))
+    return img
+
+
+# -- sky ----------------------------------------------------------------------------------------------------------
+SUN_X = 0.308  # where the sun stands in the picture; in the game the middle of the screen shows x = .625 looking north, .875 east, .125 south, .375 west
+
+
+def crate():
+    """Boards in a frame with a cross brace."""
+    img = down(boards("#b07a48", 4, 11, True, 128, 128), 32, 32) if False else boards("#a8713f", 4, 11, True, 64, 64)[::2, ::2].copy()
+    f = boards("#c08a54", 4, 12, False, 64, 64)[::2, ::2]
+    y, x = np.mgrid[0:32, 0:32]
+    d = np.abs(x - y)
+    img = np.where((d < 3)[..., None], f, img)
+    img = np.where((d == 3)[..., None], img * .55, img)
+    e = np.minimum(np.minimum(x, 31 - x), np.minimum(y, 31 - y))
+    img = np.where((e < 4)[..., None], f * 1.02, img)
+    img = np.where((e == 4)[..., None], img * .5, img)
+    img = np.where((e == 0)[..., None], img * .72, img)
+    for a, b in ((2, 2), (2, 29), (29, 2), (29, 29)):
+        img[a, b] = rgb("#5b4a48")
+    return np.clip(img, 0, 1)
+
+
+def barrel():
+    """Staves with two iron hoops."""
+    img = boards("#96603a", 4, 21, True, 64, 64)[::2, ::2].copy()
+    for a, b in ((5, 8), (23, 26)):
+        img[a:b] = rgb("#57506a")
+        img[a] = rgb("#8d86a4")
+        img[b] *= .6
+    img[:2] *= .75
+    img[-2:] *= .65
+    return np.clip(img, 0, 1)
+
+
+def cartwheel():
+    k, n = 4, 32
+    y, x = np.mgrid[0:n * k, 0:n * k]
+    x, y = (x + .5) / k - n / 2, (y + .5) / k - n / 2
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    spoke = np.abs((a / (math.tau / 8) + .5) % 1 - .5) * (math.tau / 8) * r < 1.25
+    m = ((r < 15.6) & (r > 12.3)) | (r < 3.6) | (spoke & (r < 13))
+    c = np.broadcast_to(rgb("#8a5a38"), (n * k, n * k, 3)).copy()
+    c[(r > 14.7)] = rgb("#5a5066")
+    c[(r < 13.2) & (r > 12.3)] = rgb("#5f3a2a")
+    c[spoke & (r < 12.3)] = rgb("#a87246")
+    c[r < 3.6] = rgb("#6a4632")
+    c[r < 1.6] = rgb("#5a5066")
+    c *= (1 - .012 * y)[..., None]
+    img = np.dstack([c * m[..., None], m.astype(np.float32)]).reshape(n, k, n, k, 4).mean((1, 3))
+    img[..., :3] /= np.maximum(img[..., 3:], 1e-3)
+    return bleed(np.clip(img, 0, 1))
+
+
+def mushcap():
+    return tg.supersample(lambda w, h: tg.dots(w, h, "#d23426", "#fff0d8", 2, .30), 32, 32)
+
+
+def ladder():
+    img = np.zeros((32, 32, 4), np.float32)
+    img[..., :3] = rgb("#8a5a38")
+    for x0, x1 in ((0, 6), (26, 32)):
+        img[:, x0:x1, 3] = 1
+        img[:, x0:x1, :3] = rgb("#8a5a38")
+        img[:, x0, :3] = rgb("#a87246")
+        img[:, x1 - 1, :3] = rgb("#5a3828")
+    img[12:19, :, 3] = 1
+    img[12:19, 6:26, :3] = rgb("#a87246")
+    img[12, 6:26, :3] = rgb("#c89060")
+    img[17:19, 6:26, :3] = rgb("#6a4430")
+    return img
+
+
+def sky():
+    w = h = 504
+    img = tg.sky_gradient((0, "#232452"), (.16, "#3f3470"), (.28, "#7c4683"), (.37, "#c25f78"), (.435, "#ee8a5e"), (.48, "#ffbe66"),
+                          (.505, "#ffdf96"), (.53, "#f4bd7c"), (.60, "#d99a72"), (.75, "#a8705f"), (1, "#7a5058"))
+    x, y = grid(w, h)
+    dx = np.abs((x - SUN_X + .5) % 1 - .5)
+    ang = np.hypot(dx * 1.33, (y - .475)) # the picture is wider than high on screen
+    glow = np.exp(-(ang / .16) ** 1.3)
+    img = mix(img, rgb("#ffe08a"), np.clip(glow * .75, 0, 1))
+    away = np.clip(dx * 2, 0, 1)  # the far side is cooler
+    img = mix(img, img * np.array([.86, .84, 1.0], np.float32) + np.array([.0, .0, .04], np.float32), away)
+    img = tg.stars(img, 90, 5, .17, "#fff0e0", .05)
+    # long banks of cloud, lit from below on the sunny side
+    for seed, y0, y1, cells, cover, cy, top, bot, st in (
+            (11, .02, .20, 3, .42, 13, "#5b4487", "#c06a92", .75), (23, .15, .36, 3, .50, 13, "#8a4a86", "#ff9a78", .85),
+            (37, .31, .455, 4, .47, 15, "#b0567c", "#ffc27a", .85), (41, .42, .49, 6, .34, 22, "#d8706a", "#fff0b0", .8)):
+        n = np.zeros((h, w), np.float32)
+        amp = 1.0
+        for o in range(5):
+            n += amp * noise(w, h, cells << o, seed + o, cells_y=cy << o)
+            amp *= .55
+        n = (n - n.min()) / np.ptp(n)
+        band = np.clip((y - y0) / .05, 0, 1) * np.clip((y1 - y) / .05, 0, 1)
+        m = np.clip((n - (1 - cover)) * 5.5, 0, 1) * band
+        under = np.clip((n - np.roll(n, -5, 0)) * 9 + .35 + .5 * glow, 0, 1)
+        img = mix(img, mix(solid(w, h, top), solid(w, h, bot), under), m * st)
+    disc = np.clip((.024 - np.hypot(dx * 1.33, y - .462)) * 260, 0, 1)
+    halo = np.clip((.045 - np.hypot(dx * 1.33, y - .462)) * 40, 0, 1)
+    img = mix(img, rgb("#fff2b0"), halo * .55)
+    img = mix(img, rgb("#fffbe2"), disc)
+    # hills behind hills, each a bit darker and warmer
+    r = rnd(2)
+    for k, (base, amp, col, lit) in enumerate(((.497, .020, "#c98a7e", "#f0b078"), (.512, .022, "#a86a72", "#dc9468"), (.532, .026, "#84505f", "#bf7650"))):
+        xs = np.arange(w) / w
+        ridge = np.zeros(w)
+        for o in range(1, 7):
+            ridge += np.sin(xs * math.tau * (o * 2 + k) + r.random() * 7) / o ** .9
+        ridge = base - amp * ridge / 2.2
+        under = np.clip((y - ridge[None]) * h, 0, 1)
+        shine = np.clip(noise(w, h, 22 + 6 * k, 60 + k, cells_y=60) * 1.6 - .45, 0, 1)
+        c = mix(np.broadcast_to(rgb(col), (h, w, 3)), rgb(lit), shine * np.clip(1 - (y - ridge[None]) * 16, 0, 1))
+        haze = np.clip((y - ridge[None]) * 9, 0, 1)
+        c = mix(c, rgb("#d99a72"), haze * .75)
+        c = mix(c, rgb("#ffd890"), np.clip(glow * .8, 0, 1))
+        img = mix(img, c, under)
+    return np.clip(img, 0, 1)
+
+
+ALL = dict(meadow=meadow, litter=litter, road=road, dirt=dirt, soil=soil, stubble=stubble, pebbles=pebbles, straw=straw,
+           tree_orange=lambda: blob_tree(ORANGE, 1), tree_crimson=lambda: blob_tree(CRIMSON, 5), tree_gold=lambda: blob_tree(GOLD, 9),
+           poplar=lambda: blob_tree(GOLD, 4, 32, 64, [(a, b, c * 1.7) for a, b, c in POPLAR]),
+           treeline=treeline, bush_red=lambda: bush(CRIMSON, 3), bush_gold=lambda: bush(OLIVE, 7), fringe=fringe, corn=corn, tassels=tassels, pumpkin=pumpkin, vine=vine,
+           reeds=reeds, lily=lily, tuft=tuft, cliff=cliff, drystone=drystone, redboards=lambda: boards("#b23a28", 4, 3), planks=lambda: boards("#a06a40", 4, 1, False),
+           darkwood=lambda: boards("#6e4630", 4, 7, True), greyboards=lambda: boards("#8f8078", 4, 5, True), plaster=plaster, halftimber=halftimber, window=window,
+           door=door, barn_door=barn_door, roof_red=lambda: roof("#b8492e", 1), roof_blue=lambda: roof("#5f6a94", 2), hay_side=hay_side, hay_end=hay_end,
+           sailcloth=sailcloth, lattice=lattice, ropes=ropes, fence=fence, balloon=balloon, wicker=wicker, sign=sign, scareface=scareface, patchwork=patchwork,
+           water=water, falls=falls, endgrain=endgrain, millstone=millstone, sack=sack, gear_wood=gear_wood,
+           crate=crate, barrel=barrel, cartwheel=cartwheel, mushcap=mushcap, ladder=ladder)
+
+if __name__ == "__main__":
+    out = sys.argv[1]
+    cells = []
+    for name, fn in ALL.items():
+        t = fn()
+        t = t if t.shape[2] == 4 else np.dstack([t, np.ones(t.shape[:2], np.float32)])
+        t = np.tile(t, (max(1, 64 // t.shape[0]) * 2 if t.shape[0] < 64 else 1, max(1, 64 // t.shape[1]) if t.shape[1] < 64 else 1, 1))[:64, :128]
+        t = t.repeat(3, 0).repeat(3, 1)
+        cells.append((name, t))
+    cols, s = 9, 200
+    rows = math.ceil(len(cells) / cols)
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (cols * s, rows * (s + 14)), (70, 90, 130))
+    d = ImageDraw.Draw(im)
+    for i, (name, t) in enumerate(cells):
+        p = Image.fromarray((np.clip(t, 0, 1) * 255).astype(np.uint8), "RGBA").crop((0, 0, min(t.shape[1], 192), 192))
+        im.paste(p, (i % cols * s + 4, i // cols * (s + 14) + 14), p)
+        d.text((i % cols * s + 4, i // cols * (s + 14)), name, fill=(255, 255, 255))
+    im.save(out)
+    tg.write_png(out.replace(".png", "_sky.png"), sky(), 2)
