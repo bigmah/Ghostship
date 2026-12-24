@@ -322,10 +322,10 @@ u8 sBackgroundMusicDefaultVolume[] = {
     70,  // SEQ_EVENT_CUTSCENE_ENDING
     65,  // SEQ_MENU_FILE_SELECT
     0,   // SEQ_EVENT_CUTSCENE_LAKITU (not in JP)
-    75,  // SEQ_LEVEL_TBT
-    75,  // SEQ_LEVEL_WMH
-    75,  // SEQ_LEVEL_SSS
-    75,  // SEQ_LEVEL_MNC
+    80,  // SEQ_LEVEL_TBT
+    71,  // SEQ_LEVEL_WMH
+    73,  // SEQ_LEVEL_SSS
+    71,  // SEQ_LEVEL_MNC
     75,  // SEQ_LEVEL_SLO
 };
 
