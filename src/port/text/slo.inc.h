@@ -8,4 +8,52 @@ COURSE("20 STARLIGHT ORRERY",
        "DRAW THE CONSTELLATION",
        "CLOCKWORK AT THE CORE")
 
-DIALOG(DIALOG_228, 5, 30, "Welcome!")
+// the balcony, where Mario starts
+DIALOG(DIALOG_228, 5, 30,
+       "Welcome to the STARLIGHT\nORRERY, the heavens in\nbrass! Every planet can\nbe walked on, and most\nof them like visitors.\n"
+       "The sun wears a crown.\nPlanets lead up to it:\nthe mossy one, a rock,\nthe rings, then along\nthe brass arm.\n"
+       "Did you slip? No harm\ndone. The Great Wheel\nbelow catches nearly\neverybody.")
+
+// moss planet
+DIALOG(DIALOG_229, 5, 30,
+       "LOW GRAVITY!\nPlanets pull gently here.\nJumps go higher and\nfarther, and you come\ndown soft as a feather.\n"
+       "Take off from a planet\nand you stay light until\nyou land. Try a Long\nJump!")
+
+// star chart
+DIALOG(DIALOG_230, 5, 30,
+       "THE GREAT STAR CHART\nFive stars have lost\ntheir constellation.\nTouch them in the right\norder to draw it again.\n"
+       "It is the star every\nchild draws without\nlifting the pencil:\nalways skip the one\nnext door.")
+
+// comet dock
+DIALOG(DIALOG_231, 5, 30,
+       "COMET STOP\nLine 1: round the sun\nby way of the far, far\nviolet world. Mind the\ntail while boarding.\n"
+       "Passengers who fall off\nare kindly asked to\nland on something.")
+
+// ringed planet
+DIALOG(DIALOG_232, 5, 30,
+       "The rings are made of\ndust, ice and eight Red\nCoins. They have gaps,\nso look where you leap!\n"
+       "Collect all eight and\na Star shines on the\nvery top.")
+
+// dial
+DIALOG(DIALOG_233, 5, 30,
+       "Twelve hours, one dial.\nThe toothed ring turns\nin steps, like a clock.\nWait for the tick, then\nrun until the tock.")
+
+// moon
+DIALOG(DIALOG_234, 5, 30,
+       "THE MOON\nOne small jump for a\nplumber...\nThe little moons in the\nwest lead to the big\n"
+       "golden one. It sleeps.\nPlease hop quietly.\nPS: From the balcony,\none can look right into\nthe largest crater.")
+
+// great wheel
+DIALOG(DIALOG_235, 5, 30,
+       "THE GREAT WHEEL\nIt carries the planets,\nand those who fell off\nthem. Two brass ramps\nlead back up to the dial.\n"
+       "In a hurry? Climb the\npoles beside the moss,\nthe ice and the desert.")
+
+// inside the sun
+DIALOG(DIALOG_236, 5, 30,
+       "You are inside the sun!\nDon't worry, it runs on\nclockwork. Climb along\nthe wall, from gear to\ngear, up to its heart.\n"
+       "The brass funnel leads\nout again. Please don't\nswim in the gold.")
+
+// ice planet
+DIALOG(DIALOG_237, 5, 30,
+       "ICE PLANET\nThe Blue Coin Block is\nfrozen to the lake, and\nits coins have slid down\nthe chute.\n"
+       "Pound it, then ride\nafter them!")
