@@ -473,6 +473,11 @@ class Writer:
                     if m and m["two_sided"] and part.vis and abs(n0[1]) < 0.99:
                         orders.append(tri[::-1])
                     for o in orders:
+                        # the engine sorts floors (and ceilings) by the height of a triangle's first vertex and takes the
+                        # first one that fits, so a slope must start with its highest (lowest) point to win over what it touches
+                        up = polygon_normal(o)[1]
+                        first = max(range(3), key=lambda i: o[i][1] if up > 0 else -o[i][1])
+                        o = o[first:] + o[:first]
                         ids = []
                         for p in o:
                             if p not in index:
