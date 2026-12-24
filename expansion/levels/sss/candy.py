@@ -425,6 +425,13 @@ def tunnel(w=32, h=64):
     return ramp(np.clip(d * 1.5, 0, 1), "#1a0608", "#3a1410", "#7a3a24")
 
 
+def halo(w=64, h=64):
+    """Glow round a lamp."""
+    x, y = grid(w, h)
+    d = np.clip(1 - np.hypot(x - .5, y - .5) * 2, 0, 1) ** 2.2
+    return np.dstack([solid(w, h, "#ffe6a8"), d * .6]).astype(np.float32)
+
+
 def dough(w=64, h=64):
     c = tg.speckle(w, h, "#e2a04a", .13, 6, 3)
     return np.asarray(c, np.float32)
