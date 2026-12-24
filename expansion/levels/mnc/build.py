@@ -1,0 +1,20 @@
+"""19 Midnight Carnival. blender -b --python expansion/levels/mnc/build.py
+layout.py has the map, tex.py the textures, land.py the terrain; park.py, rides.py and bigtop.py build what stands on it."""
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parents[1] / "kit"), str(HERE)]
+from sm64kit import *          # noqa: F401,F403,E402
+
+import bigtop  # noqa: E402
+import materials  # noqa: E402
+import park  # noqa: E402
+import rides  # noqa: E402
+
+L = Level("mnc")
+materials.add(L)
+park.build(L)
+rides.build(L)
+bigtop.build(L)
+L.export()
