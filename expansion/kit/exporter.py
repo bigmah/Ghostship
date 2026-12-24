@@ -433,7 +433,7 @@ class Writer:
                     per_frame = [m["scroll"][0] * t.w / 30, -m["scroll"][1] * t.h / 30]
                     nodes[(room, layer)].append(f"GEO_ASM({len(self.scrolls)}, {self.level.name}_geo_scroll),")
                     self.scrolls.append(f"{{ {base}_{mat}_begin, {base}_{mat}_draw, {t.w}, {t.h}, {per_frame[0]:.5f}f, "
-                                        f"{per_frame[1]:.5f}f, {LAYERS[layer][0]} }},")
+                                        f"{per_frame[1]:.5f}f, {LAYERS[layer][0]}, {m['step'] * t.w:.3f}f }},")
                 else:
                     cmds += begin + draw + end
             if cmds:

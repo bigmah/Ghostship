@@ -348,11 +348,12 @@ class Level:
         return name
 
     def material(self, name, tex=None, tile=512, surface="SURFACE_DEFAULT", layer="opaque", tint=(1, 1, 1), shade=True,
-                 alpha=1.0, fit=False, clamp=False, mirror=False, scroll=None, two_sided=False, collide=True, envmap=False,
+                 alpha=1.0, fit=False, clamp=False, mirror=False, scroll=None, step=0, two_sided=False, collide=True, envmap=False,
                  force=None, fog=True, rot=0, foliage=False):
         """tex: texture name, image or vanilla(...); None is plain colour. tile: units covered by one repeat, or (u, v).
         layer: opaque, alpha (cut-out), transparent, decal, transparent_decal. shade=False: glows, ignoring light.
-        fit: faces carry 0..1 UVs of the whole image. scroll: (u, v) repeats per second. envmap: shiny metal.
+        fit: faces carry 0..1 UVs of the whole image. scroll: (u, v) repeats per second, in jumps of `step` repeats if given:
+        a row of four bulbs with step=0.25 becomes a running light. envmap: shiny metal.
         foliage: lit from above whichever way it faces. rot: turns the texture, in degrees. collide=False: no collision. force: parameter of surfaces that take one (wind, quicksand, flowing water)."""
         if tex is not None and not isinstance(tex, str):
             tex = self.texture(name, tex)
@@ -362,7 +363,7 @@ class Level:
             raise ValueError(f"material {name}: layer {layer}")
         tile = tile if isinstance(tile, (tuple, list)) else (tile, tile)
         self.materials[name] = dict(tex=tex, tile=tuple(tile), surface=surface, layer=layer, tint=tuple(tint), shade=shade,
-                                    alpha=alpha, fit=fit, clamp=clamp, mirror=mirror, scroll=scroll, two_sided=two_sided,
+                                    alpha=alpha, fit=fit, clamp=clamp, mirror=mirror, scroll=scroll, step=step, two_sided=two_sided,
                                     collide=collide, envmap=envmap, force=force, fog=fog, rot=rot, foliage=foliage)
         return name
 
