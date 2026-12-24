@@ -129,8 +129,8 @@ for ts in ROCKS.values():
 a.obj("MODEL_NONE", "bhvWarp", (0, CROWN_Y - 270, 0), param="0x140C0000", note="warp into the sun")
 eye = (BALCONY["c"][0] - 757, 800, 6250)
 crater_warp = on(MOON, -330, -250, 1138)
-a.obj("MODEL_NONE", "bhvFadingWarp", eye, yaw=173, param="0x00200000", note="eyepiece")
-a.obj("MODEL_NONE", "bhvFadingWarp", crater_warp, yaw=60, param="0x00210000", note="big crater")
+a.obj("MODEL_NONE", "bhvFadingWarp", eye, yaw=173, param="0x0A200000", note="eyepiece")
+a.obj("MODEL_NONE", "bhvFadingWarp", crater_warp, yaw=60, param="0x0A210000", note="big crater")
 
 # -- signs --------------------------------------------------------------------------------------------------------
 def sign(dialog, pos, yaw):
@@ -139,21 +139,21 @@ def sign(dialog, pos, yaw):
 
 face = lambda p, t: math.degrees(math.atan2(t[0] - p[0], t[2] - p[2]))
 sign(228, (330, 800, 5270), 0)
-p = on(MOSS, 330, -930, 150); sign(229, p, face(p, P(60, 3100)))
-p = (lambda c: (c[0] + P(150 + 28, 800)[0], c[1], c[2] + P(150 + 28, 800)[2]))(centre(CHART)); sign(230, p, face(p, centre(CHART)))
-p = P(150 - 3.2, DOCK["r"] + 90, DOCK["y"]); sign(231, p, face(p, P(120, 5000)))
+p = on(MOSS, 330, -880, 150); sign(229, p, face(p, on(MOSS, 0, -930, 0)))
+p = (lambda c: (c[0] + P(166, 840)[0], c[1], c[2] + P(166, 840)[2]))(centre(CHART)); sign(230, p, face(p, centre(CHART)))
+p = (lambda c: (c[0] - 170, c[1], c[2] - 95))(centre(DOCK)); sign(231, p, 61)
 p = on(RINGED, -190, -800, 700); sign(232, p, 300)
 p = P(13, 2560); sign(233, p, face(p, P(4, 3300)))
 p = on(MOON, 250, -1120, 1000); sign(234, p, face(p, P(238, 3700)))
 p = P(80.5, WHEEL_R0 + 190, WHEEL_Y); sign(235, p, face(p, P(70, 5200)))
-p = on(ICE, 330, -930, 300); sign(237, p, face(p, P(181, 3300)))
+p = on(ICE, 330, -880, 300); sign(237, p, face(p, on(ICE, 0, -930, 0)))
 
 # -- coins --------------------------------------------------------------------------------------------------------
 def arc_coins(d0, d1, r, y, n):
     a.coins([P(lerp(d0, d1, i / (n - 1)), r, y) for i in range(n)])
 
 
-a.coin_line((0, 260 + 60, 3700), (0, 60, 3260), 3)
+a.coin_line((0, 375, 3700), (0, 105, 3260), 3)
 arc_coins(35, 52, 2750, 40, 5)
 arc_coins(68, 82, 2750, 40, 4)
 arc_coins(212, 228, 2750, 40, 5)
@@ -180,7 +180,7 @@ for mx, mz, mr, top in MESAS:
     a.coins([on(DESERT, mx - 70, mz, top + 45), on(DESERT, mx + 70, mz, top + 45)])
 a.coins([on(DESERT, -150 + 75 * i, -640, 545 + 20) for i in (0, 1, 3, 4)])
 for d0 in (18, 135, 160, 215, 345):
-    arc_coins(d0 - 4, d0 + 4, 5060, WHEEL_Y + 45, 4)
+    arc_coins(d0 - 4, d0 + 4, 5060, WHEEL_Y + (105 if d0 == 135 else 45), 4)
 a.coins([on(MOSS, 500 * s, 250, WHEEL_Y + 105) for s in (-1, 1)] + [on(DESERT, 500 * s, 250, WHEEL_Y + 105) for s in (-1, 1)])
 
 REDS = [(14, 2050, 60), (40, 1425, 60), (82, 2050, 60), (124, 2050, 60), (182, 2050, 60), (258, 2050, 60), (290, 1425, 60), (344, 2050, 60)]

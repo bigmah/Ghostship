@@ -1,0 +1,63 @@
+# rings summit > rock > comet dock
+fast on
+boot slo
+wait 90
+god on
+tp 5200 710 -2194 0
+wait 12
+goto 5215 -2087 60 260
+aim 4972 -2409 1
+until near 5118 700 -2216 70 110
+press A 22
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 955
+expect floory <= 965
+goto 5007 -2348 50 260
+aim 4812 -2605 1
+until near 4958 960 -2412 70 110
+press A 26
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1215
+expect floory <= 1225
+wait 2
+goto 4832 -2660 50 260
+stop
+wait 32
+aim 3495 -3434 1
+until near 4573 1220 -2810 70 110
+press A 22
+wait 8
+until near 3495 1430 -3434 260 100
+dir 60 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 1285
+expect floory <= 1295
+goto 3626 -3362 50 260
+stop
+wait 32
+aim 2350 -4070 1
+until near 3329 1290 -3527 70 110
+press A 22
+wait 8
+until near 2350 1490 -4070 260 100
+dir 61 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 1345
+expect floory <= 1355
+exit

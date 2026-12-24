@@ -77,7 +77,7 @@ M("violet", tex=art.moondust(), tile=520, tint=(0.80, 0.62, 1.0))
 # light
 for k, q in enumerate(art.quarters(art.sun_face())):
     M(f"face_{k}", tex=q, fit=True, clamp=True, shade=False, fog=False)
-M("sun", tex=art.sun_gold(), tile=520, shade=False, fog=False)
+M("sun", tex=art.sun_gold(), tile=1100, shade=False, fog=False)
 M("ray", tex="sun", tile=420, shade=False, fog=False, surface=NOT_SLIPPERY)
 M("crown", tex="sun", tile=420, shade=False, fog=False, surface=EIGHT)
 M("halo", tex=art.halo(), fit=True, layer="transparent", alpha=0.8, shade=False, fog=False, collide=False)
@@ -531,7 +531,7 @@ def ice():
         spike = spin([(s * 0.75, -60), (s, t * 0.62), (0, t)], 6, [("crystal", 0.5, 0, 0.6), ("crystal", 0.5, 0.6, 1)], smooth=False)
         c += spike.rot_x(lean).move(0, h(*P(d, r)[::2]) - 10, r).rot_y(d)
     a.add("ice_crystals", at(c, q["a"], q["r"]))
-    for d, r in ((55, 930), (-28, 930), (150, 900), (-140, 900)):
+    for d, r in ((26, 940), (-28, 930), (150, 900), (-140, 900)):
         p = P(d, r)
         a.obj("MODEL_CCM_SNOW_TREE", "bhvTree", on(q, p[0], p[2], y0 - 4), note="snow tree")
     # the chute from the lake down to the dial
@@ -571,7 +571,7 @@ def moon():
         fin = prism([(60, 90), (230, -10), (235, 60), (110, 300)], -14, 14, "paint_red").rot_x(90).warp(lambda p: (p[0], -p[1], p[2])).flip()
         r += fin.rot_y(120 * i + 30)
     r += picture(0, 360, 123, 100, 100, "socket")
-    a.add("rocket", at(r.move(520, 1130, 470), q["a"], q["r"]))
+    a.add("rocket", at(r.move(650, 1106, -580), q["a"], q["r"]))
     # a flag with a star, planted in the middle
     f = spin([(26, 1130), (14, 1160), (12, 1600), (22, 1612), (0, 1630)], 6, "brass")
     f += Mesh().face((10, 1590, 0), (10, 1420, 0), (240, 1470, 30), (240, 1575, 30), mat="flag", uv=[(0, 1), (0, 0), (1, 0), (1, 1)]).two_sided()
@@ -614,9 +614,9 @@ def desert():
     path = [(math.cos(math.pi * i / 10) * 330, 430 + math.sin(math.pi * i / 10) * 470, -640) for i in range(11)]
     arch_ = tube(path[::-1], 78, 7, "strata", caps=False, scales=[1.7, 1.35, 1.1, 1.0, 1.05, 1.15, 1.0, 0.95, 1.1, 1.4, 1.8])
     a.add("desert_arch", at(arch_, q["a"], q["r"]))
-    c = cactus(640, 470, -420, 330, 20) + cactus(-760, 455, -160, 260, 70) + cactus(690, 470, 40, 300, -30) + cactus(-520, 455, 700, 230, 10) + cactus(-60, 830, 560, 190, 40)
+    c = cactus(640, 470, -420, 330, 20) + cactus(-760, 455, -160, 260, 70) + cactus(690, 470, 40, 300, -30) + cactus(-520, 455, 700, 230, 10)
     hull = Mesh()
-    for cx, cy, cz, ch in ((640, 470, -420, 330), (-760, 455, -160, 260), (690, 470, 40, 300), (-520, 455, 700, 230), (-60, 830, 560, 190)):
+    for cx, cy, cz, ch in ((640, 470, -420, 330), (-760, 455, -160, 260), (690, 470, 40, 300), (-520, 455, 700, 230)):
         hull += spin([(62, 0), (62, ch - 20), (0, ch)], 5, "cactus").move(cx, cy, cz)
     solid("cacti", at(c, q["a"], q["r"]), at(hull, q["a"], q["r"]))
 
@@ -698,7 +698,7 @@ def towers():
         solid(name, deck, deck.remove(lambda n, c: n[1] < -0.3))
         stand(name + "_post", x, z, spin([(300, 0), (300, 50), (190, 100), (90, 220), (80, h * 0.44), (110, h * 0.46), (110, h * 0.49), (76, h * 0.51), (70, h - 300), (150, h - 160)], 8,
                                          ["plate", "brass", "brass", "brass", "brass", "plate", "brass", "brass", "brass"]), y - 160, 90, 300)
-        lamp(*P(q["a"], q["r"] + R - 60, y), h=300, light=700)
+        lamp(*(lambda p: (x + p[0], y, z + p[2]))(P(q["a"] - 100, R - 60)), h=300, light=700)
     x, y, z = centre(DOCK)
     s = quad((-250, 2, 250), (250, 2, 250), (250, 2, -250), (-250, 2, -250), "rose")
     for f in s.faces:
@@ -848,8 +848,8 @@ def balcony():
     flight("stairs_low", (0, 440, mid - 296), (0, 2, foot), 640, 13, True)
     # telescope: walk up the barrel
     tx, tz = -690, 5690
-    a.add("telescope_foot", (cylinder(0, y, 0, 320, 70, 12, "ivory") + cylinder(0, y + 70, 0, 250, 70, 12, "ivory") + cylinder(0, y + 140, 0, 150, 40, 12, "brass")
-                             + spin([(110, y + 180), (60, y + 220), (55, y + 330), (90, y + 360), (0, y + 370)], 10, "brass")).move(tx, 0, tz))
+    a.add("telescope_foot", (cylinder(0, y, 0, 270, 24, 12, "ivory") + cylinder(0, y + 24, 0, 200, 24, 12, "ivory")   # low enough to run over: the chart's stairs end here
+                             + spin([(130, y + 48), (124, y + 78), (68, y + 130), (55, y + 330), (90, y + 360), (0, y + 370)], 10, "brass")).move(tx, 0, tz))
     pitch, l0, l1 = 19, -520, 1000
     barrel = Mesh()
     seg = [(l0, 100), (l0 + 90, 100), (l0 + 90, 118), (-120, 118), (-120, 140), (420, 140), (420, 165), (l1 - 90, 165), (l1 - 90, 190), (l1, 190)]

@@ -1,0 +1,75 @@
+# moss > rock > rings > hub > crown
+fast on
+boot slo
+wait 90
+god on
+tp 3761 160 2287 0
+wait 12
+goto 4716 1941 80 260
+aim 4977 479 1
+until near 4764 150 1675 70 110
+press A 22
+wait 8
+until near 4977 440 479 260 100
+dir -10 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 290
+expect floory <= 310
+aim 4909 -636 1
+until near 4960 300 210 70 110
+press A 22
+wait 8
+until near 4909 552 -636 260 100
+dir 4 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 321.8411588543361
+expect floory <= 501.8411588543361
+aim 5001 -1294 1
+until near 4891 422 -835 70 110
+press A 22
+wait 8
+until near 5001 602 -1294 260 100
+dir -14 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 372.0719052627138
+expect floory <= 552.0719052627138
+goto 5018 -1210 60 260
+aim 4872 -1940 1
+until near 4973 468 -1441 70 110
+press A 22
+wait 8
+until near 4872 840 -1940 260 100
+dir 11 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 695
+expect floory <= 705
+goto 4624 -1931 100 260
+goto 4027 -2325 80 260
+goto 3464 -2000 90 260
+wait 2
+goto 2165 -1250 90 260
+wait 2
+goto 1169 -675 90 260
+state
+expect floory >= 795
+expect floory <= 805
+fast off
+wait 2
+fast on
+exit

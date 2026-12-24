@@ -1,0 +1,44 @@
+# 1-ups, without god mode: the lives counter has to go up
+fast on
+boot slo
+wait 90
+state
+expect lives == 4
+tp -1080 820 6110 0
+wait 12
+aim -915 6085 1
+wait 6
+press A 8
+wait 12
+until grounded == 1 60
+stop
+wait 10
+state
+wait 2
+aim -736 6065 1
+wait 3
+press A 25
+wait 10
+until grounded == 1 60
+stop
+wait 6
+state
+wait 2
+goto -724 5972 45 140
+goto -690 5690 45 140
+goto -656 5408 45 140
+goto -622 5127 45 140
+goto -592 4883 45 140
+wait 20
+state
+wait 2
+expect lives == 5
+tp 2165 -1080 -1250 0
+wait 12
+goto 554 -320 90 260
+goto 315 -546 90 260
+goto 0 -620 40 260
+wait 20
+state
+expect lives == 6
+exit

@@ -31,7 +31,7 @@ DIALOG(DIALOG_231, 5, 30,
 
 // ringed planet
 DIALOG(DIALOG_232, 5, 30,
-       "The rings are made of\ndust, ice and eight Red\nCoins. They have gaps,\nso look where you leap!\n"
+       "RINGS WITHOUT RAILINGS\nThey are made of dust,\nice and eight Red Coins.\nThey have gaps, so look\nwhere you leap!\n"
        "Collect all eight and\na Star shines on the\nvery top.")
 
 // dial
@@ -40,8 +40,8 @@ DIALOG(DIALOG_233, 5, 30,
 
 // moon
 DIALOG(DIALOG_234, 5, 30,
-       "THE MOON\nOne small jump for a\nplumber...\nThe little moons in the\nwest lead to the big\n"
-       "golden one. It sleeps.\nPlease hop quietly.\nPS: From the balcony,\none can look right into\nthe largest crater.")
+       "THE MOON\nOne small jump for a\nplumber... In the west,\nlittle moons lead to a\nbig golden one.\n"
+       "It sleeps. Hop quietly!\nPS: From the balcony,\none can look right into\nthe largest crater.")
 
 // great wheel
 DIALOG(DIALOG_235, 5, 30,

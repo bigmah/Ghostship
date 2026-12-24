@@ -1,0 +1,165 @@
+# every sign: read with B
+boot slo
+wait 60
+god on
+warp slo 1 10
+wait 20
+echo DIALOG_228
+tp 330 820 5400 180
+wait 25
+expect action != 264
+press B 3
+wait 35
+expect action == 264
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+wait 10
+warp slo 1 10
+wait 20
+echo DIALOG_229
+tp 3911 170 2025 141
+wait 25
+expect action != 264
+press B 3
+wait 35
+expect action == 264
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+wait 10
+warp slo 1 10
+wait 20
+echo DIALOG_230
+tp -2478 370 3901 166
+wait 25
+expect action != 264
+press B 3
+wait 35
+expect action == 264
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+wait 10
+warp slo 1 10
+wait 20
+echo DIALOG_231
+tp 2294 1370 -4102 241
+wait 25
+expect action != 264
+press B 3
+wait 35
+expect action == 264
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+wait 10
+warp slo 1 10
+wait 20
+echo DIALOG_232
+tp 4009 720 -2095 480
+wait 25
+expect action != 264
+press B 3
+wait 35
+expect action == 264
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+wait 10
+warp slo 1 10
+wait 20
+echo DIALOG_233
+tp 525 20 2614 157
+wait 25
+expect action != 264
+press B 3
+wait 35
+expect action == 264
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+wait 10
+warp slo 1 10
+wait 20
+echo DIALOG_234
+tp -3616 1020 -1891 278
+wait 25
+expect action != 264
+press B 3
+wait 35
+expect action == 264
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+wait 10
+warp slo 1 10
+wait 20
+echo DIALOG_235
+tp 4614 -1080 890 197
+wait 25
+expect action != 264
+press B 3
+wait 35
+expect action == 264
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+wait 10
+warp slo 1 10
+wait 20
+echo DIALOG_237
+tp -202 320 -4400 261
+wait 25
+expect action != 264
+press B 3
+wait 35
+expect action == 264
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+wait 10
+warp slo 2 10
+wait 20
+echo DIALOG_236
+tp 209 20 -1092 158
+wait 25
+expect action != 264
+press B 3
+wait 35
+expect action == 264
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+wait 10
+exit
