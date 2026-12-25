@@ -6870,6 +6870,9 @@ s16 camera_course_processing(struct Camera *c) {
                         set_camera_mode_boss_fight(c);
                     } else if (sMarioGeometry.currFloorType == SURFACE_CAMERA_8_DIR) {
                         transition_to_camera_mode(c, CAMERA_MODE_8_DIRECTIONS, 60);
+                    } else if ((c->defMode == CAMERA_MODE_RADIAL && c->mode == CAMERA_MODE_OUTWARD_RADIAL)
+                               || (c->defMode == CAMERA_MODE_OUTWARD_RADIAL && c->mode == CAMERA_MODE_RADIAL)) {
+                        transition_to_camera_mode(c, c->defMode, 30); // swings round Mario
                     } else if (c->defMode == CAMERA_MODE_RADIAL && c->mode != CAMERA_MODE_CLOSE) {
                         set_camera_mode_radial(c, 60);
                     } else {
