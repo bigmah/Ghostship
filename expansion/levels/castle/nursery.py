@@ -124,6 +124,12 @@ def shelf_track(L, r):
     top += box(X0, SHELF - 26, Z0, X1, SHELF, Z0 + d, "p_white", skip=("back",)) + box(X0, SHELF - 26, Z1 - d, X1, SHELF, Z1, "p_white", skip=("front",))
     top += box(X0, SHELF - 26, Z0 + d, X0 + d, SHELF, Z1 - d, "p_white", skip=("left", "front", "back"))
     r.add("shelf", top)
+    # the camera stays out from under the shelf: it would be pressed down to Mario's knees
+    keep = Mesh()
+    for z, turn in ((Z0 + d, 0), (Z1 - d, 180)):
+        w = (X1 - X0) / 2 - 200
+        keep += quad((-w, 60, 0), (w, 60, 0), (w, SHELF - 26, 0), (-w, SHELF - 26, 0)).rot_y(turn).move((X0 + X1) / 2, 0, z)
+    r.a.collision("r2_shelf_camera", keep, "SURFACE_CAMERA_BOUNDARY", room=2)
     br = Mesh()
     bracket = prism([(0, 0), (0, -120), (18, -120), (118, -16), (118, 0)], -11, 11, "p_blue").rot_x(-90)  # in the x-y plane, wall at x = 0
     for x in range(int(X0) + 330, int(X1) - 100, 460):
