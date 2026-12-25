@@ -244,6 +244,7 @@
 #define CUTSCENE_EXIT_WATERFALL       179
 #define CUTSCENE_EXIT_FALL_WMOTR      180
 #define CUTSCENE_ENTER_POOL           181
+#define CUTSCENE_CC_WATCH             182 // added levels: see cc_watch() in cc_objects.h
 
 /**
  * Stop the cutscene.

@@ -50,6 +50,8 @@ enum SeqId {
     SEQ_LEVEL_SSS,                     // 0x25
     SEQ_LEVEL_MNC,                     // 0x26
     SEQ_LEVEL_SLO,                     // 0x27
+    SEQ_TBT_NOTE,                      // 0x28 one note, for cc_play_note(): toy piano, variation: music box
+    SEQ_TBT_WHISTLE,                   // 0x29 the toy train
     SEQ_COUNT
 };
 

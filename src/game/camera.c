@@ -8506,6 +8506,43 @@ BAD_RETURN(s32) cutscene_star_spawn_end(struct Camera *c) {
     c->cutscene = 0;
 }
 
+/* Added levels: a shot directed by an object, see cc_watch() in cc_objects.h. */
+static Vec3f sCcWatchPos;
+static Vec3f sCcWatchFocus;
+static s16 sCcWatchFrames;
+static u8 sCcWatchGlide;
+
+s32 cc_watch(f32 x, f32 y, f32 z, f32 focusX, f32 focusY, f32 focusZ, s32 glide) {
+    vec3f_set(sCcWatchPos, x, y, z);
+    vec3f_set(sCcWatchFocus, focusX, focusY, focusZ);
+    sCcWatchGlide = glide;
+    sCcWatchFrames = 2;
+    if (gCamera->cutscene == 0 && sObjectCutscene == 0) {
+        start_object_cutscene(CUTSCENE_CC_WATCH, gCurrentObject);
+    }
+    return gCamera->cutscene == CUTSCENE_CC_WATCH;
+}
+
+BAD_RETURN(s32) cutscene_cc_watch(struct Camera *c) {
+    cutscene_event(cutscene_star_spawn_store_info, c, 0, 0);
+    if (sCcWatchFrames > 0) {
+        sCcWatchFrames--;
+        vec3f_copy(c->pos, sCcWatchPos);
+        vec3f_copy(c->focus, sCcWatchFocus);
+        update_camera_yaw(c);
+    } else {
+        retrieve_info_star(c);
+        if (sCcWatchGlide) {
+            transition_next_state(c, 15);
+        }
+        gCutsceneTimer = CUTSCENE_STOP;
+        c->cutscene = 0;
+    }
+    if (sCcWatchGlide) {
+        sStatusFlags |= CAM_FLAG_SMOOTH_MOVEMENT;
+    }
+}
+
 BAD_RETURN(s32) cutscene_exit_waterfall_warp(struct Camera *c) {
     //! hardcoded position
     vec3f_set(c->pos, -3899.f, 39.f, -5671.f);
@@ -10720,6 +10757,8 @@ struct Cutscene sCutsceneEnterCannon[] = {
 /**
  * Cutscene that plays when a star spawns from ie a box or after a boss fight.
  */
+struct Cutscene sCutsceneCcWatch[] = { { cutscene_cc_watch, CUTSCENE_LOOP } };
+
 struct Cutscene sCutsceneStarSpawn[] = {
     { cutscene_star_spawn, CUTSCENE_LOOP },
     { cutscene_star_spawn_back, 15 },
@@ -11409,6 +11448,7 @@ void play_cutscene(struct Camera *c) {
         break;
 
     switch (c->cutscene) {
+        CUTSCENE(CUTSCENE_CC_WATCH, sCutsceneCcWatch)
         CUTSCENE(CUTSCENE_STAR_SPAWN, sCutsceneStarSpawn)
         CUTSCENE(CUTSCENE_RED_COIN_STAR_SPAWN, sCutsceneRedCoinStarSpawn)
         CUTSCENE(CUTSCENE_ENDING, sCutsceneEnding)
