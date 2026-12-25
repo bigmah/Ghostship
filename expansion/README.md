@@ -98,6 +98,7 @@ picture spline helix`, methods `move scale rot_x rot_y rot_z flip two_sided pain
 - `cc_objects.h`: `bhvCcMovingPlatform` (0xAABB00DD: speed, distance/50, 2 = vertical, 4 = waits for Mario), `bhvCcCollectItem` +
   `bhvCcCollectGoal` (star for collecting all N items), `bhvCcStarMarker` (where a vanilla boss drops its star),
   `bhvCcGravityZone` (0xAABB00DD: gravity in percent, radius/50, height/200 times 2: low gravity on planets).
+  A machine that needs a wider view calls `camera_set_zone_view(extra distance, extra pitch)` in every frame of it.
 - `geo_scroll_material`: used by `scroll`.
 - Camera in the added courses follows the floor type: `SURFACE_CLOSE_CAMERA` and `SURFACE_NO_CAM_COL_SLIPPERY` close, `SURFACE_CAMERA_FREE_ROAM` free roam,
   `SURFACE_CAMERA_8_DIR` 8 directions, `SURFACE_BOSS_FIGHT_CAMERA` boss; any other floor returns to the area's own mode.
