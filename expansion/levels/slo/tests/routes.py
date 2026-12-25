@@ -206,7 +206,7 @@ w.tp(ringp(155,2050)); along(155,205,2050); hop(w,ringp(207,2050),ringp(240,2050
 hop(w,ringp(341,2050),ringp(15,2050),320); w('stop','wait 12'); w.go(ringp(14,2050),35); along(20,46,2050); hop(w,ringp(46,2050),ringp(80,2050),200); w('stop','wait 12'); w.go(ringp(82,2050),35); along(86,123,2050)
 w('state').shot('a')
 w('stop','wait 20'); w.go(ringp(112,2080),60); w('stop','wait 20'); hop(w,ringp(104,2130),ringp(88,1440),200); along(84,40,1425); w('state'); along(40,8,1425); w('stop','wait 20'); hop(w,ringp(14,1425),ringp(328,1450),230,brake=False);  along(326,290,1425)
-w('wait 10','objects bhvRedCoin','state','expect coins >= 16').shot('b')
+w('wait 10','objects bhvRedCoin','state','expect coins == 19').shot('b')
 save('red_coins', w)
 
 # ---- secret_planet

@@ -110,7 +110,7 @@ goto 5808 -1807 80 260
 wait 10
 objects bhvRedCoin
 state
-expect coins >= 16
+expect coins == 19
 fast off
 wait 2
 fast on
