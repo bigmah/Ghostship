@@ -228,7 +228,7 @@ def gumdrop(x, y, z, r, mat, n=7):
     return lathe([(1, -.15), (.97, .35), (.70, .88), (0, 1.12)], n, mat).scale(r).move(x, y, z)
 
 
-def lollipop(x, y, z, h, R, mat, rim, yaw=0, thick=46):
+def lollipop(x, y, z, h, R, mat, rim, yaw=0, thick=58):
     """Disc centre at y + h - R*0.9; the pole object ends at y + h."""
     c = h - R * .82
     m = cylinder(0, -40, 0, 24, c + 40, 6, "stick", top=False, bottom=False)

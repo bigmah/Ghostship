@@ -185,7 +185,7 @@ def inside_roll(x, z, r):
 
 
 def rim(a):
-    m, out = Mesh(), Mesh()
+    m, out, guard = Mesh(), Mesh(), Mesh()
     n = len(PLATE_POLY)
     prof = [(PLATE, 0, None), (7780, 50, "porcelain"), (7970, 116, "plate_band"), (8060, 134, "gold"), (8100, 100, "porcelain"), (8010, -30, "porcelain"),
             (7600, -330, "porcelain"), (6200, -620, "porcelain")]
@@ -206,7 +206,11 @@ def rim(a):
             m_ = m if y1 > 0 and y0 >= 0 else out
             m_.face(*pts[::-1], mat=mt, smooth=True, uv=[(ua, v[1]), (ub, v[1]), (ub, v[0]), (ua, v[0])])
             run += l
+        # the rim is low so that it never hides Mario; a wall nobody sees makes sure that only a jump leads over it
+        f = lambda k, y: (k[0] * 7810 / PLATE, y, k[1] * 7810 / PLATE)
+        guard += facing([f(p, ha + 10), f(q, hb + 10), f(q, hb + 250), f(p, ha + 250)], (-p[0] - q[0], 0, -p[1] - q[1]))
     a.add("rim", m, max_edge=900)
+    a.collision("rim_guard", guard, "SURFACE_NO_CAM_COLLISION")
     a.add("rim_out", out, col=False, max_edge=2000, ao=False)
 
 
@@ -267,6 +271,9 @@ def cake(a):
                                      short=(105, 95, 90, 80)[i], long=((230, 470), (210, 400), (190, 360), (170, 320))[i], thick=LIP, seed=i + 2, closed=i > 1), col=False)
         if i:
             a.add(f"piping{i + 1}", shell_border(CX, CZ, r, y0, t0, t1, "piping", size=(0, 74, 66, 58)[i], step=7.5 if i < 3 else 15), col=False)
+    for t in (CUT + 1.2, 360 - CUT - 1.2):                       # the piping begins and ends with a rosette
+        x, y, z = C(TIERS[1][0] + 42, t, TIERS[1][1] - 6)
+        a.add("piping_ends", dollop(x, y, z, 78, 118, "cream", 8), col=False)
     # collision: walls on the line of the lip, floors split where the ramps begin
     R = [r + LIP for r, _, _ in TIERS]
     s = Mesh()
@@ -427,7 +434,7 @@ def arena(a):
     for i in range(n * 2):
         p, q = pts[i], pts[(i + 1) % (n * 2)]
         pi, qi = ring[i], ring[(i + 1) % (n * 2)]
-        rim_ += facing([(pi[0], 233, pi[1]), (qi[0], 233, qi[1]), (q[0], 240, q[1]), (p[0], 240, p[1])], (0, 1, 0), mat="burnt_edge")
+        rim_ += facing([(pi[0], 236, pi[1]), (qi[0], 236, qi[1]), (q[0], 240, q[1]), (p[0], 240, p[1])], (0, 1, 0), mat="burnt_edge")
         o = norm((p[0] + q[0] - 2 * lx, 0, p[1] + q[1] - 2 * lz))
         wall += facing([(p[0], -40, p[1]), (q[0], -40, q[1]), (q[0], 240, q[1]), (p[0], 240, p[1])], o, mat="burnt_edge", uv=[(i * 100, -40), (i * 100 + 100, -40), (i * 100 + 100, 240), (i * 100, 240)])
     a.add("arena_rim", rim_ + wall, col=False)
@@ -789,7 +796,7 @@ def house(a):
         r_ += facing([(B[0], B[1] - th, -d - o), (B[0], B[1] - th, d + o), (B[0], B[1], d + o), (B[0], B[1], -d - o)], (s, 0, 0), mat="ic_white")
         for g in (1, -1):
             r_ += facing([(A[0], A[1] - th, g * (d + o)), (B[0], B[1] - th, g * (d + o)), (B[0], B[1], g * (d + o)), (A[0], A[1], g * (d + o))], (0, 0, g), mat="ic_white")
-    a.add("house_roof", put(r_), max_edge=520)
+    a.add("house_roof", put(r_), max_edge=520, surface="SURFACE_NOT_SLIPPERY")
     dr = Mesh()
     for s in (1, -1):
         e = s * (w + o)
@@ -817,7 +824,7 @@ def house(a):
     bk += picture(0, 330, -d - 3, 250, 250, "window", 180)
     a.add("house_front", put(fr), col=False, room=1)
     a.add("house_windows", put(bk), col=False)
-    ch = bevel_box(330, H + 130, -270, 230, 560, 230, 16, {"top": "dark", "side": "ginger"}) + bevel_box(330, H + 640, -270, 290, 90, 290, 24, "ic_white")
+    ch = bevel_box(215, H + 130, -270, 230, 510, 230, 16, {"top": "dark", "side": "ginger"}) + bevel_box(215, H + 620, -270, 290, 90, 290, 24, "ic_white")
     a.add("chimney", put(ch))
     # inside: stove, table, shelf
     ins = box(-230, 14, -d + T, 230, 330, -d + T + 190, {"side": "choc", "top": "burnt"}) + picture(0, 170, -d + T + 193, 330, 165, "ovenglow")
@@ -862,6 +869,10 @@ def house(a):
 def in_house(x, y, z):
     s, c = math.sin(rad(HOUSE_YAW)), math.cos(rad(HOUSE_YAW))
     return HOUSE[0] + x * c + z * s, y, HOUSE[1] - x * s + z * c
+
+
+_c = in_house(985, 0, 130)
+CANES.append((round(_c[0]), round(_c[2]), 900, HOUSE_YAW - 90))      # the way up to the roof and the chimney
 
 
 MILK_Y = 640
@@ -923,7 +934,7 @@ def props(a):
         for (p, w) in PATHS:
             if any(seg_dist(x, z, s, e) < w / 2 + r + 30 for s, e in zip(p, p[1:])):
                 return False
-        blocks = [(SCOOP, 1500), (HOUSE, 1500), (CUP, 1350), (LAKE, 1750), ((2600, 3900), 1150), (CANNON, 560), (DOUGH, 1000), ((0, 6500), 650), ((1450, 5550), 380), ((-450, 1500), 260)] + \
+        blocks = [(SCOOP, 1500), (HOUSE, 1500), (CUP, 1350), (LAKE, 1750), ((2600, 3900), 1150), (CANNON, 560), (DOUGH, 1000), ((0, 6500), 650), ((1450, 5550), 380), ((-450, 1500), 260), ((-7150, -2250), 330)] + \
             [((c[0], c[1]), 480) for c in CONES] + [((b[0], b[1]), 760) for b in BLUFFS] + [((l[0], l[1]), 130) for l in LOLLIES + CANES + MACARONS]
         return all(math.hypot(x - q[0], z - q[1]) > d + r for q, d in blocks) and not inside_roll(x, z, 1000)
 
@@ -954,7 +965,7 @@ def props(a):
             h = rng.uniform(130, 190)
             o += cross_planes(px, height(px, pz) - 4, pz, h * .5, h, rng.choice(("flower", "flower_b")), 2)
         return o
-    f = scatter(7, 120, 130, flowers, near=(300, 4300, 1900)) + scatter(5, 120, 130, flowers, near=(2200, 700, 1500)) + scatter(3, 120, 130, flowers, near=(-2300, 1200, 1300))
+    f = scatter(7, 210, 220, flowers, near=(300, 4300, 1900)) + scatter(5, 210, 220, flowers, near=(2200, 700, 1500)) + scatter(3, 210, 220, flowers, near=(-2300, 1200, 1300))
     a.add("flowers", f, col=False, ao=False)
 
     def marsh(x, y, z, r):

@@ -44,6 +44,8 @@ def place(L, a, info):
         m += picture(0, 0, 0, 230, 230, "mint_mark").rot_x(-90).move(x, y + 3, z)
     a.add("warp_marks", m, col=False, ao=False)
 
+    a.obj("MODEL_NONE", "bhvSssLakitu", (0, start_y, 6550), note="camera")
+
     # -- signs
     sign(330, 6260, 20, "DIALOG_205")
     sign(700, 960, 18, "DIALOG_206")
@@ -87,8 +89,7 @@ def place(L, a, info):
     solid(JELLY, 3, x, height(x, z), z, 0, "jelly on the far bank")
 
     # -- cannon
-    a.obj("MODEL_CANNON_BASE", "bhvCannon", (W.CANNON[0], cannon_y - 340, W.CANNON[1]), 180, "0x00600000", note="cannon") if False else None
-    a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (W.CANNON[0], cannon_y, W.CANNON[1]), 180, "0x00000000", note="cannon")
+    a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (W.CANNON[0], cannon_y, W.CANNON[1]), 180, "0x00400000", note="cannon")
     bx, bz = W.CANNON[0] - 640, W.CANNON[1] + 330
     a.obj("MODEL_BOBOMB_BUDDY", "bhvBobombBuddyOpensCannon", ground(bx, bz, 24), 200, 0)
 
@@ -155,7 +156,7 @@ def place(L, a, info):
     # -- 1-ups and hearts
     x, y, z = roll_point(0, 890, 920)
     a.obj("MODEL_1UP", "bhv1Up", (x, y, z), note="on the Swiss roll")
-    x, y, z = W.in_house(330, house_y + 1410, -270)
+    x, y, z = W.in_house(215, house_y + 1390, -270)
     a.obj("MODEL_1UP", "bhv1Up", (x, y, z), note="on the chimney")
     x, z, y, _ = W.MACARONS[1]
     a.obj("MODEL_1UP", "bhv1Up", (x, y + 60, z), note="on the highest macaron")

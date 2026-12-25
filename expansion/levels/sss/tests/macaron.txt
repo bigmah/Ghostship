@@ -1,0 +1,26 @@
+# up a lollipop, from its top onto the highest macaron: 1-up
+boot sss 1
+wait 60
+echo lolly to macaron
+tp -3240 400 5900 180
+dir 180
+press A
+wait 20
+stick 0 80
+wait 100
+stop
+wait 4
+stick 0 80
+wait 40
+stop
+face 166
+wait 3
+press A
+wait 5
+dir 166
+wait 22
+wait 14
+stop
+wait 5
+expect lives == 5
+wait 60

@@ -17,8 +17,10 @@ enum SssSolid { SSS_SOLID_RAFT, SSS_SOLID_MINT, SSS_SOLID_CANDLE, SSS_SOLID_JELL
 
 extern const BehaviorScript bhvSssSolid[]; // stands still, can be walked on
 extern const BehaviorScript bhvSssFlame[]; // flame of a candle, only for show
+extern const BehaviorScript bhvSssLakitu[]; // one per area 1: looks after the camera
 
 extern void bhv_sss_solid_init(void);
 extern void bhv_sss_flame_loop(void);
+extern void bhv_sss_lakitu_loop(void);
 
 #endif

@@ -1,0 +1,41 @@
+# up the candy cane beside the gingerbread house, over the roof, onto the chimney: 1-up
+boot sss 1
+wait 60
+echo cane to the roof
+tp 3950 500 -5160 0
+wait 25
+aim 3718 -5052
+wait 3
+press A 8
+wait 12
+stick 0 80
+wait 40
+stop
+face 204
+wait 2
+press A
+wait 3
+dir 24
+wait 9
+wait 9
+stop
+wait 20
+goto 3866 -4401 60 100
+goto 4020 -4080 80 60
+stop
+wait 10
+goto 3830 -3816 60 100
+aim 3665 -4186
+wait 6
+press A 14
+wait 24
+press A 14
+wait 24
+press A 14
+wait 13
+stop
+wait 20
+goto 3666 -4187 20 40
+stop
+wait 5
+expect lives == 5

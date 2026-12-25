@@ -29,3 +29,10 @@ const BehaviorScript bhvSssFlame[] = {
         CALL_NATIVE(bhv_sss_flame_loop),
     END_LOOP(),
 };
+
+const BehaviorScript bhvSssLakitu[] = {
+    BEGIN(OBJ_LIST_DEFAULT),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_sss_lakitu_loop),
+    END_LOOP(),
+};
