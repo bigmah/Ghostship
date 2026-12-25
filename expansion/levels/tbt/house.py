@@ -221,7 +221,14 @@ def stairs_(L, a):
         y, p, q = F3 * (i + 1) / n, lerp(xa, xb, i / n), lerp(xa, xb, (i + 1) / n)
         v += quad((q, y, sz1), (p, y, sz1), (p, y, sz0), (q, y, sz0), "oak_dark")
         v += quad((p, y - F3 / n, sz1), (p, y - F3 / n, sz0), (p, y, sz0), (p, y, sz1), "oak")
-    c.face((xb, F3, sz1), (xa, 0, sz1), (xa, 0, sz0), (xb, F3, sz0))
+    # 36 degrees: on an ordinary floor he would crawl up at a quarter of his speed
+    a.collision("secret_stair_way", Mesh().face((xb, F3, sz1), (xa, 0, sz1), (xa, 0, sz0), (xb, F3, sz0)), "SURFACE_NOT_SLIPPERY")
+    # nightlights show the way up
+    for x in (950, 250, -450, -1250):
+        y = F3 * min(1, (xa - x) / (xa - xb)) + 250
+        v += box(x - 34, y, sz0, x + 34, y + 12, sz0 + 62, "brass", skip=("back",)) + cylinder(x, y + 12, sz0 + 34, 17, 40, 7, "paint_cream", bottom=False)
+        v += picture(x, y + 74, sz0 + 34, 40, 52, "house_fire")
+        a.light(x, y + 110, sz0 + 120, (1.0, 0.62, 0.3), 900, 0.8)
     end = -1500
     v += quad((end, F3, sz1), (xb, F3, sz1), (xb, F3, sz0), (end, F3, sz0), "oak_dark")
     c += quad((end, F3, sz1), (xb, F3, sz1), (xb, F3, sz0), (end, F3, sz0))
@@ -381,7 +388,7 @@ def parlour(L, a):
     v += bevel_box(fx, fh + 50, -Z + 55, fw + 260, 34, 130, 8, "paint_white")
     c += box(fx - fw / 2 - 130, fh, -Z, fx + fw / 2 + 130, fh + 84, -Z + 120, skip=("back",))
     v += picture(fx, fh + 210, -Z + 8, 230, 230, "house_portrait") + sphere(fx - 200, fh + 124, -Z + 60, 40, 8, 5, "paint_blue") + cone(fx + 200, fh + 84, -Z + 60, 36, 110, 8, "paint_red")
-    v += box(fx - 130, 0, -Z - 60, fx + 130, 30, -Z + 20, "oak_dark", skip=("bottom",)) + picture(fx, 120, -Z - 20, 230, 190, "house_fire")
+    a.obj(model_id("fire"), "bhvTbtFire", (fx, 0, -Z - 5))     # the fire on its log: an object, because it steps aside
     a.obj(model_id("fire_panel"), "bhvTbtFirePanel", (fx, 0, -Z - 60))
     # sofa, plant and shelf
     v += bevel_box(1000, 0, -1180, 420, 110, 230, 24, "cloth_green").move(0, 0, 0) + bevel_box(1000, 100, -1290, 420, 190, 80, 30, "cloth_green")

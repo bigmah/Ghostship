@@ -288,6 +288,32 @@ void bhv_tbt_windup_key_loop(void) {
     cur_obj_scale(SOLDIER_SCALE);
 }
 
+// -- air stone ----------------------------------------------------------------------------------------------------
+// In the gravel of the tank: a string of bubbles.
+#define TANK_WATER 945.0f
+
+void bhv_tbt_bubble_loop(void) {
+    o->oPosY += 7.0f + 0.1f * o->oTimer;
+    o->oPosX = o->oHomeX + 14.0f * sins(o->oTimer * 0x900 + o->oTbtN);
+    o->oPosZ = o->oHomeZ + 14.0f * coss(o->oTimer * 0x700 + o->oTbtN);
+    if (o->oPosY > TANK_WATER) {
+        obj_mark_for_deletion(o);
+    }
+}
+
+void bhv_tbt_air_stone_loop(void) {
+    if (o->oDistanceToMario < 4000.0f && o->oTimer % 60 < 40 && o->oTimer % 5 == 0) {
+        struct Object *b = spawn_object(o, MODEL_BUBBLE, bhvTbtBubble);
+
+        if (b != NULL) {
+            b->oHomeX = o->oPosX + (random_float() - 0.5f) * 40.0f;
+            b->oHomeZ = o->oPosZ + (random_float() - 0.5f) * 40.0f;
+            b->oTbtN = random_u16();
+            obj_scale(b, 0.5f + 0.7f * random_float());
+        }
+    }
+}
+
 // -- fish ----------------------------------------------------------------------------------------------------------
 // The game's own fish would swim out through the glass. These go round and round, faster when Mario is about. Byte 2: number 0-4.
 void bhv_tbt_fish_loop(void) {

@@ -1164,6 +1164,7 @@ void bhv_tbt_marble_loop(void) {
 #define SEAT_HALF_Z 120.0f
 
 static s32 sFireMoves;
+#define PANEL_SINKS 62     // frames after the scene begins: first the fire steps aside
 static s32 sFireOpen;   // until Mario leaves the course
 
 void bhv_tbt_doll_loop(void) {
@@ -1192,6 +1193,52 @@ void bhv_tbt_doll_head_loop(void) {
     }
 }
 
+#define FIRE_HOPS 3
+#define FIRE_HOP 15         // frames
+#define FIRE_ASIDE (6 + FIRE_HOPS * FIRE_HOP)
+
+/** The fire on its log. When Mario has sat down it hops out of the fireplace and stands beside it. Who touches it burns, as everywhere. */
+void bhv_tbt_fire_loop(void) {
+    static const Vec3f sSteps[FIRE_HOPS + 1] = { { 1500.0f, 0.0f, -1405.0f }, { 1530.0f, 0.0f, -1190.0f }, { 1710.0f, 0.0f, -1150.0f }, { 1880.0f, 0.0f, -1190.0f } };
+    static struct ObjectHitbox sHitbox = { INTERACT_FLAME, 0, 0, 0, 0, 75, 130, 0, 0 };
+    f32 flicker = 1.0f + 0.10f * sins(o->oTimer * 0x1300) + 0.07f * sins(o->oTimer * 0x2B00), squash = 1.0f, t;
+    s32 hop;
+
+    if (sFireOpen) {
+        o->oTbtN = FIRE_ASIDE;
+    } else if (!sFireMoves) {
+        o->oTbtN = 0;
+    } else if (++o->oTbtN > FIRE_ASIDE) {
+        o->oTbtN = FIRE_ASIDE;
+    }
+    hop = max(0, o->oTbtN - 6) / FIRE_HOP;
+    if (hop >= FIRE_HOPS) {
+        vec3f_copy(&o->oPosX, sSteps[FIRE_HOPS]);
+        if (o->oTbtN == FIRE_ASIDE && !sFireOpen) {
+            squash = 1.0f - 0.25f * max(0, 8 - o->oTbtC) / 8.0f;
+            o->oTbtC += 1.0f;
+        }
+    } else {
+        s32 k = max(0, o->oTbtN - 6) % FIRE_HOP;
+
+        t = k / (f32) FIRE_HOP;
+        o->oPosX = sSteps[hop][0] + (sSteps[hop + 1][0] - sSteps[hop][0]) * t;
+        o->oPosZ = sSteps[hop][2] + (sSteps[hop + 1][2] - sSteps[hop][2]) * t;
+        o->oPosY = o->oTbtN > 6 ? 75.0f * sins(t * 0x8000) : 0.0f;
+        squash = o->oTbtN > 6 ? 0.8f + 0.35f * sins(t * 0x8000) : 1.0f - 0.03f * o->oTbtN;
+        o->oFaceAngleRoll = o->oTbtN > 6 ? DEG(9.0f) * sins(t * 0x10000) : 0;
+        if (o->oTbtN > 6 && k == 0) {
+            cur_obj_play_sound_2(SOUND_GENERAL_POUND_WOOD_POST);
+        }
+    }
+    obj_scale_xyz(o, 1.0f + 0.4f * (1.0f - squash), squash * flicker, 1.0f + 0.4f * (1.0f - squash));
+    if (o->oDistanceToMario < 1500.0f && o->oTimer % 13 == 0) {
+        puff(FALSE, o->oPosX + (random_float() - 0.5f) * 90.0f, o->oPosY + 190.0f, o->oPosZ, 0.7f, 5.0f, 3.0f);
+    }
+    obj_set_hitbox(o, &sHitbox);
+    o->oInteractStatus = 0;
+}
+
 /** Back of the fireplace: sinks into the floor when Mario sits down with the dolls. */
 void bhv_tbt_fire_panel_loop(void) {
     struct MarioState *m = gMarioState;
@@ -1217,16 +1264,16 @@ void bhv_tbt_fire_panel_loop(void) {
         case 1:
             sFireMoves = TRUE;
             hold_mario();
-            cc_watch(o->oHomeX - 420.0f, 330.0f, o->oHomeZ + 1000.0f, o->oHomeX, 190.0f, o->oHomeZ, FALSE);
-            if (o->oTimer > 25) {
-                o->oPosY = o->oHomeY - (o->oTimer - 25) * 6.2f;
+            cc_watch(o->oHomeX - 420.0f, 330.0f, o->oHomeZ + 1000.0f, o->oHomeX + 90.0f, 190.0f, o->oHomeZ, FALSE);
+            if (o->oTimer > PANEL_SINKS) {
+                o->oPosY = o->oHomeY - (o->oTimer - PANEL_SINKS) * 6.2f;
                 o->oPosX = o->oHomeX + ((o->oTimer & 1) ? 2.0f : -2.0f);
                 cur_obj_play_sound_1(SOUND_ENV_METAL_BOX_PUSH);
                 if (o->oTimer % 8 == 0) {
                     puff(FALSE, o->oHomeX + (random_float() - 0.5f) * 300.0f, 30.0f, o->oHomeZ + 90.0f, 1.6f, 3.0f, 8.0f);
                 }
             }
-            if (o->oTimer >= 84) {
+            if (o->oTimer >= PANEL_SINKS + 59) {
                 cur_obj_play_sound_2(SOUND_GENERAL_BOX_LANDING);
                 let_mario_go();
                 sFireOpen = TRUE;
@@ -1361,6 +1408,22 @@ static void plane_camera(f32 *dir) {
     cc_watch(eye[0], eye[1], eye[2], o->oPosX + dir[0] * 700.0f, o->oPosY + 60.0f, o->oPosZ + dir[2] * 700.0f, TRUE);
 }
 
+/** The star for 100 coins, if the hundredth lay on the way of the plane: it flies along to the bed, or it would hang high in the air. */
+static void plane_takes_star(f32 rise) {
+    struct Object *star = cur_obj_nearest_object_with_behavior(bhvSpawnedStarNoLevelExit);
+    f32 up;
+
+    if (star == NULL || star->oAction != 3) {
+        return;
+    }
+    up = star->oPosY - o->oPosY;
+    if (up > 0.0f && up < 600.0f && lateral_dist_between_objects(o, star) < 700.0f) {
+        star->oPosX += o->oVelX;
+        star->oPosY += rise;
+        star->oPosZ += o->oVelZ;
+    }
+}
+
 void bhv_tbt_plane_loop(void) {
     struct MarioState *m = gMarioState;
     f32 length = (tbt_plane_path_count - 1) * PLANE_STEP, dx, dz, d, speed, bank;
@@ -1415,7 +1478,9 @@ void bhv_tbt_plane_loop(void) {
             }
             roll = approach_s16_symmetric(o->oFaceAngleRoll, roll, 0x50);
             pitch = approach_s16_symmetric(o->oFaceAnglePitch, pitch, 0x40);
+            d = p[1] - o->oPosY;
             move_to(p[0], p[1], p[2], pitch, yaw, roll);
+            plane_takes_star(d);
             if (o->oDistanceToMario < 2000.0f) {
                 cur_obj_play_sound_1(SOUND_ENV_WIND2);
             }

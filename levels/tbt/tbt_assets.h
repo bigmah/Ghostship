@@ -54,6 +54,7 @@ extern const Collision tbt_doll_c_collision[];
 extern const GeoLayout tbt_doll_c_head_geo[];
 extern const GeoLayout tbt_fire_panel_geo[];
 extern const Collision tbt_fire_panel_collision[];
+extern const GeoLayout tbt_fire_geo[];
 extern const GeoLayout tbt_yoyo_geo[];
 extern const GeoLayout tbt_soldier_geo[];
 extern const GeoLayout tbt_windup_key_geo[];

@@ -42,6 +42,7 @@ MACHINE(bhvTbtMarble, OBJ_LIST_GENACTOR, bhv_tbt_marble_loop, 1000);
 MACHINE(bhvTbtYoyo, OBJ_LIST_GENACTOR, bhv_tbt_yoyo_loop, 1000);
 MACHINE(bhvTbtDoll, OBJ_LIST_SURFACE, bhv_tbt_doll_loop, 800);
 MACHINE(bhvTbtDollHead, OBJ_LIST_DEFAULT, bhv_tbt_doll_head_loop, 800);
+MACHINE(bhvTbtFire, OBJ_LIST_GENACTOR, bhv_tbt_fire_loop, 0);
 MACHINE(bhvTbtFirePanel, OBJ_LIST_SURFACE, bhv_tbt_fire_panel_loop, 1500);
 
 MACHINE(bhvTbtGlass, OBJ_LIST_DEFAULT, bhv_tbt_glass_loop, 0);
@@ -50,6 +51,7 @@ MACHINE(bhvTbtRocker, OBJ_LIST_SURFACE, bhv_tbt_rocker_loop, 800);
 MACHINE(bhvTbtPortraitEyes, OBJ_LIST_DEFAULT, bhv_tbt_portrait_eyes_loop, 0);
 MACHINE(bhvTbtArrival, OBJ_LIST_DEFAULT, bhv_tbt_arrival_loop, 0);
 MACHINE(bhvTbtTeddyHead, OBJ_LIST_DEFAULT, bhv_tbt_teddy_head_loop, 0);
+MACHINE(bhvTbtAirStone, OBJ_LIST_DEFAULT, bhv_tbt_air_stone_loop, 0);
 MACHINE(bhvTbtPlane, OBJ_LIST_SURFACE, bhv_tbt_plane_loop, 1500);
 
 // The game's haunted chair, as big as the dolls' own
@@ -75,6 +77,15 @@ const BehaviorScript bhvTbtPuff[] = {
     BILLBOARD(),
     BEGIN_LOOP(),
         CALL_NATIVE(bhv_tbt_puff_loop),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvTbtBubble[] = {
+    BEGIN(OBJ_LIST_UNIMPORTANT),
+    OR_INT(oFlags, OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE),
+    BILLBOARD(),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_tbt_bubble_loop),
     END_LOOP(),
 };
 

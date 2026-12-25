@@ -444,6 +444,16 @@ def panel(L):
     m.collision("col", box(-170, 0, -50, 170, 360, 50))
 
 
+def fire(L):
+    """Flames on a log, 250 high; not baked, so they glow."""
+    m = L.model("fire", cull=400)
+    m.light(0, 260, 160, (1.0, 0.6, 0.25), 700, 0.9)
+    log = cylinder(0, -130, 0, 27, 260, 8, {"side": "oak_dark", "top": "oak", "bottom": "oak"}).rot_z(90).move(0, 27, 0)
+    log += cylinder(0, -80, 0, 20, 160, 7, {"side": "oak_dark", "top": "oak", "bottom": "oak"}).rot_x(90).move(40, 40, 0)
+    f = picture(0, 135, 8, 230, 190, "house_fire") + picture(20, 115, -14, 170, 150, "house_fire") + picture(0, 118, 0, 170, 150, "house_fire", yaw=90)
+    m.add("fire", log + f, col=False)
+
+
 def as_glass(mesh):
     """The same thing of clear plastic, for what stands between the camera and Mario."""
     out = Mesh([f.copy() for f in mesh.faces if not f.mat.startswith("block_")])
@@ -547,12 +557,13 @@ SOLID_ONLY = ("top_wall",)   # these models are only there for their collision
 
 def model_id(name):
     """MODEL_TBT_<NAME>; the numbers are given out in order of first use, see tbt_models.h."""
-    IDS.setdefault(name, [*range(0x35, 0x54), *range(0x03, 0x17)][len(IDS)])
+    if name not in IDS:     # 51 numbers belong to a course, and all of them are taken
+        IDS[name] = [*range(0x35, 0x54), *range(0x03, 0x17)][len(IDS)]
     return "MODEL_TBT_" + name.upper()
 
 
 def build(L):
-    for part in (train, dominoes, jack, spinning_top, keys, small, mobile, doll, panel, yoyo, soldier, dust, cotton, glass, teddy_head, paper_plane, rocking_horse, portrait_eyes):
+    for part in (train, dominoes, jack, spinning_top, keys, small, mobile, doll, panel, fire, yoyo, soldier, dust, cotton, glass, teddy_head, paper_plane, rocking_horse, portrait_eyes):
         part(L)
     for name in L.models:
         if name not in SOLID_ONLY:

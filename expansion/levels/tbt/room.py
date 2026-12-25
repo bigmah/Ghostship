@@ -169,7 +169,7 @@ def doorway(L, a):
 def rug(L, a):
     cx, cz = CASTLE
     out, y = Mesh(), 14
-    rings = [(RUG_R, "rug_cream"), (RUG_R - 160, "rug_dark"), (RUG_R - 700, "rug_light"), (RUG_R - 880, "rug_dark"), (1650, "rug_dark"), (0, None)]
+    rings = [(RUG_R, "rug_cream"), (RUG_R - 160, "rug_dark"), (RUG_R - 700, "rug_light"), (RUG_R - 880, "rug_dark"), (0, None)]
     n = 36
     out += lathe([(RUG_R + 40, 0), (RUG_R, y)], n, "rug_cream", cx, cz)
     for (r1, m), (r0, _) in zip(rings, rings[1:]):
@@ -522,7 +522,7 @@ def aquarium(L, a):
     out += box(x0 - 60, base, -W, x1 + 60, 360, z0, "paint_blue", skip=("back", "bottom"))
     a.add("aquarium", out, col=False)
     w = Mesh()
-    for x, z, k in ((1620, -5600, 1.0), (1720, -6300, 1.25), (2620, -6330, 1.3), (3180, -6200, 1.1), (2800, -5560, 0.8), (1580, -6000, 0.9)):
+    for x, z, k in ((1620, -5600, 1.0), (1610, -6330, 1.0), (2620, -6330, 1.3), (3180, -6200, 1.1), (2800, -5560, 0.8), (1580, -6000, 0.9)):
         w += cross_planes(x, base + 60, z, 260 * k, 520 * k, "weed")
     a.add("weeds", w, max_edge=900, ao=False)
     i, top = 12, rim - 60        # the panes stand a bit inside the posts
@@ -1272,7 +1272,7 @@ def clutter(L, a):
         add(m, k, x, z, yaw, y, (r * 4.2, l * 1.15), True)
     lying(95, 1300, "red", 700, 4350, 68)
     lying(95, 1200, "blue", 4050, -1150, 12)
-    lying(95, 1300, "green", -1500, -3350, 105)
+    lying(95, 1300, "green", -1040, -3230, 14)      # beside the tent, not through it
     lying(95, 1100, "orange", 2250, 3000, 150)
     lying(95, 1250, "purple", -6100, 3300, 60)
     # a cup of pencils by the shelf: the tall ones are poles

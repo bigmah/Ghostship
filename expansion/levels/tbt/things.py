@@ -176,3 +176,4 @@ def foes(a):
     for i in range(5):
         foe("MODEL_CYAN_FISH", "bhvTbtFish", (2400, (640, 420, 780, 530, 720)[i], -5900), 0, f"{i} << 16")
     foe("MODEL_NONE", "bhvChirpChirp", (2400, 600, -5900))
+    a.obj("MODEL_NONE", "bhvTbtAirStone", (2860, 240, -6150))
