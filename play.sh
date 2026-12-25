@@ -11,6 +11,8 @@
 #   -h, --help   show this
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+# How to run this again, from where the command was typed.
+if [ "${OLDPWD:-$PWD}" = "$PWD" ]; then me=./play.sh; else me="$(printf '%q' "$PWD/play.sh")"; fi
 
 BUILD=build-cmake
 ROM=baserom.us.z64
@@ -27,7 +29,7 @@ while [ $# -gt 0 ]; do
         --no-run) run=0 ;;
         -y|--yes) yes=1 ;;
         -h|--help) sed -n '2,/^set /p' "$0" | sed -e '$d' -e 's/^# \{0,1\}//'; exit 0 ;;
-        -*) die "I don't know the option $1." "See ./play.sh --help" ;;
+        -*) die "I don't know the option $1." "See $me --help" ;;
         *) [ -z "$given" ] || die "Give me one ROM, not several." "If its path has spaces, put it in quotes."
            given="$1" ;;
     esac
@@ -80,6 +82,33 @@ use_rom() {
     mv -f "$tmp" "$ROM"
 }
 
+# A dragged file arrives as '/a/b c.z64' or /a/b\ c.z64, with a space behind it.
+typed_path() {
+    local p="$1" sq="'"
+    p="${p#"${p%%[![:space:]]*}"}"; p="${p%"${p##*[![:space:]]}"}"
+    case "$p" in
+        \'*\') p="${p#?}"; p="${p%?}"; p="${p//$sq\\$sq$sq/$sq}" ;;
+        \"*\") p="${p#?}"; p="${p%?}" ;;
+        *) [ -f "$p" ] || p="$(printf '%s' "$p" | sed 's/\\\(.\)/\1/g')" ;;
+    esac
+    case "$p" in \~/*) p="$HOME/${p#??}" ;; ""|/*) ;; *) p="${OLDPWD:-$PWD}/$p" ;; esac
+    printf '%s' "$p"
+}
+
+ask_rom() {
+    local answer
+    say "Where is your Super Mario 64 ROM (US version)?"
+    printf '    Drag the file into this window and press Enter. (Ctrl+C stops.)\n'
+    while :; do
+        printf '    ROM: '
+        IFS= read -r answer || { echo; exit 1; }
+        answer="$(typed_path "$answer")"
+        [ -n "$answer" ] || continue
+        use_rom "$answer" && return
+        printf '    %s\n' "$why"
+    done
+}
+
 if [ -n "$given" ]; then
     use_rom "$given" || die "I can't use $given" "$why" "" \
         "You need Super Mario 64 (US), SHA-1 $US_SHA1"
@@ -92,11 +121,14 @@ elif [ ! -s "$BUILD/sm64.o2r" ] && ! { [ -f "$ROM" ] && [ "$(sha1 "$ROM")" = "$U
         if use_rom "$f"; then ok=1; say "Using $f"; break; fi
         problems+=("  $f: $why")
     done
-    if [ $ok = 0 ]; then
+    if [ $ok = 0 ] && [ -t 0 ]; then
+        [ ${#problems[@]} -eq 0 ] || { say "None of the ROMs in this folder will do:"; printf '%s\n' "${problems[@]}"; }
+        ask_rom
+    elif [ $ok = 0 ]; then
         [ ${#problems[@]} -eq 0 ] || die "None of the ROMs in this folder will do:" "${problems[@]}" "" \
             "You need Super Mario 64 (US), SHA-1 $US_SHA1"
-        die "I need your copy of Super Mario 64 (US)." "Put the ROM in this folder and run ./play.sh again:" "  $PWD" "" \
-            "Or tell me where it is:  ./play.sh path/to/rom.z64"
+        die "I need your copy of Super Mario 64 (US)." "Put the ROM in this folder and run $me again:" "  $PWD" "" \
+            "Or tell me where it is:  $me path/to/rom.z64"
     fi
 fi
 
@@ -109,10 +141,10 @@ install() {
     shift
     say "These packages are missing: $*"
     if [ $yes = 0 ]; then
-        [ -t 0 ] || die "Install them, then run ./play.sh again:" "  ${cmd[*]} $*"
+        [ -t 0 ] || die "Install them, then run $me again:" "  ${cmd[*]} $*"
         printf '    Install them now with "%s"? [Y/n] ' "${cmd[*]}"
         read -r answer
-        case "$answer" in ""|[Yy]*) ;; *) die "Install them yourself, then run ./play.sh again:" "  ${cmd[*]} $*" ;; esac
+        case "$answer" in ""|[Yy]*) ;; *) die "Install them yourself, then run $me again:" "  ${cmd[*]} $*" ;; esac
     fi
     "${cmd[@]}" "$@" || die "The packages couldn't be installed. The reason is above."
 }
@@ -123,9 +155,13 @@ missing=()
 flags=()
 if [ "$(uname -s)" = Darwin ]; then
     xcode-select -p > /dev/null 2>&1 || die "Apple's command line tools are missing." \
-        "Run this, wait until it's done, then run ./play.sh again:" "  xcode-select --install"
+        "Run this, wait until it's done, then run $me again:" "  xcode-select --install"
+    # Just installed, it isn't in this terminal's path yet.
+    for p in /opt/homebrew /usr/local; do
+        if ! have brew && [ -x "$p/bin/brew" ]; then eval "$("$p/bin/brew" shellenv)"; fi
+    done
     have brew || die "Homebrew is missing. It installs the libraries the game needs." \
-        "Get it from https://brew.sh, then run ./play.sh again."
+        "Get it from https://brew.sh, then run $me again."
     prefix="$(brew --prefix)"
     # mbedtls@3: version 4, which plain "mbedtls" is by now, lacks something the game uses.
     for p in cmake ninja sdl2 libpng glew nlohmann-json tinyxml2 libzip vorbis-tools mbedtls@3; do
@@ -157,7 +193,7 @@ elif have pacman; then
     [ ${#missing[@]} -eq 0 ] || install $SUDO pacman -S --needed --noconfirm -- "${missing[@]}"
 elif ! { have cmake && have ninja && have git; }; then
     die "I don't know this Linux distribution's package manager." \
-        "Install the libraries listed in docs/building.md, then run ./play.sh again."
+        "Install the libraries listed in docs/building.md, then run $me again."
 fi
 if [ "$(uname -s)" = Linux ] && [ ! -e /usr/include/mbedtls/ctr_drbg.h ]; then
     flags+=(-DUSE_SATELLA=OFF)  # mbedTLS 4: play without the online features
@@ -199,7 +235,7 @@ step() {
     [ "$status" = 0 ] && return
     { grep -E 'error:|Error|undefined reference|Undefined symbols|ld: |Killed' "$log" || tail -n 20 "$log"; } | cut -c1-300 | head -n 20 >&2
     if grep -qE 'Killed|out of memory' "$log"; then
-        die "The computer ran out of memory." "Close other programs, or build fewer files at once:" "  CMAKE_BUILD_PARALLEL_LEVEL=2 ./play.sh"
+        die "The computer ran out of memory." "Close other programs, or build fewer files at once:" "  CMAKE_BUILD_PARALLEL_LEVEL=2 $me"
     fi
     die "That didn't work." "The full output is in $PWD/$log"
 }
@@ -214,7 +250,7 @@ if [ -f "$BUILD/CMakeCache.txt" ]; then
     was="$(sed -n 's/^CMAKE_HOME_DIRECTORY:INTERNAL=//p' "$BUILD/CMakeCache.txt")"
     [ "$was" -ef "$PWD" ] || die "This folder was moved or copied after it was built (from $was)." \
         "Your saves are in $BUILD/saves and your mods in $BUILD/mods. Move them somewhere safe," \
-        "delete the $BUILD folder, run ./play.sh --no-run, and put them back."
+        "delete the $BUILD folder, run $me --no-run, and put them back."
 fi
 
 configure() { cmake -S . -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release ${flags[@]+"${flags[@]}"}; }
@@ -225,7 +261,7 @@ if [ -x "$BUILD/Ghostship" ]; then step build "Checking for changes" cmake --bui
 else step build "Building the game (a few minutes, only this once)" cmake --build "$BUILD" --target Ghostship; fi
 
 if outdated "$BUILD/sm64.o2r" assets config.yml; then
-    [ -f "$ROM" ] || die "The game's data has to be extracted again, and $ROM is gone." "Run ./play.sh path/to/rom.z64"
+    [ -f "$ROM" ] || die "The game's data has to be extracted again, and $ROM is gone." "Run $me path/to/rom.z64"
     step extract "Extracting art and sound from your ROM" cmake --build "$BUILD" --target ExtractAssets
     touch "$BUILD/sm64.o2r"
 fi
@@ -237,8 +273,9 @@ fi
 # --- play -----------------------------------------------------------------------------------------------------------------
 
 if [ $run = 0 ]; then
-    say "Done. Start the game with ./play.sh"
+    say "Done. Start the game with $me"
     exit 0
 fi
+say "Next time, start it with $me"
 say "Starting. Move with WASD; X jumps, C punches, Z crouches, Space is Start, Esc opens the menu."
 cd "$BUILD" && exec ./Ghostship

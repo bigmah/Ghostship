@@ -6,20 +6,35 @@ Super Mario 64 as a native PC game, with a new wing in the castle: three hidden 
 
 ## Play it (macOS and Linux)
 
+Paste this into a terminal:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/bigmah/Ghostship/main/install.sh | bash
+```
+
+It downloads the source to `~/Ghostship`, asks for your ROM, asks before installing what's missing, builds the game and starts it. The first time takes a few minutes.
+
+- **Play again:** `~/Ghostship/play.sh`
+- **Update:** run the same line again.
+- **ROM:** Super Mario 64, US version. `.z64`, `.n64` and `.v64` all work.
+- **macOS:** you need [Homebrew](https://brew.sh) and Apple's command line tools (`xcode-select --install`).
+- **Linux:** Ubuntu, Debian, Fedora and Arch work as they are. For others, install the libraries in [docs/building.md](docs/building.md) first.
+- **Windows:** there's no script yet. Follow [docs/building.md](docs/building.md#windows), but clone this repository instead of the one named there.
+- **Another folder:** put `GHOSTSHIP_DIR=~/games/Ghostship` in front of `bash`.
+- **Saves** are in `~/Ghostship/build-cmake/saves`. Copy them before you delete that folder.
+
+<details>
+<summary>Without the one-liner</summary>
+
+It runs [install.sh](install.sh), which does this:
+
 ```sh
 git clone --recurse-submodules https://github.com/bigmah/Ghostship.git
 cd Ghostship
 ./play.sh path/to/your-rom.z64
 ```
 
-That's all. The script checks the ROM, asks before installing what's missing, builds the game and starts it. The first time takes a few minutes. After that, `./play.sh` starts the game right away.
-
-- **ROM:** Super Mario 64, US version. `.z64`, `.n64` and `.v64` all work. You can also put it in the `Ghostship` folder and run `./play.sh` without a path.
-- **macOS:** you need [Homebrew](https://brew.sh) and Apple's command line tools (`xcode-select --install`).
-- **Linux:** the script knows Ubuntu, Debian, Fedora and Arch. For others, install the libraries in [docs/building.md](docs/building.md) first.
-- **Windows:** there's no script yet. Follow [docs/building.md](docs/building.md#windows), but clone this repository instead of the one named there.
-- **Update:** `git pull`, then `./play.sh`.
-- **Saves** are in `build-cmake/saves`. Copy them before you delete that folder.
+</details>
 
 ### Where the new courses are
 
