@@ -213,7 +213,7 @@ def corners(k):
 
 
 def signs(k):
-    for did, x, z, yaw, y in ((216, 330, 6150, 0, None), (217, -520, -3480, 0, None), (218, 880, -60, -60, None), (219, 3680, 640, -90, None), (220, -2520, -1500, 165, None), (221, -480, 1700, 20, None),
+    for did, x, z, yaw, y in ((216, 330, 6150, 0, None), (217, -520, -3480, 0, None), (218, 880, -60, -60, None), (219, 3680, 640, -90, None), (220, -2520, -1500, 165, None), 
                               (222, -1800, 3950, 60, None), (223, 3240, -640, 0, None), (224, 2060, -3350, -30, None), (225, -300, 780, 30, None)):
         k.a.obj("MODEL_WOODEN_SIGNPOST", "bhvMessagePanel", (x, k.ground(x, z) if y is None else y, z), yaw, f"DIALOG_{did} << 16", note=f"sign {did}")
 

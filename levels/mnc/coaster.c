@@ -10,7 +10,7 @@
 #define AT_LANDING 124.0f // and go on
 #define AT_BRAKE_END 142.0f // past the signal box
 #define AT_PLUNGE 163.0f
-#define AT_TUNNEL_END 362.0f
+#define AT_TUNNEL 334.0f
 #define AT_ARRIVING 366.0f
 
 enum { CART_WAITS, CART_LEAVES, CART_RUNS, CART_STOPS };
@@ -95,20 +95,19 @@ static void cart_camera(void) {
         hold_camera(eye, focus, 0.35f);
         return;
     }
-    track_point(at - 6.8f, eye);
-    track_point(at + 3.0f, focus);
-    eye[1] += 340.0f;
-    focus[1] += 130.0f;
-    if (at > AT_LIFT && at < AT_TOP) { // up the lift hill: low and close, the moon ahead
-        eye[1] += 60.0f;
-    }
-    hold_camera(eye, focus, o->oAction == CART_LEAVES ? 0.12f : 0.4f);
+    track_point(at - 6.6f, eye);
+    track_point(at + 2.6f, focus);
+    eye[1] += (at > AT_TUNNEL && at < AT_ARRIVING + 4.0f) ? 330.0f : 430.0f; // the tunnel is low
+    focus[1] += 150.0f;
+    hold_camera(eye, focus, o->oAction == CART_LEAVES ? 0.25f : 0.4f);
 }
+
+#define SEAT_BACK 36.0f // the seat is behind the middle of the cart
 
 /** Standing still in the cart, Mario slides to the middle of the seat. */
 static void cart_seat_mario(void) {
-    f32 dx = o->oPosX - gMarioState->pos[0];
-    f32 dz = o->oPosZ - gMarioState->pos[2];
+    f32 dx = o->oPosX - SEAT_BACK * sins(o->oFaceAngleYaw) - gMarioState->pos[0];
+    f32 dz = o->oPosZ - SEAT_BACK * coss(o->oFaceAngleYaw) - gMarioState->pos[2];
 
     if (gMarioState->intendedMag < 4.0f && !(gMarioState->action & ACT_FLAG_AIR)) {
         gMarioState->pos[0] += dx * 0.12f;

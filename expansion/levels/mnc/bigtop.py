@@ -101,6 +101,7 @@ def interior(L):
     flat = lambda r0, r1, mat, y=0: ring(0, y, 0, r0, r1, n, mat)
     a.add("sawdust", flat(520, 1130, "sawdust") + disc(0, 0, 0, 520, n, "sawdust"), max_edge=520)
     a.add("walk", flat(1130, 1700, "carpet"), max_edge=620)
+    a.add("walk", flat(1640, 1780, "carpet", -3), ao=False)        # under the seam between the round carpet and the finer aisles and benches
     for q in a.parts:                                # lay the pattern flat instead of round the middle
         for f in q.mesh.faces:
             f.uv = None

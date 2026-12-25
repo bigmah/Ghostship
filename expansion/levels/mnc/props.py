@@ -250,7 +250,7 @@ def letters(string_, width, depth, mat="lamp", side="red_paint", resolution=1):
     t = text3d(string_, 100, depth, mat, side, resolution)
     (x0, y0, _), (x1, _, _) = t.bounds()
     k = width / (x1 - x0)
-    t.remove(lambda n, c: n[2] < -0.9)
+    t = t.remove(lambda n, c: n[2] < -0.9)
     return t.move(-(x0 + x1) / 2, -y0, 0).warp(lambda p: (p[0] * k, p[1] * k, p[2]))
 
 

@@ -189,6 +189,11 @@ def station(k):
         rail_(k, [(x0 + 12, y1, z - w / 2), (x0 + 12, y1, z + w / 2)])
     rail_(k, [(x0 + 12, y1, z0 + 12), (x1 - 60, y1, z0 + 12)])
     machine(k, "CART", "Cart", (4750, 620, 250), 180)
+    for i, q in enumerate((346, 352, 357, 362)):     # Boos that swoop over the cart in the tunnel, from alternating sides
+        (x0, _, z0), (x, y, z), (x1, _, z1) = (l.TRACK_FINE[j] for j in (q - 1, q, q + 1))
+        s, ln = 1 - 2 * (i % 2), math.dist((x0, z0), (x1, z1))
+        ax, az = -s * (z1 - z0) / ln, s * (x1 - x0) / ln                                # across, towards the other side
+        k.a.obj("MODEL_BOO", "bhvMncSpook", (x - 230 * ax, y + 300, z - 230 * az), math.degrees(math.atan2(ax, az)), f"{i % 2} << 16", note="spook in the tunnel")
 
 
 def rail_(k, path, h=110, mat="gold", solid=True, posts=340):
@@ -215,24 +220,25 @@ def cart(L):
     hull = [(-95, 24), (95, 24), (112, 120), (96, 150), (-96, 150), (-112, 120)]
     b = Mesh()
     b += p.slab([(x, y) for x, y in hull], -150, 60, "ghost", "ghost")
-    b.remove(lambda n, c: n[1] > 0.9)
-    b += box(-84, 60, -140, 84, 62, 46, "red_paint", skip=("bottom",))          # floor inside
-    b += box(-84, 62, -140, 84, 190, -118, {"side": "red_paint"}, skip=("bottom",)) + box(-84, 62, -120, 84, 96, -60, {"side": "red_paint"}, skip=("bottom", "back"))
+    b = b.remove(lambda n, c: n[1] > 0.9)
+    b += box(-84, 86, -140, 84, 88, 46, "red_paint", skip=("bottom",))          # floor inside
+    b += box(-84, 88, -140, 84, 176, -118, {"side": "red_paint", "top": "gold"}, skip=("bottom",)) + box(-84, 88, -120, 84, 106, -84, {"side": "red_paint"}, skip=("bottom", "back"))
     for s in (-1, 1):
         b.face(*[(s * 96, 150, -150), (s * 96, 150, 60), (s * 84, 150, 46), (s * 84, 150, -140)][::s], mat="gold")
-        b.face(*[(s * 84, 62, -140), (s * 84, 62, 46), (s * 84, 150, 46), (s * 84, 150, -140)][::-s], mat="red_paint")
-    b.face((-84, 150, 46), (84, 150, 46), (84, 62, 46), (-84, 62, 46), mat="red_paint")
-    b += sphere(0, 118, 66, 116, 10, 6, "ghost", ry=104, hi=70)                                       # the boo's face
-    b += picture(-42, 142, 168, 46, 60, "ghost_eye", 14, -18) + picture(42, 142, 168, 46, 60, "ghost_eye", -14, -18)
+        b.face(*[(s * 84, 88, -140), (s * 84, 88, 46), (s * 84, 150, 46), (s * 84, 150, -140)][::-s], mat="red_paint")
+    b.face((-84, 150, 46), (84, 150, 46), (84, 88, 46), (-84, 88, 46), mat="red_paint")
+    b += sphere(0, 118, 0, 116, 10, 6, "ghost", ry=104, hi=70).scale(1, 1, 0.62).move(0, 0, 112)      # the boo's face; behind it sits Mario
+    b += picture(-42, 142, 181, 46, 60, "ghost_eye", 10, -12) + picture(42, 142, 181, 46, 60, "ghost_eye", -10, -12)
     b += sphere(0, 92, 150, 44, 8, 4, "black", ry=26) + box(-30, 100, 184, 30, 112, 194, "ghost")
     for s in (-1, 1):
         for z in (-95, 45):
             b += cylinder(0, 0, 0, 34, 16, 8, "iron").rot_z(90).move(s * 104 + 8, 30, z)
         b += cone(0, 0, 0, 24, 46, 5, "ghost").rot_z(-s * 80).move(s * 104, 118, 62)
-    b += sphere(0, 236, -128, 20, 6, 4, "lamp_blue") + p.post(0, -128, 5, 186, 222, "gold")
+    for s in (-1, 1):
+        b += sphere(s * 97, 184, -132, 17, 6, 4, "lamp_blue")
     m.add("cart", b, col=False)
-    m.collision("cart_solid", box(-108, 0, -155, 108, 62, 155) + box(-108, 62, -155, 108, 190, -118, skip=("bottom",)) + box(-108, 62, 70, 108, 170, 155, skip=("bottom",))
-                + box(-108, 62, -118, -86, 150, 70, skip=("bottom",)) + box(86, 62, -118, 108, 150, 70, skip=("bottom",)))
+    m.collision("cart_solid", box(-108, 0, -155, 108, 88, 155) + box(-108, 88, -155, 108, 176, -118, skip=("bottom",)) + box(-108, 88, 46, 108, 170, 155, skip=("bottom",))
+                + box(-108, 88, -118, -86, 150, 46, skip=("bottom",)) + box(86, 88, -118, 108, 150, 46, skip=("bottom",)))
 
 
 def signal_box(k):
