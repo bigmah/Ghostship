@@ -230,6 +230,8 @@ static const struct {
     // the west road along the patch: big pumpkins on the valley side
     { -3520, 100, 40, -2750, 430, 560, BESIDE, -560, 780, 440 },
     { -3790, 100, -2350, -3040, 430, 40, BESIDE, -80, 940, 470 },
+    // its west shore, this side of the flume
+    { 3860, 0, -5800, 4440, 520, -5040, BESIDE, -620, 760, 420 },
     // the pool: the valley's camera would stand in the waterfall; from here one looks at it
     { 4230, -400, -6640, 6350, 800, -5120, BESIDE, 260, 940, 650 },
     // the path behind the waterfall: along the shelf, not through the water
@@ -250,6 +252,8 @@ static const struct {
     { -1900, 200, -7100, 1140, 700, -4860, ROUND, 0, 940, 470 },
     // from there up the first ramp: past the corner of the bridge's roof
     { -560, 200, 960, 560, 620, 1560, BESIDE, -440, 520, 330 },
+    // the door of the mill: from the front
+    { -330, 1500, -960, 330, 1800, 40, BESIDE, 130, 880, 400 },
     // the covered bridge and the place in front of it: under the roof
     { 380, 200, 1560, 1010, 600, 3450, AXIS, 700, 620, 215 },
     // area 2: stairs, landings and gallery. The camera looks in from outside; any further behind him, and it would look along the wall
@@ -414,7 +418,7 @@ static void hold_shots(void) {
     if (o->oShot > 0) {
         shot_seat(i, &seat);
     }
-    if (o->oShot > 0 || gCamera->mode == CAMERA_MODE_RADIAL) {
+    if (o->oShot > 0 || gCamera->mode == CAMERA_MODE_RADIAL || gCamera->mode == CAMERA_MODE_WATER_SURFACE || gCamera->mode == CAMERA_MODE_BEHIND_MARIO) {
         look_round(&seat, y);
         if (o->oShot <= 0 && o->oPeek != 0) {
             o->oShot = LOOKS_ROUND;

@@ -608,10 +608,11 @@ def cluster(mat, x, z, n_, spread, w_, h_, y=None, planes=2):
         if mat.startswith("bush") and before_the_lens(px, pz_):
             l_ = math.hypot(px - P.MILL[0], pz_ - P.MILL[1])  # further out, behind the camera
             px, pz_ = px + (px - P.MILL[0]) / l_ * 760, pz_ + (pz_ - P.MILL[1]) / l_ * 760
-            if before_the_lens(px, pz_) or not inside(RIM_IN, px * 1.03, pz_ * 1.03):
-                print("no bush at", round(px), round(pz_))
-                continue
             yy = G(px, pz_)
+            wet = shore(px, pz_) < 130 or yy < 60 or any(p_.near(px, pz_)[0] < P.ROAD_W[k_] / 2 + 60 for k_, p_ in roads.items())
+            print("bush moved to", round(px), round(yy), round(pz_), "shore", round(shore(px, pz_)), "NOT" if wet else "")
+            if wet or before_the_lens(px, pz_) or not inside(RIM_IN, px * 1.03, pz_ * 1.03):
+                continue
         k = .8 + .4 * r3.random()
         q = cross_planes(0, -8, 0, w_ * k, h_ * k, mat, planes)
         q.faces = q.faces[::2]  # the material is two-sided
