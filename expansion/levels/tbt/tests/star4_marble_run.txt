@@ -1,8 +1,9 @@
 # Star 4: up the marble run against the marbles (act 4 has two more of them), then the hopper on top of the bookcase.
+# He runs up the middle and never looks out: whether he gets there alive depends on when he starts (wait 50, 52, 56 are good).
 boot tbt 4
 wait 60
 tp 3500 10 4180 90
-wait 5
+wait 52
 goto 5450 4180 80 200
 goto 6130 3500 80 200
 goto 5450 2820 90 200

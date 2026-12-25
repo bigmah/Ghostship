@@ -88,8 +88,8 @@ static void not_moving(void) {
     o->oAngleVelPitch = o->oAngleVelYaw = o->oAngleVelRoll = 0;
 }
 
-/** TRUE when the object, a standing box (half width, back, front, height), is between the camera and Mario's chest. */
-static s32 hides_mario(f32 half, f32 back, f32 front, f32 height) {
+/** TRUE when a box that belongs to the object (left, right, bottom, top, back, front) is between the camera and Mario's chest. */
+static s32 hides_mario(f32 x0, f32 x1, f32 y0, f32 y1, f32 z0, f32 z1) {
     f32 sn = sins(o->oFaceAngleYaw), cs = coss(o->oFaceAngleYaw), p[2][3], lo = 0.0f, hi = 1.0f, a, b, t, low[3], high[3];
     const f32 *at[2] = { gLakituState.pos, gMarioState->pos };
     s32 i;
@@ -104,8 +104,8 @@ static s32 hides_mario(f32 half, f32 back, f32 front, f32 height) {
         p[i][1] = at[i][1] - o->oPosY + 90.0f * i;
         p[i][2] = dx * sn + dz * cs;
     }
-    vec3f_set(low, -half - 40.0f, -50.0f, back - 40.0f);
-    vec3f_set(high, half + 40.0f, height + 20.0f, front + 40.0f);
+    vec3f_set(low, x0 - 40.0f, y0 - 20.0f, z0 - 40.0f);
+    vec3f_set(high, x1 + 40.0f, y1 + 20.0f, z1 + 40.0f);
     for (i = 0; i < 3; i++) {   // clip the line of sight by the three pairs of planes
         f32 d = p[1][i] - p[0][i];
 
@@ -631,7 +631,7 @@ void bhv_tbt_domino_loop(void) {
         static const u8 sClear[] = { MODEL_TBT_DOMINO_A_CLEAR, MODEL_TBT_DOMINO_B_CLEAR, MODEL_TBT_DOMINO_C_CLEAR, MODEL_TBT_DOMINO_D_CLEAR };
         f32 h = tbt_domino_chain[i][3];
 
-        cur_obj_set_model(o->oAction == DOMINO_STANDS && hides_mario(0.25f * h, -0.15f * h, 0.0f, h) ? sClear[i % 4] : sSolid[i % 4]);
+        cur_obj_set_model(o->oAction == DOMINO_STANDS && hides_mario(-0.25f * h, 0.25f * h, 0.0f, h, -0.15f * h, 0.0f) ? sClear[i % 4] : sSolid[i % 4]);
     }
     if (last && sDominoes.running && sDominoes.chest < 2) {
         hold_mario();
@@ -1228,8 +1228,8 @@ void bhv_tbt_fire_panel_loop(void) {
 
 /** The chimney of the doll's house, seen from the room: it smokes when the way behind the fire is open. */
 void bhv_tbt_chimney_loop(void) {
-    if (sFireOpen && o->oTimer % 14 == 0) {
-        puff(FALSE, o->oPosX + 40.0f * (random_float() - 0.5f), o->oPosY, o->oPosZ, 2.6f, 9.0f, 5.0f);
+    if (sFireOpen && o->oTimer % 11 == 0) {
+        puff(FALSE, o->oPosX + 40.0f * (random_float() - 0.5f), o->oPosY, o->oPosZ, 5.0f, 13.0f, 5.0f);
     }
 }
 
@@ -1280,6 +1280,17 @@ void bhv_tbt_arrival_loop(void) {
         return;
     }
     cc_watch(-2850.0f - 90.0f * t, 850.0f - 390.0f * t, 6300.0f + 60.0f * t, -2350.0f - 130.0f * t, 1030.0f - 730.0f * t, 4800.0f + 400.0f * t, !lands);
+}
+
+/** Gate of the block castle: glass as long as Mario is behind it. */
+void bhv_tbt_gate_loop(void) {
+    if (hides_mario(-500.0f, -240.0f, 0.0f, 620.0f, -230.0f, 230.0f) || hides_mario(240.0f, 500.0f, 0.0f, 620.0f, -230.0f, 230.0f)
+        || hides_mario(-500.0f, 500.0f, 480.0f, 800.0f, -230.0f, 230.0f)) {
+        o->oTbtN = 8;
+    } else if (o->oTbtN > 0) {
+        o->oTbtN--;
+    }
+    cur_obj_set_model(o->oTbtN > 0 ? MODEL_TBT_GATE_CLEAR : MODEL_TBT_GATE);
 }
 
 /** Head of the teddy bear. Turns, very slowly, to whoever climbs about on the bed. */

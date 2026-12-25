@@ -8,7 +8,7 @@ from mesh import Mesh, TAU, lerp, norm, smoothstep
 import art
 import toys
 import track
-from room import BED_TOP, CHEST, HOUSE, PIANO, JACK, MOBILE, TEDDY, TOP, quilt_height
+from room import BED_TOP, CASTLE, CHEST, HOUSE, PIANO, JACK, MOBILE, TEDDY, TOP, gate_mesh, quilt_height
 
 SPACING = 640            # from the middle of one wagon to the next
 WAGON_TOP = 200          # floor of a wagon above the rails
@@ -151,10 +151,7 @@ def dominoes(L):
         m.add("tile", out, col=False)
         g = L.model(f"domino_{'abcd'[k]}_clear", cull=1300)     # shown instead when it stands between the camera and Mario
         g = lamp(g)
-        out = Mesh([f.copy() for f in out.faces])
-        for f in out.faces:
-            f.mat = "clear_" + f.mat.split("_", 1)[1] if f.mat.startswith("paint_") else "clear_cream"
-        g.add("tile", out, col=False)
+        g.add("tile", as_glass(out), col=False)
         if k == 0:    # standing
             m.collision("col", box(-w, 0, -d, w, h, 0))
         elif k < 3:  # falling or lying: no front, which would come down on Mario as a ceiling, no upper end, where he would slip. The back is the way up;
@@ -446,6 +443,20 @@ def panel(L):
     m.collision("col", box(-170, 0, -50, 170, 360, 50))
 
 
+def as_glass(mesh):
+    """The same thing of clear plastic, for what stands between the camera and Mario."""
+    out = Mesh([f.copy() for f in mesh.faces if not f.mat.startswith("block_")])
+    for f in out.faces:
+        f.mat = "clear_" + f.mat.split("_", 1)[1] if f.mat.startswith("paint_") else "clear_cream"
+    return out
+
+
+def gate(L):
+    m = gate_mesh(L)
+    lamp(L.model("gate", cull=1500)).add("gate", m, col=False)
+    lamp(L.model("gate_clear", cull=1500)).add("gate", as_glass(m), col=False)
+
+
 def teddy_head(L):
     m = lamp(L.model("teddy_head", cull=1000))
     m.light(-500, 300, -1900, (1.0, 0.72, 0.36), 4000, 0.6)      # the lamp on the night table
@@ -517,7 +528,7 @@ def model_id(name):
 
 
 def build(L):
-    for part in (train, dominoes, jack, spinning_top, keys, small, mobile, doll, panel, yoyo, soldier, dust, cotton, teddy_head, paper_plane, rocking_horse, portrait_eyes):
+    for part in (train, dominoes, jack, spinning_top, keys, small, mobile, doll, panel, yoyo, soldier, dust, cotton, gate, teddy_head, paper_plane, rocking_horse, portrait_eyes):
         part(L)
     for name in L.models:
         if name not in SOLID_ONLY:
@@ -561,6 +572,7 @@ def build(L):
     a.obj(model_id("teddy_head"), "bhvTbtTeddyHead", (x + nx * c + nz * s, y + ny, z - nx * s + nz * c), TEDDY[1])
     path = track.plane_path(quilt_height)
     a.obj(model_id("paper_plane"), "bhvTbtPlane", path[0], -90)
+    a.obj(model_id("gate"), "bhvTbtGate", (CASTLE[0], 14, CASTLE[1] + 1250), 0)
     a.obj("MODEL_NONE", "bhvTbtChimney", (-5900, 3040, 6000))
     a.obj("MODEL_NONE", "bhvTbtArrival", (-2600, 30, 5650))
 

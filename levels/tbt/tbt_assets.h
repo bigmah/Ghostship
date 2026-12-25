@@ -59,6 +59,8 @@ extern const GeoLayout tbt_soldier_geo[];
 extern const GeoLayout tbt_windup_key_geo[];
 extern const GeoLayout tbt_dust_bunny_geo[];
 extern const GeoLayout tbt_cotton_geo[];
+extern const GeoLayout tbt_gate_geo[];
+extern const GeoLayout tbt_gate_clear_geo[];
 extern const GeoLayout tbt_teddy_head_geo[];
 extern const GeoLayout tbt_paper_plane_geo[];
 extern const Collision tbt_paper_plane_collision[];

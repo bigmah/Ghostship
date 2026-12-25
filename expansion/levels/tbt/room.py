@@ -992,6 +992,13 @@ def dolls_house(L, a):
 
 
 # -- castle -------------------------------------------------------------------------------------------------------
+def gate_mesh(L):
+    """The gate of the block castle, origin in the middle of its threshold. An object, because it turns to glass when it hides Mario."""
+    g = arch(1000, 620, 460, 480, 460, {"side": "paint_blue", "inner": "paint_yellow", "top": "paint_blue"}, n=8)
+    g += prism([(-560, 620), (560, 620), (0, 980)], -250, 250, {"side": "paint_red", "top": "paint_red", "bottom": "paint_red"}).warp(lambda p: (p[0], p[2], p[1])).flip()
+    return g + picture(0, 750, 253, 190, 190, art.letter(L, "star", "yellow"))
+
+
 def castle(L, a):
     """Alphabet blocks of 500. Count your way up: 1 to 9 are painted on the blocks of the route."""
     cx, cz = CASTLE
@@ -1071,9 +1078,7 @@ def castle(L, a):
     flag = Mesh().face((fx + 14, fy + 220, fz), (fx + 330, fy + 310, fz + 30), (fx + 14, fy + 410, fz), mat="cloth_yellow")
     roof += flag.two_sided()
     # gate and corner turrets
-    g = arch(1000, 620, 460, 480, 460, {"side": "paint_blue", "inner": "paint_yellow", "top": "paint_blue"}, n=8).move(cx, y0, cz + E)
-    gable = prism([(-560, 620), (560, 620), (0, 980)], -250, 250, {"side": "paint_red", "top": "paint_red", "bottom": "paint_red"}).warp(lambda p: (p[0], p[2], p[1])).flip()
-    g += gable.move(cx, y0, cz + E) + picture(cx, y0 + 750, cz + E + 253, 190, 190, art.letter(L, "star", "yellow"))
+    g = Mesh()      # the gate itself is an object, see gate_mesh() and bhvTbtGate
     for s in (-1, 1):
         col += box(cx + s * 370 - 130, 0, cz + E - 230, cx + s * 370 + 130, y0 + 620, cz + E + 230)
     col += box(cx - 250, y0 + 460, cz + E - 230, cx + 250, y0 + 620, cz + E + 230)

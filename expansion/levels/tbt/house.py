@@ -327,8 +327,8 @@ def hall(L, a):
     v += bevel_box(520, F2 + 190, 960, 74, 30, 60, 10, "black") + cylinder(0, 0, 0, 20, 6, 10, "brass").rot_z(62).move(488, F2 + 210, 960)
     v += tube([(520, F2 + 236, 915), (520, F2 + 246, 935), (520, F2 + 246, 985), (520, F2 + 236, 1005)], 10, 6, "black") + sphere(520, F2 + 232, 914, 15, 6, 4, "black") + sphere(520, F2 + 232, 1006, 15, 6, 4, "black")
     c += cylinder(520, F2, 960, 74, 190, 8)
-    a.obj(model_id("rocking_horse"), "bhvTbtRocker", (470, F2, -1120), -35)
-    v += picture(-598, 1190, 900, 230, 260, "house_portrait", yaw=90)
+    a.obj(model_id("rocking_horse"), "bhvTbtRocker", (-330, F2, 880), 60)
+    v += picture(-598, 1210, 880, 230, 260, "house_portrait", yaw=90)
     a.add("hall", v, col=False)
     a.collision("hall_col", c)
 
