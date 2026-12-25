@@ -114,6 +114,10 @@ def build(L):
                 else:
                     v += box(x0, y0, z0, x1, y0 + 44, z1, "trim", skip=(sk, "bottom"))
     a.add("house_walls", v, col=False)
+    # the walls go on between a ceiling and the floor above, or Mario grabs that floor through the ceiling
+    for y0, y1 in ((C1, F2), (C2, F3)):
+        for x0, x1 in rooms:
+            c += box(x0, y0 - 5, -Z, x1, y1 + 5, Z, skip=("top", "bottom")).flip()
     a.collision("house_walls_col", c)
 
     stairs_(L, a)
@@ -284,7 +288,7 @@ def hall(L, a):
     v += bevel_box(330, 0, -1290, 230, 90, 190, 12, "oak") + box(245, 90, -1370, 415, 430, -1215, "oak_v", skip=("top", "bottom")) + bevel_box(330, 430, -1290, 240, 210, 190, 14, "oak")
     v += picture(330, 535, -1193, 170, 170, "house_clock") + picture(330, 260, -1213, 90, 260, "house_dark") + sphere(330, 200, -1205, 34, 8, 5, "brass")
     v += prism([(-130, 640), (130, 640), (0, 715)], -90, 90, "oak").warp(lambda p: (p[0] + 330, p[2], p[1] - 1290)).flip()
-    c += cbox(330, 0, -1290, 240, 700, 190)
+    c += cbox(330, 0, -1290, 240, C1 + 10, 190, skip=("top", "bottom"))
     # coat stand with a very small hat
     v += cylinder(480, 0, 1240, 12, 380, 6, "oak_dark") + cylinder(480, 0, 1240, 70, 16, 8, "oak_dark") + cylinder(480, 372, 1240, 62, 8, 10, "cloth_blue") + cylinder(480, 380, 1240, 38, 44, 10, "cloth_blue")
     c += cylinder(480, 0, 1240, 50, 400, 6)
@@ -382,12 +386,12 @@ def kitchen(L, a):
     for i in range(3):
         z0 = -1180 + i * 330
         v += box(-X, 470, z0, -X + 230, 690, z0 + 320, "paint_blue", skip=("left",)) + box(-X + 230, 490, z0 + 20, -X + 238, 670, z0 + 300, "paint_cream", skip=("left",))
-    c += box(-X, 470, -1180, -X + 230, 690, -200, skip=("left",))
+    c += box(-X, 470, -1180, -X + 230, C1 + 10, -200, skip=("left", "top"))    # up to the ceiling: a floor less than 160 below it lets him through
     v += box(-X + 60, top, -520, -X + 280, top + 3, -330, "house_dark", skip=("bottom",)) + tube([(-X + 40, top, -425), (-X + 40, top + 120, -425), (-X + 130, top + 130, -425), (-X + 140, top + 85, -425)], 13, 6, "brass")
     # ice box, twice as high as Mario
     v += bevel_box(-1300, 0, -1230, 420, 600, 320, 26, "paint_white") + box(-1480, 330, -1072, -1120, 336, -1066, "paint_blue") + box(-1460, 380, -1070, -1440, 540, -1050, "brass") + box(-1460, 150, -1070, -1440, 290, -1050, "brass")
     v += picture(-1230, 470, -1068, 130, 130, "draw_castle")
-    c += cbox(-1300, 0, -1230, 420, 600, 320)
+    c += cbox(-1300, 0, -1230, 420, C1 + 10, 320, skip=("top", "bottom"))
     # table with a cake
     v += bevel_box(-1250, 170, 250, 520, 30, 380, 8, "paint_red")
     for x in (-1470, -1030):

@@ -34,6 +34,7 @@ MACHINE(bhvTbtJackCrank, OBJ_LIST_DEFAULT, bhv_tbt_jack_crank_loop, 1500);
 MACHINE(bhvTbtJackClown, OBJ_LIST_DEFAULT, bhv_tbt_jack_clown_loop, 1500);
 MACHINE(bhvTbtMobile, OBJ_LIST_SURFACE, bhv_tbt_mobile_loop, 2500);
 MACHINE(bhvTbtTop, OBJ_LIST_SURFACE, bhv_tbt_top_loop, 1500);
+MACHINE(bhvTbtCannonRest, OBJ_LIST_DEFAULT, bhv_tbt_cannon_rest_loop, 0);
 MACHINE(bhvTbtPianoKey, OBJ_LIST_SURFACE, bhv_tbt_piano_key_loop, 1200);
 MACHINE(bhvTbtMarble, OBJ_LIST_GENACTOR, bhv_tbt_marble_loop, 1000);
 MACHINE(bhvTbtYoyo, OBJ_LIST_GENACTOR, bhv_tbt_yoyo_loop, 1000);

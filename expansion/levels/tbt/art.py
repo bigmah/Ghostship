@@ -299,21 +299,6 @@ def curtain():
     return img
 
 
-def domino(pips):
-    w, h = 32, 64
-    img = tg.shade(tg.solid(w, h, "#f8efd9"), 0.95 + 0.1 * tg.noise(w, h, 8, pips))
-    at = {1: [(0.5, 0.5)], 2: [(0.27, 0.25), (0.73, 0.75)], 3: [(0.27, 0.25), (0.5, 0.5), (0.73, 0.75)],
-          4: [(0.27, 0.25), (0.73, 0.25), (0.27, 0.75), (0.73, 0.75)],
-          5: [(0.27, 0.25), (0.73, 0.25), (0.5, 0.5), (0.27, 0.75), (0.73, 0.75)],
-          6: [(0.27, 0.22), (0.73, 0.22), (0.27, 0.5), (0.73, 0.5), (0.27, 0.78), (0.73, 0.78)]}
-    for half, n in ((0, pips // 10), (1, pips % 10)):
-        for x, y in at[n]:
-            img = raised(img, tg.mask_circle(w, h, x, 0.03 + half * 0.5 + y * 0.44, 0.095), COLORS[CYCLE[(n - 1) % 6]], 0.0)
-    img = tg.shade(img, 1 - 0.6 * np.exp(-(((np.arange(h) + 0.5) - h / 2) / 1.0) ** 2)[:, None] * np.ones((h, w)))
-    edge = 1 - tg.mask_rect(w, h, 0.03, 0.015, 0.97, 0.985, 0.06)
-    return tg.shade(img, 1 - 0.35 * edge)
-
-
 def ruler():
     w, h = 64, 64
     img = wood(w, h, "#f2c548", 4, 0.1, vertical=True)
@@ -356,6 +341,81 @@ def stud():
     lo = np.clip(m - tg.mask_circle(32, 32, 0.465, 0.465, 0.29), 0, 1)
     img = tg.shade(tg.draw(img, hi, "#ffffff"), 1 - 0.38 * lo)
     return tg.draw(img, tg.mask_circle(32, 32, 0.485, 0.485, 0.22), "#f6f6f6")
+
+
+def chute():
+    """Floor of the marble run: the marbles have worn two grooves, chevrons point uphill. u across, v uphill."""
+    w = h = 64
+    x, y = tg.grid(w, h)
+    img = tg.shade(tg.solid(w, h, "#f5e4b6"), 0.95 + 0.08 * tg.noise(w, h, 4, 6, cells_y=8))
+    for c in (0.27, 0.73):
+        d = np.abs(x - c) * w
+        img = tg.shade(img, np.interp(d, [0, 3.5, 5, 6.2], [0.74, 0.78, 0.94, 1.0]))
+        img = tg.shade(img, 1 + 0.1 * np.exp(-((x - c) * w - 6) ** 2))
+    for k, (c, a) in enumerate((("#e8862c", 0.0), ("#d9482f", 0.19))):
+        m = np.clip(1.2 - np.abs((y - 0.3 - a - np.abs(x - 0.5) * 0.9) * h) / 2.6, 0, 1) * (np.abs(x - 0.5) < 0.15)
+        img = tg.draw(img, m, c)
+    return tg.shade(img, np.interp(np.minimum(x, 1 - x) * w, [0, 2, 5], [0.72, 0.9, 1.0]))
+
+
+def light_fan():
+    """Light that falls through the door on the boards: bright at the bottom of the picture, gone at the top. RGBA."""
+    x, y = tg.grid(32, 32)
+    a = np.clip(y, 0, 1) ** 1.3 * np.clip(np.minimum(x, 1 - x) * 5, 0, 1)
+    return tg.with_alpha(tg.solid(32, 32, "#ffd98a"), a)
+
+
+def scribble():
+    """What a child drew on the side of the drawers, at its own height: transparent, RGBA."""
+    w = h = 64
+    x, y = tg.grid(w, h)
+    img, a = tg.solid(w, h, "#d8402c"), np.zeros((h, w), np.float32)
+    rough = 0.5 + 0.5 * (tg.noise(w, h, 32, 7) > 0.4)
+
+    def stroke(pts, color, r=1.3):
+        nonlocal img, a
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            dx, dy = xb - xa, yb - ya
+            t = np.clip(((x - xa) * dx + (y - ya) * dy) / max(1e-6, dx * dx + dy * dy), 0, 1)
+            m = np.clip(r + 0.5 - np.hypot(x - xa - t * dx, y - ya - t * dy) * w, 0, 1) * rough
+            img = tg.draw(img, (m > 0.05).astype(np.float32), color)
+            a = np.maximum(a, m)
+    spiral = [(0.27 + 0.03 * i / 9 * math.cos(i * 0.7) * 1.6, 0.3 + 0.03 * i / 9 * math.sin(i * 0.7) * 1.6) for i in range(36)]
+    stroke(spiral, "#8d4fc0")
+    stroke([(0.68, 0.44), (0.68, 0.72)], "#2f6fd0"); stroke([(0.55, 0.52), (0.82, 0.5)], "#2f6fd0")           # a stick man with a cap
+    stroke([(0.68, 0.72), (0.58, 0.92)], "#2f6fd0"); stroke([(0.68, 0.72), (0.79, 0.92)], "#2f6fd0")
+    stroke([(0.68 + 0.09 * math.cos(t * 0.6), 0.34 + 0.09 * math.sin(t * 0.6)) for t in range(12)], "#40302a", 1.0)
+    stroke([(0.56, 0.27), (0.62, 0.2), (0.75, 0.2), (0.79, 0.28), (0.52, 0.28)], "#dc3a2c", 1.7)
+    stroke([(0.05, 0.95), (0.18, 0.9), (0.3, 0.96), (0.42, 0.9), (0.5, 0.95)], "#3fa744", 1.6)
+    return tg.with_alpha(img, np.clip(a, 0, 1))
+
+
+def sticker(kind):
+    """Round sticker with a white rim, RGBA."""
+    w = h = 64
+    bg = {"star": "#2f6fd0", "rocket": "#3a2a6a", "dino": "#f6c02a"}[kind]
+    img = tg.draw(tg.solid(w, h, "#fffaf0"), tg.mask_circle(w, h, 0.5, 0.5, 0.42), bg)
+    if kind == "star":
+        img = raised(img, star_mask(w, h, 0.5, 0.52, 0.32), "#ffd95a", 0.4)
+    elif kind == "rocket":
+        for q, c in (([(0.4, 0.68), (0.24, 0.8), (0.4, 0.5)], "#dc3a2c"), ([(0.6, 0.68), (0.76, 0.8), (0.6, 0.5)], "#dc3a2c"),
+                     ([(0.42, 0.72), (0.58, 0.72), (0.5, 0.9)], "#ffb02a"), ([(0.38, 0.72), (0.38, 0.38), (0.5, 0.14), (0.62, 0.38), (0.62, 0.72)], "#f4f0e6"),
+                     ([(0.405, 0.34), (0.5, 0.14), (0.595, 0.34)], "#dc3a2c")):
+            img = tg.draw(img, tg.mask_poly(w, h, q), c)
+        img = tg.draw(img, tg.mask_circle(w, h, 0.5, 0.47, 0.07), "#58a8e0")
+        for sx, sy in ((0.22, 0.4), (0.8, 0.34), (0.74, 0.2)):
+            img = tg.draw(img, tg.mask_circle(w, h, sx, sy, 0.018), "#ffffff")
+    else:
+        g = "#3fa744"
+        for cx, cy, r in ((0.5, 0.58, 0.17), (0.4, 0.62, 0.14), (0.66, 0.3, 0.1), (0.73, 0.33, 0.07)):
+            img = tg.draw(img, tg.mask_circle(w, h, cx, cy, r), g)
+        for q in ([(0.52, 0.6), (0.6, 0.28), (0.72, 0.34), (0.64, 0.62)], [(0.3, 0.72), (0.12, 0.5), (0.42, 0.52)], [(0.36, 0.68), (0.36, 0.84), (0.44, 0.84), (0.44, 0.68)], [(0.54, 0.68), (0.54, 0.84), (0.62, 0.84), (0.62, 0.66)]):
+            img = tg.draw(img, tg.mask_poly(w, h, q), g)
+        for i in range(4):
+            cx, cy = 0.3 + 0.075 * i, 0.5 - 0.045 * i
+            img = tg.draw(img, tg.mask_poly(w, h, [(cx - 0.04, cy + 0.03), (cx + 0.05, cy - 0.01), (cx - 0.02, cy - 0.08)]), "#e8862c")
+        img = tg.draw(img, tg.mask_circle(w, h, 0.68, 0.28, 0.02), "#201018")
+    return tg.with_alpha(img, (tg.mask_circle(w, h, 0.5, 0.5, 0.48) > 0.5) * 1.0)
 
 
 def fur(color, seed=0):
@@ -478,8 +538,9 @@ def materials(L):
     m("trim", tex=wood(32, 32, "#f4ecd8", 2, 0.07), tile=500)
     m("ceiling", tex=ceiling(), tile=2200, shade=False)
     m("door", tex=door_panels(), fit=True)
-    m("hall", tint=(1.0, 0.86, 0.52), shade=False, fog=False)
+    m("hall", tint=(1.0, 1.0, 1.0), shade=False, fog=False)
     m("hall_deep", tint=(1.0, 0.72, 0.36), shade=False, fog=False)
+    m("hall_floor", tex="floor", tile=860, tint=(1.0, 0.86, 0.56), shade=False, fog=False)
     m("glass_pane", tint=(0.55, 0.7, 1.0), layer="transparent", alpha=0.12, collide=False, shade=False)
     m("curtain", tex=curtain(), tile=520)
     m("brass", tex=tg.metal(32, 32, "#d8a84a"), envmap=True, tint=(1, 0.9, 0.62))
@@ -529,14 +590,21 @@ def materials(L):
         m("crayon_" + c, tex=sleeve, tile=(400, 800), tint=tint(c), clamp=False)
         for i, s in enumerate(spines):
             m(f"spine{i}_{c}", tex=s, fit=True, tint=tint(c, 1.1))
+        m("clear_" + c, tint=tint(c, 1.12), layer="transparent", alpha=0.42, collide=False)
+    m("chute", tex=chute(), tile=(420, 600))
+    m("light_fan", tex=light_fan(), fit=True, layer="transparent_decal", alpha=0.6, shade=False, collide=False, fog=False)
+    m("scribble", tex=scribble(), fit=True, layer="alpha", collide=False)
+    for k in ("star", "rocket", "dino"):
+        m("sticker_" + k, tex=sticker(k), fit=True, layer="alpha", collide=False)
     m("pages", tex=pages(), tile=300)
     m("track", tex=track(), tile=(460, 700))
     m("track_ramp", tex="track", tile=(460, 700), surface="SURFACE_VERY_SLIPPERY")
     m("track_side", tex=wood(32, 32, "#b07e42", 7, 0.15), tile=400)
     m("ruler", tex=ruler(), tile=(400, 800))
-    for i, p in enumerate((61, 25, 34, 52, 16, 43)):
-        m(f"domino_{i}", tex=domino(p), fit=True)
     m("ivory", tex=tg.shade(tg.solid(32, 32, "#f8efd9"), 0.95 + 0.1 * tg.noise(32, 32, 8, 2)), tile=300)
+    m("domino", tex="ivory", tile=300, tint=(1.0, 0.965, 0.87))
+    m("domino_groove", tint=(0.36, 0.27, 0.2))
+    m("moon_cheek", tint=(0.96, 0.52, 0.34))
     # doll's house
     m("siding_pink", tex=clap, tile=420, tint=(1.0, 0.66, 0.74))
     m("siding_cream", tex=clap, tile=420, tint=(1.0, 0.93, 0.78))

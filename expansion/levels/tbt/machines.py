@@ -4,7 +4,7 @@ All of them face +z. Models are lit for the middle of the room."""
 import math
 
 from mesh import *  # noqa: F401,F403
-from mesh import Mesh, TAU, lerp
+from mesh import Mesh, TAU, lerp, norm, smoothstep
 import art
 import toys
 import track
@@ -121,27 +121,37 @@ def train(L):
         m.collision("col", col)
 
 
+PIPS = {1: [(0, 0)], 2: [(-1, 1), (1, -1)], 3: [(-1, 1), (0, 0), (1, -1)], 4: [(-1, 1), (1, 1), (-1, -1), (1, -1)],
+        5: [(-1, 1), (1, 1), (0, 0), (-1, -1), (1, -1)], 6: [(-1, 1.1), (1, 1.1), (-1, 0), (1, 0), (-1, -1.1), (1, -1.1)]}
+D_EDGES = ("red", "yellow", "green", "blue")      # one colour of edge per stone: so many steps can be told apart when they lie
+
+
 def dominoes(L):
     """1000 high, pivot at the origin (lower front edge), standing at z -150..0: scale it by height / 1000."""
-    for k in range(3):
-        m = lamp(L.model(f"domino_{'abc'[k]}", cull=1300))
-        d, w, h, b = 150, 250, 1000, 22
+    d, w, h, b = 150, 250, 1000, 24
+    faces = ((6, 1), (2, 5), (3, 4), (5, 2), (1, 6), (4, 3), (2, 2), (6, 5))      # upper and lower half, front and back in turn
+    for k, edge in enumerate(D_EDGES):
+        m = lamp(L.model(f"domino_{'abcd'[k]}", cull=1300))
         out = Mesh()
-        for z, s in ((0, 1), (-d, -1)):
-            q = [(-w + b, b, z), (w - b, b, z), (w - b, h - b, z), (-w + b, h - b, z)]
-            out.face(*(q if s > 0 else [(-x, y, zz) for x, y, zz in q]), mat=f"domino_{k * 2 + (0 if s > 0 else 1)}")
+        for sd, halves in ((1, faces[k * 2]), (-1, faces[k * 2 + 1])):
+            f = quad((-w + b, b, 0), (w - b, b, 0), (w - b, h - b, 0), (-w + b, h - b, 0), "domino")
+            f += box(-w + 62, h / 2 - 8, 0, w - 62, h / 2 + 8, 4, "domino_groove", skip=("back",))
+            for cy, n in zip((h * 0.745, h * 0.255), halves):
+                for px, py in PIPS[n]:   # raised discs
+                    f += lathe([(47, 0), (40, 7), (0, 7)], 10, f"paint_{art.CYCLE[(n - 1) % 6]}", smooth=False).rot_x(90).move(px * 118, cy + py * 118, 0)
+            out += f if sd > 0 else f.rot_y(180).move(0, 0, -d)
         ring_ = [(-w, 0), (w, 0), (w, h), (-w, h)]
         inner = [(-w + b, b), (w - b, b), (w - b, h - b), (-w + b, h - b)]
         for i in range(4):
             j = (i + 1) % 4
             (xa, ya), (xb, yb), (ia, ja), (ib, jb) = ring_[i], ring_[j], inner[i], inner[j]
-            out.face((xa, ya, -b), (xb, yb, -b), (ib, jb, 0), (ia, ja, 0), mat="ivory")
-            out.face((xb, yb, -d + b), (xa, ya, -d + b), (ia, ja, -d), (ib, jb, -d), mat="ivory")
-            out.face((xa, ya, -d + b), (xb, yb, -d + b), (xb, yb, -b), (xa, ya, -b), mat="ivory")
+            out.face((xa, ya, -b), (xb, yb, -b), (ib, jb, 0), (ia, ja, 0), mat=f"paint_{edge}")
+            out.face((xb, yb, -d + b), (xa, ya, -d + b), (ia, ja, -d), (ib, jb, -d), mat=f"paint_{edge}")
+            out.face((xa, ya, -d + b), (xb, yb, -d + b), (xb, yb, -b), (xa, ya, -b), mat=f"paint_{edge}")
         m.add("tile", out, col=False)
         if k == 0:    # standing
             m.collision("col", box(-w, 0, -d, w, h, 0))
-        else:  # falling or lying: no front, which would come down on Mario as a ceiling, no upper end, where he would slip. The back is the way up;
+        elif k < 3:  # falling or lying: no front, which would come down on Mario as a ceiling, no upper end, where he would slip. The back is the way up;
             #    b is only the upper half, because the lower one lies under the one before: of two floors the game would choose the wrong one
             m.collision("col", box(-w, 490 if k == 1 else 0, -d, w, h, 0, "domino_way", skip=("front", "top") if k == 2 else ("front", "top", "bottom")))
 
@@ -162,7 +172,8 @@ def jack(L):
     m.collision("col", box(-s, 0, -s, s, h, s, skip=("bottom",)))
     m = lamp(L.model("jack_lid", cull=900))   # origin: hinge, at (0, 540, -300) of the box
     m.add("lid", bevel_box(0, 0, s, 2 * s + 40, 50, 2 * s + 40, 18, {"side": "paint_white", "top": "paint_red", "edge": "paint_white"}) +
-          picture_flat(art.letter(L, "star", "yellow"), 0, 52, s, 420), col=False)
+          picture_flat(art.letter(L, "star", "yellow"), 0, 52, s, 420) +
+          quad((-s + 20, -1, 30), (s - 20, -1, 30), (s - 20, -1, 2 * s - 20), (-s + 20, -1, 2 * s - 20), "paint_red") + star_flat("plastic_yellow", 0, -5, s, 210).rot_z(180, 0, -5), col=False)
     m.collision("col", cbox(0, 0, s, 2 * s + 40, 50, 2 * s + 40))
     m = lamp(L.model("jack_crank", cull=400))   # turns about its x axis; at (320, 300, 0) of the box
     m.add("crank", cylinder(0, 0, 0, 22, 70, 8, "brass", smooth=False).rot_z(-90) + box(50, -14, -14, 74, 170, 14, "brass") + cylinder(0, 0, 0, 26, 110, 8, "paint_red", smooth=False).rot_z(-90).move(66, 158, 0), col=False)
@@ -186,6 +197,16 @@ def picture_flat(mat, x, y, z, size, yaw=0):
     return Mesh().face((-s, 0, s), (s, 0, s), (s, 0, -s), (-s, 0, -s), mat=mat, uv=[(0, 0), (1, 0), (1, 1), (0, 1)]).rot_y(yaw).move(x, y, z)
 
 
+def star_flat(mat, x, y, z, r, inner=0.5):
+    """Five-pointed star lying flat, facing up."""
+    out = Mesh()
+    p = [(r * (1 if i % 2 == 0 else inner) * math.sin(TAU * i / 10), r * (1 if i % 2 == 0 else inner) * math.cos(TAU * i / 10)) for i in range(10)]
+    for i in range(10):
+        a, b = p[i], p[(i + 1) % 10]
+        out.face((0, 6, 0), (a[0], 0, a[1]), (b[0], 0, b[1]), mat=mat)
+    return out.move(x, y, z)
+
+
 def spinning_top(L):
     """Tip at the origin, rim 380 wide at y 330: Mario stands round the knob."""
     m = lamp(L.model("top", cull=700, shadow=(1, 150, 420)))
@@ -197,7 +218,9 @@ def spinning_top(L):
         out.face(p(400, a), p(400, b), p(90, b), p(90, a), mat=f"plastic_{('red', 'yellow', 'blue', 'white')[i % 4]}")
     out += lathe([(90, 330), (60, 350), (40, 440), (75, 465), (75, 500), (0, 520)], 8, "paint_yellow")
     m.add("top", out, col=False)
-    m.collision("col", cylinder(0, 0, 0, 90, 330, 10, None, 400) + cylinder(0, 330, 0, 70, 180, 6))
+    # Only what one can stand on, and the knob: the underside of the cone would come down on Mario. Instead an upright wall goes round with it.
+    m.collision("col", disc(0, 330, 0, 400, 10) + cylinder(0, 330, 0, 70, 180, 6, bottom=False))
+    L.model("top_wall", cull=1).collision("col", cylinder(0, 0, 0, 392, 285, 12, top=False, bottom=False))
 
 
 def keys(L):
@@ -211,17 +234,18 @@ def keys(L):
 
 
 def key_places():
-    """[(x, y, z, black)] from the lowest note (south end) to the highest: C C# D D# E F F# G G# A A# B C."""
+    """[(x, y, z, black)] from the lowest note to the highest: C C# D D# E F F# G G# A A# B C. The player stands in the west
+    and looks east, so the low notes are on his left, in the north."""
     x0, _, z0, z1 = PIANO
-    lo, n = z1 - 90, 8
+    lo, n = z0 + 90, 8
     w = (z1 - z0 - 180) / n
-    white = [(x0 + 300, 220, lo - w * (i + 0.5), 0) for i in range(n)]
+    white = [(x0 + 300, 220, lo + w * (i + 0.5), 0) for i in range(n)]
     black = {0: 1, 1: 1, 3: 1, 4: 1, 5: 1}
     out = []
     for i, k in enumerate(white):
         out.append(k)
         if black.get(i):
-            out.append((x0 + 410, 220, lo - w * (i + 1), 1))
+            out.append((x0 + 410, 220, lo + w * (i + 1), 1))
     return out
 
 
@@ -284,11 +308,21 @@ def mobile(L):
                 mc.face(*(p if s > 0 else p[::-1]))
             mc.face((i0[0], i0[1], half), (i1[0], i1[1], half), (i1[0], i1[1], -half), (i0[0], i0[1], -half))
             mc.face((o1[0], o1[1], half), (o0[0], o0[1], half), (o0[0], o0[1], -half), (o1[0], o1[1], -half))
-    face = Mesh()   # a sleepy smile on both sides
-    for z in (half + 4,):
-        for sx in (-1, 1):
-            face += box(sx * 95 - 45, -300, half, sx * 95 + 45, -284, half + 6, "black", skip=("back",))
-        face += box(-40, -372, half, 40, -358, half + 6, "plastic_red", skip=("back",))
+    face = Mesh()   # asleep, on both sides: lids with lashes, a smile, red cheeks
+    def arc(cx, cy, r, a0, a1, t, mat, n=6):
+        pts = [(cx + r * math.sin(math.radians(lerp(a0, a1, i / n))), cy - r * math.cos(math.radians(lerp(a0, a1, i / n)))) for i in range(n + 1)]
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            l = math.dist((xa, ya), (xb, yb))
+            nx, ny = -(yb - ya) / l * t / 2, (xb - xa) / l * t / 2
+            face.face((xa - nx, ya - ny, half + 4), (xb - nx, yb - ny, half + 4), (xb + nx, yb + ny, half + 4), (xa + nx, ya + ny, half + 4), mat=mat)
+        return pts
+    for sx in (-1, 1):
+        lid = arc(sx * 112, -262, 52, -72, 72, 13, "black")
+        for i in (1, 3, 5):
+            (xa, ya), dx = lid[i], (lid[i][0] - sx * 112) * 0.42
+            face.face((xa - 5, ya, half + 4), (xa + dx - 4, ya - 24, half + 4), (xa + dx + 4, ya - 24, half + 4), (xa + 5, ya, half + 4), mat="black")
+        face += lathe([(40, 0), (0, 0)], 10, "moon_cheek", smooth=False).rot_x(90).move(sx * 178, -338, half + 3)
+    arc(0, -318, 62, -58, 58, 14, "plastic_red")
     moon += face + face.rot_y(180)
     y = -420
     out += moon.move(0, y, R) + strings(0, R, 400, y + 180)
@@ -296,9 +330,10 @@ def mobile(L):
     star = prism([(x * 1.0, z) for x, z in [(330 * math.sin(TAU * i / 10) * (1 if i % 2 == 0 else 0.5), 330 * math.cos(TAU * i / 10) * (1 if i % 2 == 0 else 0.5)) for i in range(10)]], -60, 0, {"top": "plastic_orange", "side": "plastic_yellow", "bottom": "plastic_orange"})
     out += star.move(R, y - 80, 0) + strings(R, 0, 0, y - 80)
     col += cylinder(R, y - 140, 0, 235, 60, 5)
-    cl = bevel_box(0, -90, 0, 560, 90, 300, 40, "cloth_white")
+    cl = bevel_box(0, -90, 0, 560, 90, 300, 40, "cloth_white")      # lilac below, where one sees it from
     for x, z, r in ((-190, 100, 130), (0, 130, 150), (190, 100, 130), (-190, -100, 130), (0, -130, 150), (190, -100, 130)):
-        cl += sphere(x, -60, z, r, 8, 4, "cloth_white", 58, lo=-60, hi=88)
+        cl += sphere(x, -52, z, r, 9, 6, "cloth_white", 66)
+    cl = cl.paint(col=lambda p: lerp((0.80, 0.76, 0.98), (1, 1, 1), smoothstep(-100, 0, p[1])))
     out += cl.move(0, y - 160, -R) + strings(0, -R, 0, y - 160)
     col += cbox(0, y - 250, -R, 560, 90, 380)
     out += sphere(-R, y - 40, 0, 190, 10, 6, "plastic_blue") + lathe([(330, y - 50), (240, y - 40), (240, y - 40.1), (330, y - 50.1)], 14, "plastic_pink", -R, 0, False) + strings(-R, 0, 0, y + 150)
@@ -407,6 +442,7 @@ def panel(L):
 
 # -- the static scene ---------------------------------------------------------------------------------------------
 IDS = {}
+SOLID_ONLY = ("top_wall",)   # these models are only there for their collision
 
 
 def model_id(name):
@@ -419,10 +455,11 @@ def build(L):
     for part in (train, dominoes, jack, spinning_top, keys, small, mobile, doll, panel, yoyo, soldier, dust, cotton):
         part(L)
     for name in L.models:
-        model_id(name)
+        if name not in SOLID_ONLY:
+            model_id(name)
     a = L.area(1)
     for i, (x, z, yaw, h) in enumerate(domino_chain()):
-        a.obj(model_id(f"domino_{'abc'[i % 3]}"), "bhvTbtDomino", (x, 0, z), yaw, f"{i} << 16", note="domino")
+        a.obj(model_id(f"domino_{'abcd'[i % 4]}"), "bhvTbtDomino", (x, 0, z), yaw, f"{i} << 16", note="domino")
     order = ["engine", "wagon_a", "wagon_b", "caboose"]
     for i, name in enumerate(order):
         (x, y, z), (dx, dz) = track.at(TRAIN_START - i * SPACING)

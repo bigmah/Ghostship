@@ -36,7 +36,7 @@ def build(L):
     sign(a, 185, 4450, 0, 2350, -90)
     sign(a, 186, -3380, 0, 4560, 20)
     sign(a, 189, room.HOUSE_DOOR[0] + 330, 60, 5080, 90)
-    sign(a, 190, 3520, 0, 2180, -90)
+    sign(a, 190, 3500, 0, 190, -90)       # left of the lowest key
     sign(a, 191, 1640, 0, 2560, -20)
 
     # stars that lie in plain sight; the others are made by machines
@@ -52,7 +52,10 @@ def build(L):
         x, z = ((-390, 390), (0, 360), (180, 400), (400, 250))[i]
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (cx + x, 14 + 1500, cz + z))
     a.obj("MODEL_HEART", "bhvRecoveryHeart", (cx + 760, 100, cz))
-    a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (cx + CANNON[0], room.CANNON_TOP, cz + CANNON[1]), 0)
+    # The cannon looks to the window (166 degrees) and turns by 38 to each side: the balloon on the rings, the tank, the drawers, the
+    # window seat. The rest guards the stars that lie in the open: tower, bookcase and mobile would all be in its reach.
+    a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (cx + CANNON[0], room.CANNON_TOP, cz + CANNON[1]), 0, "0x36 << 16")
+    a.obj("MODEL_NONE", "bhvTbtCannonRest", (cx + CANNON[0], 0, cz + CANNON[1]), 0, "38 << 16")
     a.obj("MODEL_BOBOMB_BUDDY", "bhvBobombBuddyOpensCannon", (cx + 620, 14, cz + 300), 10, acts="ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6")
 
     # rails, station, bench
@@ -114,8 +117,9 @@ def build(L):
     bx, by, bz = room.BASKET
     for dx, dz in ((-110, -110), (110, -110), (-110, 110), (110, 110), (0, 0)):
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (bx + dx, by + 10, bz + dz))
-    # on top of the balloon: a shot with the cannon. (The lantern is out of its reach.)
-    a.obj("MODEL_1UP", "bhv1Up", (bx, by + 1760, bz))
+    # on top of the balloon that is tied to the stacking rings: a shot with the cannon, through a ring of coins
+    bx, by, bz = room.BALLOON_2
+    a.obj("MODEL_1UP", "bhv1Up", (bx, by + 460, bz))
 
     foes(a)
 

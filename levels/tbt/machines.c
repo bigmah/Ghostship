@@ -46,7 +46,10 @@ static s32 mario_rides(void) {
 
 /** Mario stops and looks on as soon as he's on his feet. Call it every frame of a scene, then let_mario_go(). */
 static void hold_mario(void) {
-    if (!(gMarioState->action & (ACT_FLAG_AIR | ACT_FLAG_INTANGIBLE | ACT_FLAG_INVULNERABLE | ACT_FLAG_SWIMMING))) {
+    if (gMarioState->action == ACT_WAITING_FOR_DIALOG && gMarioState->pos[1] > gMarioState->floorHeight + 20.0f) {
+        set_mario_action(gMarioState, ACT_FREEFALL, 0);  // what he stood on is gone
+        mario_set_forward_vel(gMarioState, 0.0f);
+    } else if (!(gMarioState->action & (ACT_FLAG_AIR | ACT_FLAG_INTANGIBLE | ACT_FLAG_INVULNERABLE | ACT_FLAG_SWIMMING))) {
         mario_set_forward_vel(gMarioState, 0.0f);
         set_mario_action(gMarioState, ACT_WAITING_FOR_DIALOG, 0);
     }
@@ -888,7 +891,28 @@ void bhv_tbt_top_loop(void) {
     if (o->oDistanceToMario < 1800.0f) {
         cur_obj_play_sound_1(SOUND_ENV_ELEVATOR2);
     }
+    // an upright wall under the rim, so that he bumps into the top (and can pull himself up) and never gets below it
+    lean = o->oFaceAnglePitch;
+    roll = o->oFaceAngleRoll;
+    o->oFaceAnglePitch = o->oFaceAngleRoll = 0;
+    o->collisionData = (Collision *) tbt_top_wall_collision;
     load_object_collision_model();
+    o->header.gfx.throwMatrix = NULL;
+    o->oFaceAnglePitch = lean;
+    o->oFaceAngleRoll = roll;
+    o->collisionData = (Collision *) tbt_top_collision;
+    load_object_collision_model();
+}
+
+// -- the cannon ---------------------------------------------------------------------------------------------------
+// The game lets Mario aim 90 degrees to either side. From the middle of the castle that would reach the stars of the
+// tower, the bookcase and the mobile. This one, an object of its own beside the cannon, keeps him to byte 2 in degrees.
+void bhv_tbt_cannon_rest_loop(void) {
+    s32 limit = DEG(o->oBehParams2ndByte) - 640;  // the stick adds up to 640 before anybody sees it
+
+    if (gMarioState->action == ACT_IN_CANNON && gMarioState->actionState == 2) {
+        gMarioObject->oMarioCannonInputYaw = max(-limit, min(limit, gMarioObject->oMarioCannonInputYaw));
+    }
 }
 
 // -- the piano ---------------------------------------------------------------------------------------------------
@@ -927,9 +951,9 @@ static void piano_reward(void) {
 
             life->oPosX = 3950.0f;
             life->oPosY = 560.0f;
-            life->oPosZ = 990.0f;
+            life->oPosZ = 1370.0f;
             for (k = 0; k < 8; k++) {
-                puff(FALSE, 3950.0f, 560.0f, 990.0f, 2.0f, 4.0f, 24.0f);
+                puff(FALSE, 3950.0f, 560.0f, 1370.0f, 2.0f, 4.0f, 24.0f);
             }
         }
         sPiano.rewarded |= sPiano.reward;
@@ -1053,8 +1077,10 @@ void bhv_tbt_marble_loop(void) {
 }
 
 // -- the doll's house --------------------------------------------------------------------------------------------
-#define SEAT_X 860.0f  // the empty chair
+#define SEAT_X 882.0f  // the empty chair: middle of the seat and how far one can stand from it
 #define SEAT_Z 420.0f
+#define SEAT_HALF_X 105.0f
+#define SEAT_HALF_Z 120.0f
 
 static s32 sFireMoves;
 
@@ -1092,7 +1118,7 @@ void bhv_tbt_fire_panel_loop(void) {
     switch (o->oAction) {
         case 0:
             sFireMoves = FALSE;
-            if (mario_distance(SEAT_X, SEAT_Z) < 75.0f && m->pos[1] == m->floorHeight && m->pos[1] > 100.0f && m->pos[1] < 200.0f) {
+            if (absf(m->pos[0] - SEAT_X) < SEAT_HALF_X && absf(m->pos[2] - SEAT_Z) < SEAT_HALF_Z && m->pos[1] == m->floorHeight && m->pos[1] > 100.0f && m->pos[1] < 200.0f) {
                 if (++o->oTbtN > 15) {
                     o->oAction = 1;
                     play_puzzle_jingle();
