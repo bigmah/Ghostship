@@ -1,6 +1,6 @@
-# Chuckya once threw Mario behind the east cliff, where there is no floor. Now he stays near his place: Mario waits at the cliff for a
-# while, in sight of him, and is left alone. Nearer by, at the terrace wall, he does catch him; Mario wriggles free with A or is
-# thrown, and always lands in the park. Action 368 = in Chuckya's hands.
+# Chuckya once let go of Mario behind the east cliff, where there is no floor. Now he stays near his place. Mario waits at the cliff, in
+# sight of him, and is left alone; Chuckya holds on for 40 frames or more, so a look every 20 frames is enough. At the terrace wall he
+# does catch Mario, who wriggles free with A or is thrown, and always lands in the park. Action 368 = in Chuckya's hands.
 boot mnc
 wait 60
 god on
@@ -13,7 +13,55 @@ goto 6290 -2720 40 120
 stop
 wait 30
 expect x > 6200
-wait 500
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
+expect action != 368
+wait 20
 expect action != 368
 expect x > 6200
 expect floory > 0
