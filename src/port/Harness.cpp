@@ -7,6 +7,7 @@
 #include <ship/window/Window.h>
 #include <SDL2/SDL.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -87,10 +88,11 @@ struct TimedButton {
 };
 std::vector<TimedButton> sTimed;
 int sStickX = 0, sStickY = 0;
-enum class Aim { None, Yaw, Point, Object } sAim = Aim::None;
+enum class Aim { None, Yaw, Point, Object, Swim } sAim = Aim::None;
 float sAimMag = 1.0f;
 s16 sAimYaw = 0;
 float sAimX = 0, sAimZ = 0;
+float sAimY = 0; // Swim
 std::string sAimWho;
 int sAimIndex = 0;
 
@@ -425,6 +427,27 @@ bool Run(const Command& c) {
             return true;
         }
         return false;
+    } else if (op == "swim") {
+        // swim <x> <z> [y] [radius] [timeout]: the same in water, with strokes. Swimming takes the stick as it is, not relative to the camera.
+        sAim = Aim::Swim;
+        sAimX = F(c, 1);
+        sAimZ = F(c, 2);
+        sAimY = F(c, 3, m->waterLevel - 80.0f);
+        sAimMag = 1.0f;
+        const float dx = m->pos[0] - sAimX, dz = m->pos[2] - sAimZ;
+        const bool there = sqrtf(dx * dx + dz * dz) < F(c, 4, 120.0f);
+        if (there || sBlockFrames > I(c, 5, 300)) {
+            sAim = Aim::None;
+            sStickX = sStickY = 0;
+            if (!there) {
+                Fail(c, "swim (%.0f,%.0f) timed out at (%.0f,%.0f,%.0f)", sAimX, sAimZ, m->pos[0], m->pos[1], m->pos[2]);
+            }
+            return true;
+        }
+        if (sBlockFrames % 17 == 0 && (m->action & ACT_GROUP_MASK) == ACT_GROUP_SUBMERGED) {
+            sTimed.push_back({ A_BUTTON, 3 });
+        }
+        return false;
     } else if (op == "press") {
         // press <button> [frames]: doesn't block
         auto it = kButtons.find(S(c, 1));
@@ -755,6 +778,11 @@ extern "C" void Harness_ApplyPad(void* data) {
         const s16 relative = yaw - gMarioState->area->camera->yaw;
         x = sins(relative) * 80.0f * sAimMag;
         y = -coss(relative) * 80.0f * sAimMag;
+        if (sAim == Aim::Swim && (gMarioState->action & ACT_GROUP_MASK) == ACT_GROUP_SUBMERGED) {
+            const s16 turn = yaw - gMarioState->faceAngle[1] - gMarioState->angleVel[1] * 8;
+            x = std::clamp(-turn / 200.0f, -80.0f, 80.0f);
+            y = std::clamp((gMarioState->pos[1] - sAimY) * 0.5f, -70.0f, 70.0f);
+        }
     }
     pad->button = buttons;
     pad->stick_x = (s8)x;
