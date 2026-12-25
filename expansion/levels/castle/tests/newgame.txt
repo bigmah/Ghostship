@@ -1,0 +1,334 @@
+# A brand-new file from the title screen: letter, Lakitu, castle, new door, nursery, painting, star select. Everything on foot, no stars, no teleport.
+actselect on
+wait 200
+press START 2
+wait 120
+press A 2
+wait 60
+press A 2
+wait 100
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+state
+shot newgame_1.png
+goto -1328 3600 80 400
+goto 0 2600 100 400
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+goto 0 600 80 500
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+state
+shot newgame_2.png
+goto -60 -170 60 200
+stop
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+dir 180
+until level == 6 500
+stop
+wait 60
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+state
+shot newgame_3.png
+goto -1000 100 80 400
+goto -1850 780 60 500
+aim -2110 1040
+until area == 4 200
+stop
+wait 80
+state
+shot newgame_4.png
+goto 300 1400 80 300
+goto 560 850 50 300
+dir 90
+until room == 2 200
+wait 40
+stop
+wait 40
+shot newgame_5.png
+aim 3300 850
+until x > 2650 200
+press A 12
+wait 95
+shot newgame_6.png
+press A 2
+until level == 39 400
+stop
+wait 60
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+press A 2
+wait 25
+state
+shot newgame_7.png
+expect level == 39
+expect act == 1
+expect stars == 0
