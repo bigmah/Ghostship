@@ -460,14 +460,15 @@ class Writer:
         self.out.append(f"{'static ' if static else ''}const Gfx {name}[] = {{\n" + "\n".join(f"    {c}," for c in cmds) + "\n    gsSPEndDisplayList(),\n};\n")
 
     def ceiling_shift(self, group):
-        """{corner: (dx, dz)} that pulls the outline of all ceilings inwards. Where a floor and the ceiling under it end at the same
-        line, rounding leaves spots with a ceiling and no floor, and Mario bumps into thin air when he jumps off there."""
+        """{corner: (dx, dz)} that pulls the outline of all flat ceilings inwards (a steep one would turn into a wall). Where a floor and
+        the ceiling under it end at the same line, rounding leaves spots with a ceiling and no floor, and Mario bumps into thin air when
+        he jumps off there."""
         faces, count, shift = [], defaultdict(int), defaultdict(lambda: [0.0, 0.0])
         for part in group.parts:
             if part.col:
                 for f in part.mesh.faces:
                     pts = [tuple(int(round(c)) for c in p) for p in f.pts]
-                    if len(set(pts)) > 2 and polygon_normal(pts)[1] < -0.01:
+                    if len(set(pts)) > 2 and polygon_normal(pts)[1] < -0.7:
                         faces.append(pts)
                         for a, b in zip(pts, pts[1:] + pts[:1]):
                             count[frozenset((a, b))] += 1
@@ -503,7 +504,7 @@ class Writer:
                 if len(pts) < 3:
                     continue
                 n0, exact = polygon_normal(pts), polygon_normal(f.pts)
-                if inset and n0[1] < -0.01:
+                if inset and n0[1] < -0.7:
                     pts = [(int(round(p[0] + inset[p][0])), p[1], int(round(p[2] + inset[p][1]))) if p in inset else p for p in pts]
                 for idx in polygon_triangles(pts, n0):
                     tri = [pts[i] for i in idx]
