@@ -495,6 +495,7 @@ for d in (0,90,180,270):            # by the pool it looks outwards from the mid
 for d in (0,90,180,270):
     w.tp(P(d,640,2000),d); w('wait 70','expect cammode == 1'); axis='z' if d in (0,180) else 'x'; k=1 if d in (0,90) else -1; w(f"expect cam{axis} {'>' if k>0 else '<'} {k*1300}")
 w('warp slo 1 10','wait 20')
+w.tp((483,20,2861)); w('wait 60'); w.go((0,3000),60); w('stop','wait 50','state','expect camy > 480','expect camz > 3800')      # in front of the grand stairs: over them, not under
 for n_,q,r0,y0 in (('ringed',RINGED,-800,760),('desert',DESERT,-850,560),('moss',MOSS,-850,300)):    # it used to stay above the planet
     s_=on(q,430 if q is not DESERT else -300,r0,y0); e=on(q,430 if q is not DESERT else -300,-1900); w.tp(s_); w(f'aim {e[0]:.0f} {e[2]:.0f} 0.7','until floory < -500 120','stop','until grounded == 1 160','wait 40',f'echo {n_}','state','expect camy < 0')
 save('camera', w)

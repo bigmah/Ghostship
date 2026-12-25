@@ -957,11 +957,18 @@ def chart_place():
     lamp(*(lambda p: (x + p[0], y, z + p[2]))(P(255, R - 60)), h=330)
 
 
+def over_camera(name, hull, surface=None):
+    """Hull of something that crosses the dial's edge. The camera, which circles out there, ignores the underside and climbs over it;
+    otherwise that ceiling pushes it down and holds it below the stairs while Mario stands in front of them."""
+    a.collision(name + "_hull", hull.remove(lambda n, c: n[1] < -0.7), surface)
+    a.collision(name + "_under", hull.remove(lambda n, c: n[1] >= -0.7), "SURFACE_NO_CAM_COLLISION")
+
+
 def flight(name, p0, p1, width, n, runner=False):
     a.add(name, stair_flight(p0, p1, width, n, "ivory_step", "ivory_step", "ivory", "carpet" if runner else None), col=False)
     drop = (p0[1] - p1[1]) / n / 2
     path = [(p0[0], p0[1], p0[2]), (p1[0], p1[1], p1[2])]
-    a.collision(name + "_ramp", road(path, width, None, thick=110), NOT_SLIPPERY)
+    over_camera(name, road(path, width, None, thick=110), NOT_SLIPPERY)
     side_rails(name, [lerp(p0, p1, i / 3) for i in range(4)], width / 2 - 16, ends=(False, False))
 
 
@@ -994,7 +1001,9 @@ def balcony():
     # the grand stairs down to the dial
     top, mid, foot = 4968, 4190, 3135
     flight("stairs_top", (0, y, top), (0, 440, mid), 640, 12, True)
-    a.add("landing", box(-400, 330, mid - 300, 400, 440, mid + 4, {"top": "marble", "side": "panel_units", "bottom": "ivory"}))
+    slab = lambda: box(-400, 330, mid - 300, 400, 440, mid + 4, {"top": "marble", "side": "panel_units", "bottom": "ivory"})
+    a.add("landing", slab(), col=False)
+    over_camera("landing", slab())
     side_rails("landing", [(0, 440, mid - 4), (0, 440, mid - 296)], 384)
     flight("stairs_low", (0, 440, mid - 296), (0, 2, foot), 640, 13, True)
     # telescope: walk up the barrel

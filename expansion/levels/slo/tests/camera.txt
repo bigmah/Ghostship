@@ -55,6 +55,15 @@ expect cammode == 1
 expect camx < -1300
 warp slo 1 10
 wait 20
+tp 483 20 2861 0
+wait 12
+wait 60
+goto 0 3000 60 260
+stop
+wait 50
+state
+expect camy > 480
+expect camz > 3800
 tp 3812 760 -2697 0
 wait 12
 aim 2859 -2147 0.7
