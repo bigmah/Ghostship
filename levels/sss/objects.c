@@ -42,6 +42,9 @@ static struct Object *throw_debris(s32 model, s16 yaw, f32 forwardVel, f32 velY,
     bit->oVelY = velY;
     bit->oGravity = gravity;
     bit->oHealth = life;
+    if (model == MODEL_SMOKE) { // a flat sheet, without its back
+        obj_set_billboard(bit);
+    }
     return bit;
 }
 
@@ -946,15 +949,14 @@ void bhv_sss_fudge_loop(void) {
         return;
     }
     cur_obj_play_sound_1(o->oFudgeAt > sss_raft_path_count - 20 ? SOUND_ENV_WATERFALL2 : SOUND_ENV_MOVINGSAND);
-    if (o->oTimer % 11 == 0) { // steam
-        i = CLAMP(o->oFudgeAt + (s32) (random_float() * 60.0f) - 30, 0, sss_raft_path_count - 1);
-        {
-            struct Object *steam = throw_debris(MODEL_SMOKE, random_u16(), 1.5f, 4.5f, 0.0f, 1.8f + random_float(), 44);
+    if (o->oTimer % 5 == 0) { // steam, over as much of the river as one sees from here
+        struct Object *steam = throw_debris(MODEL_SMOKE, random_u16(), 1.5f, 5.0f, 0.0f, 4.5f + 3.0f * random_float(), 60);
 
-            vec3f_copy(&steam->oPosX, sss_raft_path[i]);
-            steam->oPosX += (random_float() - 0.5f) * 700.0f;
-            steam->oPosZ += (random_float() - 0.5f) * 700.0f;
-        }
+        i = CLAMP(o->oFudgeAt + (s32) (random_float() * 260.0f) - 130, 0, sss_raft_path_count - 1);
+        steam->oPosX = sss_raft_path[i][0] + (random_float() - 0.5f) * 800.0f;
+        steam->oPosY = sss_raft_path[i][1] + 30.0f;
+        steam->oPosZ = sss_raft_path[i][2] + (random_float() - 0.5f) * 800.0f;
+        steam->oOpacity = 110;
     }
     if (o->oTimer % 5 == 0) {
         i = o->oFudgeAt + (s32) (random_float() * 50.0f) - 25;

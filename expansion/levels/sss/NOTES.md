@@ -9,10 +9,11 @@ A birthday cake as big as a mountain on a china plate, floating in a candy-floss
 | `build.py` | materials, sky, script. `blender -b --python-exit-code 1 --python expansion/levels/sss/build.py` (append `-- fast` while working, `-- fast stats` for triangles per part) |
 | `candy.py` | every texture and the sky, all computed, nothing from the ROM |
 | `shapes.py` | piping, drips, berries, lollipops, ramps round an axis |
-| `world.py` | area 1. All measures are constants at the top (`TIERS`, `RAMP1..3`, `RIVER`, `HOUSE`, `JELLY3`, `JAW_HOLE` ...); `C(radius, angle, y)` is a point round the cake |
+| `world.py` | area 1. All measures are constants at the top (`TIERS`, `RAMP1..3`, `STEPS`, `RIVER`, `HOUSE`, `LOST_CONE`, `WARP_A`, `JAW_HOLE` ...); `C(radius, angle, y)` is a point round the cake |
 | `slide.py` | area 2. `ROUTE` and `CHUTE` are the track, heights follow from the slopes, `BUMPERS` |
 | `paths.py` | the ways of the rafts and of the jawbreaker, written into `sss_assets.inc.c` as tables. Speed of the river: `speed(d)` |
 | `machines.py` | models of the moving things, each round (0, 0, 0) with its collision |
+| `boss.py` | the burnt sandwich biscuit, three bodies (one per bath) and its foot |
 | `objects.py` | everything placed in area 1 (area 2: `place` in `slide.py`) |
 | `levels/sss/{script,behaviors,objects}.c`, `objects.h` | by hand. `sss_assets.inc.c/.h` and `sss_skybox.c` are generated |
 | `src/port/text/sss.inc.h` | names and dialogs 204-215 |
@@ -36,39 +37,44 @@ x to the right (east), z towards the viewer (south). The cake's axis is (0, -230
 ```
 
 - **Plate** r 7650 round (0, 0); the rim is walkable, an unseen wall (`rim_guard`, 7810) means only a jump leads over it. Death plane y -3400.
-- **Cake tiers** (top, outer radius, collision 40 wider): T1 820 / 2700, T2 1540 / 2050, T3 2220 / 1450, T4 2820 / 900. In the middle of T4 a rosette, top 2925.
-- **Missing slice**, angles -22.5..22.5: steps y 275 (15 deg), 548 (0), 820 (-15). The hole with bars in its back wall is where the slide throws Mario out.
-- **Ramps** (wafers): 1 outside T1, 30-90 deg, r 2740-3240, y 0-820, level at 410 near 60 deg with a biscuit to step aside; 2 on T1, 195-270 deg, r 2090-2490, 820-1540;
+- **Cake tiers** (top, outer radius, collision 40 wider): T1 820 / 2700, T2 1540 / 2050, T3 2220 / 1450, T4 2820 / 900. In the middle of T4 a rosette. The crown hangs on two canes at y 3620
+  (lower, it stopped the jumps from candle to candle).
+- **Missing slice**, angles -22.5..22.5: three steps, each a slice with its own icing: y 275 (7.5..22.5 deg), 548 (-7.5..7.5), 820 (-22.5..-7.5). A coin over each. The small arch at the first is where the slide throws Mario out.
+- **Ramps** (wafers): 1 outside T1, 30-90 deg, r 2740-3240, y 0-820, level at 410 near 60 deg with a biscuit to step aside; 2 on T1, 195-270 deg, r 2090-2490, 820-1540, with a candy cane
+  at its upper end (r 2290, 288 deg), a pole that saves the ramp;
   3 on T2, 60-142 deg, r 1490-1850, 1540-2220. From T3 to T4: sugar cubes at 296 deg (2424) and 314 deg (2628), or the jelly at 238 deg.
 - **River** `RIVER` in `world.py`, 12000 long, 1120-1400 wide, from the lake (y 60) to the edge of the plate (y -320); `river_at(d)` gives point and yaw. It is SURFACE_BURNING.
-  A full long jump just clears it at its narrowest places; otherwise bridge or rafts. **Swiss roll**: tunnel from (-4880,4800), yaw 17, 1990 long, inner radius 700 round y -200.
+  A full long jump just clears it at its narrowest places; otherwise bridge (its middle is 235 higher than its ends) or rafts. **Swiss roll**: tunnel from (-4880,4800), yaw 17, 1990 long, inner radius 770,
+  outer 1050 round y -200. Two ledges, top -160 (`LEDGES`), going downstream: 560 behind the mouth on the left a rest with two coins, 1290 behind it on the right the star. A pane of sugar glass hangs in both mouths,
+  lower edge y -62: who stands on a cookie passes below it, who jumps hits it.
 - **Bluffs**: tops y 278, 548, 904. **Ice Cream Peak**: sauce road from (3900,1240) y 190 round to y 860, then wafers y 1060, 1260, 1460, 1660, top 1900. From the sauce road two jumps
-  to the scoops on cones (tops 890, 920).
+  to the scoops on cones (tops 890, 920). The third scoop fell down (3900, 2350), its cone lies at (2790, 2670).
 - **Slice of cake** top 673, reached over the fork. **Lolly Wood**: 11 lollipops and 7 canes are poles; macarons (900, 1080, 960) are reached from pole tops.
 - **House**: room 2 inside, its front wall is not drawn while Mario is in there (rooms, see `ROOMS` in script.c). The cane behind it leads to the roof and chimney.
-- **Teacup**: water box y 640, floor 302. In over the sugar cubes, out by jumping from the surface at the rim.
-- **Fading warps** 0x14 (-650, 1500) and 0x15 (-421, 2220, -3456), marked by peppermint pictures.
+- **Teacup**: water y 640 in 18 boxes (a round of slabs, so that nothing leaks round the foot), floor 302. In over the sugar cubes, out by jumping from the surface at the rim. The game has room for **20 water boxes** in all.
+- **Fading warps** 0x14 (-650, 1500) and 0x15 (-448, 2220, -3261), marked by peppermint pictures.
+- **Marshmallows** to climb at (1200, 1400), one, two and three high.
 
 ## Area 2, the icing slide
 
-Start (biscuit) y 6500, track of 175 rings 620 apart, 1000 wide, end platform (-6400, -6115, 750), radius 1150. Pink to ring 61, chocolate to 105, then a gap (270 wide, 300 down), mint to the end.
+Start (biscuit) y 6500, track of 175 rings 620 apart, 1000 wide, end platform (-6400, -6115, 750), radius 1150. The track runs 340 into it and loses its bank on the last rings, so whoever arrives without steering ends on the biscuit or lies still just before it. Pink to ring 61, chocolate to 105, then a gap (270 wide, 300 down), mint to the end.
 Short cut ("jam lane"): leaves on the left at rings 36-38, narrow, 1-up inside, joins at ring 56. Stick held forward: 40 s; careful: 65 s; `star6_slide` needs 50 s. Ten gumdrop bumpers, always with room to pass on both sides.
-Falling off (y -7000) goes through node 0xF3 to the arch at the foot of the cake and costs no life. The gate at the bottom does the same.
+Falling off (y -8700) goes through node 0xF3 to the arch at the foot of the cake and costs no life. The gate at the bottom does the same.
 
 ## Stars
 
 | # (index) | Star | Object | How |
 |---|---|---|---|
-| 1 (0) | TO THE TOP OF THE CAKE | `bhvStar` (0, 3140, -2300), act 1 only | climb: missing slice or ramp 1, ramp 2 (or the mints over the gap on T2), ramp 3, sugar cubes or jelly |
-| 2 (1) | BLOW OUT THE CANDLES | five `bhvSssCandle`; the star flies to a `bhvCcStarMarker`: over the rosette, in act 1 in front of it (star 1 is there) | all five dark at once, each stays dark for 20 s. Every act |
-| 3 (2) | HOT FUDGE RAPIDS | `bhvStar` (-5000, 60, 6186) on a ledge at the right-hand wall inside the Swiss roll | ride the cookies down the river, hop over before one breaks, jump off at the ledge. Every act |
-| 4 (3) | ICE CREAM PEAK RED COINS | `bhvHiddenRedCoinStar` (4650, 550, 1700) at the foot of the sauce road | lawn, sauce road x2, wafer 2, three small scoops, top. Every act |
+| 1 (0) | TO THE TOP OF THE CAKE | `bhvStar` (0, 3050, -1710), act 1 only | climb: missing slice or ramp 1, ramp 2 (or the mints over the gap on T2), ramp 3, sugar cubes or jelly |
+| 2 (1) | BLOW OUT THE CANDLES | five `bhvSssCandle`; the star flies to a `bhvCcStarMarker` (0, 3140, -2300), over the rosette and below the crown | all five dark at once, each stays dark for 20 s. Confetti, then the star. Every act |
+| 3 (2) | HOT FUDGE RAPIDS | `bhvStar` (-5000, 45, 6186) on a ledge at the right-hand wall inside the Swiss roll | ride the cookies down the river, hop over before one breaks, stand still below the pane, jump off at the ledge. Every act |
+| 4 (3) | ICE CREAM PEAK RED COINS | `bhvHiddenRedCoinStar` (3960, 500, 1720) at the foot of the sauce road | lawn, sauce road x2, wafer 2, three small scoops, top. Every act |
 | 5 (4) | THE BURNT BISCUIT BULLY | `bhvSssBully` (-4150, 240, -4550), act 5 only | three baths; the star appears 250 over the middle of the biscuit |
 | 6 (5) | SLIP DOWN THE ICING SLIDE | `bhvStar`, area 2 (-6152, -5865, 636) | reach the bottom. Every act |
 
 **What acts change.** 1: star 1, jawbreakers only every 11 s (later every 6 s). 1-4: two small bullies on the burnt biscuit. 5: the boss instead. 6: a ring of eight coins there, nobody guards it any more.
 
-**Coins.** Area 1: 161 single yellow ones (169 in act 6), 6 formations, 8 red ones (16), 6 blue ones (30, switch at (-3120, 4420)), 5 for the first jump through the doughnut, enemies. Slide: 77.
+**Coins.** Area 1: 166 single yellow ones (174 in act 6), 6 formations, 8 red ones (16), 6 blue ones (30, switch at (-3120, 4420)), 5 for the first jump through the doughnut, enemies. Slide: 77.
 **1-ups**: Swiss roll (-4611, 890, 5680), chimney, highest macaron, behind the bluffs, short cut of the slide. **Hearts**: before the arena, on T1 west.
 **Enemies** (23, 7 kinds): goomba triplet and 6 goombas, koopa, 2 bob-ombs, 4 piranha plants, up to 4 small bullies, 2 spindrifts, fly guy.
 The koopa (-2850, 1000) leaves his shell, and one can ride it on the fudge.
@@ -86,9 +92,9 @@ BB is the 2nd parameter byte, AA the first. Numbers one may want to change are `
 | `bhvSssDoughnut` | none | the doughnut's hole | sparkles at each jump through, 5 coins for the first one |
 | `bhvSssJawMaker`, BB = seconds | none | hole in the second tier, r 2086 at 187 deg | rumbles, then sends a `bhvSssJawbreaker` (0x3A, r 170): along T1 north (r 2540), down ramp 1 (r 2925), bursts in the meadow. Hurts 2. The outer third of the ramp and the biscuit beside it are safe |
 | `bhvSssBumper` | 0x3B | slide, `BUMPERS` | throws Mario to the side and keeps 72 % of his speed, never back up |
-| `bhvSssBully`, AA = star | `MODEL_BULLY_BOSS` | arena | vanilla Big Bully who climbs out of the fudge twice, a bit bigger and quicker each time, and drops 3 coins. Wakes up when Mario steps on the biscuit. Can't leave over the wafer. Boss music |
-| `bhvSssFudge` | bubbles 0x3F | one in area 1 | bubbles rise and burst near Mario, sound of the river |
-| `bhvSssLakitu` | none | one in area 1 | the camera, see below |
+| `bhvSssBully`, AA = star, with two `bhvSssBossFoot` | `MODEL_SSS_BOSS0..2`, `_FOOT` | arena | a burnt sandwich biscuit with the rules of the Big Bully. Climbs out of the fudge twice with a somersault, each time with more fudge on him, bigger and quicker, and drops 3 coins. Wakes up when Mario steps on the biscuit. Can't leave over the wafer. Boss music |
+| `bhvSssFudge` | bubbles 0x3F | one in area 1 | bubbles rise and burst near Mario, steam over the river, its sound |
+| `bhvSssLakitu` | none | one in area 1 | the camera, see below. Also switches off the welcome (204) once it was said: the game would say it at every landing until the course has a star, also after each slide |
 | `bhvSssDebris`, `bhvSssBubble`, `bhvSssFlame` | shard 0x3E | made by the others | |
 
 **Camera.** Radial round the cake: it stands outside and looks at the cake, so everything one climbs is on the outer side of things. `bhvSssLakitu` switches the area's mode to free roam where that is no
@@ -96,7 +102,8 @@ good: behind big things (table `sBigThings`, has to follow if something big move
 
 ## Ids
 
-Models 0x35-0x3F (`objects.h`). Dialogs: 204 first visit, 205 start, 206 foot of the cake, 207 candles, 208 bridge, 209 ice cream, 210 arena, 211 slide door, 212 jelly, 213 house, 214 teacup, 215 top of the slide.
+Models 0x35-0x3F (`objects.h`). These were not enough for the boss: his four use the slots of vanilla models which this level doesn't have, `MODEL_BULLY_BOSS` 0x57, `MODEL_METALLIC_BALL` 0x65, `MODEL_CHAIN_CHOMP` 0x66
+and `MODEL_KOOPA_FLAG` 0x6A. So no Chain Chomp, no metal ball and no flag here. Dialogs: 204 first visit, 205 start, 206 foot of the cake, 207 candles, 208 bridge, 209 ice cream, 210 arena, 211 slide door, 212 jelly, 213 house, 214 teacup, 215 top of the slide.
 Warp nodes: area 1 0x0A start, 0x0B into the slide, 0x0C back, 0x14/0x15 fading; area 2 0x0A, 0x0B out, 0xF3 fell off. 0xF0/0xF1 in both areas.
 
 ## Tests
@@ -104,14 +111,31 @@ Warp nodes: area 1 0x0A start, 0x0B into the slide, 0x0C back, 0x14/0x15 fading;
 `tests/*.txt`, run each with `tools/harness/run.py`. All work with real input; `tp` only brings Mario near.
 
 - Stars: `star1_top`, `star2_candles`, `star3_rapids`, `star4_red_coins`, `star5_bully`, `star6_slide`, `star7_hundred_coins` (96 coins are given, the rest is picked up).
+- Things that once went wrong: `ledge` (Mario can't slip into the wall behind the star), `no_skip` (no long jump to it past the panes), `ice_cream_foot`, `teacup_foot`, `lost_cone` (no wedge, no leak, solid),
+  `slide_end` (five ways down without steering), `greeting` (welcome only once a visit).
 - Machines: `raft`, `mint`, `candle`, `jelly` (three heights), `jelly_cake` (T3 to T4), `jelly_roll` (1-up on the Swiss roll), `doughnut`, `jawbreaker`, `bumper`, `koopa_shell`.
-- Ways: `cake_steps`, `wafer_road`, `sugar_cubes`, `fork`, `ice_cream`, `ice_cream_cones`, `north_road` (house, teacup, arena), `bluffs`, `teacup`, `slide`, `slide_short_cut`.
+- Ways: `ramp_cane`, `cake_steps`, `wafer_road`, `sugar_cubes`, `fork`, `ice_cream`, `ice_cream_cones`, `north_road` (house, teacup, arena), `bluffs`, `teacup`, `slide`, `slide_short_cut`.
 - Things: `warps` (all of them), `cannon`, `blue_coins`, `chimney`, `macaron`, `signs`.
 
 Rafts, candles and jellies are listed in reverse order by the harness (`bhvSssRaft 18` is the one with BB 0).
 Star dance and death lead to castle rooms that belong to somebody else: the tests stop before that.
 
+## Rules learned here
+
+- The game takes the floor whose triangle has the highest *first* corner. A slope that dips into the lawn loses against the lawn and one walks through it: end solids above the ground (`lost_cone`). The kit sorts what can be sorted.
+- Bodies that are steep but not upright don't stop Mario, he creeps into them. Everything round has an upright wall at its foot (`round_solid`, `cup_foot`), no ledge has less than 160 of air above it.
+- The scattered things (`props` in `world.py`) come from one row of random numbers. A new keep-out moves all of them: run the tests again.
+
+## Where a review was not followed
+
+- **The star in the Swiss roll without cookies.** One can still bounce over the fudge to it. In 150000 tries with the game's own physics every way to a ledge cost at least three wedges, to the star six of eight. That is daring, not a hole.
+- **Jumping at the mouth of the roll** ends at the pane. That is what the pane is for; sign 208 warns of it.
+- **The small bullies** stay the vanilla ones: Mario knows how they work, and the boss stands out more.
+- **The clouds** are smaller than the review asked for, not bigger: a quarter of the sky's width fills the screen, and big ones hid the pink cake.
+
 ## Left to do
 
 - Nobody has played it with a controller yet: difficulty (raft times, candle clock, the boss) is set by scripts and by eye, sounds were chosen by name and not heard.
-- Area 1 has about 29000 visible and 10300 collision triangles, well over the design's 9000/5000. Measured 4.6 ms of CPU a frame with everything moving (Bob-omb Battlefield: 1.3): no problem on this Mac, but don't add much.
+- Whoever lets go of the stick on the slide may come to rest on its flat last ring, a few steps before the biscuit, and has to walk on.
+- Area 1 has about 43000 visible and 11000 collision triangles, far over the design's 9000/5000. Measured from the start: 6.0 ms of CPU a frame (Bob-omb Battlefield, same way: 1.5) of 33. No problem on this Mac, but don't add much.
+- At the foot of some gumdrops and pieces of chocolate a thin edge that dips into the ground is not solid (same reason as the first rule).
