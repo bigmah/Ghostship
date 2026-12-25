@@ -258,6 +258,9 @@ def road_uv(p, w):
 
 for k, p in roads.items():
     land.paint(p.strip(P.ROAD_W[k]), "road", road_uv(p, P.ROAD_W[k]), over=("base",))
+# where roads meet, their grassy edges would run across each other: a trodden round place covers that
+for x_, z_, r_ in ((490, 5745, 390), (590, 1900, 300), (-3385, -2130, 270), (-3345, 40, 270), (3370, -120, 280)):
+    land.paint([(x_ + r_ * math.sin(TAU * i / 14), z_ + r_ * math.cos(TAU * i / 14)) for i in range(14)], "dirt", over=("base",))
 
 land.build()
 floors = land.floors()
