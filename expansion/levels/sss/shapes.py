@@ -71,44 +71,69 @@ def ring_floor(cx, cz, radii, y, t0, t1, mat, step=7.5, smooth=False):
     return out
 
 
-def arc_ramp(cx, cz, r0, r1, stations, ybot, top, side_bands, step=7.5, start=True, end=True, inner=False, crown=0):
-    """Solid ramp round a centre. stations: [(angle, y)]; side_bands: [(depth below the top, mat)] from the top down."""
+def arc_ramp(cx, cz, r0, r1, stations, ybot, top, strata, step=7.5, start=True, end=True, inner=False, wafer=("wafer_edge", 110)):
+    """A wafer that lies on layers of cake and climbs round a centre. stations: [(angle, y)]; strata: [(y0, y1, mat)], heights in the world."""
     pts = []
     for (ta, ya), (tb, yb) in zip(stations, stations[1:]):
         ts = arc_steps(ta, tb, step)
         pts += [(t, ya + (yb - ya) * (t - ta) / (tb - ta)) for t in (ts if not pts else ts[1:])]
     out, rm, run = Mesh(), (r0 + r1) / 2, 0.0
+    edge, thick = wafer
+
+    def side(at, corners, want, u0):
+        """corners: [(u, bottom, top)] left and right"""
+        nonlocal out
+        (ua, lo_a, hi_a), (ub, lo_b, hi_b) = corners
+        w = [(ua, max(lo_a, hi_a - thick)), (ub, max(lo_b, hi_b - thick)), (ub, hi_b), (ua, hi_a)]
+        w = [p for i, p in enumerate(w) if math.dist(p, w[i - 1]) > .5]
+        if len(w) > 2:
+            slope = lambda p: lerp(hi_a, hi_b, (p[0] - ua) / (ub - ua))
+            out += facing([at(*p) for p in w], want, mat=edge, uv=[(u0 + p[0], p[1] - slope(p)) for p in w])
+        body = [(ua, lo_a), (ub, lo_b), (ub, max(lo_b, hi_b - thick)), (ua, max(lo_a, hi_a - thick))]
+        for y0, y1, m in strata:
+            q = clip_band([p for i, p in enumerate(body) if math.dist(p, body[i - 1]) > .5], y0, y1) if hi_a - thick > lo_a or hi_b - thick > lo_b else []
+            if len(q) > 2:
+                out += facing([at(*p) for p in q], want, mat=m, uv=[(u0 + p[0], p[1]) for p in q])
     for (ta, ya), (tb, yb) in zip(pts, pts[1:]):
         l = rad(tb - ta) * rm
         out.face(pol(cx, cz, r1, ta, ya), pol(cx, cz, r1, tb, yb), pol(cx, cz, r0, tb, yb), pol(cx, cz, r0, ta, ya), mat=top,
                  uv=[(run, 0), (run + l, 0), (run + l, r1 - r0), (run, r1 - r0)])
         for r, on, s in ((r1, True, 1), (r0, inner, -1)):
-            if not on:
-                continue
-            for k, (dep, m) in enumerate(side_bands):
-                nxt = side_bands[k + 1][0] if k + 1 < len(side_bands) else 1e9
-                bot = ybot if not callable(ybot) else None
-                a0, a1 = ya - dep, max(ybot, ya - nxt)
-                b0, b1 = yb - dep, max(ybot, yb - nxt)
-                a0, b0 = max(a0, ybot), max(b0, ybot)
-                if a0 - a1 < 1 and b0 - b1 < 1:
-                    continue
-                d = pol(0, 0, s, (ta + tb) / 2)
-                lo = [pol(cx, cz, r, ta, a1), pol(cx, cz, r, tb, b1)]
-                hi = [pol(cx, cz, r, tb, b0), pol(cx, cz, r, ta, a0)]
-                uv = [(run, a1 - ya), (run + l, b1 - yb), (run + l, b0 - yb), (run, a0 - ya)]
-                q = [p for p in zip(lo + hi, uv)]
-                if a0 - a1 < 1:
-                    q.pop(0)
-                elif b0 - b1 < 1:
-                    q.pop(1)
-                out += facing([p for p, _ in q], d, mat=m, uv=[u for _, u in q])
+            if on:
+                pa, pb = pol(cx, cz, r, ta), pol(cx, cz, r, tb)
+                side(lambda u, y: (lerp(pa[0], pb[0], u / l), y, lerp(pa[2], pb[2], u / l)), [(0, ybot, ya), (l, ybot, yb)], pol(0, 0, s, (ta + tb) / 2), run)
         run += l
     for on, (t, y), s in ((start, pts[0], -1), (end, pts[-1], 1)):
         if on and y - ybot > 1:
-            out += facing([pol(cx, cz, r0, t, ybot), pol(cx, cz, r1, t, ybot), pol(cx, cz, r1, t, y), pol(cx, cz, r0, t, y)],
-                          (s * math.cos(rad(t)), 0, -s * math.sin(rad(t))), mat=side_bands[-1][1])
+            pa, pb, l = pol(cx, cz, r0, t), pol(cx, cz, r1, t), r1 - r0
+            side(lambda u, y_: (lerp(pa[0], pb[0], u / l), y_, lerp(pa[2], pb[2], u / l)), [(0, ybot, y), (l, ybot, y)], (s * math.cos(rad(t)), 0, -s * math.sin(rad(t))), 0)
     return out
+
+
+def spun(prof, n, mat, tile, cx=0, cz=0, start=0, v0=0.0):
+    """lathe() whose texture goes round a whole number of times, so that there is no seam. tile: width of one repeat."""
+    m = lathe(prof, n, mat, cx, cz, start=start)
+    round_ = TAU * max(r for r, _ in prof)
+    k = max(1, round(round_ / tile)) * tile / round_
+    for f in m.faces:
+        f.uv = [(u * k, v + v0) for u, v in f.uv]
+    return m
+
+
+def clip_band(poly, y0, y1):
+    """The part of a polygon of (u, y) points between two heights."""
+    for y, s in ((y0, 1), (y1, -1)):
+        out = []
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            da, db = (a[1] - y) * s, (b[1] - y) * s
+            if da >= 0:
+                out.append(a)
+            if da * db < 0:
+                out.append(lerp(a, b, da / (da - db)))
+        poly = [p for i, p in enumerate(out) if math.dist(p, out[i - 1]) > .5]
+        if len(poly) < 3:
+            return []
+    return poly
 
 
 DRIP_U = (0.0, 0.2, 0.4, 0.62, 0.82)
@@ -190,18 +215,22 @@ def shell_border(cx, cz, r, y, t0, t1, mat, size=70, step=7.5):
     return out
 
 
-def berry(x, y, z, s, yaw=0, tilt=0):
-    """Strawberry standing on its leaves, tip up. s: radius."""
-    m = lathe([(.74, 0), (1.0, .42), (.82, 1.05), (.40, 1.56), (0, 1.72)], 7, "strawberry").scale(s)
-    leaf = Mesh()
-    for i in range(5):
-        a = 72 * i
-        leaf += Mesh().face(pol(0, 0, .35, a - 34, .10), pol(0, 0, 1.28, a, -.0), pol(0, 0, .35, a + 34, .10), mat="leaf")
-    return (m + leaf.scale(s)).rot_x(tilt).rot_y(yaw).move(x, y, z)
+def berry(x, y, z, s, yaw=0, tilt=0, crown=False, n=8):
+    """Strawberry, s: radius. Tip up as on a cake, or with its green crown up."""
+    if crown:
+        m = spun([(r * s, h * s) for r, h in ((.34, -.1), (.74, .38), (1.0, 1.0), (.93, 1.34), (.52, 1.56), (0, 1.60))], n, "strawberry", 150)
+        for i in range(6):
+            a = 60 * i
+            m += Mesh().face(pol(0, 0, .16 * s, a - 40, 1.68 * s), pol(0, 0, .70 * s, a - 15, 1.60 * s), pol(0, 0, 1.12 * s, a, 1.42 * s), pol(0, 0, .70 * s, a + 15, 1.60 * s),
+                             pol(0, 0, .16 * s, a + 40, 1.68 * s), mat="leaf")
+        m += disc(0, 1.70 * s, 0, .24 * s, 6, "leaf") + tube([(0, 1.62 * s, 0), (.03 * s, 1.95 * s, 0), (.14 * s, 2.15 * s, 0)], .075 * s, 4, "leaf")
+    else:
+        m = spun([(r * s, h * s) for r, h in ((.74, 0), (1.0, .42), (.84, 1.05), (.42, 1.56), (0, 1.74))], n, "strawberry", 150)
+    return m.rot_x(tilt).rot_y(yaw).move(x, y, z)
 
 
 def cherry(x, y, z, s, stem=True, yaw=0):
-    m = lathe([(.55, .1), (1.0, .72), (.88, 1.30), (.42, 1.62), (0, 1.5)], 9, "cherry").scale(s)
+    m = lathe([(r * s, h * s) for r, h in ((.55, .1), (.93, .42), (1.0, .82), (.86, 1.28), (.42, 1.58), (0, 1.5))], 11, "cherry")
     if stem:
         m += tube([(0, 1.5 * s, 0), (.12 * s, 2.2 * s, 0), (.55 * s, 2.9 * s, .1 * s)], .07 * s, 4, "stem")
     return m.rot_y(yaw).move(x, y, z)
@@ -224,8 +253,8 @@ def dollop(x, y, z, r, h, mat="cream", n=10, yaw=0):
     return out.rot_y(yaw).move(x, y, z)
 
 
-def gumdrop(x, y, z, r, mat, n=7):
-    return lathe([(1, -.15), (.97, .35), (.70, .88), (0, 1.12)], n, mat).scale(r).move(x, y, z)
+def gumdrop(x, y, z, r, mat, n=8):
+    return spun([(1.0 * r, -.15 * r), (.98 * r, .32 * r), (.80 * r, .80 * r), (.42 * r, 1.08 * r), (0, 1.14 * r)], n, mat, 150).move(x, y, z)
 
 
 def lollipop(x, y, z, h, R, mat, rim, yaw=0, thick=58):
@@ -260,9 +289,13 @@ def offset_path(path, w):
 
 
 def ribbon(points, w, per=4):
-    """Outline (x, z) of a path through (x, z) points; round ends."""
+    """Outline (x, z) of a path through (x, z) points. w: its width, or one per point."""
     path = spline([(x, 0, z) for x, z in points], per)
-    L, R = offset_path(path, w / 2)
+    if isinstance(w, (list, tuple)):
+        w = [lerp(w[min(i // per, len(w) - 1)], w[min(i // per + 1, len(w) - 1)], (i % per) / per) / 2 for i in range(len(path))]
+    else:
+        w = w / 2
+    L, R = offset_path(path, w)
     return L + R[::-1]
 
 

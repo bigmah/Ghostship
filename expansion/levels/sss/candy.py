@@ -194,9 +194,9 @@ def fudge(w=64, h=64, seed=3):
     f = 0.5 + 0.5 * np.sin((x * 2 + a * 1.5) * math.tau)
     g = 0.5 + 0.5 * np.sin((x * 3 - a * 1.1 + .3) * math.tau + 2 * math.sin(1) * np.sin(y * math.tau))
     t = .62 * f + .38 * g
-    img = ramp(t, (0, "#3a160a"), (.40, "#5c2710"), (.70, "#8a4119"), (.88, "#b9622a"), (1, "#eeb06a"))
+    img = ramp(t, (0, "#431506"), (.34, "#6b2a0c"), (.58, "#a84a12"), (.74, "#f0861e"), (.86, "#ffae38"), (1, "#ffdc82"))
     gl = np.exp(-((t - .80) / .035) ** 2) * noise(w, h, 5, seed + 4, cells_y=3)
-    return np.clip(mix(img, rgb("#ffe6bf"), np.clip(gl * 1.1, 0, 1) * .75), 0, 1)
+    return np.clip(mix(img, rgb("#fff2c0"), np.clip(gl * 1.1, 0, 1) * .7), 0, 1)
 
 
 def mint(w=64, h=64, dark="#4fc592", light="#a4f2c6", seed=2):
@@ -485,6 +485,72 @@ def arrow(w=32, h=32):
     return img
 
 
+def toffee(w=64, h=64):
+    """Banks of the river: soft caramel in layers."""
+    x, y = grid(w, h)
+    n = fbm(w, h, 4, 3, 6)
+    t = .5 + .5 * np.sin((y * 3 + n * .55) * math.tau)
+    img = ramp(np.clip(.55 * t + .45 * n, 0, 1), "#a8662c", "#cd8d48", "#e6b26a")
+    return shade(img, .94 + .12 * noise(w, h, 24, 3))
+
+
+def cocoa(w=64, h=64):
+    """Ground hazelnuts with cocoa powder dusted over them."""
+    n = fbm(w, h, 5, 4, 4)
+    n = (n - n.min()) / np.ptp(n)
+    img = ramp(.55 * n + .45 * noise(w, h, 32, 6), "#a87448", "#c99a6a", "#e2bd8c")
+    img = mix(img, ramp(noise(w, h, 32, 8), "#6e4226", "#8c5834"), np.clip((fbm(w, h, 3, 3, 15) - .52) * 5, 0, 1) * .75)
+    rng = np.random.default_rng(3)
+    for _ in range(22):
+        a, b = rng.integers(w), rng.integers(h)
+        img[b, a] = img[b, a] * .4 + rgb("#f6dcb0") * .6
+    return img
+
+
+def ragged(tex, seed=0, fine=False, w=64, h=32):
+    """Border strip with cut-out alpha: solid at the lower edge, bits strewn towards the upper one."""
+    rng = np.random.default_rng(seed)
+    x, y = grid(w, h)
+    img = np.asarray(tex, np.float32)[:h, :w, :3].copy()
+    al = np.zeros((h, w), np.float32)
+    al = np.maximum(al, (y > .80 + .10 * np.sin(x * math.tau * 3 + seed) * noise(w, h, 5, seed, cells_y=1)).astype(np.float32))
+    for i in range(130 if fine else 46):
+        cy = 1 - (rng.random() ** 1.5) * .96
+        r = (.012 + .016 * rng.random() if fine else .022 + .032 * rng.random()) * (.55 + .6 * cy)
+        cx, sq = rng.random(), rng.uniform(.8, 1.3)
+        d = np.hypot((x - cx + .5) % 1 - .5, (y - cy) * h / w * sq)
+        m = d < r
+        al = np.where(m, 1, al)
+        k = np.clip(1.12 - .5 * np.clip((d / r), 0, 1) ** 3, .6, 1.2)
+        if not fine:
+            img = np.where(m[..., None], np.clip(img * k[..., None], 0, 1), img)
+    return tg.with_alpha(np.clip(img, 0, 1), al)
+
+
+def heat(w=32, h=32):
+    """Glow that rises from the hot fudge, fading upwards."""
+    x, y = grid(w, h)
+    n = noise(w, h, 5, 4, cells_y=1) * .22
+    return tg.with_alpha(ramp(y, "#ff7a1c", "#ff9a30", "#ffd880"), np.clip((y - .08 - n) / .95, 0, 1) ** 1.35)
+
+
+def foil(w=32, h=32):
+    """Crumpled gold foil, for envmap."""
+    n = noise(w, h, 7, 3) * .6 + noise(w, h, 14, 8) * .4
+    return ramp((n - n.min()) / np.ptp(n), (0, "#8a5208"), (.35, "#d8921c"), (.6, "#ffcf4a"), (.82, "#fff0a0"), (1, "#ffffff"))
+
+
+def sugarglass(w=64, h=64):
+    """Pane of boiled sugar: pink, with bubbles and a broad gleam."""
+    x, y = grid(w, h)
+    img = ramp(fbm(w, h, 3, 3, 12), "#ff6fa6", "#ff9cc4", "#ffc4dc")
+    img = mix(img, rgb("#ffffff"), np.clip(1 - np.abs(((x + y * .6) % 1) - .45) * 9, 0, 1) * .5)
+    rng = np.random.default_rng(2)
+    for _ in range(12):
+        img = draw(img, mask_circle(w, h, rng.random(), rng.random(), .012 + .02 * rng.random()), "#ffeef6", .6)
+    return img
+
+
 # -- sky ---------------------------------------------------------------------------------------------------------
 def sky(w=504, h=504):
     """Candy-floss dusk: layers of round puffs over a pink to turquoise sky, milky haze at the horizon."""
@@ -528,7 +594,7 @@ TEXTURES = {
     "mint": lambda: mint(),
     "mint_deep": lambda: mint(dark="#2f9f80", light="#74dcb0", seed=7),
     "crumbs": lambda: crumbs(),
-    "cocoa": lambda: tg.shade(ramp(fbm(64, 64, 6, 4, 4) * .7 + .3 * noise(64, 64, 32, 6), "#744026", "#a0603a", "#c58455"), 1),
+    "cocoa": lambda: cocoa(),
     "icing_sugar": lambda: sugar("#f6dfe6", 64, 64, 3),
     "vanilla_ice": lambda: scoop("#ffe6b4", seed=1),
     "strawberry_ice": lambda: scoop("#ff9dba", seed=2),

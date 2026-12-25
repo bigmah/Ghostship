@@ -36,14 +36,20 @@ def place(L, a, info):
     a.obj("MODEL_NONE", "bhvAirborneWarp", (mx, 535, mz), 15, "0x000C0000", note="back from the slide")
     dx, dy, dz = C(W.TIERS[3][0] + W.LIP - 30, W.DOOR_T, W.Y3)
     a.obj("MODEL_NONE", "bhvWarp", (dx, dy, dz), 0, "0x0C0B0000", note="into the slide")
-    fx, fz = -650, 1500
-    a.obj("MODEL_NONE", "bhvFadingWarp", ground(fx, fz), 0, "0x00140000", note="fading warp, meadow")
-    ux, uy, uz = C(1230, 200, W.Y3)
-    a.obj("MODEL_NONE", "bhvFadingWarp", (ux, uy, uz), 200, "0x00150000", note="fading warp, third tier")
-    m = Mesh()
+    fx, fz = W.WARP_A
+    a.obj("MODEL_NONE", "bhvFadingWarp", ground(fx, fz, 14), 0, "0x00140000", note="fading warp, meadow")
+    ux, uy, uz = C(*W.WARP_B, W.Y3)
+    a.obj("MODEL_NONE", "bhvFadingWarp", (ux, uy + 14, uz), 205, "0x00150000", note="fading warp, third tier")
+    m, s = Mesh(), Mesh()                                       # two big peppermints, lying on the ground
     for x, y, z in ((fx, height(fx, fz), fz), (ux, uy, uz)):
-        m += picture(0, 0, 0, 230, 230, "mint_mark").rot_x(-90).move(x, y + 3, z)
+        n, r = 16, 132
+        m += facing([(x + r * .93 * math.sin(TAU * i / n), y + 14, z + r * .93 * math.cos(TAU * i / n)) for i in range(n)], (0, 1, 0), mat="mintdisc",
+                    uv=[(.5 + .5 * math.sin(TAU * i / n), .5 - .5 * math.cos(TAU * i / n)) for i in range(n)])
+        for i in range(n):
+            m += lathe([(r, -10), (r, 9), (r * .93, 14)], 1, "red" if i // 2 % 2 else "white", x, z, arc=360 / n, start=360 / n * i).move(0, y, 0)
+        s += prism(circle(x, z, r, 12), y - 20, y + 14, None)
     a.add("warp_marks", m, col=False, ao=False)
+    a.collision("warp_marks_solid", s, "SURFACE_NOT_SLIPPERY")
 
     # -- signs
     sign(330, 6260, 20, "DIALOG_205")
@@ -88,11 +94,10 @@ def place(L, a, info):
 
     # -- stars
     LATER = "ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6"
-    a.obj("MODEL_STAR", "bhvStar", (CX, W.Y4 + 320, CZ), 0, "0x00000000", "ACT_1", note="star 1, on top")
-    a.obj("MODEL_NONE", "bhvCcStarMarker", C(420, 0, W.Y4 + 260), 0, "0x01000000", "ACT_1", note="star 2 lands here")
-    a.obj("MODEL_NONE", "bhvCcStarMarker", (CX, W.Y4 + 320, CZ), 0, "0x01000000", LATER, note="star 2 lands here")
-    a.obj("MODEL_STAR", "bhvStar", (LEDGE[0], 60, LEDGE[2]), 0, "0x02000000", note="star 3, inside the Swiss roll")
-    a.obj("MODEL_NONE", "bhvHiddenRedCoinStar", (4650, 550, 1700), 0, "0x03000000", note="star 4, red coins")
+    a.obj("MODEL_STAR", "bhvStar", C(590, 0, W.Y4 + 230), 0, "0x00000000", "ACT_1", note="star 1, in front between two candles: not on the way from candle to candle")
+    a.obj("MODEL_NONE", "bhvCcStarMarker", (CX, W.Y4 + 320, CZ), 0, "0x01000000", note="star 2 lands here, below the crown")
+    a.obj("MODEL_STAR", "bhvStar", (LEDGE[0], 45, LEDGE[2]), 0, "0x02000000", note="star 3, inside the Swiss roll")
+    a.obj("MODEL_NONE", "bhvHiddenRedCoinStar", (3960, 500, 1720), 0, "0x03000000", note="star 4, red coins")
     lx, lz = W.LAKE
     a.obj("MODEL_BULLY_BOSS", "bhvSssBully", (lx, 240, lz), 90, "0x04000000", "ACT_5", note="star 5, the burnt bully")
 
@@ -157,7 +162,7 @@ def place(L, a, info):
         x, z, h, *_ = W.LOLLIES[i]
         a.coins([(x, height(x, z) + 160 + 150 * k, z) for k in range(4)])
     # bridge and bluffs
-    a.coins([(lerp(-3900, -5100, i / 4), lerp(height(-3900, 620), height(-5100, 420), i / 4) + 150 * math.sin(math.pi * (.1 + .2 * i)) + 70, lerp(617, 421, i / 4)) for i in range(5)])
+    a.coins([(lerp(-3900, -5100, i / 4), lerp(height(-3900, 620), height(-5100, 420), i / 4) + W.BRIDGE_RISE * math.sin(math.pi * (.1 + .2 * i)) + 70, lerp(617, 421, i / 4)) for i in range(5)])
     for x, z, w, dd, h, yaw in W.BLUFFS:
         a.coins([(x + 140 * s, height(x, z) + h + 60, z) for s in (-1, 1)])
     # round the north

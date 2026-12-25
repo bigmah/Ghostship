@@ -8,7 +8,7 @@ from world import C
 STEP = 8                                # frames between two points of the rafts' table
 APART = 64                              # frames between two rafts
 FALL = 60                               # frames a raft falls over the edge of the plate
-LEDGE = W.roll_point(-520, 0, 1290)     # star 3
+LEDGE = W.roll_point(W.LEDGES[0][0] + 20, 0, W.LEDGES[0][1])     # star 3
 BRIDGE = (-4500, 520)
 
 
