@@ -1,0 +1,158 @@
+# act 3
+fast on
+boot slo 3
+wait 110
+goto 0 5000 90 260
+goto 0 3400 90 260
+goto 244 2789 90 260
+goto 941 2584 120 260
+goto 1577 2253 120 260
+goto 2107 1768 120 260
+goto 2382 1375 120 260
+goto 3031 1750 90 260
+goto 3681 2125 90 260
+goto 3761 2287 90 260
+goto 4720 1921 240 260
+stop
+wait 24
+goto 4720 1921 35 200 0.35
+stop
+wait 32
+aim 4977 479 1
+until near 4764 150 1675 100 110
+press A 22
+wait 8
+until near 4977 440 479 260 100
+dir -10 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 290
+expect floory <= 310
+goto 4977 479 240 260
+stop
+wait 24
+goto 4977 479 35 200 0.35
+stop
+wait 32
+aim 4909 -636 1
+until near 4960 300 210 70 110
+press A 22
+wait 8
+until near 4909 552 -636 260 100
+dir 4 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 321.8411588543361
+expect floory <= 501.8411588543361
+aim 5001 -1294 1
+until near 4891 422 -835 70 110
+press A 9
+wait 8
+until near 5001 602 -1294 260 100
+dir -14 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 372.0719052627138
+expect floory <= 552.0719052627138
+goto 5021 -1196 240 260
+stop
+wait 24
+goto 5021 -1196 35 200 0.35
+stop
+wait 32
+aim 4872 -1940 1
+until near 4973 468 -1441 115 110
+press A 22
+wait 8
+until near 4872 840 -1940 260 100
+dir 11 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 695
+expect floory <= 705
+goto 4624 -1931 100 260
+goto 5033 -1982 80 260
+goto 5215 -2087 60 260
+aim 4972 -2409 1
+until near 5118 700 -2216 70 110
+press A 22
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 955
+expect floory <= 965
+goto 5007 -2348 50 260
+aim 4812 -2605 1
+until near 4958 960 -2412 70 110
+press A 26
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1215
+expect floory <= 1225
+wait 2
+goto 4832 -2660 50 260
+stop
+wait 32
+aim 3495 -3434 1
+until near 4573 1220 -2810 70 110
+press A 22
+wait 8
+until near 3495 1430 -3434 260 100
+dir 60 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 1285
+expect floory <= 1295
+goto 3626 -3362 50 260
+stop
+wait 32
+aim 2350 -4070 1
+until near 3329 1290 -3527 70 110
+press A 22
+wait 8
+until near 2350 1490 -4070 260 100
+dir 61 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 1345
+expect floory <= 1355
+state
+wait 2
+until obj bhvSloComet 0 near 2694 1344 -4667 60 1500
+goto 2695 -4668 60 260
+stop
+wait 50
+wait 2
+until obj bhvSloComet 0 near -6573 2299 -7315 90 900
+wait 2
+aim -6300 -6300 1
+wait 7
+press A 25
+until star3 == 1 60
+expect star3 == 1
+state
+fast off
+wait 2
+fast on
+exit

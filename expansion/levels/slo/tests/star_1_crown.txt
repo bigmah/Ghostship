@@ -162,7 +162,7 @@ expect floory >= 2859
 expect floory <= 2869
 goto -849 820 50 260
 aim -338 326 1
-until near -691 2864 667 70 110
+until near -691 2864 667 110 110
 press A 22
 wait 8
 until near -338 3150 326 260 100

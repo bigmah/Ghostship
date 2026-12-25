@@ -81,7 +81,7 @@ for i in range(11):
     (a,y),(b,y2)=RAYS[i],RAYS[i+1]
     w.go(P(a-5,1170),45); w.jump(P(a+4,1160,y),P(b,1140,y2),r=70); w.floor(y2-5,y2+5)
     if i in (0,3,6,9): w.shot('r%d'%i)
-a,y=RAYS[11]; w.go(P(a,1180),50); w.jump(P(a,960,y),P(a,470,CROWN_Y),r=70); w.floor(CROWN_Y-5,CROWN_Y+5); w.shot('s')
+a,y=RAYS[11]; w.go(P(a,1180),50); w.jump(P(a,960,y),P(a,470,CROWN_Y),r=110); w.floor(CROWN_Y-5,CROWN_Y+5); w.shot('s')
 w.go(P(a+20,450),60); w.shot('t'); w('aim 0 0 1','until area == 2 200','wait 40','state').shot('u'); w('expect area == 2')
 save('warp_into_the_sun', w)
 
@@ -171,10 +171,10 @@ def pistons(w):                     # from the floor over the first gear to the 
     hop(w,P(184,R,230),P(219,R,440),250); w.floor(439,441)
     hop(w,P(232,R,440),P(273,1500,620),260); w.floor(619,650).shot('c')
     hop(w,P(264,1500,620),P(306,1640,800),420); w.floor(799,801)
-    w.go(P(316,R),50); w('stop','until obj bhvSloCorePiston 0 near %d 750 %d 40 300'%P(347,1640)[::2]); hop(w,P(322,R,800),P(347,1640,900),240,hold=12); w.floor(720,955).shot('d')
+    w.go(P(316,R),50); w('stop','until obj bhvSloCorePiston any near %d 750 %d 40 300'%P(347,1640)[::2]); hop(w,P(322,R,800),P(347,1640,900),240,hold=12); w.floor(720,955).shot('d')
     hop(w,P(345,1640,900),P(359,1640,1000),110,r=90,hold=8,**F); w.floor(820,1055)
 def pendulum(w,low=1):           # from the ledge at 1130 to the deck of the heart
-    w.go(P(62,R),40); w('stop',pend_at(-3),pend_at(-12))
+    w('goto %d %d 170 260'%P(62,R)[::2],'stop','wait 12','goto %d %d 25 200 0.4'%P(62,R)[::2]); w('stop',pend_at(-3),pend_at(-12))
     hop(w,P(62,R,1130),pend(-19),150,hold=14); w.floor(1200,1290).shot('a')
     w(pend_at(12,50),aim(122,R),'wait 4','press A 14',*LAND).floor(1329,1331)
     w.go(P(124,1650))
@@ -207,9 +207,9 @@ save('star_6_heart_of_the_sun', w)
 w=W('star 6 in one go, without a teleport: from the crown into the sun, all the way up'); w('boot slo 6','wait 90'); w.tp((-330,CROWN_Y+20,330))
 w('expect star6 == 0','aim 0 0 1','until area == 2 200','stop','until grounded == 1 200','wait 20')
 pistons(w)
-w('until obj bhvSloCorePiston 1 near %d 832 %d 14 400'%P(359,1640)[::2],'until obj bhvSloCorePiston 1 near %d 1040 %d 12 300'%P(359,1640)[::2])     # it has just come up, whenever he got here
+w('until obj bhvSloCorePiston any near %d 832 %d 14 400'%P(359,1640)[::2],'until obj bhvSloCorePiston any near %d 1040 %d 12 300'%P(359,1640)[::2])     # it has just come up, whenever he got here
 stand(w,P(359,1640,1000),P(13,1640,1060),9); w.floor(880,1110)
-w('until obj bhvSloCorePiston 2 near %d 892 %d 14 400'%P(13,1640)[::2],'until obj bhvSloCorePiston 2 near %d 1100 %d 12 300'%P(13,1640)[::2]); stand(w,(P(13,1640)[0],'here',P(13,1640)[2]),P(37,1650,1130),20); w.floor(1129,1131)
+w('until obj bhvSloCorePiston any near %d 892 %d 14 400'%P(13,1640)[::2],'until obj bhvSloCorePiston any near %d 1100 %d 12 300'%P(13,1640)[::2]); stand(w,(P(13,1640)[0],'here',P(13,1640)[2]),P(37,1650,1130),20); w.floor(1129,1131)
 w.go(P(48,R),40); w('stop','wait 25'); pendulum(w,0); w.go(P(28,600),50); w('stop','wait 20','goto %d %d 14 200 0.35'%P(20,590)[::2],'stop','wait 20'); cogs_by_eye(w)
 save('star_6_full_climb', w)
 
@@ -309,7 +309,7 @@ w.jump(P(a0-17,1200,HUB_Y),P(a0,1150,y0),r=70); w.floor(y0-5,y0+5)
 for i in range(11):
     (a,y),(b,y2)=RAYS[i],RAYS[i+1]
     w.go(P(a-5,1170),45); w.jump(P(a+4,1160,y),P(b,1140,y2),r=70); w.floor(y2-5,y2+5)
-a,y=RAYS[11]; w.go(P(a,1180),50); w.jump(P(a,960,y),P(a,470,CROWN_Y),r=70); w.floor(CROWN_Y-5,CROWN_Y+5); w.shot('s')
+a,y=RAYS[11]; w.go(P(a,1180),50); w.jump(P(a,960,y),P(a,470,CROWN_Y),r=110); w.floor(CROWN_Y-5,CROWN_Y+5); w.shot('s')
 for d in range(int(a)+15,int(a)+361,15):
     w.go(P(d,430),60)
     if abs((d-180+180)%360-180)<20: break
@@ -408,7 +408,7 @@ save('machine_clock_hand', w)
 w=W('a moonlet tires and recovers'); w('boot slo 2','wait 90')
 q=rk("moon-crescent",1)[0]; w.tp((q[0]+60,q[1]+60,q[2])); w('until floory < %d 60'%(q[1]+30),'wait 30').floor(q[1]-70,q[1]+20).shot('a')
 w('wait 230','state').floor(q[1]-370,q[1]-250).shot('b')
-w.tp((q[0]+900,-900,q[2])); w('until obj bhvSloMoonlet 1 near %d %d %d 45 300'%q)
+w.tp((q[0]+900,-900,q[2])); w('until obj bhvSloMoonlet any near %d %d %d 45 300'%q)
 save('machine_moonlet', w)
 
 # ---- meteors on the dial, act 3

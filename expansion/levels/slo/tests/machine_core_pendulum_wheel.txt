@@ -7,7 +7,10 @@ warp slo 2 10
 wait 20
 tp 1272 1150 1067 0
 wait 12
-goto 1466 779 40 260
+goto 1465 779 170 260
+stop
+wait 12
+goto 1465 779 25 200 0.4
 stop
 until obj bhvSloCorePendulum 0 near 1655 1214 -54 45 200
 until obj bhvSloCorePendulum 0 near 1668 1238 129 45 200
