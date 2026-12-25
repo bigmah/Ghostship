@@ -1,0 +1,104 @@
+# Every handrail holds: Mario walks into it for almost four seconds and must still be up there.
+boot mnc 2
+wait 60
+god on
+fast on
+echo == balcony, -60 degrees
+tp 2146 2740 -3830 0
+until grounded == 1 60
+wait 5
+aim 1141 -3250
+wait 110
+stop
+wait 30
+expect y > 2670
+echo == balcony, -120 degrees
+tp 2146 2740 -4470 0
+until grounded == 1 60
+wait 5
+aim 1141 -5050
+wait 110
+stop
+wait 30
+expect y > 2670
+echo == balcony, 30 degrees
+tp 3020 2740 -3596 0
+until grounded == 1 60
+wait 5
+aim 3600 -2591
+wait 110
+stop
+wait 30
+expect y > 2670
+echo == balcony, its far end
+tp 2560 2740 -4760 0
+until grounded == 1 60
+wait 5
+aim 3600 -5000
+wait 110
+stop
+wait 30
+expect y > 2670
+echo == station, front
+tp 4300 645 850 0
+until grounded == 1 60
+wait 5
+aim 3000 850
+wait 110
+stop
+wait 30
+expect y > 575
+echo == station, north end
+tp 4340 645 -300 0
+until grounded == 1 60
+wait 5
+aim 4340 -1500
+wait 110
+stop
+wait 30
+expect y > 575
+echo == signal box, south
+tp -2440 1480 -5760 0
+until grounded == 1 60
+wait 5
+aim -2440 -4600
+wait 110
+stop
+wait 30
+expect y > 1410
+echo == signal box, west
+tp -2680 1480 -5900 0
+until grounded == 1 60
+wait 5
+aim -3700 -5900
+wait 110
+stop
+wait 30
+expect y > 1410
+echo == boarding stage
+tp 250 306 -3820 0
+until grounded == 1 60
+wait 5
+aim 1500 -3820
+wait 110
+stop
+wait 30
+expect y > 236
+echo == alley bridge, east
+tp 3676 805 2190 0
+until grounded == 1 60
+wait 5
+aim 4876 2190
+wait 110
+stop
+wait 30
+expect y > 735
+echo == alley bridge, west
+tp 3676 805 2190 0
+until grounded == 1 60
+wait 5
+aim 2476 2190
+wait 110
+stop
+wait 30
+expect y > 735

@@ -4,15 +4,18 @@ wait 100
 god on
 fast on
 echo == over the gate: up the arch pole, jump to the walk behind the letters
-tp -620 60 3800 0
-wait 30
+tp -620 60 3860 0
+wait 8
 aim -620 4020
 wait 3
 press A 8
-wait 12
+wait 20
 stick 0 80
-wait 160
+wait 230
+stick -80 0
+until yaw > 170 90
 stop
+wait 2
 press A 3
 aim -400 3500
 wait 34
@@ -66,6 +69,10 @@ aim 3480 -1190
 wait 90
 stop
 wait 160
+stick 80 0
+wait 17
+stop
+wait 1
 stick 0 -40
 wait 3
 stop

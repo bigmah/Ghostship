@@ -89,7 +89,6 @@ void bhv_mnc_striker_pad_loop(void) {
                 puck->oAction = 1;
                 o->oPadSquash = 1.0f;
                 o->oAction = 1;
-                cur_obj_play_sound_2(SOUND_GENERAL_METAL_POUND);
                 cur_obj_play_sound_2(SOUND_GENERAL_BOING2);
                 spawn_mist_particles();
                 cur_obj_shake_screen(SHAKE_POS_SMALL);
@@ -170,11 +169,13 @@ void bhv_mnc_bell_loop(void) {
     o->oFaceAngleYaw = pad->oFaceAngleYaw;
     if (o->oAction == 1) { // rung
         if (o->oTimer == 0) {
+            gMncCheerUntil = gGlobalTimer + 230;
             o->oBellSwing = 1.0f;
-            play_sound(SOUND_GENERAL_RACE_GUN_SHOT, o->header.gfx.cameraToObject);
-            play_sound(SOUND_GENERAL_SHORT_STAR, gGlobalSoundSource);
-            cur_obj_play_sound_2(SOUND_GENERAL_METAL_POUND);
+            play_sound(SOUND_GENERAL_METAL_POUND, o->header.gfx.cameraToObject); // the puck; the bell itself is the highest note
             mnc_confetti(o, 0.0f, 36, 30.0f);
+        }
+        if (o->oTimer < 24 && (o->oTimer % 8) == 0) {
+            play_note(7);
         }
         if (o->oTimer == 24) {
             if (o->oBellRung == 0) {
@@ -317,12 +318,22 @@ void bhv_mnc_hoop_loop(void) {
 #define TUB_Y 190.0f
 #define TUB_Z -760.0f
 
-static void show_camera(void) {
+static void show_camera(void) { // the great Boo stands right of the middle: on the left he would be behind his own words
     Vec3f eye, focus;
 
-    vec3f_set(eye, 260.0f, 420.0f, 420.0f);
-    vec3f_set(focus, 0.0f, 330.0f, TUB_Z);
+    vec3f_set(eye, 120.0f, 330.0f, 330.0f);
+    vec3f_set(focus, -330.0f, 300.0f, TUB_Z);
     hold_camera(eye, focus, 0.18f);
+}
+
+/** For the first moments of the fight: over Mario's shoulder at the boss. */
+static void fight_camera(struct Object *boo) {
+    Vec3f eye, focus;
+    s16 yaw = obj_angle_to_object(gMarioObject, boo);
+
+    vec3f_set(eye, gMarioState->pos[0] - 750.0f * sins(yaw), gMarioState->pos[1] + 380.0f, gMarioState->pos[2] - 750.0f * coss(yaw));
+    vec3f_set(focus, (gMarioState->pos[0] + boo->oPosX) / 2, gMarioState->pos[1] + 170.0f, (gMarioState->pos[2] + boo->oPosZ) / 2);
+    hold_camera(eye, focus, 0.16f);
 }
 
 void bhv_mnc_ringmaster_loop(void) {
@@ -367,6 +378,9 @@ void bhv_mnc_ringmaster_loop(void) {
             break;
         case 3:
             boo = mnc_find(bhvBalconyBigBoo);
+            if (boo != NULL && o->oTimer < 32) {
+                fight_camera(boo);
+            }
             if (boo == NULL || boo->oAction == 4) {
                 gMncShowState = 3;
                 stop_background_music(SEQUENCE_ARGS(4, SEQ_EVENT_BOSS));

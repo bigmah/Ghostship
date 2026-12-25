@@ -6,6 +6,7 @@ from sm64kit import *          # noqa: F401,F403
 
 import layout as l
 import props as p
+import rides
 from rides import rail_, rail, strut
 
 WARM, FIRE_, BLUE = (1.0, 0.62, 0.3), (1.0, 0.45, 0.16), (0.45, 0.62, 1.0)
@@ -23,8 +24,11 @@ def sheet(w, h, mat):
 
 def fir(k, x, z, s=1.0, climb=False):
     h = 900 * s
-    k.put("tree", p.crossed(500 * s, h, turn=(x * 7 + z) % 90), x, z,
+    # one to climb is flat, or Mario would sit inside it; the others have a body
+    k.put("tree", p.crossed(500 * s, h, turn=(x * 7 + z) % 90) if climb else p.spruce(s, (x * 7 + z) % 90), x, z,
           solid=None if climb else p.post(0, 0, 44, -20, h * 0.85, None), col=False)
+    if not climb:                                    # only the camera feels the branches, so that it doesn't hang in them
+        k.a.collision("fir_view", p.post(0, 0, 190 * s, 90 * s, 620 * s, None, 5).move(x, k.ground(x, z), z), "SURFACE_CAMERA_BOUNDARY")
     if climb:
         k.a.obj("MODEL_NONE", "bhvPoleGrabbing", (x, k.ground(x, z), z), param=f"{round(h * 0.86) // 10} << 16", note="fir")
 
@@ -34,17 +38,23 @@ def backlot(k):
     fx, fz = l.FIRE
     y = k.ground(fx, fz)
     m = Mesh()
-    for i in range(9):
-        a = TAU * i / 9
-        m += sphere(0, 10, 0, 44, 5, 3, "kerb", ry=30).move(150 * math.sin(a), 0, 150 * math.cos(a))
-    for i in range(5):
-        a = TAU * i / 5
-        m += strut((90 * math.sin(a), 0, 90 * math.cos(a)), (0, 130, 0), 17, "dark_wood")
-    k.put("campfire", m, fx, fz, col=False)
-    k.a.obj("MODEL_RED_FLAME", "bhvFlame", (fx, y + 40, fz), note="camp fire")
-    k.a.light(fx, y + 190, fz, FIRE_, 1700, 2.0)
-    k.glow(fx, y + 130, fz, "glow_big")
-    k.pool(fx, fz, 900)
+    for i in range(10):
+        a = TAU * i / 10
+        m += sphere(0, 8, 0, 46, 6, 3, "kerb", ry=34).move(168 * math.sin(a), 0, 168 * math.cos(a))
+    for i in range(6):                               # logs in a star, their inner ends on top of each other
+        a = TAU * i / 6 + 0.3
+        m += strut((150 * math.sin(a), 14, 150 * math.cos(a)), (14 * math.sin(a), 58, 14 * math.cos(a)), 23, "dark_wood", 18, 6)
+    m += disc(0, 6, 0, 130, 10, "embers")
+    k.put("campfire", m, fx, fz, col=False, ao=False)
+    k.a.obj("MODEL_NONE", "bhvFlame", (fx, y + 40, fz), note="camp fire: burns")
+    k.a.obj("MODEL_MNC_FLAMES", "bhvMncCampfire", (fx, y + 14, fz), note="camp fire: the flames")
+    for n_ in (0, 1):
+        f = k.L.model(f"flames_{n_}", cull=500)
+        for q in range(3):
+            f.add("flame", picture(0, 150, 0, 210, 300, f"flame_{n_}", 60 * q + 20), col=False, ao=False)
+    k.a.light(fx, y + 190, fz, FIRE_, 1900, 2.3, shadow=False)
+    k.glow(fx, y + 170, fz, "glow_fire")
+    k.pool(fx, fz, 1000)
     for a, r in ((40, 380), (140, 400), (265, 390)):
         q = math.radians(a)
         k.put("log", cylinder(0, -190, 0, 52, 380, 7, {"side": "dark_wood", "top": "crate", "bottom": "crate"}).rot_z(90).move(0, 46, 0), fx + r * math.sin(q), fz + r * math.cos(q), a,
@@ -124,13 +134,13 @@ def grove(k):
             m += p.post(px + s * 120, z0 - 160 - 240 * i, 20, -520, h + (90 if i % 2 else 20), "dark_wood", 4)
     for s in (-1, 1):
         for q in (0, 1):
-            m += p.post(px + s * 312, z1 - 20 - 380 * q, 22, -620, h + 110, "dark_wood", 4) + sphere(px + s * 312, h + 128, z1 - 20 - 380 * q, 28, 5, 4, "lamp")
+            m += p.post(px + s * 312, z1 - 20 - 380 * q, 22, -620, h + 110, "dark_wood", 4) + p.globe(px + s * 312, h + 128, z1 - 20 - 380 * q, 28, 5, 4, "lamp")
         k.glow(px + s * 312, h + 128, z1 - 400, "glow", WARM, 700, 1.0)
     # boat landing: a low stage for climbing out of the water, one step below the pier
     k.a.add("landing", box(px - 440, -40, z0 - 420, px - 130, 16, z0 - 180, {"top": "planks", "side": "white_wood", "bottom": "dark_wood"}), max_edge=700)
     for x, z in ((px - 428, z0 - 408), (px - 428, z0 - 192), (px - 290, z0 - 408), (px - 290, z0 - 192)):
         m += p.post(x, z, 18, -520, 70, "dark_wood", 4)
-    m += sphere(px - 428, 92, z0 - 408, 24, 5, 4, "lamp")
+    m += p.globe(px - 428, 92, z0 - 408, 24, 5, 4, "lamp")
     k.glow(px - 428, 92, z0 - 408, "glow", WARM, 600, 0.9)
     k.a.add("pier_posts", m, col=False)
     k.a.add("pier_mast", p.post(px, z1 - 210, 16, h, h + 760, "white_wood", 5) + sphere(px, h + 775, z1 - 210, 30, 6, 4, "gold"), col=False)
@@ -157,46 +167,119 @@ def scrapyard(k):
 def teacups(k):
     x, z = l.TEACUPS
     y = k.ground(x, z)
-    dish = k.L.model("teacups", cull=800)
-    dish.add("dish", cylinder(0, -60, 0, 560, 110, 16, {"top": "planks", "side": "blue_panel"}, bottom=False, smooth=False) + p.band(0, 0, 566, -10, 52, 16, "bulbs_blue")
-             + lathe([(96, 50), (110, 110), (60, 190), (26, 240)], 8, ["gold", "cream_paint", "cream_paint"]) + p.star_solid(80, 24).move(0, 320, 0), col=False, max_edge=420)
-    dish.collision("dish_solid", cylinder(0, -60, 0, 560, 110, 12, None, bottom=False) + cylinder(0, 50, 0, 80, 250, 6, None, bottom=False))
-    dish.light(0, 460, 0, WARM, 1100, 1.1, shadow=False)
-    for name, mat in (("cup", "red_paint"), ("cup_gold", "gold_paint")):          # the dish turns, each cup turns by itself on it
-        c = k.L.model(name, cull=300)
-        c.add("cup", lathe([(150, 50), (165, 66), (70, 66)], 8, "cream_paint", smooth=False) + lathe([(62, 66), (122, 112), (146, 196)], 8, [mat, "cream_paint"])
-              + lathe([(146, 196), (108, 104), (0, 104)], 8, mat) + torus(0, 0, 0, 38, 11, 6, 3, "cream_paint").rot_x(90).move(170, 140, 0), col=False)
+    dish = k.L.model("teacups", cull=900)
+    pot = lathe([(70, 50), (84, 62), (126, 108), (140, 168), (118, 232), (70, 262)], 14, ["gold", "china", "china", "cup_3", "china"])
+    pot += lathe([(80, 258), (84, 268), (52, 300), (14, 314)], 12, ["gold", "china", "china"]) + sphere(0, 326, 0, 18, 8, 5, "gold")
+    pot += tube([(0, 122, 118), (0, 140, 178), (0, 196, 206), (0, 254, 236)], 26, 8, "china", scales=[1.35, 1.05, 0.78, 0.66], caps=False) + torus(0, 0, 0, 18, 5, 8, 4, "gold").rot_x(62).move(0, 256, 237)
+    pot += tube([(0, 226, -112), (0, 262, -168), (0, 232, -216), (0, 158, -204), (0, 114, -126)], 14, 7, "china", caps=False)
+    dish.add("dish", cylinder(0, -60, 0, 560, 110, 20, {"top": "planks", "side": "blue_panel"}, bottom=False, smooth=False) + p.band(0, 0, 566, -10, 52, 20, "bulbs_blue") + p.band(0, 0, 160, 50, 74, 12, "bulbs")
+             + ring(0, 53, 0, 500, 545, 20, "gold") + pot + p.star_solid(70, 24).move(0, 410, 0), col=False, max_edge=420)
+    dish.collision("dish_solid", cylinder(0, -60, 0, 560, 110, 12, None, bottom=False) + cylinder(0, 50, 0, 122, 250, 8, None, bottom=False))
+    dish.light(0, 560, 0, WARM, 1200, 1.1, shadow=False)
+    for i in range(5):                               # the dish turns, each cup turns by itself on it
+        c = k.L.model(f"cup_{i}", cull=300)
+        out = lathe([(62, 66), (104, 84)], 16, "china") + lathe([(104, 84), (138, 132), (150, 196)], 16, f"cup_{i}")
+        for q in out.faces:                          # the band runs once round, its picture from the foot to the rim
+            if q.mat == f"cup_{i}":
+                w = [math.atan2(v[0], v[2]) / TAU % 1 for v in q.pts]
+                w = [t + 1 if max(w) - t > 0.5 else t for t in w]
+                q.uv = [(t * 3, (v[1] - 84) / 112) for t, v in zip(w, q.pts)]
+        c.add("cup", lathe([(150, 50), (170, 62), (166, 68), (62, 66)], 16, ["gold", "gold", "china"]) + out + lathe([(150, 196), (142, 202), (134, 192)], 16, "gold")
+              + lathe([(134, 192), (112, 112)], 16, "china") + disc(0, 108, 0, 113, 16, "tea")
+              + tube([(142, 176, 0), (192, 180, 0), (206, 146, 0), (184, 112, 0), (126, 108, 0)], 13, 7, "china", caps=False), col=False)
         c.light(0, 400, 120, WARM, 800, 1.2, shadow=False)
         c.collision("cup_solid", cylinder(0, 50, 0, 150, 16, 8, None, bottom=False) + lathe([(140, 66), (146, 196), (112, 104), (0, 104)], 8, None, smooth=False))
     k.a.obj("MODEL_MNC_TEACUPS", "bhvMncTeacups", (x, y, z), 0, note="teacups, makes its cups")
     k.a.light(x, y + 500, z, WARM, 1100, 1.0, shadow=False)
-    k.glow(x, y + 320, z + 40, "glow")
+    k.glow(x, y + 410, z + 40, "glow")
     k.put("cups_sign", p.sign_board("sign_teacups", 380, 150, 18).move(0, 260, 0) + p.post(-160, -10, 12, 0, 270, "gold", 4) + p.post(160, -10, 12, 0, 270, "gold", 4), x - 420, z + 620, -40, col=False)
+
+
+def yard(k):
+    """East of the station: the shed where the spare carts sleep, sidings, a heap of coal."""
+    a, y = k.a, l.TERRACE
+    x, z = 5960, 0
+    # the shed, front to the west; built looking along +z
+    w, d, h = 470, 260, 380
+    m = box(-w, 0, -d, w, h, -d + 30, {"side": "planks_up"}, skip=("bottom", "top")) + box(-w, 0, -d, -w + 30, h, d, {"side": "planks_up"}, skip=("bottom", "top")) + box(w - 30, 0, -d, w, h, d, {"side": "planks_up"}, skip=("bottom", "top"))
+    m += box(-24, 0, d - 48, 24, h, d, "white_wood", skip=("bottom", "top")) + box(-w, h - 70, d - 34, w, h + 6, d + 4, {"side": "purple_panel", "top": "gold", "bottom": "dark_wood"})
+    m += p.awning(2 * w, 2 * d, h, h + 170, "purple_cloth", "blue_edge", 40)
+    m += p.sign_board("sign_shed", 420, 170).move(0, h + 20, d + 46) + p.ribbon([(-w, 0), (w, 0)], 60, d + 6).move(0, h - 68, 0)
+    for s in (-1, 1):
+        m += rides.cart_mesh().rot_y(180 if s > 0 else 0).move(s * 236, 0, -30)
+        m += p.globe(s * 236, h - 40, 60, 26, 6, 4, "lamp") + p.post(s * 236, 60, 5, h - 20, h + 10, "iron", 3)
+    solid = box(-w, 0, -d, w, h, -d + 60, skip=("bottom", "top")) + box(-w, 0, -d, -w + 60, h, d, skip=("bottom", "top")) + box(w - 60, 0, -d, w, h, d, skip=("bottom", "top"))
+    solid += box(-w + 50, 0, -d + 50, -128, 170, 125, skip=("bottom",)) + box(128, 0, -d + 50, w - 50, 170, 125, skip=("bottom",)) + box(-30, 0, d - 54, 30, h, d + 6, skip=("bottom", "top"))
+    solid += Mesh(p.awning(2 * w, 2 * d, h, h + 170, None, None, 40).faces[:5])
+    k.put("shed", m, x, z, -90, solid=solid)
+    a.light(x - 120, y + 300, z - 236, WARM, 700, 1.2, shadow=False)
+    a.light(x - 120, y + 300, z + 236, WARM, 700, 1.2, shadow=False)
+    a.light(x - 700, y + 380, z, WARM, 1000, 0.9, shadow=False)
+    k.pool(x - 520, z, 480)
+    # sidings, laid flat on the cobbles
+    for pts in ([(5870, 236), (5560, 236), (5290, 90), (5120, -330), (4990, -1000)], [(5870, -236), (5600, -236), (5380, -380), (5200, -760), (5040, -1290)]):
+        path = [(q[0], y + 7, q[2]) for q in spline([(px, 0, pz) for px, pz in pts], 4)]
+        a.add("siding", Mesh([f for f in road(path, 210, {"top": "track", "side": "white_wood", "bottom": 0}, thick=12).faces if f.mat]), col=False, ao=False)
+    # coal heap: the way up to the roof, where somebody forgot a 1-up
+    heap = lathe([(235, -8), (200, 92), (134, 184), (62, 256), (0, 272)], 10, "coal", smooth=False).warp(lambda q: (q[0] * 1.1, q[1], q[2] * 0.9 + 14 * math.sin(q[0] * 0.05)))
+    k.put("coal", heap, 5940, 730, 15, solid=cylinder(0, 0, 0, 205, 92, 9, None, bottom=False) + cylinder(0, 92, 0, 140, 92, 9, None, bottom=False) + cylinder(0, 184, 0, 70, 78, 9, None, bottom=False))
+    k.put("shovel", strut((0, 0, 0), (60, 260, -40), 9, "dark_wood") + cbox(0, -10, 0, 70, 90, 10, "iron").rot_z(-12), 5700, 640, 20, col=False)
+    a.obj("MODEL_1UP", "bhv1Up", (x, y + 380 + 170 + 30, z - 180), note="1-up on the shed's roof")
+    # rails and sleepers waiting to mend the gap over the lake
+    stack = Mesh()
+    for r_ in range(3):
+        for c in range(4 - r_):
+            stack += cbox(-90 + 60 * c + 30 * r_, 44 * r_, 0, 50, 40, 620, "dark_wood")
+    k.put("sleepers", stack, 5700, -820, 62, solid=box(-120, 0, -310, 120, 50, 310, skip=("bottom",)) + box(-60, 50, -310, 60, 130, 310, skip=("bottom",)))
+    # firs in round beds
+    for bx, bz in ((5960, 1330), (6010, -1240)):
+        k.put("bed", lathe([(220, -10), (220, 40), (186, 46), (180, 30)], 14, ["kerb", "kerb", "kerb"], smooth=False) + disc(0, 30, 0, 184, 14, "grass"), bx, bz, y=y)
+    for cx, cz in ((5700, 236), (5450, 190), (5250, 0), (5130, -330), (5060, -640), (5680, -270), (5400, -400), (5250, -700)):
+        a.coins([(cx, y + 40, cz)])
+
+
+def alley(k):
+    """Behind the big top, under the coaster: posters, blue lamps, and the artists having a smoke."""
+    a, g = k.a, k.ground
+    for x, z in ((-5190, 330), (-5490, -1390), (-5490, -2700)):         # against the wall, out of the walking line
+        k.lamp(x, z, 400, blue=True)
+    for z, name in ((-860, "poster_show"), (-1250, "poster_star"), (-1600, "poster_boo")):
+        a.add("alley_poster", picture(-5428, g(-5600, z) + 250, z, 170, 330, name, -90), col=False, ao=False)
+    for z in (-250, -1250, -2100):
+        a.light(-5650, 480, z, (0.62, 0.72, 1.0), 1200, 1.7, shadow=False)
+    for i in range(10):
+        z = 900 - 370 * i
+        x = -5620 - 90 * math.sin(i * 1.1)
+        a.coins([(x, g(x, z) + 40, z)])
+    for x, z, s, t in ((-5438, -350, 170, 10), (-5470, -530, 140, 14), (-5410, -2050, 160, -12)):
+        k.put("crate", p.crate(s), x, z, t)
+    k.put("barrel", p.barrel(), -5335, -2230, solid=cylinder(0, 0, 0, 60, 170, 6, None, bottom=False))
+    k.lamp(-4560, -3900, 400, blue=True)
 
 
 def corners(k):
     """Benches, lamps and firs that make the ways between the rides pleasant."""
     for x, z in ((-1150, -3300), (1150, -3250), (-1350, -4850), (1450, -4850), (2700, -3080), (620, -1950)):
         k.lamp(x, z)
-    for x, z in ((3010, -480), (3230, 1380), (3700, -1980), (5400, -300), (2050, 330), (2050, 1080)):
+    for x, z in ((3010, -480), (3230, 1380), (3700, -1980), (5330, 560), (2050, 330), (2050, 1080)):
         k.lamp(x, z)
     for x, z, t in ((-2380, -640, 0), (-2750, -2180, 0), (-1850, -2480, 0), (1980, 2900, 0), (2480, 2280, 0), (1750, 3750, 0)):
         k.lamp(x, z)
-    for x, z, t in ((-2150, -4800, 180), (600, -4840, 180), (2300, -4820, 180), (3500, -350, 90), (3200, 1650, 90), (-2380, -300, 90), (1900, 3550, 200), (700, 6350, -90)):
+    for x, z, t in ((-2150, -4800, 180), (600, -4840, 180), (2300, -4820, 180), (3040, -200, 90), (3200, 1650, 90), (-2380, -300, 90), (1900, 3550, 200), (700, 6350, -90)):
         k.put("bench", p.bench(), x, z, t, solid=cbox(0, 0, -5, 240, 72, 84, skip=("bottom",)) + cbox(0, 60, -42, 240, 90, 14))
     for x, z, s, c in ((-1250, 5300, 1.0, False), (-1450, 6250, 1.15, False), (1200, 5250, 0.95, True), (1420, 6450, 1.1, False), (-1050, 6950, 0.9, False), (2550, 4500, 1.05, False), (1950, 1950, 0.8, False),
-                       (-2100, 2100, 0.9, True), (-2850, 1500, 1.0, False), (-4950, 1500, 1.0, False), (-2500, 900, 0.8, False), (2700, 1650, 0.85, False), (2350, -1600, 0.9, False), (5900, 800, 1.0, False), (6000, -1200, 1.05, False)):
+                       (-2100, 2100, 0.9, True), (-2850, 1500, 1.0, False), (-4950, 1500, 1.0, False), (-2500, 900, 0.8, False), (2700, 1650, 0.85, False), (2350, -1600, 0.9, False), (5960, 1330, 1.0, False), (6010, -1240, 1.05, False)):
         fir(k, x, z, s, c)
     # rail and lamps on the jetty
     for x in (-2150, -1250, -350, 550, 1450, 2350, 3350):
-        k.a.add("jetty_post", p.post(x, -5380, 18, -500, 150, "dark_wood", 4) + sphere(x, 168, -5380, 26, 5, 4, "lamp"), col=False)
+        k.a.add("jetty_post", p.post(x, -5380, 18, -500, 150, "dark_wood", 4) + p.globe(x, 168, -5380, 26, 5, 4, "lamp"), col=False)
         if x in (-1250, 550, 2350):
             k.glow(x, 168, -5380, "glow", WARM, 700, 1.0)
     for x0, x1 in ((-2300, -1450), (-1050, 350), (750, 2150), (2550, 3500)):       # beam along the edge, with gaps to jump in and climb out
         k.a.add("jetty_beam", box(x0, 30, -5398, x1, 84, -5362, {"top": "gold", "side": "white_wood"}, skip=("bottom",)))
     # finger post in the middle of the park
     x, z = 520, 1130
-    m = p.post(0, 0, 16, 0, 520, "gold", 5) + sphere(0, 535, 0, 26, 6, 4, "lamp")
+    m = p.post(0, 0, 16, 0, 520, "gold", 5) + p.globe(0, 535, 0, 26, 6, 4, "lamp")
     for i, (mat, dy, t) in enumerate((("sign_wheel", 400, 8), ("sign_bigtop", 290, -62), ("sign_coaster", 180, 68))):
         m += p.sign_board(mat, 210, 92, 12).move(70, dy, 24).rot_y(t * 0.45)
     k.put("fingerpost", m, x, z, solid=p.post(0, 0, 24, 0, 480, None), ao=False)
@@ -300,6 +383,8 @@ def build(k):
     grove(k)
     scrapyard(k)
     teacups(k)
+    yard(k)
+    alley(k)
     corners(k)
     signs(k)
     treasure(k)

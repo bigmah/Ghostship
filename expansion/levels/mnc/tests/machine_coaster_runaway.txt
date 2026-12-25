@@ -1,18 +1,27 @@
-# Act 4: the cart is a runaway, it rushes through the station as long as Mario is in it.
+# Act 4: the cart is a runaway. It comes out of the tunnel once Mario is near the station, rolls through without stopping, and he jumps in as it
+# goes by; a whole round later it rushes through the station again.
 boot mnc 4
 wait 100
-tp 4300 640 290 90
-wait 10
-aim 4735 290
-wait 8
-press A 10
-until x > 4700 40
+shot runaway_wait.png
+tp 4460 640 480 90
+wait 262
+expect x < 4500
+aim 4735 460
+wait 6
+press A 3
+until x > 4680 30
+aim 4500 440
+wait 2
 stop
+wait 40
+shot runaway_aboard.png
+expect y > 630
+expect z < 300
 fast on
 until x < 0 900
 until x > 5000 1700
 until x < 4760 300
-wait 120
+wait 175
 expect z < -500
 expect y > 680
 expect act == 4

@@ -7,6 +7,21 @@ import texgen as tg
 from texgen import (draw, fbm, grid, mask_circle, mask_poly, mask_rect, mix, noise, ramp, rgb, shade, solid, star_points, supersample, text,
                     with_alpha)
 
+def cut(img):
+    """A cut-out with clean slanting edges. The renderer keeps every pixel whose filtered alpha is above 0.19, so soft coverage is bent to
+    cross that value where it is one half, and the holes take the colour of their neighbours instead of blackening the edge."""
+    a, c = np.clip(img[..., 3], 0, 1), np.array(img[..., :3], np.float32)
+    known = a > 0.85
+    for _ in range(4):
+        steps = [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx]
+        n = sum(np.roll(known, q, (0, 1)).astype(np.float32) for q in steps)
+        total = sum(np.roll(c * known[..., None], q, (0, 1)) for q in steps)
+        fresh = ~known & (n > 0)
+        c[fresh] = total[fresh] / n[fresh][:, None]
+        known = known | fresh
+    return np.dstack([np.clip(c, 0, 1), np.where(a < 0.5, a * 0.38, 0.19 + (a - 0.5) * 1.62)]).astype(np.float32)
+
+
 CREAM, RED, GOLD, NIGHT = "#f2dfb4", "#b8242a", "#e0a838", "#1a1838"
 
 
@@ -49,8 +64,7 @@ def valance(a, b, w=64, h=32):
         edge = np.clip(m - np.maximum(mask_circle(w, h, (i + 0.5) / 4, 0.55, 0.108), mask_rect(w, h, i / 4 + .015, -0.2, (i + 1) / 4 - .015, 0.58)), 0, 1)
         img = draw(img, edge, shade(solid(w, h, c), 0.6))
     img = draw(img, mask_rect(w, h, -1, 0, 2, 0.14), GOLD)
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def bulbs(on="#fff2b0", halo="#ffb040", off="#8a4a20", board="#5a1420", lit=(1, 1, 0, 0), h=16, edge=GOLD):
@@ -82,8 +96,7 @@ def bulb_string(w=64, h=32, colors=("#ffd070", "#ff9040", "#ffe8a0", "#ff7050"))
         d = np.hypot((x - cx) * w, (y - 0.62) * h)
         img = draw(img, np.clip(8.0 - d, 0, 1), c)
         img = draw(img, np.clip(4.5 - d, 0, 1), "#fffbe0")
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def lattice(w=64, h=64, wood="#cfc6b8"):
@@ -92,10 +105,9 @@ def lattice(w=64, h=64, wood="#cfc6b8"):
     bar = lambda d, t: np.clip((t - np.abs(d)) * w, 0, 1)
     img = np.zeros((h, w, 4), np.float32)
     grain = shade(solid(w, h, wood), 0.75 + 0.4 * noise(w, h, 16, 3, cells_y=4))
-    for m, k in ((bar(x - y, 0.075), 0.62), (bar(x + y - 1, 0.075), 0.74), (bar(y - 0.05, 0.06), 0.9), (bar(x, 0.075), 1.0), (bar(x - 1, 0.075), 0.95)):
+    for m, k in ((bar(x - y, 0.075), 0.62), (bar(x + y - 1, 0.075), 0.74), (bar(y - 0.12, 0.06), 0.9), (bar(x, 0.075), 1.0), (bar(x - 1, 0.075), 0.95)):
         img = draw(img, m, shade(grain, k))
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def track(w=64, h=64):
@@ -127,30 +139,61 @@ def fence(w=64, h=64):
         img = draw(img, np.clip((0.028 - np.abs(r - 0.085)) * w, 0, 1), c)
     for y0 in (0.26, 0.58, 0.9):
         img = draw(img, mask_rect(w, h, -1, y0 - 0.022, 2, y0 + 0.022), "#6a679a")
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
-def fir(w=32, h=64, seed=1):
-    """A dark spruce for crossed planes."""
+def fir(w=64, h=64, seed=1):
+    """A spruce for crossed planes, with the moon on its left side: seven skirts of hanging twigs."""
     rng = np.random.default_rng(seed)
     img = np.zeros((h, w, 4), np.float32)
-    img = draw(img, mask_rect(w, h, 0.44, 0.85, 0.56, 1.1), "#3a2a30")
+    img = draw(img, mask_rect(w, h, 0.455, 0.85, 0.545, 1.1), "#5a4448")
+    x, y = grid(w, h)
     for i in range(6, -1, -1):
-        y0, y1, r = 0.02 + i * 0.115, 0.27 + i * 0.115, 0.12 + 0.058 * i
-        pts = [(0.5, y0)]
-        n = 5
-        for k in range(n + 1):
-            t = k / n
-            pts += [(0.5 + r - 2 * r * t, y1 + 0.03 * rng.random() - 0.045 * math.sin(math.pi * t))]
-            if k < n:
-                pts += [(0.5 + r - 2 * r * (t + 0.5 / n), y1 - 0.05)]
+        y0, y1, r = 0.015 + i * 0.115, 0.27 + i * 0.115, 0.13 + 0.056 * i
+        n = 5 + i // 2
+        pts = [(0.5 + 0.02, y0), (0.5 + r, y1 - 0.02)]
+        for k in range(n):                                           # rounded twigs, the outer ones hang lower
+            t0, t1 = k / n, (k + 1) / n
+            u = lambda t: 0.5 + r - 2 * r * t
+            sag = lambda t: y1 - 0.055 * math.sin(math.pi * t) + 0.012 * rng.random()
+            pts += [(u(t0 + 0.12 / n), sag(t0)), (u((t0 + t1) / 2), sag((t0 + t1) / 2) + 0.022), (u(t1 - 0.12 / n), sag(t1)), (u(t1), sag(t1) - 0.035)]
+        pts += [(0.5 - 0.02, y0)]
         m = mask_poly(w, h, pts)
-        x, y = grid(w, h)
-        tone = shade(ramp(np.clip((y - y0) / (y1 - y0), 0, 1), "#5aa08c", "#1c4a4c", "#0f2a34"), 0.8 + 0.4 * noise(w, h, 8, seed + i))
+        v = np.clip((y - y0) / (y1 - y0), 0, 1)
+        twigs = 0.5 + 0.5 * np.cos((np.arctan2(x - 0.5, y - y0 + 0.05) * 4.5) * math.tau / 2 + i)
+        tone = shade(ramp(v, "#1d4a58", "#2f7472", "#62a894"), 0.80 + 0.28 * twigs * v + 0.16 * noise(w, h, 16, seed + i))
+        left = np.clip((0.5 - x) / max(r, 0.05) * 1.3 - 0.25, 0, 1) * (0.35 + 0.65 * v)
+        tone = mix(tone, solid(w, h, "#a4d4dc"), left * 0.62)
         img = draw(img, m, tone)
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
+
+
+def fir_skirt(w=64, h=64, seed=4):
+    """One storey of a spruce, wrapped twice round a cone: dark under the storey above, moonlit tips, cut out below."""
+    def big(W, H):
+        x, y = grid(W, H)
+        img = with_alpha(ramp(np.clip(y * 1.15, 0, 1), "#143644", "#245c60", "#3c8078"), (y < 0.74) * 1.0)
+        rng = np.random.default_rng(seed)
+        for row, (y0, y1, n) in enumerate(((0.10, 0.50, 5), (0.32, 0.74, 6), (0.52, 0.985, 7))):
+            for k in range(n):
+                cx, low, r = (k + 0.5 * (row % 2) + 0.18 * rng.random()) / n, y1 - 0.07 * rng.random(), 0.66 / n
+                for wrap in (-1, 0, 1):
+                    t = np.clip((y - y0) / (low - y0), 0, 1)
+                    u = (x - cx - wrap) / r
+                    inside = (np.abs(u) < np.sqrt(np.clip(1 - t ** 3, 0, 1)) * (0.45 + 0.55 * t)) & (y > y0) & (y < low)
+                    needles = 0.84 + 0.22 * np.cos(u * 9 + 6 * t)
+                    lit = shade(ramp(t, "#1c4a54", "#31776f", "#7cbca4"), needles * (1.06 - 0.22 * np.clip(u, -1, 1)))
+                    img = draw(img, inside * 1.0, lit)
+                    img = draw(img, (inside & (np.abs(u) > np.sqrt(np.clip(1 - t ** 3, 0, 1)) * (0.45 + 0.55 * t) - 0.16) & (u > 0)) * 1.0, "#173e4a", 0.55)
+        return img
+    return cut(supersample(big, w, h))
+
+
+def soft_beam(w=32, h=32):
+    """A ray of light: bright along the middle, nothing at its sides, fading out towards the far end (top)."""
+    x, y = grid(w, h)
+    side = np.clip(1 - np.abs(x - 0.5) * 2.15, 0, 1)
+    return with_alpha(solid(w, h, "#ffffff"), side * side * (3 - 2 * side) * np.clip(y * 1.08 - 0.04, 0, 1) ** 0.8)
 
 
 def treeline(w=128, h=32, seed=5, dark="#0c1430", light="#1c2c50"):
@@ -168,8 +211,7 @@ def treeline(w=128, h=32, seed=5, dark="#0c1430", light="#1c2c50"):
             pts += [(2 * (cx + s) - px, py) for px, py in reversed(pts[1:-1])]
             img = draw(img, mask_poly(w, h, pts), c)
     img = draw(img, mask_rect(w, h, -1, 0.82, 2, 1.2), dark)
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def board(string, w=64, h=32, paint="#7a1c2c", ink="#ffe9a8", line=GOLD, zoom=1, icon=None):
@@ -205,7 +247,7 @@ def poster_star(w=32, h=64):
     rays = np.sin(np.arctan2(y - 0.45, (x - 0.5) * 0.5) * 12) > 0
     img = np.where((rays & (mask_rect(w, h, 0.08, 0.05, 0.92, 0.95) > 0.5))[..., None], rgb("#2c8c80"), img).astype(np.float32)
     img = draw(img, mask_poly(w, h, [(px, 0.45 + (py - 0.45) * w / h) for px, py in star_points(0.5, 0.45, 0.4)]), "#ffd84a")
-    return text(img, "WIN!", 5, 48, "#ffffff", 1, "#0c3a3a")
+    return text(img, "STAR", 5, 48, "#ffffff", 1, "#0c3a3a")
 
 
 def poster_moon(w=32, h=64):
@@ -301,8 +343,7 @@ def truss(w=64, h=32, metal="#b8bce0"):
     img = draw(img, np.clip((0.12 - np.abs(z * 0.8 + 0.1 - y)) * h, 0, 1), shade(solid(w, h, metal), 0.6))
     for y0 in (0.1, 0.9):
         img = draw(img, np.clip((0.1 - np.abs(y - y0)) * h, 0, 1), metal)
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def bleacher(w=64, h=64):
@@ -328,10 +369,10 @@ def pebbles(w=64, h=64):
 def ghost_eye(w=32, h=32):
     """Tall black oval with a burning pupil, cut out."""
     x, y = grid(w, h)
-    img = with_alpha(solid(w, h, "#120a20"), mask_circle(w, h, 0.5, 0.5, 0.49) > 0.5)
+    img = with_alpha(solid(w, h, "#120a20"), mask_circle(w, h, 0.5, 0.5, 0.48))
     d = np.hypot((x - 0.52) / 0.8, (y - 0.58))
     c = mix(img[..., :3], ramp(np.clip(1 - d * 3, 0, 1), "#c02020", "#ffb030", "#fff8d0"), np.clip((0.3 - d) * 14, 0, 1))
-    return np.dstack([c, img[..., 3]]).astype(np.float32)
+    return cut(with_alpha(c, img[..., 3]))
 
 
 def ghost_head(w=64, h=64):
@@ -342,8 +383,7 @@ def ghost_head(w=64, h=64):
     for s in (-1, 1):
         img = draw(img, mask_circle(w, h, 0.5 + s * 0.17, 0.2, 0.055), "#120a20")
         img = draw(img, mask_circle(w, h, 0.5 + s * 0.31, 0.44, 0.06), "#f0a0b0")
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def sky():
@@ -394,8 +434,7 @@ def hub(w=32, h=32, paint="#d8a838", spokes=8):
     img = draw(img, np.clip((0.035 - s) * w, 0, 1), paint)
     img = draw(img, np.clip((np.abs(r - 0.43) < 0.075) * 1.0, 0, 1), RED)
     img = draw(img, np.clip((0.12 - r) * w, 0, 1), paint)
-    img[..., 3] = (img[..., 3] > 0.4) * 1.0
-    return img
+    return cut(img)
 
 
 def popcorn(w=32, h=32):
@@ -455,21 +494,243 @@ def carpet(w=32, h=32):
 
 
 def crowd(w=128, h=32):
-    """Rows of dim boos with eyes that catch the light."""
-    img = np.zeros((h, w, 4), np.float32)
-    for i, (dy, c) in enumerate(((0.10, "#5a5490"), (0.0, "#8480b8"), (0.16, "#665f9c"), (0.05, "#7a74ae"), (0.13, "#5a5490"), (0.02, "#8a86c0"), (0.11, "#6c66a4"), (0.06, "#766fae"))):
-        cx, cy = (i + 0.5) / 8, 0.44 + dy
-        img = draw(img, np.maximum(mask_circle(w, h, cx, cy, 0.062), mask_rect(w, h, cx - 0.058, cy, cx + 0.058, 2)), c)
-        for s in (-1, 1):
-            img = draw(img, mask_circle(w, h, cx + s * 0.02, cy - 0.02, 0.011), "#fff4b0")
-        img = draw(img, mask_rect(w, h, cx - 0.018, cy + 0.2, cx + 0.018, cy + 0.28), "#1c1438")
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
+    """Eight dim boos side by side, some of them in their Sunday best, with eyes that catch the light."""
+    def big(W, H):
+        img = np.zeros((H, W, 4), np.float32)
+        x, y = grid(W, H)
+        x, y = x * 8, y * 2                                          # in heads: one is 1 wide, the picture 2 high
+        hats = (None, "top", None, "straw", "bow", None, "cone", None)
+        tones = ("#8f8ac8", "#a9a5dc", "#8b86c0", "#b0acd8", "#9d97d2", "#8f8ac8", "#aaa4da", "#958fc8")
+        for i, (dy, hat, c) in enumerate(zip((0.30, 0.14, 0.38, 0.20, 0.34, 0.12, 0.30, 0.22), hats, tones)):
+            u, v = x - i - 0.5, y - 0.72 - dy
+            body = np.where(v < 0, np.hypot(u, v) < 0.44, np.abs(u) < 0.44 + 0.05 * np.minimum(v, 1))
+            edge = 1 - 0.45 * np.clip(np.abs(u) / 0.46, 0, 1) ** 3
+            img = draw(img, body * 1.0, shade(solid(W, H, c), edge * (1.08 - 0.28 * np.clip(v + 0.4, 0, 1.5))))
+            for s in (-1, 1):
+                img = draw(img, (np.hypot((u - s * 0.15) / 0.075, (v + 0.02) / 0.13) < 1) * 1.0, "#1a1236")
+                img = draw(img, (np.hypot((u - s * 0.15) / 0.04, (v - 0.02) / 0.06) < 1) * 1.0, "#ffe9a0")
+            img = draw(img, (np.hypot(u / 0.13, (v - 0.3) / 0.09) < 1) * 1.0, "#4a1c3c")
+            if hat == "top":
+                img = draw(img, ((np.abs(u) < 0.25) & (v < -0.34) & (v > -0.84)) * 1.0, "#1c1838")
+                img = draw(img, ((np.abs(u) < 0.25) & (v < -0.38) & (v > -0.48)) * 1.0, "#a82838")
+                img = draw(img, ((np.abs(u) < 0.42) & (v < -0.28) & (v > -0.38)) * 1.0, "#1c1838")
+            elif hat == "straw":
+                img = draw(img, ((np.abs(u) < 0.27) & (v < -0.34) & (v > -0.6)) * 1.0, "#d8b468")
+                img = draw(img, ((np.abs(u) < 0.27) & (v < -0.38) & (v > -0.46)) * 1.0, "#3458a8")
+                img = draw(img, ((np.abs(u) < 0.46) & (v < -0.28) & (v > -0.37)) * 1.0, "#e4c47c")
+            elif hat == "cone":
+                img = draw(img, ((np.abs(u) < 0.26 * np.clip((v + 0.9) / 0.6, 0, 1)) & (v < -0.3)) * 1.0, "#c8a030")
+            elif hat == "bow":
+                img = draw(img, ((np.abs(v + 0.44) < 0.05 + 0.3 * np.abs(u)) & (np.abs(u) < 0.3)) * 1.0, "#d05880")
+        return img
+    img = supersample(big, w, h)
+    return cut(img)
+
+
+def row_front(w=64, h=32):
+    """Board under a bench: velvet red with a gold edge above and two studs."""
+    x, y = grid(w, h)
+    img = shade(solid(w, h, "#7c2c46"), (1.12 - 0.5 * y) * (0.9 + 0.2 * noise(w, h, 8, 2, cells_y=3)))
+    for i in range(4):
+        img = shade(img, 1 - 0.45 * np.clip(1 - np.abs(x - i / 4) * w * 0.8, 0, 1) - 0.45 * np.clip(1 - np.abs(x - 1) * w * 0.8, 0, 1) * (i == 0))
+        img = draw(img, mask_poly(w, h, [((i + 0.5) / 4 + (px - 0.5) * 0.5, 0.58 + (py - 0.5)) for px, py in star_points(0.5, 0.5, 0.2)]), "#d89a40")
+    img[1:5] = rgb("#f0bc58")
+    img[0] = rgb("#a8702c"); img[5] = rgb("#5a2418"); img[-2:] = rgb("#2c1024")
     return img
+
+
+def wet_cobble(n=16, wet=0.0, w=64, h=64, stone="#8e94b8", gap="#565880", seed=5):
+    """Cobbles with wide soft joints; wet: they mirror the lamps on their upper left."""
+    rng = np.random.default_rng(seed)
+    pts, (x, y) = rng.random((n, 2)), grid(w, h)
+    wrap = lambda d: (d + 0.5) % 1 - 0.5
+    for _ in range(8):                                               # spread the stones out
+        own = np.stack([np.hypot(wrap(x - px), wrap(y - py)) for px, py in pts]).argmin(0)
+        for i in range(n):
+            m = own == i
+            if m.any():
+                pts[i] = ((pts[i][0] + wrap(x[m] - pts[i][0]).mean()) % 1, (pts[i][1] + wrap(y[m] - pts[i][1]).mean()) % 1)
+
+    def big(W, H):
+        X, Y = grid(W, H)
+        X, Y = X + 0.012 * np.sin(Y * math.tau * 3), Y + 0.012 * np.sin(X * math.tau * 3)
+        d = np.stack([np.hypot(wrap(X - px), wrap(Y - py)) for px, py in pts])
+        near = np.sort(d, 0)
+        edge = np.clip((near[1] - near[0]) * math.sqrt(n) * 1.25, 0, 1)   # 0 in the joint, 1 well inside a stone
+        own = d.argmin(0)
+        tone = (0.88 + 0.24 * rng_tone)[own]
+        tint = np.stack([rgb("#ffffff"), rgb("#f4e8ff"), rgb("#e4f0ff")])[rng_tint][own]
+        dx, dy = wrap(X - pts[own, 0]) * math.sqrt(n), wrap(Y - pts[own, 1]) * math.sqrt(n)
+        dome = np.clip(1.0 - 0.38 * dx - 0.5 * dy, 0.6, 1.35)          # light from the upper left
+        img = solid(W, H, stone) * tint * (tone * dome * (0.82 + 0.2 * edge))[..., None]
+        if wet:
+            glint = np.clip(1 - np.hypot((dx + 0.2) / 0.34, (dy + 0.24) / 0.16), 0, 1)
+            img = mix(img, solid(W, H, "#dfe8ff"), np.clip(glint * 1.6, 0, 1) * wet)
+        t = np.clip(edge * 3.2, 0, 1)
+        return mix(solid(W, H, gap), img, t * t * (3 - 2 * t))
+    rng_tone, rng_tint = rng.random(n), rng.integers(0, 3, n)
+    return np.clip(shade(supersample(big, w, h), 0.92 + 0.16 * fbm(w, h, 8, 3, seed + 3)), 0, 1).astype(np.float32)
+
+
+def flame(phase=0, w=32, h=64):
+    """A tongue of fire, cut out; two phases take turns."""
+    def big(W, H):
+        x, y = grid(W, H)
+        img = np.zeros((H, W, 4), np.float32)
+        up = 1 - y                                                   # 0 at the logs, 1 at the tip
+        s = 1 if phase == 0 else -1
+        for scale, c, lift in ((1.0, "#e8401c", 0.0), (0.78, "#ff8420", 0.0), (0.54, "#ffc83c", 0.0), (0.3, "#fff6c0", 0.0)):
+            for cx, top, r in ((0.5 + s * 0.02, 0.97, 0.30), (0.5 - s * 0.24, 0.60, 0.17), (0.5 + s * 0.27, 0.70, 0.15)):
+                t = np.clip(up / (top * (0.35 + 0.65 * scale)), 0, 1)
+                bend = s * 0.10 * np.sin(up * 5.5 + (0 if cx < 0.5 else 2)) * up
+                half = r * scale * np.sqrt(np.clip(t * 5 + 0.35, 0, 1)) * (1 - t) ** 0.75
+                img = draw(img, (np.abs(x - cx - bend) < half) * 1.0, c)
+        return img
+    img = supersample(big, w, h)
+    return cut(img)
+
+
+def cup_band(kind, color, w=64, h=32):
+    """The painted side of a teacup: gold rim, a broad band with a pattern of its own."""
+    img = shade(solid(w, h, "#f6ead0"), 0.96 + 0.08 * noise(w, h, 8, 3))
+    img = draw(img, mask_rect(w, h, -1, 0.30, 2, 0.74), color)
+    for y0, y1, c in ((0.24, 0.30, "#d8a030"), (0.74, 0.80, "#d8a030"), (-1, 0.09, "#e8b440")):
+        img = draw(img, mask_rect(w, h, -1, y0, 2, y1), c)
+    for i in range(4):
+        cx = (i + 0.5) / 4
+        if kind == "dots":
+            img = draw(img, mask_circle(w, h, cx, 0.52, 0.055), "#fff6e0")
+        elif kind == "stripes":
+            img = draw(img, mask_rect(w, h, cx - 0.05, 0.30, cx + 0.05, 0.74), "#fff6e0")
+        elif kind == "stars":
+            img = draw(img, mask_poly(w, h, [(px, 0.52 + (py - 0.52) * w / h) for px, py in star_points(cx, 0.52, 0.10)]), "#ffe27a")
+        elif kind == "moons":
+            img = draw(img, np.clip(mask_circle(w, h, cx, 0.52, 0.08) - mask_circle(w, h, cx + 0.045, 0.48, 0.07), 0, 1), "#ffe9a8")
+        else:
+            img = draw(img, mask_poly(w, h, [(cx - 0.125, 0.74), (cx, 0.30), (cx + 0.125, 0.74)]), "#fff6e0")
+    return img
+
+
+def cart_back(w=64, h=64):
+    """The rear of the ghost cart: a boo's back view would be blank, so it wears the number."""
+    img = shade(solid(w, h, "#5a2c86"), 0.82 + 0.3 * noise(w, h, 8, 4, cells_y=4))
+    f = 1 - mask_rect(w, h, 0.05, 0.05, 0.95, 0.95, 0.05)
+    img = draw(img, f, GOLD)
+    img = draw(img, np.clip(mask_rect(w, h, 0.09, 0.09, 0.91, 0.91, 0.06) - mask_rect(w, h, 0.115, 0.115, 0.885, 0.885, 0.05), 0, 1), "#8a5018")
+    for s in (-1, 1):                                                # curls in the corners
+        for t in (0.24, 0.76):
+            img = draw(img, np.clip(mask_circle(w, h, 0.5 + s * 0.32, t, 0.075) - mask_circle(w, h, 0.5 + s * 0.32, t, 0.045), 0, 1), "#e8b84c")
+    img = draw(img, mask_circle(w, h, 0.5, 0.5, 0.30), "#8a5018")
+    img = draw(img, mask_circle(w, h, 0.5, 0.5, 0.285), "#f6e8c4")
+    img = draw(img, np.clip(mask_circle(w, h, 0.5, 0.5, 0.255) - mask_circle(w, h, 0.5, 0.5, 0.235), 0, 1), "#c03038")
+    return text(img, "13", 21, 22, "#b8242a", 2)
+
+
+def cart_side(w=64, h=32):
+    """Along the cart: a gold frame and a row of little boos and stars."""
+    img = shade(solid(w, h, "#6a34a0"), 0.82 + 0.3 * noise(w, h, 8, 9, cells_y=3))
+    img = draw(img, 1 - mask_rect(w, h, -1, 0.09, 2, 0.91), GOLD)
+    img = draw(img, np.clip(mask_rect(w, h, -1, 0.13, 2, 0.87) - mask_rect(w, h, -1, 0.17, 2, 0.83), 0, 1), "#c08830")
+    for i in range(2):
+        cx = (i + 0.25) / 2
+        img = draw(img, np.maximum(mask_circle(w, h, cx, 0.5, 0.115), mask_poly(w, h, [(cx, 0.72), (cx + 0.18, 0.8), (cx + 0.08, 0.42)])), "#f2f0ff")
+        for s in (-1, 1):
+            img = draw(img, mask_circle(w, h, cx + s * 0.04, 0.45, 0.02), "#1a1030")
+        img = draw(img, mask_circle(w, h, cx, 0.6, 0.03), "#b02840")
+        img = draw(img, mask_poly(w, h, [(px, 0.5 + (py - 0.5) * w / h) for px, py in star_points((i + 0.75) / 2, 0.5, 0.075)]), "#ffd84a")
+    return img
+
+
+def hem(w=64, h=64, cloth="#dfe2f8", shadow="#6c68a8", scallops=4):
+    """The lower edge of a big sheet: folds that end in scallops, cut out below."""
+    def big(W, H):
+        x, y = grid(W, H)
+        t = x * scallops % 1
+        fold = 0.5 + 0.5 * np.cos((t - 0.5) * math.tau)
+        low = 0.70 + 0.27 * np.sqrt(np.clip(1 - (2 * t - 1) ** 2, 0, 1))
+        c = mix(solid(W, H, shadow), solid(W, H, cloth), np.clip(0.30 + 0.7 * fold + 0.25 * (0.6 - y), 0, 1))
+        return with_alpha(c, (y < low) * 1.0)
+    img = supersample(big, w, h)
+    return cut(img)
+
+
+def drape(w=64, h=64, cloth="#dfe2f8", shadow="#8a86c4"):
+    """Cloth with long vertical folds."""
+    x, y = grid(w, h)
+    f = 0.5 + 0.5 * np.cos(x * math.tau * 4 + 0.7 * np.sin(y * math.tau))
+    return np.clip(mix(solid(w, h, shadow), solid(w, h, cloth), np.clip(0.25 + 0.85 * f, 0, 1)), 0, 1).astype(np.float32)
+
+
+def saddle_cloth(color, icon="star", w=32, h=32):
+    img = shade(solid(w, h, color), 0.86 + 0.24 * noise(w, h, 8, 3))
+    img = draw(img, 1 - mask_rect(w, h, 0.09, -1, 0.91, 0.80), GOLD)
+    for i in range(8):                                               # fringe
+        img = draw(img, mask_rect(w, h, i / 8 + 0.075, 0.84, i / 8 + 0.125, 2), "#8a5418")
+    if icon == "star":
+        return draw(img, mask_poly(w, h, star_points(0.5, 0.42, 0.27)), "#ffe27a")
+    return draw(img, np.clip(mask_circle(w, h, 0.5, 0.42, 0.26) - mask_circle(w, h, 0.62, 0.36, 0.21), 0, 1), "#ffe9a8")
+
+
+def horse_eye(w=16, h=16):
+    img = np.zeros((h, w, 4), np.float32)
+    img[..., :3] = rgb("#1a1024")
+    img = draw(img, mask_circle(w, h, 0.5, 0.5, 0.46), "#1a1024")
+    img = draw(img, mask_circle(w, h, 0.42, 0.36, 0.17), "#ffffff")
+    return cut(img)
+
+
+def straw(w=32, h=32):
+    x, y = grid(w, h)
+    return shade(solid(w, h, "#e0bc6c"), 0.82 + 0.26 * (((x * 8).astype(int) + (y * 8).astype(int)) % 2) * 0.6 + 0.1 * noise(w, h, 16, 2))
+
+
+def poster_show(w=32, h=64):
+    """The star of the show: Big Boo with top hat."""
+    img = shade(solid(w, h, "#d8c090"), 0.8 + 0.3 * fbm(w, h, 4, 4, 21))
+    box = mask_rect(w, h, 0.08, 0.05, 0.92, 0.95)
+    x, y = grid(w, h)
+    rays = np.sin(np.arctan2(y - 0.46, (x - 0.5) * 0.5) * 14) > 0
+    img = draw(img, box, "#8a1c2c")
+    img = np.where((rays & (box > 0.5))[..., None], rgb("#c0442c"), img).astype(np.float32)
+    img = draw(img, (np.hypot((x - 0.5) * 0.5, (y - 0.48)) < 0.165) * 1.0, "#f4f0ff")
+    img = draw(img, mask_rect(w, h, 0.32, 0.15, 0.68, 0.32), "#1c1430")
+    img = draw(img, mask_rect(w, h, 0.20, 0.31, 0.80, 0.345), "#1c1430")
+    img = draw(img, mask_rect(w, h, 0.32, 0.27, 0.68, 0.30), "#e8b040")
+    for s in (-1, 1):
+        img = draw(img, (np.hypot((x - 0.5 - s * 0.13) * 0.5, y - 0.44) < 0.028) * 1.0, "#181028")
+    img = draw(img, (np.hypot((x - 0.5) * 0.45, (y - 0.54) * 1.2) < 0.055) * 1.0, "#a02030")
+    return text(img, "SHOW", 5, 47, "#ffe9a8", 1, "#401010")
+
+
+def guest_face(worried=False, w=64, h=64):
+    """Eyes and mouth of a ghost guest."""
+    img = np.zeros((h, w, 4), np.float32)
+    img[..., :3] = rgb("#1a1236")
+    x, y = grid(w, h)
+    for s in (-1, 1):
+        img = draw(img, (np.hypot((x - 0.5 - s * 0.19) / 0.095, (y - 0.34) / 0.19) < 1) * 1.0, "#1a1236")
+        img = draw(img, (np.hypot((x - 0.5 - s * 0.19 + 0.02) / 0.036, (y - 0.26) / 0.055) < 1) * 1.0, "#ffffff")
+        img = draw(img, (np.hypot((x - 0.5 - s * 0.36) / 0.085, (y - 0.56) / 0.05) < 1) * 1.0, "#e88cb0")
+    if worried:
+        img = draw(img, (np.hypot((x - 0.5) / 0.11, (y - 0.76) / 0.15) < 1) * 1.0, "#4a1030")
+        for s in (-1, 1):
+            img = draw(img, mask_poly(w, h, [(0.5 + s * 0.08, 0.05), (0.5 + s * 0.32, 0.13), (0.5 + s * 0.31, 0.18), (0.5 + s * 0.08, 0.10)]), "#1a1236")
+    else:
+        smile = (np.hypot((x - 0.5) / 0.20, (y - 0.62) / 0.24) < 1) & (y > 0.62)
+        img = draw(img, smile * 1.0, "#4a1030")
+        img = draw(img, (smile & (np.hypot((x - 0.5) / 0.12, (y - 0.86) / 0.12) < 1)) * 1.0, "#e05068")
+    return cut(img)
+
+
+def no_entry(w=32, h=32):
+    img = solid(w, h, "#2a1c40")
+    img = draw(img, mask_circle(w, h, 0.5, 0.5, 0.48), "#f6efe0")
+    img = draw(img, mask_circle(w, h, 0.5, 0.5, 0.43), "#d02830")
+    return draw(img, mask_rect(w, h, 0.18, 0.40, 0.82, 0.60), "#f6efe0")
 
 
 def balloon_star(w=32, h=32):
     img = np.zeros((h, w, 4), np.float32)
     img[..., :3] = rgb("#ffe27a")
     img = draw(img, mask_poly(w, h, star_points(0.5, 0.5, 0.46)), "#ffe27a")
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)

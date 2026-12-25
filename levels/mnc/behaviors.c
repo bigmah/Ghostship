@@ -104,6 +104,11 @@ const BehaviorScript bhvMncSpook[] = {
     EVERY_FRAME(bhv_mnc_spook_loop),
 };
 
+const BehaviorScript bhvMncGate[] = {
+    START(OBJ_LIST_SURFACE, 1500),
+    EVERY_FRAME(bhv_mnc_gate_loop),
+};
+
 // ---- games.c ----
 const BehaviorScript bhvMncStrikerPad[] = {
     START(OBJ_LIST_SURFACE, 1500),
@@ -145,4 +150,46 @@ const BehaviorScript bhvMncBrassRing[] = {
 const BehaviorScript bhvMncRingmaster[] = {
     START(OBJ_LIST_GENACTOR, 0),
     EVERY_FRAME(bhv_mnc_ringmaster_loop),
+};
+
+// ---- guests.c ----
+const BehaviorScript bhvMncGuest[] = {
+    START(OBJ_LIST_DEFAULT, 0),
+    CALL_NATIVE(bhv_mnc_guest_init),
+    EVERY_FRAME(bhv_mnc_guest_loop),
+};
+
+const BehaviorScript bhvMncDuck[] = {
+    START(OBJ_LIST_LEVEL, 0),
+    EVERY_FRAME(bhv_mnc_duck_loop),
+};
+
+const BehaviorScript bhvMncCampfire[] = {
+    START(OBJ_LIST_DEFAULT, 0),
+    EVERY_FRAME(bhv_mnc_campfire_loop),
+};
+
+const BehaviorScript bhvMncSearchlight[] = {
+    START(OBJ_LIST_DEFAULT, 0),
+    EVERY_FRAME(bhv_mnc_searchlight_loop),
+};
+
+const BehaviorScript bhvMncAlarm[] = {
+    START(OBJ_LIST_DEFAULT, 0),
+    EVERY_FRAME(bhv_mnc_alarm_loop),
+};
+
+const BehaviorScript bhvMncOpening[] = {
+    START(OBJ_LIST_DEFAULT, 0),
+    EVERY_FRAME(bhv_mnc_opening_loop),
+};
+
+const BehaviorScript bhvMncKeeper[] = { // DEFAULT: updated after Chuckya and his hand
+    START(OBJ_LIST_DEFAULT, 0),
+    EVERY_FRAME(bhv_mnc_keeper_loop),
+};
+
+const BehaviorScript bhvMncSlideView[] = {
+    START(OBJ_LIST_DEFAULT, 0),
+    EVERY_FRAME(bhv_mnc_slide_view_loop),
 };

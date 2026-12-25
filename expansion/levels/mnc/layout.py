@@ -81,8 +81,8 @@ TRACK_POINTS = [
     (2500, 2330, -6150), (1350, 2120, -6350),                                    # top of the lake; the rails end at 1350
     (100, 2330, -6400),                                                          # flight over the gap
     (-1250, 1660, -6350), (-2500, 1480, -6250),                                  # rails again, star on the signal box
-    (-3900, 1500, -6050), (-4900, 1560, -5550), (-5400, 1330, -5050),
-    (-5720, 520, -4300), (-5850, 330, -3300),                                    # the plunge, too steep to walk up
+    (-3900, 1500, -6050), (-4900, 1560, -5550), (-5430, 1420, -5080),
+    (-5660, 560, -4500), (-5850, 330, -3300),                                    # the plunge: 60 degrees and waxed, nobody runs up
     (-5870, 420, -1900), (-5880, 800, -500), (-5800, 1120, 900),                 # behind the big top
     (-5450, 1050, 2200), (-4500, 760, 2700), (-3200, 640, 2650), (-1900, 820, 2450),   # over the caravans
     (-600, 930, 2350), (700, 900, 2350),                                         # across the midway
@@ -156,7 +156,7 @@ BOARDING = WHEEL[1] - WHEEL_R - HANG - 14           # top of the boarding stage,
 HELTER_TOP = 2700                                  # balcony of the helter-skelter
 SLIDE_FROM = 90                                    # degrees, 0 = south, 90 = east: where its slide begins
 HELTER_DOOR = -28                                  # the way the nailed-up door looks
-PLANK_X = 1520                                     # end of the balcony's plank; a gondola's roof passes about 120 units from it
+PLANK_X = 1430                                     # end of the balcony's plank; the gondolas' parasols pass 15 units from it. Also in rides.c
 STRIKER_YAW = -78
 SIGNAL = (-2560, 1440, -5830)                      # signal box: where the coaster's star waits
 CANNON = (3480, -1190)

@@ -1,4 +1,5 @@
-// The Ghost Coaster: a cart on mnc_track, the way Mario leans in it, and the spooks in the tunnel.
+// The Ghost Coaster: a cart on mnc_track, the way Mario leans in it, the spooks in the tunnel and the boom at the plunge.
+// In act 4 it is a runaway: it never stops, whoever wants to ride has to jump in as it rolls through the station.
 #include "levels/mnc/common.h"
 
 #define TRACK_STEP 100.0f // units between two points of the track
@@ -10,10 +11,13 @@
 #define AT_LANDING 124.0f // and go on
 #define AT_BRAKE_END 142.0f // past the signal box
 #define AT_PLUNGE 163.0f
-#define AT_TUNNEL 334.0f
-#define AT_ARRIVING 366.0f
+#define AT_PLATFORM_END 16.0f
+#define AT_TUNNEL 335.0f
+#define AT_ARRIVING 367.0f
+#define AT_LURKS 346.0f // in the dark of the tunnel
 
-enum { CART_WAITS, CART_LEAVES, CART_RUNS, CART_STOPS };
+enum { CART_WAITS, CART_LEAVES, CART_RUNS, CART_STOPS, CART_LURKS };
+#define RUNAWAY (gCurrActNum == 4)
 
 #define oCartAt oMncF0      // index on the track, with fraction
 #define oCartSpeed oMncF1   // units per frame
@@ -22,6 +26,7 @@ enum { CART_WAITS, CART_LEAVES, CART_RUNS, CART_STOPS };
 #define oCartBank oMncS1
 #define oCartGreeted oMncS2 // 1 laughed at Mario, 2 the present for a whole round was given
 #define oCartPitch oMncS3
+#define oCartRaised oMncF3  // how high the solid cart is above the one that is drawn
 
 static struct ObjectHitbox sCartHitbox = {
     /* interactType:      */ INTERACT_DAMAGE,
@@ -84,10 +89,21 @@ static void cart_sparks(s32 count) {
     }
 }
 
+/** 1 beside the platform, 0 anywhere else on the track, and a slope between. */
+static f32 beside_platform(f32 at) {
+    if (at > MNC_TRACK_COUNT / 2) {
+        at -= MNC_TRACK_COUNT;
+    }
+    if (at < -14.0f || at > 30.0f) {
+        return 0.0f;
+    }
+    return at < -6.0f ? (at + 14.0f) / 8.0f : at > 22.0f ? (30.0f - at) / 8.0f : 1.0f;
+}
+
 /** Behind the cart, always above the track, so that it never ends up in a wall. The leap is shown from over the lake. */
 static void cart_camera(void) {
     Vec3f eye, focus;
-    f32 at = o->oCartAt;
+    f32 at = o->oCartAt, out = beside_platform(at);
 
     if (at > AT_LEAP - 3.0f && at < AT_LANDING - 7.0f) {
         vec3f_set(eye, o->oPosX * 0.55f - 250.0f, 2330.0f, -7560.0f);
@@ -98,11 +114,23 @@ static void cart_camera(void) {
     track_point(at - 6.6f, eye);
     track_point(at + 2.6f, focus);
     eye[1] += (at > AT_TUNNEL && at < AT_ARRIVING + 4.0f) ? 330.0f : 430.0f; // the tunnel is low
+    eye[0] += 330.0f * out; // out of the way of the station's awning
+    eye[1] -= 110.0f * out;
     focus[1] += 150.0f;
     mnc_ride_camera(eye, focus, o->oAction == CART_LEAVES ? 0.25f : 0.4f);
 }
 
 #define SEAT_BACK 36.0f // the seat is behind the middle of the cart
+
+/**
+ * On the plunge the track behind the middle of the cart is higher than the cart's floor, and it is waxed: Mario would sit down and slide
+ * out through the back. There the solid cart is lifted out of the track; the rider's own drawing (bhv_mnc_rider_loop) takes it back.
+ */
+static f32 cart_lift(void) {
+    f32 slope = sins(o->oCartPitch) / coss(o->oCartPitch); // nose down is positive
+
+    return slope < 0.8f ? 0.0f : slope > 1.8f ? 80.0f : (slope - 0.8f) * 80.0f;
+}
 
 /** Standing still in the cart, Mario slides to the middle of the seat. */
 static void cart_seat_mario(void) {
@@ -128,8 +156,8 @@ static void cart_update_speed(f32 slope, s32 ridden) {
         v = approach_f32_symmetric(v, 10.0f, 1.3f);
         cur_obj_play_sound_1(SOUND_AIR_ROUGH_SLIDE);
         cart_sparks(2);
-    } else if (at >= AT_ARRIVING || at < AT_STATION) {
-        v = approach_f32_symmetric(v, 15.0f, 0.5f);
+    } else if (at >= AT_ARRIVING || at < (RUNAWAY ? AT_PLATFORM_END : AT_STATION)) {
+        v = approach_f32_symmetric(v, RUNAWAY ? 13.0f : 15.0f, 0.5f);
     } else {
         v += -0.5f * slope + (26.0f - v) * 0.012f;
         if (v > 40.0f) {
@@ -139,11 +167,12 @@ static void cart_update_speed(f32 slope, s32 ridden) {
             v = 15.0f;
         }
     }
-    if (!ridden && o->oCartLost > 60 && v < 34.0f && !(at >= AT_ARRIVING || at < AT_STATION)) {
+    if (!ridden && o->oCartLost > 60 && v < 34.0f && at < AT_ARRIVING && at > AT_PLATFORM_END) {
         v += 0.8f; // empty it hurries home
     }
     o->oCartSpeed = v;
-    if (v > 6.0f) {
+    // Two sounds of one bank from one object cut each other off, so on the chain he only hears the chain.
+    if (v > 6.0f && !(at >= AT_LIFT && at < AT_TOP)) {
         cur_obj_play_sound_1(SOUND_ENV_UNKNOWN2); // rolling
     }
 }
@@ -164,7 +193,6 @@ static void cart_events(f32 before, f32 after, s32 ridden) {
         }
     }
     if (PASSES(AT_LANDING)) {
-        cur_obj_play_sound_2(SOUND_GENERAL_METAL_POUND);
         cur_obj_play_sound_2(SOUND_GENERAL_BIG_POUND);
         cart_sparks(12);
         if (ridden) {
@@ -175,6 +203,25 @@ static void cart_events(f32 before, f32 after, s32 ridden) {
         play_sound(SOUND_MARIO_WAAAOOOW, gMarioState->marioObj->header.gfx.cameraToObject);
     }
 #undef PASSES
+}
+
+/** An empty cart that nobody sees doesn't have to go all the way round. */
+static void cart_hurry_home(void) {
+    f32 dx = gMarioState->pos[0] - mnc_track[(s32) AT_STATION][0], dz = gMarioState->pos[2] - mnc_track[(s32) AT_STATION][2];
+
+    if (RUNAWAY) {
+        if (o->oDistanceToMario > 4200.0f || (o->oCartAt > 50.0f && o->oCartAt < AT_TUNNEL - 30.0f && o->oDistanceToMario > 2600.0f)) {
+            o->oCartAt = AT_LURKS;
+            o->oAction = CART_LURKS;
+        }
+    } else if (o->oDistanceToMario > 4200.0f) {
+        if (dx * dx + dz * dz > 3300.0f * 3300.0f) {
+            o->oCartAt = AT_STATION;
+            o->oAction = CART_WAITS;
+        } else if (o->oCartAt < AT_TUNNEL) { // he stands at the station: it comes rolling out of the tunnel
+            o->oCartAt = AT_LURKS;
+        }
+    }
 }
 
 /** Puts the cart on the track at oCartAt and leans it into the curve. */
@@ -203,7 +250,10 @@ void bhv_mnc_cart_init(void) {
     mnc_set_collision(MODEL_MNC_CART);
     obj_set_hitbox(o, &sCartHitbox);
     cur_obj_become_intangible();
-    o->oCartAt = AT_STATION;
+    o->oCartAt = RUNAWAY ? AT_LURKS : AT_STATION;
+    if (RUNAWAY) {
+        o->oAction = CART_LURKS;
+    }
     rider = spawn_object(o, MODEL_NONE, bhvMncRider);
     rider->parentObj = o;
     cart_place(0.0f);
@@ -278,15 +328,16 @@ void bhv_mnc_cart_loop(void) {
                 if (o->oCartLost > 4 && abs_angle_diff(obj_angle_to_object(o, gMarioObject), o->oFaceAngleYaw) < 0x1C00) {
                     o->oIntangibleTimer = 0; // empty it's dangerous to stand in its way, but only there
                 }
-                if (o->oCartLost > 90 && o->oDistanceToMario > 4200.0f) { // nobody sees it: back to the station at once
-                    o->oCartAt = AT_STATION;
-                    o->oAction = CART_WAITS;
-                    break;
+                if (o->oCartLost > 90) {
+                    cart_hurry_home();
+                    if (o->oAction != CART_RUNS) {
+                        break;
+                    }
                 }
             }
             rattle = (s16) random_f32_around_zero(o->oCartSpeed * 5.0f);
             if (before < AT_STATION && o->oCartAt >= AT_STATION && o->oTimer > 60) {
-                if (gCurrActNum == 4 && ridden) { // act 4: it's a runaway, it doesn't stop as long as somebody screams
+                if (RUNAWAY) {
                     cur_obj_play_sound_2(SOUND_OBJ_BOO_LAUGH_LONG);
                 } else {
                     o->oCartAt = AT_STATION;
@@ -306,6 +357,17 @@ void bhv_mnc_cart_loop(void) {
             }
             break;
 
+        case CART_LURKS: // act 4: in the tunnel, until somebody comes near the station
+            o->oCartSpeed = 0.0f;
+            o->oCartRidden = 0.0f;
+            o->oCartLost = 0;
+            if (ridden || (o->oTimer > 45 && mario_is_within_rectangle(2900, 6400, -2100, 2300))) {
+                o->oCartSpeed = 14.0f;
+                o->oAction = CART_RUNS;
+                cur_obj_play_sound_2(SOUND_OBJ_BOO_LAUGH_LONG);
+            }
+            break;
+
         case CART_STOPS: // waits until everybody is out
             if (!ridden && o->oTimer > 20) {
                 o->oAction = CART_WAITS;
@@ -314,13 +376,16 @@ void bhv_mnc_cart_loop(void) {
     }
 
     cart_place(o->oCartSpeed);
-    if (o->oAction == CART_WAITS || o->oAction == CART_STOPS) {
+    if (o->oAction == CART_WAITS || o->oAction == CART_STOPS || o->oAction == CART_LURKS) {
         o->oVelX = o->oVelY = o->oVelZ = 0.0f;
         o->oAngleVelYaw = 0;
     }
     o->oFaceAnglePitch = 0;
     o->oFaceAngleRoll = 0;
+    o->oCartRaised = cart_lift();
+    o->oPosY += o->oCartRaised;
     load_object_collision_model(); // level, so that Mario doesn't slide
+    o->oPosY -= o->oCartRaised;
     mnc_draw_tilted((s16) (o->oCartPitch + rattle), (s16) o->oFaceAngleYaw, (s16) (o->oCartBank + rattle));
 }
 
@@ -339,7 +404,7 @@ void bhv_mnc_rider_loop(void) {
     dz = mario->header.gfx.pos[2] - cart->oPosZ;
     s = sins(cart->oFaceAngleYaw);
     c = coss(cart->oFaceAngleYaw);
-    vec3f_set(local, dx * c - dz * s, mario->header.gfx.pos[1] - cart->oPosY, dx * s + dz * c);
+    vec3f_set(local, dx * c - dz * s, mario->header.gfx.pos[1] - cart->oPosY - cart->oCartRaised, dx * s + dz * c);
     linear_mtxf_mul_vec3f(cart->transform, world, local);
     vec3f_set(mario->header.gfx.pos, cart->oPosX + world[0], cart->oPosY + world[1], cart->oPosZ + world[2]);
     turn = gMarioState->faceAngle[1] - (s16) cart->oFaceAngleYaw;
@@ -347,6 +412,30 @@ void bhv_mnc_rider_loop(void) {
     roll = cart->oCartBank;
     mario->header.gfx.angle[0] = (s16) (pitch * coss(turn) - roll * sins(turn));
     mario->header.gfx.angle[2] = (s16) (roll * coss(turn) + pitch * sins(turn));
+}
+
+// ---- boom at the top of the plunge: opens for the cart and is down for whoever comes up on foot. BB = its place on the track ----
+#define GATE_UP 0x3400
+#define oGateRoll oMncS0
+
+void bhv_mnc_gate_loop(void) {
+    struct Object *cart = mnc_find(bhvMncCart);
+    f32 ahead = (cart != NULL) ? o->oBehParams2ndByte - cart->oCartAt : 1000.0f; // how far the cart still has to come
+    s32 open = cart != NULL && cart->oAction == CART_RUNS && ahead > -5.0f && ahead < 20.0f;
+
+    if (o->oAction == 0) {
+        mnc_set_collision(MODEL_MNC_GATE);
+        o->oAction = 1;
+    }
+    if (open && o->oGateRoll == 0) {
+        cur_obj_play_sound_2(SOUND_GENERAL_BOAT_TILT1);
+    }
+    o->oGateRoll = approach_s16_symmetric(o->oGateRoll, open ? GATE_UP : 0, open ? 0x500 : 0x280);
+    o->oFaceAngleRoll = 0;
+    if (o->oGateRoll < 0x400) {
+        load_object_collision_model();
+    }
+    o->oFaceAngleRoll = o->oGateRoll;
 }
 
 // ---- spook: waits invisibly beside the track and swoops over the cart when it comes. BB: 1 = from the other side ----

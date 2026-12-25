@@ -3,8 +3,8 @@ boot mnc
 wait 100
 god on
 fast on
-tp -620 60 3800 0
-wait 30
+tp -620 60 3860 0
+wait 8
 aim -620 4020
 wait 3
 press A 8

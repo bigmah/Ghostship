@@ -92,9 +92,9 @@ expect redcoins == 8
 echo == the star over the camp fire
 wait 200
 shot red_star.png
-tp -3900 140 3750 180
+tp -3900 140 2700 0
 wait 20
-aim -3900 3350
+aim -3900 3000
 wait 7
 press A 12
 until star4 == 1 40

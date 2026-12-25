@@ -9,6 +9,10 @@ aim 3480 -1190
 wait 90
 stop
 wait 160
+stick 80 0
+wait 17
+stop
+wait 1
 stick 0 -40
 wait 3
 stop

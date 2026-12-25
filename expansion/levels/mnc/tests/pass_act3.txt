@@ -1,0 +1,75 @@
+# Act 3 from the start to the star, without tp: crates, four boards, the ground pound, the bell.
+boot mnc 3
+wait 100
+fast on
+goto 0 5600 200
+goto 0 4250 120
+goto 0 2900 150
+goto 0 1600 150
+goto 700 700 100
+goto 860 389 25 200 0.5
+stop
+wait 20
+aim 1046 350
+wait 6
+press A 12
+wait 24
+aim 1046 350
+wait 30
+stop
+wait 20
+expect y > 460
+aim 1097 100 0.5
+until y < 400 90
+stop
+wait 15
+expect y > 380
+goto 1142 108 22 160 0.45
+stop
+wait 14
+aim 1340 300
+wait 4
+press A 12
+wait 14
+stop
+wait 25
+expect y > 580
+goto 1374 403 22 160 0.45
+stop
+wait 14
+aim 1561 128
+wait 4
+press A 12
+wait 18
+stop
+wait 25
+expect y > 800
+goto 1530 10 30 160 0.5
+goto 1565 -66 22 160 0.45
+stop
+wait 14
+aim 1292 -30
+wait 3
+press A 12
+wait 11
+stop
+wait 25
+expect y > 1030
+goto 1308 -2 22 160 0.45
+stop
+wait 14
+aim 1255 -298
+wait 4
+press A 12
+wait 11
+stop
+press Z 4
+until y < 260 60
+expect near 1255 218 -298 170
+wait 140
+aim 1255 -298
+wait 2
+press A 10
+until star2 == 1 60
+stop
+expect star2 == 1

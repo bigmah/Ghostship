@@ -21,16 +21,62 @@ def string(a, b, sag=90, n=4, drop=120, mat="string"):
     return m
 
 
+V0, V1 = 0.014, 0.986                                  # a cut-out's lower and upper edge: a little inside, or the opposite edge of the picture shines through
+
+
 def crossed(w, h, mat="fir", turn=0):
     """Two crossed pictures; the material shows both sides."""
     m = Mesh()
     for i in range(2):
-        m += Mesh().face((-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, h, 0), (-w / 2, h, 0), mat=mat, uv=[(0, 0), (1, 0), (1, 1), (0, 1)]).rot_y(90 * i + turn)
+        m += Mesh().face((-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, h, 0), (-w / 2, h, 0), mat=mat, uv=[(0, V0), (1, V0), (1, V1), (0, V1)]).rot_y(90 * i + turn)
+    return m
+
+
+def spruce(s=1.0, turn=0):
+    """A fir with a body: four storeys of hanging twigs round a trunk, 900 * s high."""
+    m = post(0, 0, 34 * s, -20, 300 * s, "dark_wood", 5, r2=24 * s)
+    for i, (r, y0, y1, top) in enumerate(((262, 120, 440, 52), (214, 318, 612, 40), (160, 508, 772, 26), (104, 676, 912, 0))):
+        n = 8 if i < 3 else 6
+        ring_ = lambda rr, y, half: [(rr * s * math.sin(TAU * (j + half) / n), y * s + (18 * s * (j % 2) if rr > 60 else 0), rr * s * math.cos(TAU * (j + half) / n)) for j in range(n)]
+        low, high = ring_(r, y0, 0.5 * (i % 2)), ring_(top, y1, 0.5 * (i % 2))
+        for j in range(n):
+            q = (j + 1) % n
+            u0, u1 = 2 * j / n, 2 * (j + 1) / n
+            if top:
+                m.face(low[j], low[q], high[q], high[j], mat="fir_skirt", uv=[(u0, V0), (u1, V0), (u1, V1), (u0, V1)], smooth=True)
+            else:
+                m.face(low[j], low[q], (0, y1 * s, 0), mat="fir_skirt", uv=[(u0, V0), (u1, V0), ((u0 + u1) / 2, V1)], smooth=True)
+    return m.rot_y(turn)
+
+
+def beam_planes(r0, r1, length_, mat="skybeam", planes=3, n=5, fade=1.0):
+    """A ray along +y out of soft pictures through its axis, wide r0 at the lamp and r1 at the end. fade: 1 = it ends in nothing, less = it reaches a wall or floor."""
+    m = Mesh()
+    for i in range(planes):
+        q = Mesh()
+        for j in range(n):
+            a, b = j / n, (j + 1) / n
+            wa, wb, va, vb = r0 + (r1 - r0) * a, r0 + (r1 - r0) * b, a * fade, b * fade
+            q.face((-wa, length_ * a, 0), (0, length_ * a, 0), (0, length_ * b, 0), (-wb, length_ * b, 0), mat=mat, uv=[(0, va), (0.5, va), (0.5, vb), (0, vb)])
+            q.face((0, length_ * a, 0), (wa, length_ * a, 0), (wb, length_ * b, 0), (0, length_ * b, 0), mat=mat, uv=[(0.5, va), (1, va), (1, vb), (0.5, vb)])
+        m += q.rot_y(180 * i / planes)
     return m
 
 
 def post(x, z, r, y0, y1, mat, n=4, r2=None):
     return cylinder(x, y0, z, r, y1 - y0, n, mat, r2=r2, smooth=n > 4, top=False, bottom=False)
+
+
+def globe(x, y, z, r, n=8, rings=5, mat="lamp", ry=None, **kw):
+    """The glass ball of a lamp: brightest a little below its middle, amber towards the top and the rim below."""
+    h = ry or r
+
+    def glass(q):
+        t = abs((q[1] - y) / h + 0.15)
+        k = smoothstep(0.15, 1.1, t)
+        return (1 - 0.10 * k, 1 - 0.36 * k, 1 - 0.62 * k) if mat != "lamp_blue" else (1 - 0.55 * k, 1 - 0.36 * k, 1 - 0.06 * k)
+
+    return sphere(x, y, z, r, max(n, 8), max(rings, 5), mat, ry=ry, **kw).paint(col=glass)
 
 
 def lantern(h=430, arm=False, paint="iron", lamp="lamp"):
@@ -72,7 +118,7 @@ def awning(w, d, y0, y1, cloth, edge, over=55):
     for a, b in (((-x, z), (x, z)), ((x, z), (x, -z)), ((x, -z), (-x, -z)), ((-x, -z), (-x, z))):
         l = math.dist(a, b)
         m.face((a[0], y0 - 105, a[1]), (b[0], y0 - 105, b[1]), (b[0], y0 + 6, b[1]), (a[0], y0 + 6, a[1]), mat=edge,
-               uv=[(0, 0), (l, 0), (l, 150), (0, 150)])
+               uv=[(0, 5), (l, 5), (l, 150), (0, 150)])
     return m
 
 
@@ -86,7 +132,75 @@ def stall(sign, cloth="red", paint="red_panel", w=740, d=460, goods="shelf"):
     m += box(-x, 0, z - 120, x, 108, z - 26, {"side": paint, "top": "planks"}, skip=("bottom",))
     m += awning(w, d, 400, 500, f"{cloth}_cloth", f"{cloth}_edge")
     m += quad((-x, 400, z - 14), (x, 400, z - 14), (x, 460, z - 14), (-x, 460, z - 14), "bulbs")
-    return m + sign_board(sign, 400, 180).move(0, 440, z + 62)
+    return m + sign_board(sign, 400, 180).move(0, 440, z + 62) + GOODS.get(sign[5:], Mesh).__call__().move(0, 108, z - 73)
+
+
+def hoopla_goods():
+    """Three pegs, two of them with a ring, and a bottle to win."""
+    m = Mesh()
+    for i, (x, c) in enumerate(((-215, "red_paint"), (-75, "blue_paint"), (75, "gold_paint"))):
+        m += cylinder(x, 0, 0, 34, 12, 8, c, smooth=False, bottom=False) + cone(x, 12, 0, 17, 84, 6, "cream_paint", bottom=False)
+        if i != 1:
+            m += torus(x, 26, 0, 27, 6, 10, 4, "gold" if i else "red_paint")
+    return m + lathe([(26, 0), (26, 46), (10, 66), (10, 88)], 7, "green_panel", 225, 0) + torus(232, 8, 14, 30, 6, 10, 4, "blue_paint").move(-80, 0, 20)
+
+
+def toffee_goods():
+    """A tray of toffee apples, sticks up."""
+    m = box(-270, 0, -34, 270, 16, 34, {"side": "gold", "top": "cream_paint"}, skip=("bottom",))
+    for i in range(6):
+        x, z = -225 + 90 * i, -12 if i % 2 else 12
+        m += sphere(x, 40, z, 26, 8, 6, "toffee", ry=24) + post(x, z, 4, 60, 112, "cream_paint", 3)
+    return m
+
+
+def lemonade_goods():
+    """A barrel with a tap, and glasses."""
+    m = barrel(58, 126).rot_x(90).move(-190, 62, -56) + cbox(-190, 0, 0, 120, 14, 60, "dark_wood") + strut_(-190, 40, 76)
+    for x in (-60, 20, 100, 180):
+        m += lathe([(17, 0), (24, 52)], 7, "lemonade", x, 0) + disc(x, 52, 0, 24, 7, "cream_paint")
+    return m
+
+
+def strut_(x, y, z):
+    return box(x - 6, y, z - 20, x + 6, y + 12, z + 14, "gold") + box(x - 14, y + 12, z, x + 14, y + 18, z + 8, "gold")
+
+
+def prize_goods():
+    """Stars, a moon and a duck nobody ever wins."""
+    m = star_solid(48, 18).move(-220, 48, 0) + star_solid(34, 14, "lamp_blue").rot_y(20).move(-120, 34, 10) + duck(1.35).move(10, 0, 0)
+    return m + crescent(56, 20).move(150, 58, 0) + sphere(235, 34, 0, 34, 8, 5, "red_paint")
+
+
+def lucky_goods():
+    """A tub full of sawdust and parcels."""
+    m = lathe([(120, 0), (136, 74)], 12, "ring_kerb", smooth=False).scale(1, 1, 0.42) + disc(0, 66, 0, 132, 12, "straw").scale(1, 1, 0.42)
+    for x, z, c, t in ((-70, 0, "blue_paint", 20), (-10, 14, "red_paint", 60), (56, -6, "gold_paint", 35)):
+        m += cbox(0, 0, 0, 44, 44, 44, c).rot_z(t / 2).rot_y(t).move(x, 56, z)
+    return m
+
+
+GOODS = {"hoopla": hoopla_goods, "toffee": toffee_goods, "lemonade": lemonade_goods, "prizes": prize_goods, "lucky": lucky_goods}
+
+
+def guest(kind="plain", worried=False):
+    """One of the dead public: a ghost of 190 units with a tail, facing +z, floating over y = 0."""
+    prof = [(14, 6), (40, 26), (62, 74), (66, 116), (60, 152), (40, 180), (0, 190)]
+    m = lathe(prof, 9, "guest").warp(lambda q: (q[0], q[1], q[2] - 34 * max(0, 1 - q[1] / 70) ** 1.5))
+    m += picture(0, 124, 61, 78, 78, "guest_worried" if worried else "guest_face", 0, -7)
+    for s in (-1, 1):
+        a, b = ((s * 58, 92, 16), (s * 84, 150 if worried else 96, 34))
+        m += tube([a, lerp(a, b, 0.55), b], 15, 5, "guest", scales=[1.1, 0.95, 0.5])
+    if kind == "top":
+        m += (cylinder(0, 0, 0, 58, 8, 10, "hat_black") + cylinder(0, 8, 0, 37, 58, 10, "hat_black", r2=41, bottom=False) + lathe([(39, 9), (40, 24)], 10, "red_paint")).rot_z(-9).move(8, 176, -4)
+    elif kind == "straw":
+        m += (cylinder(0, 0, 0, 68, 8, 10, "straw") + cylinder(0, 8, 0, 40, 34, 10, "straw", bottom=False) + lathe([(42, 9), (42, 22)], 10, "blue_paint")).rot_z(6).move(-4, 174, -4)
+        m += Mesh().face((-40, 34, 58), (40, 34, 58), (44, 82, 68), (-44, 82, 68), mat="cream_paint")
+    elif kind == "bow":
+        for s in (-1, 1):
+            m += cone(0, 0, 0, 24, 44, 5, "red_paint", smooth=False).rot_z(s * 90).move(s * 46 + 6, 190, 8)
+        m += sphere(6, 190, 8, 15, 6, 4, "gold")
+    return m
 
 
 def stall_solid(w=740, d=460):
@@ -132,15 +246,16 @@ def caravan(paint="green_panel", w=640, d=330, h=300, roof="red_paint", lit=True
 
 
 def caravan_solid(w=640, d=330, h=300):
+    """One closed body as wide as the roof: a ledge under the eaves would catch whoever jumps at the wagon."""
     x, z, top = w / 2 + 44, d / 2 + 34, 105 + h
-    m = box(-w / 2 - 26, 0, -d / 2 - 40, w / 2 + 26, 105 + h - 40, d / 2 + 40, skip=("bottom",))
     prof = [(px * z, top + py * 105) for px, py in BARREL_ROOF if abs(px) in (1.0, 0.5, 0.0)]
+    m = Mesh()
     for (za, ya), (zb, yb) in zip(prof, prof[1:]):
         m.face((-x, ya, -za), (x, ya, -za), (x, yb, -zb), (-x, yb, -zb))
     for s in (-1, 1):
-        cap = [(s * x, y, -zz) for zz, y in prof]
-        m.face(*(cap[::-1] if s < 0 else cap))
-    m.face((-x, top, z), (-x, top, -z), (x, top, -z), (x, top, z))
+        cap = [(s * x, 0, z), (s * x, 0, -z)] + [(s * x, y, zz) for zz, y in prof]
+        m.face(*(cap if s > 0 else cap[::-1]))
+        m.face(*[(q, y, s * z) for q, y in ((-x, 0), (x, 0), (x, top), (-x, top))][::s])
     return m + cbox(0, 0, d / 2 + 60, 170, 52, 80, skip=("bottom",))
 
 
@@ -164,7 +279,7 @@ def small_tent(r=260, wall=230, peak=560, cloth="blue_cloth", edge="blue_edge", 
     ring_ = [(x, z) for x, z in circle(0, 0, r * 1.16, n, start=math.pi / n)]
     for a, b in zip(ring_, ring_[1:] + ring_[:1]):
         l = math.dist(a, b)
-        m.face((a[0], wall - 105, a[1]), (b[0], wall - 105, b[1]), (b[0], wall - 18, b[1]), (a[0], wall - 18, a[1]), mat=edge, uv=[(0, 0), (l, 0), (l, 150), (0, 150)])
+        m.face((a[0], wall - 105, a[1]), (b[0], wall - 105, b[1]), (b[0], wall - 18, b[1]), (a[0], wall - 18, a[1]), mat=edge, uv=[(0, 5), (l, 5), (l, 150), (0, 150)])
     m += lathe([(r * 0.95, wall - 22), (r * 1.16, wall - 22)], n, "dark_wood", smooth=False, start=180 / n)
     m += sphere(0, peak + 18, 0, 26, 6, 4, "gold") + flag(peak + 30, 130)
     if door:
@@ -192,7 +307,7 @@ def ticket_booth():
     m = cylinder(0, 0, 0, 150, 30, 8, "gold", smooth=False, bottom=False)
     m += lathe([(130, 30), (130, 330)], 8, "red_panel", smooth=False, start=22.5)
     m += lathe([(190, 320), (110, 400), (10, 520)], 8, "gold_cloth", smooth=False, start=22.5) + lathe([(120, 322), (190, 320)], 8, "dark_wood", smooth=False, start=22.5)
-    m += sphere(0, 535, 0, 24, 6, 4, "lamp")
+    m += globe(0, 535, 0, 24, 6, 4, "lamp")
     z = 130 * math.cos(math.pi / 8) + 3
     m += picture(0, 200, z, 86, 110, "window")
     m += box(-60, 128, z - 4, 60, 140, z + 40, "gold") + sign_board("sign_tickets", 230, 100, 16).move(0, 330, 176)
@@ -259,8 +374,10 @@ def fir_solid(h=700):
 
 
 def duck(s=1.0):
-    m = sphere(0, 16, 0, 34, 6, 3, "duck", ry=22) + sphere(0, 52, 18, 20, 5, 3, "duck")
-    m += cone(0, 0, 0, 9, 18, 4, "duck_bill", bottom=False).rot_x(90).move(0, 50, 34)
+    m = sphere(0, 0, 0, 30, 8, 5, "duck", ry=21).scale(1, 1, 1.3).move(0, 18, -4) + sphere(0, 52, 20, 20, 8, 5, "duck")
+    m += cone(0, 14, -34, 14, 26, 5, "duck") + cone(0, 0, 0, 11, 20, 6, "duck_bill", bottom=False).scale(1, 1, 0.6).rot_x(90).move(0, 49, 36)
+    for q in (-1, 1):
+        m += sphere(q * 12, 58, 34, 5, 4, 3, "black") + sphere(0, 0, 0, 16, 5, 3, "duck").scale(0.45, 0.8, 1.2).move(q * 30, 24, -6)
     return m.scale(s)
 
 

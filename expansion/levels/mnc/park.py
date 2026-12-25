@@ -90,6 +90,27 @@ def make_land():
     return Land(zones, pts)
 
 
+HALO = {"glow": (230, 0), "glow_blue": (230, 1), "glow_red": (230, 2), "glow_big": (520, 0), "glow_fire": (560, 3), "glow_small": (120, 0)}     # radius, colour in halos.c
+
+
+def halo(area, x, y, z, size="glow"):
+    """A soft shine that always faces the camera. halos.c draws the whole list at once and dims those the camera comes close to."""
+    if not hasattr(area, "halos"):
+        area.halos = []
+    r, colour = HALO[size]
+    area.halos.append((round(x), round(y), round(z), r, colour))
+
+
+def halos(L):
+    """Writes the lists for halos.c; call it after everything has been placed."""
+    out = "const u8 *const mnc_halo_texture = (const u8 *) mnc_tex_glow;\n"
+    for i in (1, 2):
+        area = L.area(i)
+        out += f"const struct MncHalo mnc_halos_{i}[] = {{ {', '.join('{ %d, %d, %d, %d, %d }' % h for h in area.halos)}, {{ 0, 0, 0, 0, 0 }} }};\n"
+        area.node(f"GEO_ASM({i}, geo_mnc_halos),")
+    L.c(out)
+
+
 class Park:
     """Area 1 with helpers that know where the ground is."""
 
@@ -111,8 +132,8 @@ class Park:
         return y
 
     def glow(self, x, y, z, size="glow", light=None, radius=950, power=1.0):
-        """Halo that always faces the camera, plus light baked into the surroundings."""
-        self.a.node(f"GEO_BILLBOARD_WITH_PARAMS_AND_DL(LAYER_TRANSPARENT, {round(x)}, {round(y)}, {round(z)}, mnc_{size}_transparent),")
+        """Halo plus light baked into the surroundings."""
+        halo(self.a, x, y, z, size)
         if light:
             self.a.light(x, y, z, light, radius, power)
 
@@ -162,6 +183,16 @@ def ground(k):
         a.collision("edge", quad((x0, -1500, z0), (x1, -1500, z1), (x1, 9000, z1), (x0, 9000, z0)).flip())
 
 
+def fence_off(k):
+    """Nobody walks up on the cliffs: an invisible wall on their edge, from the top of the rock to the sky."""
+    m = Mesh()
+    for (xa, za), (xb, zb) in zip(CLIFF, CLIFF[1:] + CLIFF[:1]):
+        m.face((xa, rim(xa, za) - 20, za), (xb, rim(xb, zb) - 20, zb), (xb, 9000, zb), (xa, 9000, za))
+    f = m.faces[0]
+    inwards = l.inside((f.pts[0][0] + f.pts[1][0]) / 2 + polygon_normal(f.pts)[0] * 9, (f.pts[0][2] + f.pts[1][2]) / 2 + polygon_normal(f.pts)[2] * 9, CLIFF)
+    k.a.collision("cliff_edge", m if inwards else m.flip(), "SURFACE_NO_CAM_COLLISION")
+
+
 def woods(k):
     """Firs on the rim and a dark wood behind them."""
     rng = random.Random(8)
@@ -208,14 +239,14 @@ def entrance(k):
         m += lathe([(200, -80), (184, 960), (226, 990), (226, 1070)], 8, ["red_panel", "gold", "gold"], x, 0, smooth=False, start=22.5)
         m += lathe([(280, 1062), (150, 1280), (10, 1590)], 8, "red_cloth", x, 0, smooth=False, start=22.5) + lathe([(210, 1070), (280, 1062)], 8, "dark_wood", x, 0, smooth=False, start=22.5)
         m += p.band(x, 0, 230, 992, 1068, 8, start=22.5) + p.band(x, 0, 196, 560, 636, 8, start=22.5)
-        m += p.flag(1590, 180).move(x, 0, 0) + sphere(x, 1596, 0, 30, 6, 4, "lamp")
+        m += p.flag(1590, 180).move(x, 0, 0) + p.globe(x, 1596, 0, 30, 6, 4, "lamp")
         for i, name in enumerate(("poster_boo", "poster_star") if s < 0 else ("poster_moon", "poster_boo")):
             m += picture(0, 290, 184, 140, 280, name).rot_y(45 * i * -s).move(x, 0, 0)
         solid += lathe([(196, -80), (196, 960), (226, 990), (226, 1062), (280, 1062), (120, 1330), (0, 1590)], 8, None, x, 0, smooth=False, start=22.5)
     k.a.add("arch", m.move(0, y, z), col=False)
     k.a.collision("arch_solid", solid.move(0, y, z))
     pole = (-620, z - 230)
-    k.a.add("arch_pole", cylinder(pole[0], y - 40, pole[1], 16, h + 210, 6, "gold", bottom=False) + sphere(pole[0], y + h + 180, pole[1], 34, 6, 4, "lamp"), col=False)
+    k.a.add("arch_pole", cylinder(pole[0], y - 40, pole[1], 16, h + 210, 6, "gold", bottom=False) + p.globe(pole[0], y + h + 180, pole[1], 34, 6, 4, "lamp"), col=False)
     k.a.obj("MODEL_NONE", "bhvPoleGrabbing", (pole[0], k.ground(*pole), pole[1]), param=f"{(h + 160) // 10} << 16", note="arch pole")
     for s in (-1, 1):
         k.a.light(s * 420, y + 640, z + 560, (1.0, 0.62, 0.3), 1300, 1.0)
@@ -264,6 +295,10 @@ def midway(k):
         s, c = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
         k.a.light(x + 60 * s, y + 330, z + 60 * c, (1.0, 0.66, 0.32), 700, 1.5, shadow=False)
         k.pool(x + 420 * s, z + 420 * c, 430)
+        k.a.obj("MODEL_MNC_GUEST + 2", "bhvMncGuest", (x - 30 * s, y + 20, z - 30 * c), yaw, "MNC_KEEPER << 24 | 2 << 16", note="keeper of the stall")
+        if sign == "ducks":
+            for q in range(5):
+                k.a.obj("MODEL_MNC_DUCK", "bhvMncDuck", (x + 164 * s, y + 116, z + 164 * c), yaw, f"{q} << 16", note="duck: catch all five")
     for i, z in enumerate((3440, 3010, 2680, 1900)):
         y = k.ground(0, z) + (540 if i == 0 else 640)
         k.a.add("string", p.string((-640, y, z + 60), (640, y, z - 60), 110, 6), col=False, ao=False)
@@ -299,10 +334,10 @@ def plaza(k):
 
 
 def build(L):
-    for name, r, mat in (("glow", 230, "glow"), ("glow_blue", 230, "glow_blue"), ("glow_big", 520, "glow")):
-        L.model(name).add("halo", picture(0, 0, 0, 2 * r, 2 * r, mat), col=False)
+    L.model("glow").add("halo", picture(0, 0, 0, 460, 460, "glow"), col=False)          # only so that the texture is exported
     k = Park(L)
     ground(k)
+    fence_off(k)
     woods(k)
     entrance(k)
     midway(k)
