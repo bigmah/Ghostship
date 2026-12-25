@@ -75,7 +75,7 @@ def add(L):
     m("sawdust", t.sawdust(), 700)
     m("pad_star_flat", t.pad_star(), 320)
     m("crowd", t.crowd(), (640, 154), layer="alpha", shade=False, tint=(0.75, 0.72, 0.85), two_sided=True, collide=False)
-    m("beam", tint=(1.0, 0.9, 0.62), layer="transparent", shade=False, two_sided=True, collide=False, alpha=0.075)
+    m("beam", t.soft_beam(), fit=True, tint=(1.0, 0.9, 0.62), layer="transparent", shade=False, two_sided=True, collide=False, alpha=0.2)
     for k, c in (("red", (0.92, 0.2, 0.24)), ("blue", (0.25, 0.45, 0.95)), ("gold", (1.0, 0.74, 0.16)), ("green", (0.2, 0.75, 0.42)), ("purple", (0.66, 0.3, 0.86))):
         m(f"balloon_{k}", tint=c)
     for k, c in (("red", (1.0, 0.3, 0.3)), ("gold", (1.0, 0.82, 0.3)), ("blue", (0.45, 0.7, 1.0))):
@@ -138,10 +138,11 @@ def add(L):
     m("sign_shed", t.board("CART SHED", paint="#30205c"), fit=True, shade=False, tint=(0.88, 0.86, 0.92))
     m("sign_artists", t.board("ARTISTS", paint="#1f5a4c"), fit=True, shade=False, tint=(0.88, 0.86, 0.92))
     m("poster_show", t.poster_show(), fit=True)
-    m("skybeam", tint=(1.0, 0.92, 0.72), layer="transparent", shade=False, fog=False, two_sided=True, collide=False, alpha=0.13)
+    m("skybeam", t.soft_beam(), fit=True, tint=(1.0, 0.92, 0.72), layer="transparent", shade=False, fog=False, two_sided=True, collide=False, alpha=0.42)
     # -- cut-outs
     m("fence", t.fence(), (330, 330), layer="alpha", two_sided=True, collide=False)
-    m("fir", t.fir(), fit=True, layer="alpha", two_sided=True, collide=False, foliage=True)
+    m("fir", t.fir(), fit=True, layer="alpha", two_sided=True, collide=False, foliage=True, tint=(1.0, 1.0, 1.0))
+    m("fir_skirt", t.fir_skirt(), layer="alpha", two_sided=True, collide=False, fit=True, tint=(1.5, 1.5, 1.35))
     m("treeline", t.treeline(), (3000, 900), layer="alpha", two_sided=True, collide=False, shade=False)
     m("lattice", t.lattice(), (400, 400), layer="alpha", two_sided=True, collide=False)
     m("track", t.track(), (300, 400))

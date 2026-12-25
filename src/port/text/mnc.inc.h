@@ -11,6 +11,7 @@ COURSE("19 MIDNIGHT CARNIVAL",
 // at the start
 DIALOG(DIALOG_216, 5, 30, "MIDNIGHT CARNIVAL\nClosed for a hundred\nyears. Open tonight, and\nevery night, at twelve.\nAdmission: one living soul.\n"
                           "Straight on: the plaza.\nWest: the big top.\nEast: the Ghost Coaster.\nNorth, by the lake:\nthe Giant Wheel.\n"
+                          "Behind the stalls on the\nleft: caravans. No light,\nno visitors, and hands\noff the eight red coins\nthe staff has mislaid.\n"
                           "Please don't feed the\nstaff. They are dead and\nhave no use for it.")
 // giant wheel
 DIALOG(DIALOG_217, 5, 30, "THE GIANT WHEEL\nIt never stops, so step\naboard as a gondola goes\nby. Always keep your feet\nin the middle.\n"

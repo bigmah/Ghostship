@@ -34,6 +34,67 @@ void bhv_mnc_wheel_loop(void) {
 #define oSway oMncF0
 #define oSwayVel oMncF1
 #define oWasOn oMncS0
+#define oJumpFrames oMncS1 // how long ago Mario left this gondola by air, 0 = he didn't
+#define PLANK_X 1430.0f    // the helter-skelter's plank, layout.py
+#define PLANK_Y 2700.0f
+
+/**
+ * Always west of the gondola, between the two rims, looking east past Mario: on the way up the plank comes down right ahead.
+ * Only over the top it swings back behind the wheel and looks south under the rim, across the whole park; so far to the west
+ * that no spoke gets in the way. It never changes sides, or it would fly through the spokes.
+ */
+static void gondola_ride_camera(s16 angle) {
+    Vec3f eye, focus;
+
+    if (angle > -0x500 && angle < 0xB00) {
+        vec3f_set(eye, o->oPosX - 430.0f, o->oPosY - 225.0f, o->oPosZ - 660.0f);
+        vec3f_set(focus, o->oPosX + 20.0f, o->oPosY - 325.0f, o->oPosZ);
+    } else {
+        vec3f_set(eye, o->oPosX - 640.0f, o->oPosY - 130.0f, o->oPosZ + 70.0f);
+        vec3f_set(focus, o->oPosX + 60.0f, o->oPosY - 285.0f, o->oPosZ);
+    }
+    mnc_ride_camera(eye, focus, 0.08f);
+}
+
+/**
+ * The leap to the plank, seen steeply from above over the parasol: Mario, the gap and the plank are all in the picture, and east stays
+ * "up" on the stick. If he misses, the camera swings out to the south-east and goes down with him, outside the wheel.
+ */
+static void gondola_leap_camera(void) {
+    struct MarioState *m = gMarioState;
+    Vec3f eye, focus;
+
+    if (m->pos[1] > PLANK_Y - 160.0f) {
+        vec3f_set(eye, o->oPosX - 180.0f, o->oPosY + 530.0f, o->oPosZ + 90.0f);
+        vec3f_set(focus, (m->pos[0] + PLANK_X) * 0.5f, (m->pos[1] + PLANK_Y) * 0.5f, m->pos[2]);
+        mnc_ride_camera(eye, focus, 0.24f);
+    } else {
+        vec3f_set(eye, 1900.0f, m->pos[1] + 340.0f, o->oPosZ + 900.0f);
+        vec3f_set(focus, m->pos[0], m->pos[1] + 60.0f, m->pos[2]);
+        mnc_ride_camera(eye, focus, 0.16f);
+    }
+}
+
+/** While Mario is in the air after leaving this gondola: a hop inside it doesn't disturb the view, a leap to the east gets its own. */
+static void gondola_follow_jump(s16 angle) {
+    struct MarioState *m = gMarioState;
+    f32 floor = o->oPosY - 380.0f;
+    s32 inside = absf(m->pos[0] - o->oPosX) < 230.0f && absf(m->pos[2] - o->oPosZ) < 230.0f && m->pos[1] > floor - 20.0f;
+    s32 near_plank = angle > 0 && floor > PLANK_Y - 500.0f && floor < PLANK_Y + 500.0f;
+
+    if (!(m->action & ACT_FLAG_AIR) || o->oJumpFrames > 110) {
+        o->oJumpFrames = 0;
+        return;
+    }
+    o->oJumpFrames++;
+    if (near_plank && (!inside || (m->forwardVel > 12.0f && sins(m->faceAngle[1]) > 0.5f)) && m->pos[0] > o->oPosX - 230.0f) {
+        gondola_leap_camera();
+    } else if (inside) {
+        gondola_ride_camera(angle);
+    } else {
+        o->oJumpFrames = 0;
+    }
+}
 
 void bhv_mnc_gondola_loop(void) {
     struct Object *wheel = o->parentObj;
@@ -52,19 +113,10 @@ void bhv_mnc_gondola_loop(void) {
 
     // It swings a little on its pin when Mario lands on it. Only what is seen swings, the floor stays level.
     if (on && !(absf(o->oPosX - wheel->oPosX) < 420.0f && o->oPosY < wheel->oPosY)) {
-        // Always west of the gondola, between the two rims, looking east past Mario: on the way up the plank comes down right ahead.
-        // Only over the top it swings back behind the wheel and looks south under the rim, across the whole park; so far to the west
-        // that no spoke gets in the way. It never changes sides, or it would fly through the spokes.
-        Vec3f eye, focus;
-
-        if (angle > -0x500 && angle < 0xB00) {
-            vec3f_set(eye, o->oPosX - 430.0f, o->oPosY - 225.0f, o->oPosZ - 660.0f);
-            vec3f_set(focus, o->oPosX + 20.0f, o->oPosY - 325.0f, o->oPosZ);
-        } else {
-            vec3f_set(eye, o->oPosX - 640.0f, o->oPosY - 130.0f, o->oPosZ + 70.0f);
-            vec3f_set(focus, o->oPosX + 60.0f, o->oPosY - 285.0f, o->oPosZ);
-        }
-        mnc_ride_camera(eye, focus, 0.08f);
+        gondola_ride_camera(angle);
+        o->oJumpFrames = 1;
+    } else if (o->oJumpFrames != 0) {
+        gondola_follow_jump(angle);
     }
     if (on && !o->oWasOn) {
         o->oSwayVel += (gMarioState->pos[0] < o->oPosX) ? -90.0f : 90.0f;

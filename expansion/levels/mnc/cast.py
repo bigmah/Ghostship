@@ -49,7 +49,7 @@ def rewards(k):
     y = k.ground(px, z)
     k.a.add("ring_post", p.post(px, z, 15, y - 10, y + 690, "gold", 6) + cylinder(px, y - 10, z, 60, 40, 8, {"side": "red_paint", "top": "gold"}, bottom=False)
             + strut((px, y + 660, z), (rx, y + 660, z), 11, "gold", n=4) + strut((px, y + 520, z), (rx + 45, y + 656, z), 8, "gold", n=3)
-            + sphere(px, y + 710, z, 26, 6, 4, "lamp"), col=False)
+            + p.globe(px, y + 710, z, 26, 6, 4, "lamp"), col=False)
     k.a.collision("ring_post_solid", cylinder(px, y - 10, z, 30, 690, 6, None, bottom=False))
     a.obj("MODEL_MNC_BRASS_RING", "bhvMncBrassRing", (rx, y + 580, z), 90, note="brass ring")
 
@@ -70,17 +70,18 @@ def enemies(k):
     # the dead staff
     for x, z in ((-4900, 3000), (-4700, 4000)):      # both west of the camp fire: the washing poles are quiet except in act 5
         put("MODEL_BOO", "bhvBoo", x, z)
-    for x, z in ((-3500, 4300), (-2750, 3900), (-3100, 2950), (-2100, 3300)):
+    for x, z in ((-2350, 4450), (-2250, 2800)):      # act 5: two more, in the far corners of the lot; more would trail Mario as one white clump
         put("MODEL_BOO", "bhvBoo", x, z, acts="ACT_5")
     put("MODEL_BOO", "bhvBoo", 5000, 4300, y=l.STEP_1)
     put("MODEL_BOO", "bhvBoo", 4450, 3000, acts="ACT_1 | ACT_4 | ACT_6", y=l.STEP_1)
     # flying and buzzing
-    for x, y, z in ((-2250, 330, -5450), (3350, 330, -5450), (1350, 520, 3350)):
+    for x, y, z in ((-4500, 330, -6150), (4000, 330, -6100), (1350, 520, 3350)):      # they follow Mario up to 2000 from here: not as far as the wheel
         put("MODEL_FLYGUY", "bhvFlyGuy", x, z, y=y)
     put("MODEL_AMP", "bhvCirclingAmp", 3480, -1190, 130, "1 << 16")
     put("MODEL_AMP", "bhvCirclingAmp", -3330, -5300, 90, "0 << 16", y=140)
     # scrapyard and grove
-    put("MODEL_CHUCKYA", "bhvChuckya", 4850, -2700)
+    put("MODEL_CHUCKYA", "bhvChuckya", 4850, -2750)
+    put("MODEL_NONE", "bhvMncKeeper", 4850, -2750, param="16 << 16")       # he stays within 800 of it, away from the cliff
     for x, z in ((-4700, -3700), (-3600, -4250)):
         put("MODEL_SCUTTLEBUG", "bhvScuttlebug", x, z)
     put("MODEL_NONE", "bhvMrI", -2300, -4400)
@@ -141,7 +142,7 @@ def crowd_models(L):
     d.light(120, 160, 180, (1.0, 0.95, 0.85), 600, 1.6, shadow=False)
     d.light(-120, 160, -180, (1.0, 0.9, 0.8), 600, 1.1, shadow=False)
     a = L.model("alarm", cull=300)
-    a.add("alarm", cylinder(0, -20, 0, 40, 16, 8, "iron") + sphere(0, 0, 0, 36, 8, 5, "lamp_red", ry=44) + Mesh().face((-9, -6, 30), (9, -6, 30), (180, 40, 300), (-180, 40, 300), mat="skybeam")
+    a.add("alarm", cylinder(0, -20, 0, 40, 16, 8, "iron") + p.globe(0, 0, 0, 36, 8, 5, "lamp_red", ry=44) + Mesh().face((-9, -6, 30), (9, -6, 30), (180, 40, 300), (-180, 40, 300), mat="skybeam")
           + Mesh().face((9, -6, -30), (-9, -6, -30), (-180, 40, -300), (180, 40, -300), mat="skybeam"), col=False, ao=False)
 
 

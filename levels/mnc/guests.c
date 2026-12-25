@@ -1,5 +1,5 @@
 // Midnight Carnival's people and small life: ghost guests and stall keepers, the ducks, the camp fire's flames, searchlights and alarm
-// lamps of single acts, and the first look at the park.
+// lamps of single acts, Chuckya's keeper, and the first look at the park.
 #include "levels/mnc/common.h"
 
 extern void spawn_orange_number(s8 behParam, s16 relX, s16 relY, s16 relZ);
@@ -91,16 +91,28 @@ static struct ObjectHitbox sDuckHitbox = {
     /* hurtboxRadius:     */ 0,
     /* hurtboxHeight:     */ 0,
 };
-static s32 sDucks;
+
+static s32 ducks_left(void) {
+    struct ObjectNode *list = &gObjectLists[OBJ_LIST_LEVEL], *node;
+    s32 count = 0;
+
+    for (node = list->next; node != list; node = node->next) {
+        struct Object *duck = (struct Object *) node;
+        if (duck->behavior == segmented_to_virtual(bhvMncDuck) && duck->activeFlags != ACTIVE_FLAG_DEACTIVATED) {
+            count++;
+        }
+    }
+    return count;
+}
 
 void bhv_mnc_duck_loop(void) {
     s16 along = o->oMoveAngleYaw + 0x4000;
     s32 t = o->oTimer * (0x140 + 0x28 * o->oBehParams2ndByte) + o->oBehParams2ndByte * 0x3333;
     struct Object *prize;
+    s32 taken;
 
     if (o->oAction == 0) {
         o->oAction = 1;
-        sDucks = 0;
         obj_set_hitbox(o, &sDuckHitbox);
     }
     o->oPosX = o->oHomeX + 290.0f * sins(t) * sins(along);
@@ -110,13 +122,14 @@ void bhv_mnc_duck_loop(void) {
     o->oFaceAngleRoll = (s16) (0x300 * sins(t * 5 + 0x2000));
     o->oIntangibleTimer = 0;
     if (obj_check_if_collided_with_object(o, gMarioObject)) {
-        sDucks++;
-        play_sound(SOUND_MENU_COLLECT_SECRET + (sDucks << 16), gGlobalSoundSource);
-        spawn_orange_number(sDucks, 0, 40, 0);
+        obj_mark_for_deletion(o);
+        taken = 5 - ducks_left(); // counts those too that were taken before a visit to the big top
+        play_sound(SOUND_MENU_COLLECT_SECRET + (taken << 16), gGlobalSoundSource);
+        spawn_orange_number(taken, 0, 40, 0);
         prize = spawn_object(o, MODEL_YELLOW_COIN, bhvTemporaryYellowCoin); // straight into his hand: loot would roll behind the counter
         vec3f_to_object_pos(prize, gMarioState->pos);
         mnc_confetti(o, 20.0f, 10, 18.0f);
-        if (sDucks == 5) {
+        if (taken == 5) {
             prize = spawn_object(o, MODEL_1UP, bhv1Up);
             prize->oPosX = gMarioState->pos[0];
             prize->oPosY = gMarioState->pos[1] + 30.0f;
@@ -124,7 +137,6 @@ void bhv_mnc_duck_loop(void) {
             mnc_confetti(o, 60.0f, 26, 26.0f);
             play_puzzle_jingle();
         }
-        obj_mark_for_deletion(o);
     }
 }
 
@@ -163,6 +175,62 @@ void bhv_mnc_alarm_loop(void) {
     if (o->oBehParams2ndByte == 0 && (o->oTimer % 45) == 0 && o->oDistanceToMario < 2600.0f) {
         cur_obj_play_sound_2(SOUND_GENERAL2_SWITCH_TICK_SLOW);
     }
+}
+
+// ---- Chuckya's keeper: holds him near the place where he was put, and sees to it that he never lets go of Mario inside a rock. Behind
+// a cliff or a terrace there is no floor: whoever is dropped there is lost. BB = how far he may go, in steps of 50 ----
+void bhv_mnc_keeper_loop(void) {
+    struct Object *chuckya = mnc_find(bhvChuckya);
+    struct Surface *floor;
+    f32 *hand = gMarioObject->header.gfx.pos;
+    f32 dx, dz, d, reach = o->oBehParams2ndByte * 50.0f, t;
+
+    if (chuckya == NULL) {
+        return;
+    }
+    if (chuckya->oHeldState == HELD_FREE && chuckya->oAction != 2) { // 2: Mario threw him
+        dx = chuckya->oPosX - o->oHomeX;
+        dz = chuckya->oPosZ - o->oHomeZ;
+        d = sqrtf(dx * dx + dz * dz);
+        if (d > reach) {
+            chuckya->oPosX = o->oHomeX + dx * reach / d;
+            chuckya->oPosZ = o->oHomeZ + dz * reach / d;
+        }
+    }
+    if (gMarioState->action == ACT_GRABBED && gMarioState->usedObj == chuckya) { // draw him back towards Chuckya until there is a floor below
+        for (t = 1.0f; t > 0.0f; t -= 0.1f) {
+            f32 x = chuckya->oPosX + (hand[0] - chuckya->oPosX) * t, z = chuckya->oPosZ + (hand[2] - chuckya->oPosZ) * t;
+            // look a little further too: the wall must not stand between the place where he is let go and Chuckya
+            f32 past = 60.0f / (sqrtf(sqr(hand[0] - chuckya->oPosX) + sqr(hand[2] - chuckya->oPosZ)) + 1.0f);
+            if (find_floor(x, hand[1], z, &floor) > FLOOR_LOWER_LIMIT_MISC
+                && find_floor(x + (hand[0] - chuckya->oPosX) * past, hand[1], z + (hand[2] - chuckya->oPosZ) * past, &floor) > FLOOR_LOWER_LIMIT_MISC) {
+                hand[0] = x;
+                hand[2] = z;
+                break;
+            }
+        }
+    }
+}
+
+// ---- the helter-skelter's slide: the camera goes round outside with him, so that the tower never comes between. Placed on its axis ----
+#define SLIDE_IN 470.0f
+#define SLIDE_OUT 880.0f
+
+void bhv_mnc_slide_view_loop(void) {
+    struct MarioState *m = gMarioState;
+    f32 dx = m->pos[0] - o->oPosX, dz = m->pos[2] - o->oPosZ, d = sqrtf(dx * dx + dz * dz), r, west;
+    s16 angle = atan2s(dz, dx) - 0x1F00; // he goes round anticlockwise on the map: the camera follows
+    Vec3f eye, focus;
+
+    if (d < SLIDE_IN || d > SLIDE_OUT || m->floor == NULL || m->floor->type != SURFACE_VERY_SLIPPERY || m->pos[1] > m->floorHeight + 400.0f
+        || m->floorHeight < o->oPosY + 30.0f) {
+        return;
+    }
+    west = -sins(angle);
+    r = 1230.0f - 190.0f * ((west > 0.4f) ? (west - 0.4f) / 0.6f : 0.0f); // the giant wheel stands on that side
+    vec3f_set(eye, o->oPosX + r * sins(angle), m->pos[1] + 560.0f, o->oPosZ + r * coss(angle)); // high enough to look over the outer wall
+    vec3f_set(focus, m->pos[0], m->pos[1] + 70.0f, m->pos[2]);
+    mnc_ride_camera(eye, focus, 0.18f);
 }
 
 // ---- the first look: over the gate at the whole park, then the camera sinks down to Mario. Any input ends it. ----

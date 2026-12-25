@@ -7,6 +7,21 @@ import texgen as tg
 from texgen import (draw, fbm, grid, mask_circle, mask_poly, mask_rect, mix, noise, ramp, rgb, shade, solid, star_points, supersample, text,
                     with_alpha)
 
+def cut(img):
+    """A cut-out with clean slanting edges. The renderer keeps every pixel whose filtered alpha is above 0.19, so soft coverage is bent to
+    cross that value where it is one half, and the holes take the colour of their neighbours instead of blackening the edge."""
+    a, c = np.clip(img[..., 3], 0, 1), np.array(img[..., :3], np.float32)
+    known = a > 0.85
+    for _ in range(4):
+        steps = [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx]
+        n = sum(np.roll(known, q, (0, 1)).astype(np.float32) for q in steps)
+        total = sum(np.roll(c * known[..., None], q, (0, 1)) for q in steps)
+        fresh = ~known & (n > 0)
+        c[fresh] = total[fresh] / n[fresh][:, None]
+        known = known | fresh
+    return np.dstack([np.clip(c, 0, 1), np.where(a < 0.5, a * 0.38, 0.19 + (a - 0.5) * 1.62)]).astype(np.float32)
+
+
 CREAM, RED, GOLD, NIGHT = "#f2dfb4", "#b8242a", "#e0a838", "#1a1838"
 
 
@@ -49,8 +64,7 @@ def valance(a, b, w=64, h=32):
         edge = np.clip(m - np.maximum(mask_circle(w, h, (i + 0.5) / 4, 0.55, 0.108), mask_rect(w, h, i / 4 + .015, -0.2, (i + 1) / 4 - .015, 0.58)), 0, 1)
         img = draw(img, edge, shade(solid(w, h, c), 0.6))
     img = draw(img, mask_rect(w, h, -1, 0, 2, 0.14), GOLD)
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def bulbs(on="#fff2b0", halo="#ffb040", off="#8a4a20", board="#5a1420", lit=(1, 1, 0, 0), h=16, edge=GOLD):
@@ -82,8 +96,7 @@ def bulb_string(w=64, h=32, colors=("#ffd070", "#ff9040", "#ffe8a0", "#ff7050"))
         d = np.hypot((x - cx) * w, (y - 0.62) * h)
         img = draw(img, np.clip(8.0 - d, 0, 1), c)
         img = draw(img, np.clip(4.5 - d, 0, 1), "#fffbe0")
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def lattice(w=64, h=64, wood="#cfc6b8"):
@@ -92,10 +105,9 @@ def lattice(w=64, h=64, wood="#cfc6b8"):
     bar = lambda d, t: np.clip((t - np.abs(d)) * w, 0, 1)
     img = np.zeros((h, w, 4), np.float32)
     grain = shade(solid(w, h, wood), 0.75 + 0.4 * noise(w, h, 16, 3, cells_y=4))
-    for m, k in ((bar(x - y, 0.075), 0.62), (bar(x + y - 1, 0.075), 0.74), (bar(y - 0.05, 0.06), 0.9), (bar(x, 0.075), 1.0), (bar(x - 1, 0.075), 0.95)):
+    for m, k in ((bar(x - y, 0.075), 0.62), (bar(x + y - 1, 0.075), 0.74), (bar(y - 0.12, 0.06), 0.9), (bar(x, 0.075), 1.0), (bar(x - 1, 0.075), 0.95)):
         img = draw(img, m, shade(grain, k))
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def track(w=64, h=64):
@@ -127,32 +139,61 @@ def fence(w=64, h=64):
         img = draw(img, np.clip((0.028 - np.abs(r - 0.085)) * w, 0, 1), c)
     for y0 in (0.26, 0.58, 0.9):
         img = draw(img, mask_rect(w, h, -1, y0 - 0.022, 2, y0 + 0.022), "#6a679a")
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
-def fir(w=32, h=64, seed=1):
-    """A spruce for crossed planes, with the moon on its left side."""
+def fir(w=64, h=64, seed=1):
+    """A spruce for crossed planes, with the moon on its left side: seven skirts of hanging twigs."""
     rng = np.random.default_rng(seed)
     img = np.zeros((h, w, 4), np.float32)
-    img = draw(img, mask_rect(w, h, 0.44, 0.85, 0.56, 1.1), "#4a3638")
+    img = draw(img, mask_rect(w, h, 0.455, 0.85, 0.545, 1.1), "#5a4448")
     x, y = grid(w, h)
     for i in range(6, -1, -1):
-        y0, y1, r = 0.02 + i * 0.115, 0.27 + i * 0.115, 0.12 + 0.058 * i
-        pts = [(0.5, y0)]
-        n = 5
-        for k in range(n + 1):
-            t = k / n
-            pts += [(0.5 + r - 2 * r * t, y1 + 0.03 * rng.random() - 0.045 * math.sin(math.pi * t))]
-            if k < n:
-                pts += [(0.5 + r - 2 * r * (t + 0.5 / n), y1 - 0.05)]
+        y0, y1, r = 0.015 + i * 0.115, 0.27 + i * 0.115, 0.13 + 0.056 * i
+        n = 5 + i // 2
+        pts = [(0.5 + 0.02, y0), (0.5 + r, y1 - 0.02)]
+        for k in range(n):                                           # rounded twigs, the outer ones hang lower
+            t0, t1 = k / n, (k + 1) / n
+            u = lambda t: 0.5 + r - 2 * r * t
+            sag = lambda t: y1 - 0.055 * math.sin(math.pi * t) + 0.012 * rng.random()
+            pts += [(u(t0 + 0.12 / n), sag(t0)), (u((t0 + t1) / 2), sag((t0 + t1) / 2) + 0.022), (u(t1 - 0.12 / n), sag(t1)), (u(t1), sag(t1) - 0.035)]
+        pts += [(0.5 - 0.02, y0)]
         m = mask_poly(w, h, pts)
-        tone = shade(ramp(np.clip((y - y0) / (y1 - y0), 0, 1), "#6fb09c", "#2c6a66", "#1a4650"), 0.85 + 0.35 * noise(w, h, 8, seed + i))
-        left = np.clip((0.5 - x) / max(r, 0.05) * 1.5 - 0.45, 0, 1) * np.clip(1.25 - (y - y0) / (y1 - y0) * 0.5, 0, 1)
-        tone = mix(tone, solid(w, h, "#8fc4cc"), left * 0.6)
+        v = np.clip((y - y0) / (y1 - y0), 0, 1)
+        twigs = 0.5 + 0.5 * np.cos((np.arctan2(x - 0.5, y - y0 + 0.05) * 4.5) * math.tau / 2 + i)
+        tone = shade(ramp(v, "#1d4a58", "#2f7472", "#62a894"), 0.80 + 0.28 * twigs * v + 0.16 * noise(w, h, 16, seed + i))
+        left = np.clip((0.5 - x) / max(r, 0.05) * 1.3 - 0.25, 0, 1) * (0.35 + 0.65 * v)
+        tone = mix(tone, solid(w, h, "#a4d4dc"), left * 0.62)
         img = draw(img, m, tone)
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
+
+
+def fir_skirt(w=64, h=64, seed=4):
+    """One storey of a spruce, wrapped twice round a cone: dark under the storey above, moonlit tips, cut out below."""
+    def big(W, H):
+        x, y = grid(W, H)
+        img = with_alpha(ramp(np.clip(y * 1.15, 0, 1), "#143644", "#245c60", "#3c8078"), (y < 0.74) * 1.0)
+        rng = np.random.default_rng(seed)
+        for row, (y0, y1, n) in enumerate(((0.10, 0.50, 5), (0.32, 0.74, 6), (0.52, 0.985, 7))):
+            for k in range(n):
+                cx, low, r = (k + 0.5 * (row % 2) + 0.18 * rng.random()) / n, y1 - 0.07 * rng.random(), 0.66 / n
+                for wrap in (-1, 0, 1):
+                    t = np.clip((y - y0) / (low - y0), 0, 1)
+                    u = (x - cx - wrap) / r
+                    inside = (np.abs(u) < np.sqrt(np.clip(1 - t ** 3, 0, 1)) * (0.45 + 0.55 * t)) & (y > y0) & (y < low)
+                    needles = 0.84 + 0.22 * np.cos(u * 9 + 6 * t)
+                    lit = shade(ramp(t, "#1c4a54", "#31776f", "#7cbca4"), needles * (1.06 - 0.22 * np.clip(u, -1, 1)))
+                    img = draw(img, inside * 1.0, lit)
+                    img = draw(img, (inside & (np.abs(u) > np.sqrt(np.clip(1 - t ** 3, 0, 1)) * (0.45 + 0.55 * t) - 0.16) & (u > 0)) * 1.0, "#173e4a", 0.55)
+        return img
+    return cut(supersample(big, w, h))
+
+
+def soft_beam(w=32, h=32):
+    """A ray of light: bright along the middle, nothing at its sides, fading out towards the far end (top)."""
+    x, y = grid(w, h)
+    side = np.clip(1 - np.abs(x - 0.5) * 2.15, 0, 1)
+    return with_alpha(solid(w, h, "#ffffff"), side * side * (3 - 2 * side) * np.clip(y * 1.08 - 0.04, 0, 1) ** 0.8)
 
 
 def treeline(w=128, h=32, seed=5, dark="#0c1430", light="#1c2c50"):
@@ -170,8 +211,7 @@ def treeline(w=128, h=32, seed=5, dark="#0c1430", light="#1c2c50"):
             pts += [(2 * (cx + s) - px, py) for px, py in reversed(pts[1:-1])]
             img = draw(img, mask_poly(w, h, pts), c)
     img = draw(img, mask_rect(w, h, -1, 0.82, 2, 1.2), dark)
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def board(string, w=64, h=32, paint="#7a1c2c", ink="#ffe9a8", line=GOLD, zoom=1, icon=None):
@@ -303,8 +343,7 @@ def truss(w=64, h=32, metal="#b8bce0"):
     img = draw(img, np.clip((0.12 - np.abs(z * 0.8 + 0.1 - y)) * h, 0, 1), shade(solid(w, h, metal), 0.6))
     for y0 in (0.1, 0.9):
         img = draw(img, np.clip((0.1 - np.abs(y - y0)) * h, 0, 1), metal)
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def bleacher(w=64, h=64):
@@ -330,10 +369,10 @@ def pebbles(w=64, h=64):
 def ghost_eye(w=32, h=32):
     """Tall black oval with a burning pupil, cut out."""
     x, y = grid(w, h)
-    img = with_alpha(solid(w, h, "#120a20"), mask_circle(w, h, 0.5, 0.5, 0.49) > 0.5)
+    img = with_alpha(solid(w, h, "#120a20"), mask_circle(w, h, 0.5, 0.5, 0.48))
     d = np.hypot((x - 0.52) / 0.8, (y - 0.58))
     c = mix(img[..., :3], ramp(np.clip(1 - d * 3, 0, 1), "#c02020", "#ffb030", "#fff8d0"), np.clip((0.3 - d) * 14, 0, 1))
-    return np.dstack([c, img[..., 3]]).astype(np.float32)
+    return cut(with_alpha(c, img[..., 3]))
 
 
 def ghost_head(w=64, h=64):
@@ -344,8 +383,7 @@ def ghost_head(w=64, h=64):
     for s in (-1, 1):
         img = draw(img, mask_circle(w, h, 0.5 + s * 0.17, 0.2, 0.055), "#120a20")
         img = draw(img, mask_circle(w, h, 0.5 + s * 0.31, 0.44, 0.06), "#f0a0b0")
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def sky():
@@ -487,9 +525,7 @@ def crowd(w=128, h=32):
                 img = draw(img, ((np.abs(v + 0.44) < 0.05 + 0.3 * np.abs(u)) & (np.abs(u) < 0.3)) * 1.0, "#d05880")
         return img
     img = supersample(big, w, h)
-    a = img[..., 3:4]
-    img = np.where(a > 0, img / np.maximum(a, 1e-3), 0)               # colours without the black of the holes
-    return np.dstack([np.clip(img[..., :3], 0, 1), (a[..., 0] > 0.5) * 1.0]).astype(np.float32)
+    return cut(img)
 
 
 def row_front(w=64, h=32):
@@ -552,8 +588,7 @@ def flame(phase=0, w=32, h=64):
                 img = draw(img, (np.abs(x - cx - bend) < half) * 1.0, c)
         return img
     img = supersample(big, w, h)
-    a = img[..., 3:4]
-    return np.dstack([np.clip(img[..., :3] / np.maximum(a, 0.05), 0, 1), (a[..., 0] > 0.5) * 1.0]).astype(np.float32)
+    return cut(img)
 
 
 def cup_band(kind, color, w=64, h=32):
@@ -617,8 +652,7 @@ def hem(w=64, h=64, cloth="#dfe2f8", shadow="#6c68a8", scallops=4):
         c = mix(solid(W, H, shadow), solid(W, H, cloth), np.clip(0.30 + 0.7 * fold + 0.25 * (0.6 - y), 0, 1))
         return with_alpha(c, (y < low) * 1.0)
     img = supersample(big, w, h)
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img.astype(np.float32)
+    return cut(img)
 
 
 def drape(w=64, h=64, cloth="#dfe2f8", shadow="#8a86c4"):
@@ -643,8 +677,7 @@ def horse_eye(w=16, h=16):
     img[..., :3] = rgb("#1a1024")
     img = draw(img, mask_circle(w, h, 0.5, 0.5, 0.46), "#1a1024")
     img = draw(img, mask_circle(w, h, 0.42, 0.36, 0.17), "#ffffff")
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def straw(w=32, h=32):
@@ -687,8 +720,7 @@ def guest_face(worried=False, w=64, h=64):
         smile = (np.hypot((x - 0.5) / 0.20, (y - 0.62) / 0.24) < 1) & (y > 0.62)
         img = draw(img, smile * 1.0, "#4a1030")
         img = draw(img, (smile & (np.hypot((x - 0.5) / 0.12, (y - 0.86) / 0.12) < 1)) * 1.0, "#e05068")
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)
 
 
 def no_entry(w=32, h=32):
@@ -702,5 +734,4 @@ def balloon_star(w=32, h=32):
     img = np.zeros((h, w, 4), np.float32)
     img[..., :3] = rgb("#ffe27a")
     img = draw(img, mask_poly(w, h, star_points(0.5, 0.5, 0.46)), "#ffe27a")
-    img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img
+    return cut(img)

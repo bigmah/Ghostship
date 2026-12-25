@@ -70,6 +70,8 @@ extern const BehaviorScript bhvMncCampfire[];
 extern const BehaviorScript bhvMncSearchlight[];
 extern const BehaviorScript bhvMncAlarm[];
 extern const BehaviorScript bhvMncOpening[];
+extern const BehaviorScript bhvMncKeeper[];
+extern const BehaviorScript bhvMncSlideView[];
 
 extern void bhv_mnc_gate_loop(void);
 extern void bhv_mnc_guest_init(void);
@@ -79,6 +81,8 @@ extern void bhv_mnc_campfire_loop(void);
 extern void bhv_mnc_searchlight_loop(void);
 extern void bhv_mnc_alarm_loop(void);
 extern void bhv_mnc_opening_loop(void);
+extern void bhv_mnc_keeper_loop(void);
+extern void bhv_mnc_slide_view_loop(void);
 extern void bhv_mnc_scenery_init(void);
 extern void bhv_mnc_confetti_loop(void);
 extern void bhv_mnc_wheel_init(void);

@@ -21,16 +21,62 @@ def string(a, b, sag=90, n=4, drop=120, mat="string"):
     return m
 
 
+V0, V1 = 0.014, 0.986                                  # a cut-out's lower and upper edge: a little inside, or the opposite edge of the picture shines through
+
+
 def crossed(w, h, mat="fir", turn=0):
     """Two crossed pictures; the material shows both sides."""
     m = Mesh()
     for i in range(2):
-        m += Mesh().face((-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, h, 0), (-w / 2, h, 0), mat=mat, uv=[(0, 0), (1, 0), (1, 1), (0, 1)]).rot_y(90 * i + turn)
+        m += Mesh().face((-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, h, 0), (-w / 2, h, 0), mat=mat, uv=[(0, V0), (1, V0), (1, V1), (0, V1)]).rot_y(90 * i + turn)
+    return m
+
+
+def spruce(s=1.0, turn=0):
+    """A fir with a body: four storeys of hanging twigs round a trunk, 900 * s high."""
+    m = post(0, 0, 34 * s, -20, 300 * s, "dark_wood", 5, r2=24 * s)
+    for i, (r, y0, y1, top) in enumerate(((262, 120, 440, 52), (214, 318, 612, 40), (160, 508, 772, 26), (104, 676, 912, 0))):
+        n = 8 if i < 3 else 6
+        ring_ = lambda rr, y, half: [(rr * s * math.sin(TAU * (j + half) / n), y * s + (18 * s * (j % 2) if rr > 60 else 0), rr * s * math.cos(TAU * (j + half) / n)) for j in range(n)]
+        low, high = ring_(r, y0, 0.5 * (i % 2)), ring_(top, y1, 0.5 * (i % 2))
+        for j in range(n):
+            q = (j + 1) % n
+            u0, u1 = 2 * j / n, 2 * (j + 1) / n
+            if top:
+                m.face(low[j], low[q], high[q], high[j], mat="fir_skirt", uv=[(u0, V0), (u1, V0), (u1, V1), (u0, V1)], smooth=True)
+            else:
+                m.face(low[j], low[q], (0, y1 * s, 0), mat="fir_skirt", uv=[(u0, V0), (u1, V0), ((u0 + u1) / 2, V1)], smooth=True)
+    return m.rot_y(turn)
+
+
+def beam_planes(r0, r1, length_, mat="skybeam", planes=3, n=5, fade=1.0):
+    """A ray along +y out of soft pictures through its axis, wide r0 at the lamp and r1 at the end. fade: 1 = it ends in nothing, less = it reaches a wall or floor."""
+    m = Mesh()
+    for i in range(planes):
+        q = Mesh()
+        for j in range(n):
+            a, b = j / n, (j + 1) / n
+            wa, wb, va, vb = r0 + (r1 - r0) * a, r0 + (r1 - r0) * b, a * fade, b * fade
+            q.face((-wa, length_ * a, 0), (0, length_ * a, 0), (0, length_ * b, 0), (-wb, length_ * b, 0), mat=mat, uv=[(0, va), (0.5, va), (0.5, vb), (0, vb)])
+            q.face((0, length_ * a, 0), (wa, length_ * a, 0), (wb, length_ * b, 0), (0, length_ * b, 0), mat=mat, uv=[(0.5, va), (1, va), (1, vb), (0.5, vb)])
+        m += q.rot_y(180 * i / planes)
     return m
 
 
 def post(x, z, r, y0, y1, mat, n=4, r2=None):
     return cylinder(x, y0, z, r, y1 - y0, n, mat, r2=r2, smooth=n > 4, top=False, bottom=False)
+
+
+def globe(x, y, z, r, n=8, rings=5, mat="lamp", ry=None, **kw):
+    """The glass ball of a lamp: brightest a little below its middle, amber towards the top and the rim below."""
+    h = ry or r
+
+    def glass(q):
+        t = abs((q[1] - y) / h + 0.15)
+        k = smoothstep(0.15, 1.1, t)
+        return (1 - 0.10 * k, 1 - 0.36 * k, 1 - 0.62 * k) if mat != "lamp_blue" else (1 - 0.55 * k, 1 - 0.36 * k, 1 - 0.06 * k)
+
+    return sphere(x, y, z, r, max(n, 8), max(rings, 5), mat, ry=ry, **kw).paint(col=glass)
 
 
 def lantern(h=430, arm=False, paint="iron", lamp="lamp"):
@@ -261,7 +307,7 @@ def ticket_booth():
     m = cylinder(0, 0, 0, 150, 30, 8, "gold", smooth=False, bottom=False)
     m += lathe([(130, 30), (130, 330)], 8, "red_panel", smooth=False, start=22.5)
     m += lathe([(190, 320), (110, 400), (10, 520)], 8, "gold_cloth", smooth=False, start=22.5) + lathe([(120, 322), (190, 320)], 8, "dark_wood", smooth=False, start=22.5)
-    m += sphere(0, 535, 0, 24, 6, 4, "lamp")
+    m += globe(0, 535, 0, 24, 6, 4, "lamp")
     z = 130 * math.cos(math.pi / 8) + 3
     m += picture(0, 200, z, 86, 110, "window")
     m += box(-60, 128, z - 4, 60, 140, z + 40, "gold") + sign_board("sign_tickets", 230, 100, 16).move(0, 330, 176)
@@ -328,10 +374,10 @@ def fir_solid(h=700):
 
 
 def duck(s=1.0):
-    m = sphere(0, 0, 0, 30, 9, 6, "duck", ry=21).scale(1, 1, 1.3).move(0, 18, -4) + sphere(0, 52, 20, 20, 9, 6, "duck")
-    m += cone(0, 14, -34, 14, 26, 6, "duck") + cone(0, 0, 0, 11, 20, 6, "duck_bill", bottom=False).scale(1, 1, 0.6).rot_x(90).move(0, 49, 36)
+    m = sphere(0, 0, 0, 30, 8, 5, "duck", ry=21).scale(1, 1, 1.3).move(0, 18, -4) + sphere(0, 52, 20, 20, 8, 5, "duck")
+    m += cone(0, 14, -34, 14, 26, 5, "duck") + cone(0, 0, 0, 11, 20, 6, "duck_bill", bottom=False).scale(1, 1, 0.6).rot_x(90).move(0, 49, 36)
     for q in (-1, 1):
-        m += sphere(q * 12, 58, 34, 5, 5, 3, "black") + sphere(0, 0, 0, 16, 6, 4, "duck").scale(0.45, 0.8, 1.2).move(q * 30, 24, -6)
+        m += sphere(q * 12, 58, 34, 5, 4, 3, "black") + sphere(0, 0, 0, 16, 5, 3, "duck").scale(0.45, 0.8, 1.2).move(q * 30, 24, -6)
     return m.scale(s)
 
 

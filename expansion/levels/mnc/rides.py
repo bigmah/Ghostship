@@ -156,7 +156,7 @@ def coaster(k):
         a.add("splinters", s, col=False)
         for q in (-1, 1):
             k.glow(x + q * 140 * sx, y + 120, z + q * 140 * sz, "glow", (1.0, 0.4, 0.2), 700, 0.8)
-            a.add("lantern", p.post(x + q * 140 * sx, z + q * 140 * sz, 10, y - 40, y + 90, "iron") + sphere(x + q * 140 * sx, y + 115, z + q * 140 * sz, 28, 6, 4, "lamp_red"), col=False)
+            a.add("lantern", p.post(x + q * 140 * sx, z + q * 140 * sz, 10, y - 40, y + 90, "iron") + p.globe(x + q * 140 * sx, y + 115, z + q * 140 * sz, 28, 6, 4, "lamp_red"), col=False)
     # C data for the cart
     pts = ", ".join("{ %d, %d, %d }" % tuple(round(c) for c in q) for q in t)
     k.L.c(f"// The coaster's track: {len(t)} points about 100 apart, on top of the deck, a closed loop. The rails are missing between {rail(4)[-1]} and {rail(4)[0]}.\n"
@@ -182,7 +182,7 @@ def station(k):
     a.add("station_sign", p.sign_board("sign_coaster", 760, 380, 30).rot_y(-90).move(3990, y1 + 440, 280)
           + p.post(3995, 20, 16, y1 + 300, y1 + 460, "gold") + p.post(3995, 540, 16, y1 + 300, y1 + 460, "gold"), col=False)
     for z in (-60, 640):
-        a.add("lantern", p.post(4340, z, 6, y1 + 330, y1 + 440, "iron") + sphere(4340, y1 + 310, z, 30, 6, 4, "lamp"), col=False)
+        a.add("lantern", p.post(4340, z, 6, y1 + 330, y1 + 440, "iron") + p.globe(4340, y1 + 310, z, 30, 6, 4, "lamp"), col=False)
         k.glow(4340, y1 + 310, z, "glow", WARM, 1000, 1.1)
     # steps up from the terrace, with a smooth slope as collision
     n, run = 7, 44
@@ -251,8 +251,8 @@ def cart_mesh():
     for s in (-1, 1):
         b += picture(s * 41, 168, 180, 46, 62, "ghost_eye", s * 14, -14)
         b += tube([(s * 92, 124, 96), (s * 122, 132, 122), (s * 126, 118, 158)], 19, 6, "ghost", scales=[1.1, 1.0, 0.5])
-        b += sphere(s * 80, 62, zb - 12, 20, 8, 5, "lamp_red", hi=90)
-        b += sphere(s * 98, 194, zb + 16, 16, 6, 4, "lamp_blue") + p.post(s * 98, zb + 16, 6, 150, 184, "gold", 3)
+        b += p.globe(s * 80, 62, zb - 12, 20, 8, 5, "lamp_red", hi=90)
+        b += p.globe(s * 98, 194, zb + 16, 16, 6, 4, "lamp_blue") + p.post(s * 98, zb + 16, 6, 150, 184, "gold", 3)
         for z in (-98, 48):
             b += cylinder(0, 0, 0, 36, 18, 10, {"side": "iron", "top": "iron", "bottom": "iron"}).rot_z(90).move(s * 106 + 9, 34, z)
             b += picture(0, 0, 0, 66, 66, "hub", 90 * s).move(s * 117, 34, z)
@@ -284,7 +284,7 @@ def plunge_gate(k):
     (sx, sz), (tx, _, tz) = side_of(i), l.tangent(i)
     hx, hz = x - 185 * sx, z - 185 * sz               # +x of the model runs to the right of the track
     machine(k, "GATE", "Gate", (hx, y, hz), math.degrees(math.atan2(-sz, sx)), f"{i} << 16", note="boom at the top of the plunge")
-    k.a.add("gate_posts", p.post(hx, hz, 24, y - 60, y + 330, "iron", 5) + p.post(x + 205 * sx, z + 205 * sz, 24, y - 60, y + 260, "iron", 5) + sphere(hx, y + 352, hz, 30, 6, 4, "lamp_red"), col=False)
+    k.a.add("gate_posts", p.post(hx, hz, 24, y - 60, y + 330, "iron", 5) + p.post(x + 205 * sx, z + 205 * sz, 24, y - 60, y + 260, "iron", 5) + p.globe(hx, y + 352, hz, 30, 6, 4, "lamp_red"), col=False)
     k.glow(hx, y + 352, hz, "glow_red", (1.0, 0.4, 0.2), 600, 0.8)
 
 
@@ -311,7 +311,7 @@ def signal_box(k):
     hut = box(-90, 0, -90, 90, 230, 90, "green_panel", skip=("bottom",)) + picture(0, 150, 92, 100, 100, "window") + picture(0, 150, -92, 100, 100, "window", 180)
     hut += lathe([(190, 215), (10, 340)], 4, "red_paint", smooth=False, start=45) + lathe([(120, 217), (190, 215)], 4, "dark_wood", smooth=False, start=45)
     k.a.add("signal_hut", hut.move(x - 140, y, z + 140))
-    mast = p.post(x + 200, z - 200, 14, y, y + 420, "iron") + sphere(x + 200, y + 440, z - 200, 34, 6, 4, "lamp_red")
+    mast = p.post(x + 200, z - 200, 14, y, y + 420, "iron") + p.globe(x + 200, y + 440, z - 200, 34, 6, 4, "lamp_red")
     k.a.add("signal_mast", mast, col=False)
     k.glow(x + 200, y + 440, z - 200, "glow", (1.0, 0.5, 0.25), 900, 1.2)
     rail_(k, [(x - 228, y, z - 228), (x - 228, y, z + 228), (x + 228, y, z + 228), (x + 228, y, z - 60)], (x, z))
@@ -355,23 +355,24 @@ def wheel_model(L):
 
 
 def gondola_model(L, name, cloth, paint):
-    """Hangs from the origin, its floor l.HANG below. The parasol is smaller than the floor: whoever jumps off the rim doesn't hit his head."""
+    """Hangs from the origin, its floor l.HANG below. The parasol is only cloth: whoever jumps doesn't hit his head."""
     m = L.model(name, cull=700)
     f, r = -l.HANG, 175
-    g = lathe([(r, -104), (90, -40), (16, 24)], 8, cloth, smooth=False, start=22.5) + lathe([(20, -100), (r, -104)], 8, "dark_wood", smooth=False, start=22.5)
+    up = 58                                           # the axle runs through the cloth, so that there is a wide view below its edge
+    g = lathe([(r, up - 104), (90, up - 40), (16, up + 24)], 8, cloth, smooth=False, start=22.5) + lathe([(20, up - 100), (r, up - 104)], 8, "dark_wood", smooth=False, start=22.5)
+    g += sphere(0, up + 36, 0, 20, 6, 4, "gold")
     pts = circle(0, 0, r, 8, start=math.pi / 8)
     for a, b in zip(pts, pts[1:] + pts[:1]):
-        g.face((a[0], -160, a[1]), (b[0], -160, b[1]), (b[0], -100, b[1]), (a[0], -100, a[1]), mat=cloth.replace("cloth", "edge"), uv=[(0, 5), (200, 5), (200, 150), (0, 150)])
+        g.face((a[0], up - 158, a[1]), (b[0], up - 158, b[1]), (b[0], up - 100, b[1]), (a[0], up - 100, a[1]), mat=cloth.replace("cloth", "edge"), uv=[(0, 5), (200, 5), (200, 150), (0, 150)])
     for x, z in circle(0, 0, 140, 4, start=math.pi / 4):
-        g += p.post(x, z, 11, f, -100, "gold")
+        g += p.post(x, z, 11, f, up - 100, "gold")
     g += disc(0, f, 0, 200, 8, "planks").rot_y(22.5)
     g += lathe([(200, f), (200, f + 22), (224, f + 22), (224, f - 12), (150, f - 72), (0, f - 86)][::-1], 8, [paint, paint, "gold", "gold", "gold"], smooth=False, start=22.5)
-    g += sphere(0, -132, 0, 26, 6, 4, "lamp") + p.post(0, 0, 14, -112, 30, "iron")
+    g += p.globe(0, up - 134, 0, 26, 8, 5, "lamp") + p.post(0, 0, 14, up - 112, up + 30, "iron")
     m.add("gondola", g, col=False)
-    m.light(0, -140, 0, WARM, 520, 1.3)
+    m.light(0, up - 150, 0, WARM, 520, 1.3)
     # a little deeper than it looks: at the bottom it pushes away whoever stands in its way instead of flattening him
     m.collision("floor", lathe([(224, f - 112), (224, f), (0, f)], 8, None, smooth=False, start=22.5) + disc(0, f - 112, 0, 224, 8).flip().rot_y(22.5))
-    m.collision("roof", lathe([(r, -108), (90, -34), (0, 30)], 8, None, smooth=False, start=22.5) + lathe([(0, -110), (r, -110)], 8, None, smooth=False, start=22.5))
 
 
 def wheel(k):
@@ -404,7 +405,7 @@ def wheel(k):
     k.a.add("stage_bulbs", p.ribbon([(x0, 0), (x1, 0)], 60, 0).move(0, top - 70, z1 + 4), col=False)
     for s in (-1, 1):
         rail_(k, [(s * 418, top, z0 + 20), (s * 418, top, z1 - 12), (s * 320, top, z1 - 12)], (0, (z0 + z1) / 2))
-        k.a.add("gate_post", p.post(s * 330, z1 + 40, 22, 130, 880, "gold") + sphere(s * 330, 900, z1 + 40, 36, 6, 4, "lamp"), col=False)
+        k.a.add("gate_post", p.post(s * 330, z1 + 40, 22, 130, 880, "gold") + p.globe(s * 330, 900, z1 + 40, 36, 6, 4, "lamp"), col=False)
         k.a.collision("gate_post_solid", p.post(s * 330, z1 + 40, 28, 130, 880, None))
         k.glow(s * 330, 900, z1 + 40, "glow", WARM, 1000, 1.0)
     k.a.add("wheel_sign", p.sign_board("sign_wheel", 560, 230).move(0, 640, z1 + 52), col=False)
@@ -465,7 +466,7 @@ def carousel(k):
         c += picture(0, 730, 870 * math.cos(math.pi / n) + 4, w * 0.92, 124, "carousel_panel").rot_y(360 / n * (i + 0.5))
     c += p.band(0, 0, 880, 610, 672, n) + p.band(0, 0, 880, 794, 852, n)
     c += lathe([(880, 840), (440, 980), (60, 1210)], n, "red_cloth", smooth=False) + lathe([(60, 1200), (74, 1240), (30, 1300)], 8, "gold")
-    c += sphere(0, 1330, 0, 46, 8, 5, "lamp") + p.flag(1370, 200)
+    c += p.globe(0, 1330, 0, 46, 8, 5, "lamp") + p.flag(1370, 200)
     m.add("carousel", c, col=False)
     for i in range(6):
         m.light(560 * math.sin(TAU * i / 6), 560, 560 * math.cos(TAU * i / 6), WARM, 760, 0.9, shadow=False)
@@ -580,12 +581,15 @@ def helter(k):
         tu, tw = to_tower(u), to_tower(w)
         q = [(u[0], y0_ + 66, u[1]), (w[0], y1_ + 66, w[1]), (tw[0], y1_ + 170, tw[1]), (tu[0], y0_ + 170, tu[1])]
         cap.face(*(q if polygon_normal(q)[1] > 0 else q[::-1]), mat="red_panel")
-    ends = ((side(foot, -inner)[0], to_tower(side(foot, inner)[0]), pts[foot - 1][::2], pts[foot][1], 0),
-            (side(len(pts) - 2, inner)[1], to_tower(side(len(pts) - 2, inner)[1]), (pts[-1][0], pts[-1][2] + 900), pts[-1][1], 66))
-    for u, w, front, h, up in ends:
+    # closed at both ends: under the slide up to its underside only, beside it up to the cap
+    y_in, y_out, inner_in, inner_out = pts[foot][1], pts[-1][1], side(foot, inner)[0], side(len(pts) - 2, inner)[1]
+    ends = ((side(foot, -inner)[0], inner_in, pts[foot - 1][::2], (y_in - 34, y_in - 34)),
+            (inner_in, to_tower(inner_in), pts[foot - 1][::2], (y_in + 66, y_in + 170)),
+            (inner_out, to_tower(inner_out), (pts[-1][0], pts[-1][2] + 900), (y_out + 66, y_out + 170)))
+    for u, w, front, tops in ends:
         low = min(k.ground(*u), k.ground(*w)) - 30
-        solid += upright(u, w, low, (h - 20 if not up else h + up, h + (100 if not up else 170)), front)
-        boards += upright(u, w, low, (h - 30 if not up else h + up, h + (90 if not up else 170)), front, "red_panel")
+        solid += upright(u, w, low, tops, front)
+        boards += upright(u, w, low, tops, front, "red_panel")
     a.collision("slide_foot_cap", Mesh([Face(q.pts) for q in cap.faces]), "SURFACE_VERY_SLIPPERY")
     boards += cap
     a.collision("slide_foot_solid", solid)
@@ -599,7 +603,7 @@ def helter(k):
     for i in range(0, n - 2, 4):                      # lamps on the outer edge
         q = pts[i]
         ux, uz = (q[0] - x) / r, (q[2] - z) / r
-        m += sphere(q[0] + ux * 155, q[1] + 88, q[2] + uz * 155, 24, 4, 3, "lamp")
+        m += p.globe(q[0] + ux * 155, q[1] + 88, q[2] + uz * 155, 24, 4, 3, "lamp")
         if i % 8 == 0:
             k.glow(q[0] + ux * 155, q[1] + 88, q[2] + uz * 155, "glow", WARM, 700, 0.7)
     # balcony: three quarters of a ring, open where the slide begins
@@ -621,7 +625,7 @@ def helter(k):
     a.add("plank", box(px0, top - 30, z - 135, px1, top, z + 135, {"top": "planks", "side": "gold", "bottom": "dark_wood"}))
     for s in (-1, 1):
         m += strut((x - 440, top - 420, z + s * 90), (px0 + 90, top - 34, z + s * 100), 22, "white_wood")
-        m += p.post(px0 + 16, z + s * 122, 10, top, top + 150, "gold") + sphere(px0 + 16, top + 168, z + s * 122, 26, 6, 4, "lamp")
+        m += p.post(px0 + 16, z + s * 122, 10, top, top + 150, "gold") + p.globe(px0 + 16, top + 168, z + s * 122, 26, 12, 7, "lamp") + cylinder(px0 + 16, top + 136, z + s * 122, 15, 12, 8, "gold", r2=20)
         k.glow(px0 + 16, top + 168, z + s * 122, "glow", WARM, 800, 0.9)
     for i in range(16):                               # brackets of the balcony
         q = math.radians(arc0 + 8 + 254 * i / 15)
@@ -638,10 +642,11 @@ def helter(k):
     for q, w in zip(ring_, ring_[1:] + ring_[:1]):
         ln = math.dist(q, w)
         m.face((q[0], top + 230, q[1]), (w[0], top + 230, w[1]), (w[0], top + 334, w[1]), (q[0], top + 334, q[1]), mat="blue_edge", uv=[(0, 5), (400, 5), (400, 150), (0, 150)])
-    m += sphere(x, top + 1010, z, 40, 6, 4, "lamp") + p.flag(top + 1040, 220).move(x, 0, z)
+    m += p.globe(x, top + 1010, z, 40, 6, 4, "lamp") + p.flag(top + 1040, 220).move(x, 0, z)
     k.glow(x, top + 1010, z, "glow_big", WARM, 1500, 0.7)
     a.light(x, top + 300, z + 560, WARM, 1100, 1.0)
     a.light(x - 560, top + 300, z, WARM, 1100, 1.0)
+    k.a.obj("MODEL_NONE", "bhvMncSlideView", (x, y, z), note="camera for the slide")
     # the door is nailed shut
     f = math.radians(l.HELTER_DOOR)
     dy, dr = y, 452
@@ -790,7 +795,7 @@ def mountain(k):
     for s in (-1, 1):
         a.light(*on(s * 700, 420, 620), (0.75, 0.8, 1.0), 1500, 1.1, shadow=False)
         q = on(s * 760, 0, 460)                         # footlights
-        k.a.add("footlight", (p.post(0, 0, 16, 0, 60, "iron") + sphere(0, 74, 0, 34, 6, 4, "lamp_blue")).move(q[0], k.ground(q[0], q[2]), q[2]), col=False)
+        k.a.add("footlight", (p.post(0, 0, 16, 0, 60, "iron") + p.globe(0, 74, 0, 34, 6, 4, "lamp_blue")).move(q[0], k.ground(q[0], q[2]), q[2]), col=False)
     # inside: green and blue lamps, painted spooks
     tun = l.tunnel()
     for n_, i in enumerate(tun[4::7]):
@@ -830,10 +835,10 @@ def cannon(k):
           + ring(x, y + 60, z, 170, 392, 12, "planks") + ring(x, y + 60, z, 132, 170, 12, "gold"))
     a.add("cannon_well", lathe([(132, y - 5), (132, y + 60)], 12, "iron", x, z, smooth=False).flip())
     for s in (-1, 1):
-        rx, rz = x + s * 330, z - 250
+        rx, rz = x + 210 - s * 60, z + s * 345             # at the back, or they would stand before the sign
         a.add("cannon_flag", p.post(rx, rz, 14, y + 60, y + 520, "gold") + p.flag(500, 160).move(rx, y, rz), col=False)
     a.add("cannon_sign", p.sign_board("sign_cannon", 640, 300, 24).rot_y(-70).move(x + 120, y + 470, z - 390)
-          + p.post(x + 30, z - 640, 16, y, y + 700, "gold") + p.post(x + 215, z - 140, 16, y, y + 700, "gold"), col=False)
+          + p.post(x + 72, z - 617, 16, y, y + 740, "gold") + p.post(x + 224, z - 200, 16, y, y + 740, "gold"), col=False)
     a.add("cannon_steps", ramp(0, 0, 0, 260, 180, 60, {"top": "planks", "side": "gold"}, 180).move(x, y, z + 590))
     # the barrel looks at BB * 256 + 90 degrees and turns 90 to both sides: here 330, so 240 to 60. The signal box (233) and the balcony (187) stay out of reach
     a.obj("MODEL_CANNON_BASE", "bhvCannon", (x, y + 60, z), 330, "0xAB << 16", note="human cannonball")

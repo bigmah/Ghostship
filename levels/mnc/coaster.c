@@ -26,6 +26,7 @@ enum { CART_WAITS, CART_LEAVES, CART_RUNS, CART_STOPS, CART_LURKS };
 #define oCartBank oMncS1
 #define oCartGreeted oMncS2 // 1 laughed at Mario, 2 the present for a whole round was given
 #define oCartPitch oMncS3
+#define oCartRaised oMncF3  // how high the solid cart is above the one that is drawn
 
 static struct ObjectHitbox sCartHitbox = {
     /* interactType:      */ INTERACT_DAMAGE,
@@ -120,6 +121,16 @@ static void cart_camera(void) {
 }
 
 #define SEAT_BACK 36.0f // the seat is behind the middle of the cart
+
+/**
+ * On the plunge the track behind the middle of the cart is higher than the cart's floor, and it is waxed: Mario would sit down and slide
+ * out through the back. There the solid cart is lifted out of the track; the rider's own drawing (bhv_mnc_rider_loop) takes it back.
+ */
+static f32 cart_lift(void) {
+    f32 slope = sins(o->oCartPitch) / coss(o->oCartPitch); // nose down is positive
+
+    return slope < 0.8f ? 0.0f : slope > 1.8f ? 80.0f : (slope - 0.8f) * 80.0f;
+}
 
 /** Standing still in the cart, Mario slides to the middle of the seat. */
 static void cart_seat_mario(void) {
@@ -371,7 +382,10 @@ void bhv_mnc_cart_loop(void) {
     }
     o->oFaceAnglePitch = 0;
     o->oFaceAngleRoll = 0;
+    o->oCartRaised = cart_lift();
+    o->oPosY += o->oCartRaised;
     load_object_collision_model(); // level, so that Mario doesn't slide
+    o->oPosY -= o->oCartRaised;
     mnc_draw_tilted((s16) (o->oCartPitch + rattle), (s16) o->oFaceAngleYaw, (s16) (o->oCartBank + rattle));
 }
 
@@ -390,7 +404,7 @@ void bhv_mnc_rider_loop(void) {
     dz = mario->header.gfx.pos[2] - cart->oPosZ;
     s = sins(cart->oFaceAngleYaw);
     c = coss(cart->oFaceAngleYaw);
-    vec3f_set(local, dx * c - dz * s, mario->header.gfx.pos[1] - cart->oPosY, dx * s + dz * c);
+    vec3f_set(local, dx * c - dz * s, mario->header.gfx.pos[1] - cart->oPosY - cart->oCartRaised, dx * s + dz * c);
     linear_mtxf_mul_vec3f(cart->transform, world, local);
     vec3f_set(mario->header.gfx.pos, cart->oPosX + world[0], cart->oPosY + world[1], cart->oPosZ + world[2]);
     turn = gMarioState->faceAngle[1] - (s16) cart->oFaceAngleYaw;

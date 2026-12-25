@@ -24,8 +24,11 @@ def sheet(w, h, mat):
 
 def fir(k, x, z, s=1.0, climb=False):
     h = 900 * s
-    k.put("tree", p.crossed(500 * s, h, turn=(x * 7 + z) % 90), x, z,
+    # one to climb is flat, or Mario would sit inside it; the others have a body
+    k.put("tree", p.crossed(500 * s, h, turn=(x * 7 + z) % 90) if climb else p.spruce(s, (x * 7 + z) % 90), x, z,
           solid=None if climb else p.post(0, 0, 44, -20, h * 0.85, None), col=False)
+    if not climb:                                    # only the camera feels the branches, so that it doesn't hang in them
+        k.a.collision("fir_view", p.post(0, 0, 190 * s, 90 * s, 620 * s, None, 5).move(x, k.ground(x, z), z), "SURFACE_CAMERA_BOUNDARY")
     if climb:
         k.a.obj("MODEL_NONE", "bhvPoleGrabbing", (x, k.ground(x, z), z), param=f"{round(h * 0.86) // 10} << 16", note="fir")
 
@@ -131,13 +134,13 @@ def grove(k):
             m += p.post(px + s * 120, z0 - 160 - 240 * i, 20, -520, h + (90 if i % 2 else 20), "dark_wood", 4)
     for s in (-1, 1):
         for q in (0, 1):
-            m += p.post(px + s * 312, z1 - 20 - 380 * q, 22, -620, h + 110, "dark_wood", 4) + sphere(px + s * 312, h + 128, z1 - 20 - 380 * q, 28, 5, 4, "lamp")
+            m += p.post(px + s * 312, z1 - 20 - 380 * q, 22, -620, h + 110, "dark_wood", 4) + p.globe(px + s * 312, h + 128, z1 - 20 - 380 * q, 28, 5, 4, "lamp")
         k.glow(px + s * 312, h + 128, z1 - 400, "glow", WARM, 700, 1.0)
     # boat landing: a low stage for climbing out of the water, one step below the pier
     k.a.add("landing", box(px - 440, -40, z0 - 420, px - 130, 16, z0 - 180, {"top": "planks", "side": "white_wood", "bottom": "dark_wood"}), max_edge=700)
     for x, z in ((px - 428, z0 - 408), (px - 428, z0 - 192), (px - 290, z0 - 408), (px - 290, z0 - 192)):
         m += p.post(x, z, 18, -520, 70, "dark_wood", 4)
-    m += sphere(px - 428, 92, z0 - 408, 24, 5, 4, "lamp")
+    m += p.globe(px - 428, 92, z0 - 408, 24, 5, 4, "lamp")
     k.glow(px - 428, 92, z0 - 408, "glow", WARM, 600, 0.9)
     k.a.add("pier_posts", m, col=False)
     k.a.add("pier_mast", p.post(px, z1 - 210, 16, h, h + 760, "white_wood", 5) + sphere(px, h + 775, z1 - 210, 30, 6, 4, "gold"), col=False)
@@ -204,7 +207,7 @@ def yard(k):
     m += p.sign_board("sign_shed", 420, 170).move(0, h + 20, d + 46) + p.ribbon([(-w, 0), (w, 0)], 60, d + 6).move(0, h - 68, 0)
     for s in (-1, 1):
         m += rides.cart_mesh().rot_y(180 if s > 0 else 0).move(s * 236, 0, -30)
-        m += sphere(s * 236, h - 40, 60, 26, 6, 4, "lamp") + p.post(s * 236, 60, 5, h - 20, h + 10, "iron", 3)
+        m += p.globe(s * 236, h - 40, 60, 26, 6, 4, "lamp") + p.post(s * 236, 60, 5, h - 20, h + 10, "iron", 3)
     solid = box(-w, 0, -d, w, h, -d + 60, skip=("bottom", "top")) + box(-w, 0, -d, -w + 60, h, d, skip=("bottom", "top")) + box(w - 60, 0, -d, w, h, d, skip=("bottom", "top"))
     solid += box(-w + 50, 0, -d + 50, -128, 170, 125, skip=("bottom",)) + box(128, 0, -d + 50, w - 50, 170, 125, skip=("bottom",)) + box(-30, 0, d - 54, 30, h, d + 6, skip=("bottom", "top"))
     solid += Mesh(p.awning(2 * w, 2 * d, h, h + 170, None, None, 40).faces[:5])
@@ -269,14 +272,14 @@ def corners(k):
         fir(k, x, z, s, c)
     # rail and lamps on the jetty
     for x in (-2150, -1250, -350, 550, 1450, 2350, 3350):
-        k.a.add("jetty_post", p.post(x, -5380, 18, -500, 150, "dark_wood", 4) + sphere(x, 168, -5380, 26, 5, 4, "lamp"), col=False)
+        k.a.add("jetty_post", p.post(x, -5380, 18, -500, 150, "dark_wood", 4) + p.globe(x, 168, -5380, 26, 5, 4, "lamp"), col=False)
         if x in (-1250, 550, 2350):
             k.glow(x, 168, -5380, "glow", WARM, 700, 1.0)
     for x0, x1 in ((-2300, -1450), (-1050, 350), (750, 2150), (2550, 3500)):       # beam along the edge, with gaps to jump in and climb out
         k.a.add("jetty_beam", box(x0, 30, -5398, x1, 84, -5362, {"top": "gold", "side": "white_wood"}, skip=("bottom",)))
     # finger post in the middle of the park
     x, z = 520, 1130
-    m = p.post(0, 0, 16, 0, 520, "gold", 5) + sphere(0, 535, 0, 26, 6, 4, "lamp")
+    m = p.post(0, 0, 16, 0, 520, "gold", 5) + p.globe(0, 535, 0, 26, 6, 4, "lamp")
     for i, (mat, dy, t) in enumerate((("sign_wheel", 400, 8), ("sign_bigtop", 290, -62), ("sign_coaster", 180, 68))):
         m += p.sign_board(mat, 210, 92, 12).move(70, dy, 24).rot_y(t * 0.45)
     k.put("fingerpost", m, x, z, solid=p.post(0, 0, 24, 0, 480, None), ao=False)

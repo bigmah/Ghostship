@@ -183,3 +183,13 @@ const BehaviorScript bhvMncOpening[] = {
     START(OBJ_LIST_DEFAULT, 0),
     EVERY_FRAME(bhv_mnc_opening_loop),
 };
+
+const BehaviorScript bhvMncKeeper[] = { // DEFAULT: updated after Chuckya and his hand
+    START(OBJ_LIST_DEFAULT, 0),
+    EVERY_FRAME(bhv_mnc_keeper_loop),
+};
+
+const BehaviorScript bhvMncSlideView[] = {
+    START(OBJ_LIST_DEFAULT, 0),
+    EVERY_FRAME(bhv_mnc_slide_view_loop),
+};

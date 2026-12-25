@@ -239,14 +239,14 @@ def entrance(k):
         m += lathe([(200, -80), (184, 960), (226, 990), (226, 1070)], 8, ["red_panel", "gold", "gold"], x, 0, smooth=False, start=22.5)
         m += lathe([(280, 1062), (150, 1280), (10, 1590)], 8, "red_cloth", x, 0, smooth=False, start=22.5) + lathe([(210, 1070), (280, 1062)], 8, "dark_wood", x, 0, smooth=False, start=22.5)
         m += p.band(x, 0, 230, 992, 1068, 8, start=22.5) + p.band(x, 0, 196, 560, 636, 8, start=22.5)
-        m += p.flag(1590, 180).move(x, 0, 0) + sphere(x, 1596, 0, 30, 6, 4, "lamp")
+        m += p.flag(1590, 180).move(x, 0, 0) + p.globe(x, 1596, 0, 30, 6, 4, "lamp")
         for i, name in enumerate(("poster_boo", "poster_star") if s < 0 else ("poster_moon", "poster_boo")):
             m += picture(0, 290, 184, 140, 280, name).rot_y(45 * i * -s).move(x, 0, 0)
         solid += lathe([(196, -80), (196, 960), (226, 990), (226, 1062), (280, 1062), (120, 1330), (0, 1590)], 8, None, x, 0, smooth=False, start=22.5)
     k.a.add("arch", m.move(0, y, z), col=False)
     k.a.collision("arch_solid", solid.move(0, y, z))
     pole = (-620, z - 230)
-    k.a.add("arch_pole", cylinder(pole[0], y - 40, pole[1], 16, h + 210, 6, "gold", bottom=False) + sphere(pole[0], y + h + 180, pole[1], 34, 6, 4, "lamp"), col=False)
+    k.a.add("arch_pole", cylinder(pole[0], y - 40, pole[1], 16, h + 210, 6, "gold", bottom=False) + p.globe(pole[0], y + h + 180, pole[1], 34, 6, 4, "lamp"), col=False)
     k.a.obj("MODEL_NONE", "bhvPoleGrabbing", (pole[0], k.ground(*pole), pole[1]), param=f"{(h + 160) // 10} << 16", note="arch pole")
     for s in (-1, 1):
         k.a.light(s * 420, y + 640, z + 560, (1.0, 0.62, 0.3), 1300, 1.0)

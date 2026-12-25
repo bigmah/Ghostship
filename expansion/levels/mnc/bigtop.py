@@ -27,7 +27,7 @@ def exterior(k):
     # crow's nest: where the human cannonball lands
     top = y + 1800
     a.add("nest", cylinder(x, top - 40, z, 300, 40, 12, {"top": "planks", "side": "gold", "bottom": "dark_wood"}, smooth=False))
-    m += p.band(x, z, 306, top - 40, top + 14, 12) + p.post(x, z, 20, top, top + 560, "gold", 5) + p.flag(top + 420, 260, "red_paint").move(x + 14, 0, z) + sphere(x, top + 580, z, 40, 6, 4, "lamp")
+    m += p.band(x, z, 306, top - 40, top + 14, 12) + p.post(x, z, 20, top, top + 560, "gold", 5) + p.flag(top + 420, 260, "red_paint").move(x + 14, 0, z) + p.globe(x, top + 580, z, 40, 6, 4, "lamp")
     a.collision("nest_rim", lathe([(302, top - 40), (302, top + 70)], 12, None, x, z) + lathe([(284, top), (284, top + 70)], 12, None, x, z).flip() + lathe([(302, top + 70), (284, top + 70)], 12, None, x, z))
     m += lathe([(302, top + 14), (302, top + 70), (284, top + 70), (284, top)], 12, ["red_panel", "gold", "red_panel"], x, z, smooth=False)
     a.obj("MODEL_NONE", "bhvPoleGrabbing", (x, top, z), param="56 << 16", note="mast in the nest")          # no wall: a flying Mario grabs it
@@ -55,7 +55,7 @@ def exterior(k):
         gate += picture(s * 285, 250, 154, 130, 260, "poster_boo" if s < 0 else "poster_star")
         gate += Mesh().face((s * 165, 0, 60), (s * 60, 0, 40), (s * 110, 220, 50), (s * 165, 390, 60), mat="gold_cloth") if s < 0 else \
             Mesh().face((60, 0, 40), (165, 0, 60), (165, 390, 60), (110, 220, 50), mat="gold_cloth")
-        gate += p.post(s * 340, 220, 18, 0, 430, "gold") + sphere(s * 340, 455, 220, 34, 6, 4, "lamp")
+        gate += p.post(s * 340, 220, 18, 0, 430, "gold") + p.globe(s * 340, 455, 220, 34, 6, 4, "lamp")
         k.glow(fx + 220, y + 455, z - s * 340, "glow", WARM, 1100, 1.1)
     a.add("tent_gate", place(gate), col=False)
     k.pool(fx + 380, z, 520)
@@ -67,7 +67,7 @@ def exterior(k):
     back += p.sign_board("sign_artists", 300, 110, 14).move(0, 345, 104)
     a.add("artists_door", back.rot_y(-90).move(x - r - 8, y, z), col=False)
     k.glow(x - r - 130, y + 300, z, "glow", WARM, 900, 1.2)
-    a.add("artists_lamp", p.post(x - r - 130, z, 10, y, y + 290, "iron", 4).move(0, 0, 210) + sphere(x - r - 130, y + 300, z + 210, 24, 6, 4, "lamp"), col=False)
+    a.add("artists_lamp", p.post(x - r - 130, z, 10, y, y + 290, "iron", 4).move(0, 0, 210) + p.globe(x - r - 130, y + 300, z + 210, 24, 6, 4, "lamp"), col=False)
     a.obj("MODEL_NONE", "bhvWarp", (fx - 60, y, z), 90, "0x0C0B0000", note="into the big top")
 
 
@@ -102,9 +102,9 @@ def models(L):
     t.add("trapeze", m + box(-150, -16, -78, 150, 6, 78, {"side": "gold", "top": "red_paint"}), col=False)
     t.collision("bar", box(-150, -16, -82, 150, 6, 82))
     b = L.model("searchlight", cull=9000)
-    b.add("beam", lathe([(60, 0), (520, 5200)], 12, "skybeam"), col=False, ao=False)
+    b.add("beam", p.beam_planes(110, 620, 5200), col=False, ao=False)
     s = L.model("spotlight", cull=3000)
-    s.add("beam", lathe([(330, -2300), (40, 0)], 14, "beam"), col=False, ao=False)
+    s.add("beam", p.beam_planes(56, 400, 2300, "beam", 4, 4, 0.5).rot_x(180), col=False, ao=False)
 
 
 def interior(L):
@@ -123,7 +123,7 @@ def interior(L):
         for e in (17, 73):
             c = math.radians(90 * q + e)
             a.add("kerb_post", cylinder(1180 * math.sin(c), 0, 1180 * math.cos(c), 64, 110, 8, {"side": "gold", "top": "red_paint"}, bottom=False))
-            a.add("kerb_lamp", sphere(1180 * math.sin(c), 135, 1180 * math.cos(c), 34, 6, 4, "lamp"), col=False)
+            a.add("kerb_lamp", p.globe(1180 * math.sin(c), 135, 1180 * math.cos(c), 34, 6, 4, "lamp"), col=False)
     # benches in rising rows: west and east blocks, with aisles in the south and the north. Solid steps: Mario can sit with the audience
     rows, depth, rise = 5, 140, 95
     for start in (14, 194):
@@ -170,7 +170,7 @@ def interior(L):
               + p.band(x + ux * 110, z + uz * 110, 194, deck - 34, deck + 4, 10))
         lx, lz = x + math.cos(c) * 380, z - math.sin(c) * 380           # climbing pole beside it, a handstand's jump away
         a.add("climb", strut((x, deck + 150, z), (lx, deck + 150, lz), 6, "gold", n=3), col=False)
-        a.add("climb", cylinder(lx, 0, lz, 15, deck + 170, 6, "gold", bottom=False) + sphere(lx, deck + 180, lz, 28, 6, 4, "lamp"), col=False)
+        a.add("climb", cylinder(lx, 0, lz, 15, deck + 170, 6, "gold", bottom=False) + p.globe(lx, deck + 180, lz, 28, 6, 4, "lamp"), col=False)
         a.obj("MODEL_NONE", "bhvPoleGrabbing", (lx, 0, lz), param=f"{(deck + 160) // 10} << 16", note="king pole")
         a.light(x + ux * 160, deck + 300, z + uz * 160, WARM, 800, 0.9)
         halo(a, lx, deck + 180, lz)
@@ -196,7 +196,7 @@ def interior(L):
         o += cylinder(-320 + 80 * i, 520, zb + 170, 30, h * 0.8, 6, {"side": "gold", "top": "black"}, bottom=False)
     for s in (-1, 1):
         o += picture(s * 220, 330, zb + 233, 240, 300, "carousel_panel")
-        o += p.band(s * 440, zb + 170, 46, 120, 200, 6) + p.post(s * 440, zb + 170, 26, 120, 760, "gold", 6) + sphere(s * 440, 800, zb + 170, 46, 8, 5, "lamp")
+        o += p.band(s * 440, zb + 170, 46, 120, 200, 6) + p.post(s * 440, zb + 170, 26, 120, 760, "gold", 6) + p.globe(s * 440, 800, zb + 170, 46, 8, 5, "lamp")
         halo(a, s * 440, 800, zb + 210)
         a.light(s * 440, 760, zb + 420, WARM, 1100, 1.1)
     o += p.ribbon([(400, 525), (-400, 525)], -60, 0).flip().move(0, 0, zb + 234) + box(-70, 220, zb + 230, 70, 250, zb + 290, "cream_paint")
