@@ -156,7 +156,7 @@ static void cart_update_speed(f32 slope, s32 ridden) {
             v = 15.0f;
         }
     }
-    if (!ridden && o->oCartLost > 60 && v < 34.0f && !(at >= AT_ARRIVING || at < AT_STATION)) {
+    if (!ridden && o->oCartLost > 60 && v < 34.0f && at < AT_ARRIVING && at > AT_PLATFORM_END) {
         v += 0.8f; // empty it hurries home
     }
     o->oCartSpeed = v;

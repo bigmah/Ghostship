@@ -208,7 +208,7 @@ def caravan_solid(w=640, d=330, h=300):
         m.face((-x, ya, -za), (x, ya, -za), (x, yb, -zb), (-x, yb, -zb))
     for s in (-1, 1):
         cap = [(s * x, 0, z), (s * x, 0, -z)] + [(s * x, y, zz) for zz, y in prof]
-        m.face(*(cap[::-1] if s > 0 else cap))
+        m.face(*(cap if s > 0 else cap[::-1]))
         m.face(*[(q, y, s * z) for q, y in ((-x, 0), (x, 0), (x, top), (-x, top))][::s])
     return m + cbox(0, 0, d / 2 + 60, 170, 52, 80, skip=("bottom",))
 

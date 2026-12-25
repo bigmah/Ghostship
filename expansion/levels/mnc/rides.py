@@ -830,7 +830,8 @@ def cannon(k):
     a.add("cannon_sign", p.sign_board("sign_cannon", 640, 300, 24).rot_y(-70).move(x + 120, y + 470, z - 390)
           + p.post(x + 30, z - 640, 16, y, y + 700, "gold") + p.post(x + 215, z - 140, 16, y, y + 700, "gold"), col=False)
     a.add("cannon_steps", ramp(0, 0, 0, 260, 180, 60, {"top": "planks", "side": "gold"}, 180).move(x, y, z + 590))
-    a.obj("MODEL_CANNON_BASE", "bhvCannon", (x, y + 60, z), 330, "0x80 << 16", note="human cannonball")          # north of 240 are the signal box and the balcony: their stars aren't shot at
+    # the barrel looks at BB * 256 + 90 degrees and turns 90 to both sides: here 330, so 240 to 60. The signal box (233) and the balcony (187) stay out of reach
+    a.obj("MODEL_CANNON_BASE", "bhvCannon", (x, y + 60, z), 330, "0xAB << 16", note="human cannonball")
     k.lamp(x - 470, z + 330, 400)
     k.lamp(x + 420, z + 400, 400)
 

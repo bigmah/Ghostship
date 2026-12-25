@@ -31,7 +31,7 @@ DIALOG(DIALOG_221, 5, 30, "My balloons! All five have\ngot away! Pop every one\n
 DIALOG(DIALOG_222, 5, 30, "STAFF ONLY\nCaravans, camp fire and\nwashing. No lights! Our\nartists sleep by day and\nby night.\n"
                           "Whoever finds all eight\nred coins we have mislaid\nhere may warm himself at\nour fire. Something shiny\nwill be there beside it.")
 // human cannonball
-DIALOG(DIALOG_223, 5, 30, "THE HUMAN CANNONBALL\nClimb in, aim high, fly\nright across the park.\nOur last artist turned\nhard to the left and\n"
+DIALOG(DIALOG_223, 5, 30, "THE HUMAN CANNONBALL\nClimb in, aim high, fly\nright across the park.\nOur last artist turned\nhard to the right and\n"
                           "landed in the crow's nest\non top of the big top. We\nknow, because he is still\nwaiting for a ladder.")
 // helter-skelter
 DIALOG(DIALOG_224, 5, 30, "HELTER-SKELTER\nThe stairs inside have\nrotted away and the slide\nis far too slippery to\nclimb. Closed!\n"
@@ -43,4 +43,4 @@ DIALOG(DIALOG_225, 5, 30, "THE CAROUSEL\nHorses go up, horses go\ndown. Whoever 
 DIALOG(DIALOG_226, 5, 30, "ARTISTS' ENTRANCE\nThe poles beside the great\nmasts lead up to the high\nwire. There is no net.\nIt is scared of heights.")
 // Big Boo announces himself (act 2)
 DIALOG(DIALOG_227, 5, 30, "LADIES AND GHOSTLEMEN!\nAfter a hundred years, a\nliving guest! Do not clap,\nplease. It only goes right\nthrough your hands.\n"
-                          "I, the great Big Boo, will\nnow make a plumber\ndisappear. Watch closely!\nAnd you there, whatever\nhappens: do not turn\nround...")
+                          "I, the great Big Boo, will\nnow make a plumber\ndisappear! And you there:\nwhatever happens, do not\nturn round...")

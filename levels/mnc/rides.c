@@ -57,7 +57,7 @@ void bhv_mnc_gondola_loop(void) {
         // that no spoke gets in the way. It never changes sides, or it would fly through the spokes.
         Vec3f eye, focus;
 
-        if (coss(angle) > 0.95f) {
+        if (angle > -0x500 && angle < 0xB00) {
             vec3f_set(eye, o->oPosX - 430.0f, o->oPosY - 225.0f, o->oPosZ - 660.0f);
             vec3f_set(focus, o->oPosX + 20.0f, o->oPosY - 325.0f, o->oPosZ);
         } else {
