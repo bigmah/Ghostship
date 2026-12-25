@@ -1,0 +1,36 @@
+# From the cannon to the 1-up on top of the balloon. The stick turns it by 640 units a frame: up from the lowest, then left.
+boot tbt 2
+wait 60
+tp 640 20 200 180
+wait 20
+aim 625 0
+wait 9
+stop
+wait 5
+press B 4
+wait 40
+press A 4
+wait 60
+press A 4
+wait 60
+press A 4
+wait 220
+press A 4
+wait 40
+press A 4
+wait 40
+until action < 16 100
+tp 750 700 440 180
+wait 100
+stick 0 70
+wait 30
+stick 0 -70
+wait 14
+stick 70 0
+wait 7
+stop
+wait 10
+expect lives == 4
+press A 5
+until lives == 5 60
+expect lives == 5

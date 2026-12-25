@@ -114,8 +114,8 @@ def build(L):
     bx, by, bz = room.BASKET
     for dx, dz in ((-110, -110), (110, -110), (-110, 110), (110, 110), (0, 0)):
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (bx + dx, by + 10, bz + dz))
-    # on the stacking rings and high on the lantern
-    a.obj("MODEL_1UP", "bhv1Up", (0, room.LANTERN[1] + 600, -300))
+    # on top of the balloon: a shot with the cannon. (The lantern is out of its reach.)
+    a.obj("MODEL_1UP", "bhv1Up", (bx, by + 1760, bz))
 
     foes(a)
 

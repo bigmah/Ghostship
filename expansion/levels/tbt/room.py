@@ -1035,7 +1035,7 @@ def clutter(L, a):
                                          (2, 2, "yellow", -4259, 4591, 0, 42), (2, 2, "green", -4259, 4591, 170, 42), (2, 2, "red", -3978, 4903, 0, 42)):   # up to Jack's box
         add(toys.brick(nx, nz, col_), toys.brick_col(nx, nz), x, z, yaw, y, None if y else (nx * 270, nz * 270), True)
     # balls
-    add(toys.ball(430, "red", "yellow", 14, 8), cylinder(0, 0, 0, 330, 330, 10, r2=420) + cylinder(0, 330, 0, 420, 430, 10, r2=200), 3720, -2820, 30, 0, (1150,))
+    add(toys.ball(430, "red", "yellow", 14, 8), cylinder(0, 0, 0, 330, 330, 10, r2=420) + cylinder(0, 330, 0, 420, 430, 10, r2=200), 3700, -2690, 30, 0, (1150,))   # leaves the way behind the drawers open
     add(toys.ball(230, "blue", "blue"), cylinder(0, 0, 0, 190, 430, 8), 2300, 6150, 0, 0, (620,))
     # stacking rings
     add(toys.stacking_rings(), toys.stacking_rings_col(), *RINGS, 0, 0, (1550,))

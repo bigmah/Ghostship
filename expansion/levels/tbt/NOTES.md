@@ -80,7 +80,8 @@ bricks that lead up to Jack's box at (-3978, 4903) and (-4259, 4591).
 | Viaduct | north part of the railway, z -4500 | 924 |
 | Spinning top | dances round (2200, 0, 2200), r 220 | rim 330 |
 | Balloon basket | (2500, 940, 1250), five coins; the top throws Mario there | 940 |
-| Lantern | (0, 4700, -300), only by cannon | about 5300, 1-up |
+| Balloon | (2500, 2190, 1250), a 1-up above it at 2700 for the cannon | 2610 |
+| Lantern | (0, 4700, -300), out of reach | about 5300 |
 | Mobile | hoop (-4750, 3900, 3500) r 800, moon at (-4236, 3204, 4113) | seat of the moon 3204 |
 
 Ways to walk (all tried, see tests): floor -> castle by the painted numbers 1 to 9; floor -> quilt ramp -> bed; floor -> bricks ->
@@ -114,7 +115,8 @@ Numbers as on the select screen; the star's parameter is `(number - 1) << 24`.
 | 6 | JACK'S BIG BOUNCE | Lies on the moon of the mobile and turns with it. Jack throws Mario up to y 3700, the moon's seat is at 3204 |
 
 **What changes with the act:** 1: a fourth guard on the castle's north wall; 1 and 2: a guard before the gate; 2 to 6: the cannon's buddy is
-there; 4: five marbles instead of three; 5: six flying books instead of three. All stars can be won in every act.
+there; 4: five marbles instead of three; 5: six flying books instead of three. No star depends on the act; each was won in
+its own act, star 5 in act 1.
 
 ## Machines (`levels/tbt/machines.c`)
 
@@ -130,10 +132,10 @@ Model ids are in `tbt_models.h`, `TBT_LOAD_MODELS()` is in the script. Collision
 | `bhvTbtMobile` | | 0x55 a frame. Carries the star with index 5 (moon) and the 1-up above y 2500 (cloud) |
 | `bhvTbtTop` | | Dances. With Mario on it, it winds up for 50 frames and throws him: 94 upwards, 16 where the stick points, or outwards |
 | `bhvTbtPianoKey` | byte 2: note 0-12, byte 4: 1 for black | Sinks by 42 and plays. Scale walked from 1 to 8: five coins. 1 1 5 5 6 6 5 hopped: a 1-up at (3950, 560, 990). Once each |
-| `bhvTbtMarble` | byte 2: place 0-4 | r 125, 17 a frame down `tbt_marble_path`, from wall to wall. 2 damage with a knock back. Drops into the hopper again at the top |
+| `bhvTbtMarble` | byte 2: place 0-4 | r 125, 17 a frame down `tbt_marble_path`, from wall to wall. 1 damage with a knock back. Drops into the hopper again at the top |
 | `bhvTbtDoll`, `bhvTbtDollHead`, `bhvTbtFirePanel` | | see the puzzle |
 
-Sounds are vanilla effects, except three jingles in the shared sequence table: `SEQ_TBT_NOTE` (one toy piano note, `cc_play_note(seq, semitones)`),
+Sounds are vanilla effects, except two in the shared sequence table: `SEQ_TBT_NOTE` (one toy piano note, `cc_play_note(seq, semitones)`),
 `SEQ_TBT_WHISTLE`, made by `expansion/music/tbt_toys.py`. Scenes use `cc_watch()` from `include/cc_objects.h`: call it every frame with a camera
 position and focus; the camera returns to Mario when the calls stop. A star's scene can't start while it runs.
 
@@ -154,7 +156,7 @@ Hearts: (760, 100, -300) in the castle.
 
 Area 1: 211 coins (blue and red ones counted by their worth, no foes), area 2: 46: the 100-coin star is possible in every act.
 Blue coin switch on the bed (-3900, 1750); the six coins lie up the bed and can be done in time on foot.
-1-ups: window sill, behind the drawers (6360, 0, -6200), on the lantern, on the mobile's cloud, the star song on the piano;
+1-ups: window sill, behind the drawers (6360, 0, -6200), over the balloon, on the mobile's cloud, the star song on the piano;
 doll's house: bathroom cupboard, three in the attic. The balloon's basket has five coins.
 Fading warps 0x0C under the bed (-6200, -2450) <-> 0x0D behind the clock on the drawers (4800, 2200, -5900).
 
@@ -176,10 +178,11 @@ LEVEL_CASTLE area 4 (nodes 0x32, 0x64), **which doesn't exist on this branch: a 
 |---|---|
 | `star1_block_castle` ... `star6_jack` | one per star, each ends with taking it. Star 4 is run in act 4 with all marbles, star 6 needs the turning mobile |
 | `warp_dolls_house`, `warp_fading` | |
-| `yoyos`, `train_bump`, `top_basket`, `piano_scale`, `piano_song`, `marble_hit`, `fire_panel` | machines; train, dominoes, chest, Jack and mobile are in the stars' tests |
+| `yoyos`, `train_bump`, `top_basket`, `piano_scale`, `marble_hit` | machines; train, dominoes, chest, Jack and mobile are in the stars' tests |
 | `soldier`, `dust_bunny` | own foes |
 | `blue_coins`, `cannon` | |
-| `route_drawers`, `route_aquarium`, `route_dolls_house`, `window_seat` | ways |
+| `route_drawers`, `route_aquarium`, `route_dolls_house` | ways |
+| `window_seat`, `behind_drawers`, `mobile_cloud`, `cannon_balloon`, `piano_song`, `fire_panel` | the 1-ups: each is really taken, only the one in the bathroom cupboard has no test |
 
 `coursestars` counts stars, it doesn't tell which one: the `state` line shows them as bits (`courseStars=0x02` is star 2).
 The jumps of the bot are timed by frames, so moving a block or board can break a test without breaking the way.
@@ -189,11 +192,11 @@ The jumps of the bot are timed by frames, so moving a block or board can break a
 - The harness's `warp tbt 2 0x0B` puts Mario outside the door, into nothing. Use node 0x0E. Walking through the door is right.
 - A ledge needs a front at least 130 high to be grabbed, and 160 of headroom above it, or Mario gets stuck under the next board.
 - A step of more than about 30 stops a walking Mario: station and doorstep have an invisible ramp over their steps.
-- Lying dominoes: only the last one has its whole back as collision, of the others the lower half is left out, because of two floors close
+- Lying dominoes: only the first one has its whole back as collision, of the others the lower half is left out, because of two floors close
   together the game takes the wrong one.
 - White keys have no side walls and overlap by a hair: otherwise a sunken key is a pit with walls 42 high.
 - Keep things out of the way of the guards, who stop at walls and edges.
-- Static triangles: area 1 24401, area 2 9110; at full speed here.
+- Static triangles: area 1 24465, area 2 9110; at full speed here before the machines and foes came in, not measured since. 170 to 215 objects.
 
 ## What is left
 
