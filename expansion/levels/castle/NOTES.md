@@ -168,7 +168,8 @@ Traps when writing tests:
 
 - Coins and 1-ups come back whenever the area is entered again, as everywhere in the castle.
 - The camera can still end up behind furniture in narrow corners (between the cellar's crates and pillars), as in the original castle's small rooms.
-- Now and then the camera is squeezed through a wall when Mario runs towards it in a corner: 21 times in 216 runs of `monkey.py` (`--runs 24`), mostly 1 to 3 seconds, the longest 9. One sees
-  black beside the room and picture frames from behind; Mario stays in the picture, nothing happens to him, and the camera comes back by itself. Places: north-east corner of the gallery, the doorway
+- Now and then the camera is squeezed through a wall when Mario runs towards it in a corner: 25 times in 270 runs of `monkey.py`, mostly 1 to 3 seconds, the longest 9. One sees
+  black beside the room and picture frames from behind; Mario stays in the picture, nothing happens to him, and the camera comes back by itself. Places: north-east corner of the gallery, north and
+  east wall of the nursery (also from the train's shelf), the doorway
   behind him when he turns round just after leaving the kitchen, corners of the observatory, the cellar's west wall at z 600 to 740. A cure would be a check in `camera.c` (is there a floor of
   Mario's room under the camera?), which concerns all levels.
