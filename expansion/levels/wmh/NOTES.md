@@ -218,8 +218,8 @@ distances in `make.py`. `star2_sails` jumps at fixed frames: 25 frames more on o
 A `tp` in a harness script must end above the ground: below it Mario falls out of the world and dies.
 `warp wmh 2 1` puts him behind the door, outside of the shaft; go through the real door instead.
 
-A random player (jumps, wall kicks, long jumps, dives from about 5000 different places in area 1 and 2000 in area 2, acts 1-6) found
-no crash, no way out of the world and no place to get stuck. The one crash of the review didn't come back; every crash seen since was
+A random player (jumps, wall kicks, long jumps, dives from about 5000 different places in area 1, acts 1-6, and 2000 in area 2, acts 3 and 6)
+found no crash, no way out of the world and no place to get stuck. The one crash of the review didn't come back; every crash seen since was
 the missing castle.
 
 ## Decided against
