@@ -30,6 +30,18 @@ until grounded == 1 90
 stop
 wait 10
 expect z < 3650
-goto -1500 3950 80 150
-wait 60
+echo back on foot: up the biscuit, over the ring
+goto -1370 3310 60 200
+stop
+wait 10
+expect y > 90
+aim -1500 3950
+wait 3
+hold A
+wait 14
+release A
+until z > 3900 90
+stop
+until grounded == 1 60
+wait 40
 expect coins > 2

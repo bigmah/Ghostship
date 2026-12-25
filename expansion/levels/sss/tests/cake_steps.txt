@@ -12,8 +12,8 @@ goto 80 5200 150 300
 goto -120 4200 150 300
 goto 100 3100 150 300
 goto 250 2000 150 300
-goto 789 646 150 300
-aim 569 -175
+goto 640 420 150 300
+aim 531 -320
 wait 8
 hold A
 wait 12
@@ -25,9 +25,9 @@ stop
 wait 15
 expect y > 263
 expect y < 287
-goto 373 -183 150 300
-aim 0 -150
-wait 8
+goto 660 -400 60 300
+aim 0 -190
+wait 6
 hold A
 wait 12
 release A
@@ -38,8 +38,9 @@ stop
 wait 15
 expect y > 536
 expect y < 560
-aim -520 -214
-wait 8
+goto 200 -170 60 300
+aim -582 -160
+wait 6
 hold A
 wait 12
 release A

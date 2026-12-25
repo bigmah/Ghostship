@@ -536,7 +536,7 @@ CANDLES = [(610, 36 + 72 * i) for i in range(5)]
 
 
 HUB = Y4 + 105                                       # the cushion in the middle of the candles
-CROWN_Y = Y4 + 560                                   # lower edge of the topper
+CROWN_Y = Y4 + 800                                   # lower edge of the topper: a jump off a candle passes below it
 
 
 def top(a, R):
@@ -1004,6 +1004,11 @@ def doughnut(a):
     for k in (-1, 1):
         for x_, z_, r_, h_ in ((760, 0, 118, 150), (690, 175, 96, 112), (690, -175, 96, 112), (560, 245, 74, 84), (560, -245, 74, 84), (400, 262, 58, 66), (400, -262, 58, 66)):
             f += dollop(k * x_, -654, z_, r_, h_, "cream", 8, x_)
+    # a biscuit on both sides, to get up to the hole
+    st = Mesh()
+    for k in (-1, 1):
+        st += prism(circle(0, k * 372, 150, 12), -720, -520, {"top": "biscuit", "side": "biscuit_side", "bottom": "biscuit_side"})
+    a.add("dough_steps", put(st))
     a.add("dough_cream", put(f), col=False)
     a.collision("dough_foot", put(s), "SURFACE_NOT_SLIPPERY")
     return y

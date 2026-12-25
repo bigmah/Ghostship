@@ -1,4 +1,5 @@
-# the whole ride: aboard a cookie above the bridge, on to the next one each time it cracks, off at the ledge in the Swiss roll: star 3
+# the whole ride: aboard a cookie above the bridge, on to the next one each time it cracks, below the pane of sugar glass into the Swiss roll,
+# a rest on the first ledge, one more cookie, off at the second ledge: star 3
 boot sss 3
 wait 60
 tp -4860 230 -1360 270
@@ -51,8 +52,7 @@ until grounded == 1 60
 expect grounded == 1
 stop
 wait 9
-wait 62
-echo on to raft 13
+echo on to raft 13 before the pane, not below it
 aimobj bhvSssRaft 13
 wait 9
 hold A
@@ -62,9 +62,34 @@ landon bhvSssRaft 13
 until grounded == 1 60
 expect grounded == 1
 stop
-wait 9
-until z > 5940 100
-aim -5000 6186
+echo off at the first ledge
+until z > 5150 90
+aim -4195 5176
+wait 6
+hold A
+wait 14
+release A
+until grounded == 1 60
+stop
+wait 10
+expect grounded == 1
+expect y > -170
+expect y < -150
+expect x > -4500
+echo raft 14 comes by
+until bhvSssRaft:14:z > 5000 150
+aimobj bhvSssRaft 14
+wait 6
+hold A
+wait 8
+release A
+landon bhvSssRaft 14
+until grounded == 1 60
+expect grounded == 1
+expect y < -250
+stop
+until z > 5940 150
+aim -5005 6187
 wait 8
 hold A
 wait 14

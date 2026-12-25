@@ -151,9 +151,9 @@ goto 3900 2350 60 60
 stop
 expect redcoins == 8
 wait 200
-tp 4250 420 1300 45
+tp 3700 420 1150 30
 wait 20
-goto 4650 1660 60 100
+goto 3960 1690 60 100
 stop
 wait 5
 hold A
