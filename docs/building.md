@@ -1,5 +1,7 @@
 # Building Ghostship
 
+**On macOS and Linux, `./play.sh path/to/rom.z64` does everything below in one go.** Read on for Windows, or to do it by hand.
+
 ## Windows
 
 Requires:
@@ -231,7 +233,9 @@ cmake --build build-cmake --target clean
 ```
 
 ## macOS
-Requires Xcode (or xcode-tools) && `sdl2, libpng, glew, ninja, cmake, nlohmann-json, tinyxml2, libzip, vorbis-tools, mbedtls` (can be installed via homebrew, macports, etc)
+Requires Xcode (or xcode-tools) && `sdl2, libpng, glew, ninja, cmake, nlohmann-json, tinyxml2, libzip, vorbis-tools, mbedtls@3` (can be installed via homebrew, macports, etc)
+
+_Note: Homebrew's plain `mbedtls` is version 4.x, which lacks headers Ghostship needs. Install `mbedtls@3`._
 
 **Important: For maximum performance make sure you have ninja build tools installed!**
 

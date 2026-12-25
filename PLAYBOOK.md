@@ -21,6 +21,8 @@ Nothing here edits the ROM. The game code is C in this repo, and the art, text a
 
 ## The basic loop
 
+New here? Run `./play.sh path/to/rom.z64` once. It sets everything up and builds the game.
+
 ```sh
 git switch -c my-hack                          # once: keep your work off main
 
