@@ -203,7 +203,7 @@ static const s16 sCometPath[SLO_COMET_POINTS][4] = {
 #define SLO_LAUNCH_TIME 58
 static const s16 sLaunchGoals[][3] = {
     { 850, 0, 2615 },
-    { 1577, 0, -2253 },
+    { 1075, 0, -2531 },
     { -1577, 0, -2253 },
     { -2856, 350, 4079 },
 };

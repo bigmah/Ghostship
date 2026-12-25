@@ -16,6 +16,7 @@ from plan import *  # noqa: F401,F403,E402
 from shapes import *  # noqa: F401,F403,E402
 
 L = Level("slo")
+L.ceiling_inset = 4                                         # nobody bumps his head against thin air beside a ledge
 NOT_SLIPPERY, CLOSE, EIGHT = "SURFACE_NOT_SLIPPERY", "SURFACE_CLOSE_CAMERA", "SURFACE_CAMERA_8_DIR"
 
 # -- materials ---------------------------------------------------------------------------------------------------
