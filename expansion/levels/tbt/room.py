@@ -243,6 +243,7 @@ STATION_X = 650      # middle of the platform; its edge is at z 3300, 20 from th
 # -- bed ----------------------------------------------------------------------------------------------------------
 BED = (-W, -3300, -2900, 2300)   # x0, x1, z0, z1
 BED_TOP = 1550
+TEDDY = ((-5450, BED_TOP + 330, -2330), 28)     # place, yaw
 
 
 def quilt_height(x, z):
@@ -405,7 +406,7 @@ def bed(L, a):
             k.face(pr(u1, v0), pr(u0, v0), pr(u0, v1), pr(u1, v1))
         k.face(pr(u1, vs[-1]), pr(u0, vs[-1]), (pcx, BED_TOP + 150 + h, pcz))
     a.collision("pillow_col", k, "SURFACE_NOISE_DEFAULT")
-    bear = toys.teddy().rot_y(28).move(-5450, BED_TOP + 330, -2330)
+    bear = toys.teddy().rot_y(TEDDY[1]).move(*TEDDY[0])
     a.add("teddy", bear, col=False, max_edge=1500)
     a.collision("teddy_col", toys.teddy_col(345).rot_y(28).move(-5450, BED_TOP + 330, -2330) + box(-5950, BED_TOP - 10, z0 - 10, -5000, BED_TOP + 660, -2420, "fur", skip=("bottom",)))   # and nothing falls behind him
     # under the bed
@@ -491,9 +492,10 @@ def aquarium(L, a):
     a.water(x0 + t, z0 + t, x1 - t, z1 - t, WATER_Y, "water")
     c = Mesh()
     walls = Mesh()
-    for bx0, bx1, bz0, bz1 in ((x0, x1, z1 - t, z1), (x0, x1, z0, z0 + t), (x0, x0 + t, z0 + t, z1 - t), (x1 - t, x1, z0 + t, z1 - t)):
+    for bx0, bx1, bz0, bz1 in ((x0, x1, z1 - t, z1), (x0, x0 + t, z0 + t, z1 - t), (x1 - t, x1, z0 + t, z1 - t)):
         walls += box(bx0, base - 40, bz0, bx1, rim, bz1, skip=("bottom",))
     a.collision("glass_col", walls, "SURFACE_NO_CAM_COLLISION")
+    a.collision("tank_back_col", box(x0, base - 40, z0, x1, rim, z0 + t, skip=("bottom",)))     # the camera doesn't squeeze in behind the tank
     c += box(x0 - 60, 0, z0 - 100, x1 + 60, base, z1 + 60, skip=("back", "bottom"))
     c += quad((x0 + t, base + 80, z1 - t), (x1 - t, base + 80, z1 - t), (x1 - t, base + 80, z0 + t), (x0 + t, base + 80, z0 + t))
     for s in (-1, 1):
@@ -701,6 +703,47 @@ def bookshelf(L, a):
         ru.face((p0[0] + w / 2, p0[1], p0[2]), (p1[0] + w / 2, p1[1], p1[2]), (p1[0] + w / 2, p1[1] - th, p1[2]), (p0[0] + w / 2, p0[1] - th, p0[2]), mat="track_side")
         ru.face((p0[0] - w / 2, p0[1] - th, p0[2]), (p1[0] - w / 2, p1[1] - th, p1[2]), (p1[0] - w / 2, p1[1], p1[2]), (p0[0] - w / 2, p0[1], p0[2]), mat="track_side")
     a.add("ruler", ru, surface="SURFACE_NOT_SLIPPERY")
+
+
+def shelf_top(L, a):
+    """What has been forgotten up there. The paper plane at the northern end is an object, see machines.py."""
+    y = LEVELS[4][0]
+    v, g, c = Mesh(), Mesh(), Mesh()
+    # snow globe with a castle in it
+    x, z, r = 6190, -2480, 290
+    v += lathe([(250, 0), (262, 30), (225, 110), (205, 118), (0, 118)], 14, ["paint_red", "paint_red", "paint_yellow", "snow"], x, z, False).move(0, y, 0)
+    v += sphere(x, y + 118, z, 200, 12, 4, "snow", 46, lo=0)
+    m = cbox(0, 0, 0, 120, 110, 90, "paint_cream", skip=("bottom",)) + cone(0, 180, 0, 44, 90, 6, "paint_red") + cylinder(0, 100, 0, 36, 82, 6, "paint_cream", bottom=False)
+    for sx in (-1, 1):
+        m += cylinder(sx * 66, 0, 38, 26, 130, 6, "paint_cream", bottom=False) + cone(sx * 66, 130, 38, 36, 66, 6, "paint_red")
+    m += picture(0, 40, 46, 40, 60, "house_dark") + picture(0, 128, 38, 34, 34, art.letter(L, "star", "yellow"))
+    for tx, tz, h in ((-130, 20, 90), (125, -30, 110), (110, 90, 70)):
+        m += cone(tx, 0, tz, h * 0.4, h, 6, "paint_green") + cone(tx, h * 0.45, tz, h * 0.3, h * 0.75, 6, "snow")
+    v += m.rot_y(-60).move(x, y + 150, z)
+    rnd = random.Random(4)
+    for _ in range(16):
+        t, u, q = rnd.uniform(0, TAU), rnd.uniform(0.15, 0.95), rnd.uniform(60, 240)
+        v += sphere(x + q * math.sin(t), y + 190 + 270 * u, z + q * math.cos(t), 9, 4, 2, "snow")
+    g += sphere(x, y + 118 + 235, z, r, 16, 10, "glass", lo=-54)
+    c += cylinder(x, y, z, 262, 118, 10, None, 235) + cylinder(x, y + 118, z, 235, 235, 10, None, 290) + cylinder(x, y + 353, z, 290, 260, 10, None, 90)
+    # a picture that leans on the wall, and the web behind it
+    f = bevel_box(0, 0, 0, 640, 520, 44, 14, "oak") + picture(0, 260, 25, 540, 420, "draw_house")
+    v += f.rot_x(-13).rot_y(-90).move(W - 150, y + 6, 420)
+    c += cbox(W - 95, y, 420, 190, 500, 660)
+    v += Mesh().face((W - 2, y + 500, 95), (W - 330, y + 500, 95), (W - 330, y, 95), (W - 2, y, 95), mat="cobweb", uv=[(0, 1), (1, 1), (1, 0), (0, 0)])
+    # one that fell over long ago
+    f = bevel_box(0, 0, 0, 420, 520, 40, 12, "paint_teal") + picture(0, 260, 23, 330, 430, "draw_boat")
+    v += f.rot_x(-90).rot_y(-65).move(5960, y + 22, 1010)
+    c += cbox(0, -10, -260, 420, 52, 520).rot_y(-65).move(5960, y, 1010)
+    # marbles that didn't roll, a domino of another set
+    for mx, mz, q, k in ((6420, -950, 62, "blue"), (6330, -860, 48, "green"), (6450, -820, 40, "red")):
+        v += sphere(mx, y + q, mz, q, 9, 6, "plastic_" + k)
+        c += cylinder(mx, y, mz, q, q * 1.8, 6)
+    a.add("shelf_top", v, col=False, max_edge=1400)
+    a.add("snow_globe_glass", g, col=False, ao=False, max_edge=1400)
+    a.collision("shelf_top_col", c)
+    s = toys.shade(x, z, 620, y=y + 2) + toys.shade(W - 170, 420, 420, 760, 0, y + 2, True) + toys.shade(6390, -880, 260, y=y + 2)
+    a.add("shelf_top_shadow", s, max_edge=2600)
 
 
 # -- marble run ---------------------------------------------------------------------------------------------------
@@ -1084,6 +1127,11 @@ def castle(L, a):
     a.add("cannon_box_sides", sides + toys.brick(1, 1, "yellow", CANNON_TOP / 2).move(px, y0, pz - o - 102) + Mesh(), col=False)
     col += cbox(px, 0, pz - o - 102, 200, y0 + CANNON_TOP / 2, 200)
     a.collision("castle_col", col + c2)
+    # inside the walls the camera stays close, or it hangs over the gate and looks at roofs
+    cam = Mesh()
+    for q0, q1, r0, r1 in ((-1000, 1000, 500, 1000), (-1000, -500, -1000, 500), (500, 1000, -1000, 500), (-500, 500, -1000, -500)):
+        cam += quad((cx + q0, y0 + 1, cz + r1), (cx + q1, y0 + 1, cz + r1), (cx + q1, y0 + 1, cz + r0), (cx + q0, y0 + 1, cz + r0), "yard_camera")
+    a.collision("yard_camera", cam, "SURFACE_CLOSE_CAMERA")
     # guards
     s = toys.soldier("red").move(cx - 420, y0, cz + E + 560) + toys.soldier("red").move(cx + 420, y0, cz + E + 560)
     a.add("soldiers", s, col=False)
@@ -1211,13 +1259,14 @@ def balloon(L, a):
 
 def build(L):
     a = L.area(1)
-    for part in (shell, window, doorway, rug, railway, bed, night_table, bench, aquarium, dresser, bookshelf, marble_run, piano, chest, dolls_house, castle, above, clutter, balloon):
+    for part in (shell, window, doorway, rug, railway, bed, night_table, bench, aquarium, dresser, bookshelf, shelf_top, marble_run, piano, chest, dolls_house, castle, above, clutter, balloon):
         part(L, a)
     # lamps
     a.light(0, 4300, -300, (1.0, 0.80, 0.50), 12500, 0.95)
     a.light(-5950, 2150, -4250, (1.0, 0.72, 0.36), 4800, 0.95)
     a.light(-3900, 800, 5300, (1.0, 0.76, 0.45), 2300, 0.75, False)   # out of the windows of the doll's house
     a.light(-2100, 1700, 6350, (1.0, 0.82, 0.5), 3800, 0.85)
+    a.light(-500, 520, 560, (1.0, 0.72, 0.42), 1500, 0.9, False)      # the yard: here the way up begins with the red 1
     a.camera("CAMERA_MODE_FREE_ROAM", focus=(0, 0, -300), far=20000)
     a.sky("sky")
     return a

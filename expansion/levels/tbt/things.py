@@ -120,6 +120,15 @@ def build(L):
     # on top of the balloon that is tied to the stacking rings: a shot with the cannon, through a ring of coins
     bx, by, bz = room.BALLOON_2
     a.obj("MODEL_1UP", "bhv1Up", (bx, by + 460, bz))
+    for x, y, z in ((802, 1171, -418), (845, 1723, -1116), (888, 2175, -1809), (930, 2527, -2497)):
+        a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, y - 60, z))
+    # top of the bookshelf, and five and five and five on the way of the paper plane
+    ring(a, 6000, 3500, -450)
+    path = track.plane_path(q)
+    for t in (0.27, 0.5, 0.72):
+        i = round(t * (len(path) - 1))
+        p0, p, p1 = path[i - 5], path[i], path[i + 5]
+        line(a, p[0], p[1] + 60, p[2], math.degrees(math.atan2(p1[0] - p0[0], p1[2] - p0[2])), True)
 
     foes(a)
 
@@ -137,7 +146,7 @@ def foes(a):
     foe("MODEL_KOOPA_WITH_SHELL", "bhvKoopa", (-300, 0, -3600), 90, "1 << 16")
     # castle: guards of tin, bob-ombs in the yard
     foe(model_id("soldier"), "bhvTbtSoldier", (cx + 1250, 514, cz), 0, "8 << 16")
-    foe(model_id("soldier"), "bhvTbtSoldier", (cx, 14, cz + 740), 90, "3 << 16")
+    foe(model_id("soldier"), "bhvTbtSoldier", (cx + 200, 14, cz + 740), 90, "3 << 16")
     foe(model_id("soldier"), "bhvTbtSoldier", (cx - 800, 1014, cz - 1250), 90, "3 << 16", acts="ACT_1")
     foe(model_id("soldier"), "bhvTbtSoldier", (cx, 14, cz + 2180), 90, "9 << 16", acts="ACT_1 | ACT_2")
     foe("MODEL_BLACK_BOBOMB", "bhvBobomb", (cx + 800, 14, cz - 300), 0)
@@ -150,6 +159,8 @@ def foes(a):
     # books that fly at Mario, more of them when he is after the red coins
     for x, y, z, acts in ((5150, 1000, -900, "ALL_ACTS"), (5330, 1800, 250, "ALL_ACTS"), (5600, 2600, 900, "ALL_ACTS"), (4900, 200, 1500, "ACT_5"), (5330, 1800, -1900, "ACT_5"), (5600, 2600, -900, "ACT_5")):
         foe("MODEL_BOOKEND", "bhvFlyingBookend", (x, y, z), -90, "0", acts)
+    for i, (x, z) in enumerate(((6330, -300), (5850, 520))):    # two more on top of the shelf
+        a.obj(model_id("dust_bunny"), "bhvTbtDustBunny", (x, 3500, z), -90, f"{i + 5} << 16")
     # aquarium
     for i in range(5):
         foe("MODEL_CYAN_FISH", "bhvTbtFish", (2400, (640, 420, 780, 530, 720)[i], -5900), 0, f"{i} << 16")

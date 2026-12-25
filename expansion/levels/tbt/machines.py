@@ -8,7 +8,7 @@ from mesh import Mesh, TAU, lerp, norm, smoothstep
 import art
 import toys
 import track
-from room import CHEST, PIANO, JACK, MOBILE, TOP
+from room import BED_TOP, CHEST, HOUSE, PIANO, JACK, MOBILE, TEDDY, TOP, quilt_height
 
 SPACING = 640            # from the middle of one wagon to the next
 WAGON_TOP = 200          # floor of a wagon above the rails
@@ -149,6 +149,12 @@ def dominoes(L):
             out.face((xb, yb, -d + b), (xa, ya, -d + b), (ia, ja, -d), (ib, jb, -d), mat=f"paint_{edge}")
             out.face((xa, ya, -d + b), (xb, yb, -d + b), (xb, yb, -b), (xa, ya, -b), mat=f"paint_{edge}")
         m.add("tile", out, col=False)
+        g = L.model(f"domino_{'abcd'[k]}_clear", cull=1300)     # shown instead when it stands between the camera and Mario
+        g = lamp(g)
+        out = Mesh([f.copy() for f in out.faces])
+        for f in out.faces:
+            f.mat = "clear_" + f.mat.split("_", 1)[1] if f.mat.startswith("paint_") else "clear_cream"
+        g.add("tile", out, col=False)
         if k == 0:    # standing
             m.collision("col", box(-w, 0, -d, w, h, 0))
         elif k < 3:  # falling or lying: no front, which would come down on Mario as a ceiling, no upper end, where he would slip. The back is the way up;
@@ -440,6 +446,65 @@ def panel(L):
     m.collision("col", box(-170, 0, -50, 170, 360, 50))
 
 
+def teddy_head(L):
+    m = lamp(L.model("teddy_head", cull=1000))
+    m.light(-500, 300, -1900, (1.0, 0.72, 0.36), 4000, 0.6)      # the lamp on the night table
+    m.add("head", toys.teddy_head(), col=False)
+
+
+def paper_plane(L):
+    """A dart folded from a page of a copy book, 900 long, nose to +z. It lies on its keel, 32 below the origin."""
+    m = lamp(L.model("paper_plane", cull=1000, shadow=None), 0.9)
+    out = Mesh()
+    nose, y = 470, 26
+    for s in (-1, 1):
+        quads = [[(s * 26, y, -430), (0, y, nose), (s * 330, y + 22, -430)],                       # wing
+                 [(s * 330, y + 22, -430), (s * 160, y + 13, 40), (s * 352, y + 86, -430)],        # its tip, folded up
+                 [(s * 26, y, -430), (0, y, nose), (0, -30, 330), (0, -30, -430)]]                 # half of the keel
+        for p in quads:
+            uv = [(x * 1.0, z) for x, _, z in p] if p[-1][0] or len(p) < 4 else [(yy * 2.0, z) for _, yy, z in p]
+            out.face(*p, mat="copy_book", uv=uv)
+            out.face(*reversed(p), mat="copy_book", uv=uv[::-1])
+        st = star_flat("paint_red" if s > 0 else "paint_blue", 0, 0, 0, 62)
+        out += st.rot_z(s * 4).move(s * 170, y + 16, -270)
+    m.add("plane", out, col=False)
+    m.collision("col", Mesh().face((-60, 34, 400), (60, 34, 400), (345, 34, -430), (-345, 34, -430)))
+
+
+def rocking_horse(L):
+    """Of the dolls, 260 high; rocks round the origin on the floor, nose to +z."""
+    m = L.model("rocking_horse", cull=350)
+    m.light(200, 500, 300, (1.0, 0.8, 0.5), 1500, 0.55)
+    out = Mesh()
+    for s in (-1, 1):
+        out += sweep([(-8, -7), (8, -7), (8, 7), (-8, 7)], [(s * 48, 10 + 44 * (abs(t) / 150) ** 2, t) for t in range(-150, 151, 50)], "paint_red", caps=True)
+        for z in (-62, 62):
+            out += tube([(s * 48, 16, z * 1.25), (s * 34, 118, z)], 10, 5, "paint_white", caps=False)
+    for z in (-95, 95):
+        out += box(-50, 14, z - 9, 50, 26, z + 9, "paint_red")
+    out += sphere(0, 136, 0, 98, 10, 6, "paint_white", 46).scale(0.52, 1, 1)
+    out += tube([(0, 148, 62), (0, 208, 100), (0, 244, 112)], 30, 7, "paint_white")
+    out += sphere(0, 240, 132, 58, 8, 5, "paint_white", 27).scale(0.5, 1, 1).rot_x(0)
+    out += tube([(0, 178, 62), (0, 226, 78), (0, 268, 100)], 13, 5, "plastic_red") + tube([(0, 160, -88), (0, 130, -128), (0, 74, -132)], 13, 5, "plastic_red")
+    for s in (-1, 1):
+        out += sphere(s * 27, 250, 134, 6, 5, 3, "black") + cone(s * 14, 262, 104, 8, 26, 4, "paint_white")
+    out += cbox(0, 168, -4, 58, 16, 74, "plastic_blue") + sweep([(-4, -4), (4, -4), (4, 4), (-4, 4)], [(-48, 212, 92), (48, 212, 92)], "brass", caps=True)
+    m.add("horse", out, col=False)
+    m.collision("col", cbox(0, 0, 0, 120, 190, 230))
+
+
+def portrait_eyes(L):
+    """The two pupils, 0.18 of the picture apart."""
+    m = L.model("portrait_eyes", cull=200)
+    out = Mesh()
+    for s in (-1, 1):
+        out += lathe([(9.5, 0), (0, 0.5)], 8, "black", smooth=False).rot_x(90).move(s * PORTRAIT * 0.09, 0, 0)
+    m.add("eyes", out, col=False)
+
+
+PORTRAIT = 300      # width of the portrait with the eyes
+
+
 # -- the static scene ---------------------------------------------------------------------------------------------
 IDS = {}
 SOLID_ONLY = ("top_wall",)   # these models are only there for their collision
@@ -452,7 +517,7 @@ def model_id(name):
 
 
 def build(L):
-    for part in (train, dominoes, jack, spinning_top, keys, small, mobile, doll, panel, yoyo, soldier, dust, cotton):
+    for part in (train, dominoes, jack, spinning_top, keys, small, mobile, doll, panel, yoyo, soldier, dust, cotton, teddy_head, paper_plane, rocking_horse, portrait_eyes):
         part(L)
     for name in L.models:
         if name not in SOLID_ONLY:
@@ -489,7 +554,18 @@ def build(L):
         x, y, z = track.marble_path()[8 + 13 * i]
         a.obj(model_id("marble"), "bhvTbtMarble", (x, y + 100, z), 0, f"{i} << 16", acts="ACT_4" if i in (1, 3) else "ALL_ACTS", note="marble")
 
+    # the bear's head, the paper plane, the chimney of the doll's house, and what shows the room to whoever comes in
+    x, y, z = TEDDY[0]
+    s, c = math.sin(math.radians(TEDDY[1])), math.cos(math.radians(TEDDY[1]))
+    nx, ny, nz = toys.TEDDY_NECK
+    a.obj(model_id("teddy_head"), "bhvTbtTeddyHead", (x + nx * c + nz * s, y + ny, z - nx * s + nz * c), TEDDY[1])
+    path = track.plane_path(quilt_height)
+    a.obj(model_id("paper_plane"), "bhvTbtPlane", path[0], -90)
+    a.obj("MODEL_NONE", "bhvTbtChimney", (-5900, 3040, 6000))
+    a.obj("MODEL_NONE", "bhvTbtArrival", (-2600, 30, 5650))
+
     # data for machines.c
+    L.c(track.c_path("tbt_plane_path", path))
     step = 100
     n = round(track.total() / step)
     L.c(track.c_path("tbt_track_path", [track.at(track.total() * i / n)[0] for i in range(n)]))
@@ -507,6 +583,7 @@ def write_ids(path):
     lines[-1] = lines[-1][:-3]
     lines += ["", "extern const Vec3f tbt_track_path[];   // closed, points about 100 units apart, on top of the rails", "extern const s32 tbt_track_path_count;",
               "extern const Vec3f tbt_marble_path[];  // from the shelf down to the tray, middle of the chute's floor", "extern const s32 tbt_marble_path_count;",
+              "extern const Vec3f tbt_plane_path[];  // of the paper plane, points 60 units apart", "extern const s32 tbt_plane_path_count;",
               "extern const f32 tbt_domino_chain[][4]; // pivot x, z, yaw in degrees, height", "extern const f32 tbt_yoyo_places[];  // distances on the track",
               f"#define TBT_TRACK_LENGTH {track.total():.1f}f", f"#define TBT_TRAIN_START {TRAIN_START}.0f", f"#define TBT_TRAIN_SPACING {SPACING}.0f",
               f"#define TBT_CLIMB {track.CLIMB}.0f       // the track leaves the floor", f"#define TBT_BRIDGE {track.CLIMB + track.RAMP:.1f}f  // the level part of the viaduct",

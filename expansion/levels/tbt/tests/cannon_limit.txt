@@ -1,4 +1,4 @@
-# From the cannon to the 1-up on top of the balloon. The stick turns it by 640 units a frame: up from the lowest, then left.
+# The cannon doesn't turn further than its rest, 38 degrees to each side: no shot at the bookcase, whichever way he holds the stick.
 boot tbt 2
 wait 60
 tp 640 20 200 180
@@ -21,16 +21,17 @@ press A 4
 wait 40
 until action < 16 100
 tp 750 700 440 180
-wait 100
-stick 0 70
-wait 30
+wait 160
+stick 70 0
+wait 70
 stick 0 -70
 wait 14
-stick 70 0
-wait 7
 stop
 wait 10
-expect lives == 4
 press A 5
-until lives == 5 60
-expect lives == 5
+wait 25
+until grounded == 1 200
+expect y < 2900
+expect x < 5400
+expect coursestars == 0
+state

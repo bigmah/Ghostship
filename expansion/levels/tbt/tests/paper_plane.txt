@@ -1,0 +1,18 @@
+# From the top of the bookshelf with the paper plane to the bed. Mario only stands there; coins come by on the way.
+boot tbt 3
+wait 60
+tp 5900 3510 -1100 180
+wait 10
+expect floory == 3500
+goto 6120 -1700 40 90
+stop
+until x < 4600 200
+expect floory > 3300
+until x < 0 300
+expect y > 3200
+until x < -3900 300
+until z > 650 200
+wait 40
+expect grounded == 1
+expect y > 1600
+expect coins > 9

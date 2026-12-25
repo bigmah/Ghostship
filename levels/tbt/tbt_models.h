@@ -8,31 +8,39 @@
 #define MODEL_TBT_WAGON_B        0x37
 #define MODEL_TBT_CABOOSE        0x38
 #define MODEL_TBT_DOMINO_A       0x39
-#define MODEL_TBT_DOMINO_B       0x3A
-#define MODEL_TBT_DOMINO_C       0x3B
-#define MODEL_TBT_DOMINO_D       0x3C
-#define MODEL_TBT_JACK_BOX       0x3D
-#define MODEL_TBT_JACK_LID       0x3E
-#define MODEL_TBT_JACK_CRANK     0x3F
-#define MODEL_TBT_JACK_CLOWN     0x40
-#define MODEL_TBT_TOP            0x41
-#define MODEL_TBT_KEY_WHITE      0x42
-#define MODEL_TBT_KEY_BLACK      0x43
-#define MODEL_TBT_MARBLE         0x44
-#define MODEL_TBT_CHEST_LID      0x45
-#define MODEL_TBT_MOBILE         0x46
-#define MODEL_TBT_DOLL_A         0x47
-#define MODEL_TBT_DOLL_A_HEAD    0x48
-#define MODEL_TBT_DOLL_B         0x49
-#define MODEL_TBT_DOLL_B_HEAD    0x4A
-#define MODEL_TBT_DOLL_C         0x4B
-#define MODEL_TBT_DOLL_C_HEAD    0x4C
-#define MODEL_TBT_FIRE_PANEL     0x4D
-#define MODEL_TBT_YOYO           0x4E
-#define MODEL_TBT_SOLDIER        0x4F
-#define MODEL_TBT_WINDUP_KEY     0x50
-#define MODEL_TBT_DUST_BUNNY     0x51
-#define MODEL_TBT_COTTON         0x52
+#define MODEL_TBT_DOMINO_A_CLEAR 0x3A
+#define MODEL_TBT_DOMINO_B       0x3B
+#define MODEL_TBT_DOMINO_B_CLEAR 0x3C
+#define MODEL_TBT_DOMINO_C       0x3D
+#define MODEL_TBT_DOMINO_C_CLEAR 0x3E
+#define MODEL_TBT_DOMINO_D       0x3F
+#define MODEL_TBT_DOMINO_D_CLEAR 0x40
+#define MODEL_TBT_JACK_BOX       0x41
+#define MODEL_TBT_JACK_LID       0x42
+#define MODEL_TBT_JACK_CRANK     0x43
+#define MODEL_TBT_JACK_CLOWN     0x44
+#define MODEL_TBT_TOP            0x45
+#define MODEL_TBT_KEY_WHITE      0x46
+#define MODEL_TBT_KEY_BLACK      0x47
+#define MODEL_TBT_MARBLE         0x48
+#define MODEL_TBT_CHEST_LID      0x49
+#define MODEL_TBT_MOBILE         0x4A
+#define MODEL_TBT_DOLL_A         0x4B
+#define MODEL_TBT_DOLL_A_HEAD    0x4C
+#define MODEL_TBT_DOLL_B         0x4D
+#define MODEL_TBT_DOLL_B_HEAD    0x4E
+#define MODEL_TBT_DOLL_C         0x4F
+#define MODEL_TBT_DOLL_C_HEAD    0x50
+#define MODEL_TBT_FIRE_PANEL     0x51
+#define MODEL_TBT_YOYO           0x52
+#define MODEL_TBT_SOLDIER        0x53
+#define MODEL_TBT_WINDUP_KEY     0x03
+#define MODEL_TBT_DUST_BUNNY     0x04
+#define MODEL_TBT_COTTON         0x05
+#define MODEL_TBT_TEDDY_HEAD     0x06
+#define MODEL_TBT_PAPER_PLANE    0x07
+#define MODEL_TBT_ROCKING_HORSE  0x08
+#define MODEL_TBT_PORTRAIT_EYES  0x09
 
 #define TBT_LOAD_MODELS() \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_ENGINE, tbt_engine_geo), \
@@ -40,9 +48,13 @@
     LOAD_MODEL_FROM_GEO(MODEL_TBT_WAGON_B, tbt_wagon_b_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_CABOOSE, tbt_caboose_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_DOMINO_A, tbt_domino_a_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_DOMINO_A_CLEAR, tbt_domino_a_clear_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_DOMINO_B, tbt_domino_b_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_DOMINO_B_CLEAR, tbt_domino_b_clear_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_DOMINO_C, tbt_domino_c_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_DOMINO_C_CLEAR, tbt_domino_c_clear_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_DOMINO_D, tbt_domino_d_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_DOMINO_D_CLEAR, tbt_domino_d_clear_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_JACK_BOX, tbt_jack_box_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_JACK_LID, tbt_jack_lid_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_JACK_CRANK, tbt_jack_crank_geo), \
@@ -64,12 +76,18 @@
     LOAD_MODEL_FROM_GEO(MODEL_TBT_SOLDIER, tbt_soldier_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_WINDUP_KEY, tbt_windup_key_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_DUST_BUNNY, tbt_dust_bunny_geo), \
-    LOAD_MODEL_FROM_GEO(MODEL_TBT_COTTON, tbt_cotton_geo)
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_COTTON, tbt_cotton_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_TEDDY_HEAD, tbt_teddy_head_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_PAPER_PLANE, tbt_paper_plane_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_ROCKING_HORSE, tbt_rocking_horse_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_PORTRAIT_EYES, tbt_portrait_eyes_geo)
 
 extern const Vec3f tbt_track_path[];   // closed, points about 100 units apart, on top of the rails
 extern const s32 tbt_track_path_count;
 extern const Vec3f tbt_marble_path[];  // from the shelf down to the tray, middle of the chute's floor
 extern const s32 tbt_marble_path_count;
+extern const Vec3f tbt_plane_path[];  // of the paper plane, points 60 units apart
+extern const s32 tbt_plane_path_count;
 extern const f32 tbt_domino_chain[][4]; // pivot x, z, yaw in degrees, height
 extern const f32 tbt_yoyo_places[];  // distances on the track
 #define TBT_TRACK_LENGTH 28063.3f

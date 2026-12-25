@@ -9,6 +9,7 @@
 #include "engine/surface_collision.h"
 #include "engine/surface_load.h"
 #include "game/area.h"
+#include "game/camera.h"
 #include "game/interaction.h"
 #include "game/level_update.h"
 #include "game/mario.h"
@@ -85,6 +86,44 @@ static void move_to(f32 x, f32 y, f32 z, s16 pitch, s16 yaw, s16 roll) {
 static void not_moving(void) {
     o->oVelX = o->oVelZ = 0.0f;
     o->oAngleVelPitch = o->oAngleVelYaw = o->oAngleVelRoll = 0;
+}
+
+/** TRUE when the object, a standing box (half width, back, front, height), is between the camera and Mario's chest. */
+static s32 hides_mario(f32 half, f32 back, f32 front, f32 height) {
+    f32 sn = sins(o->oFaceAngleYaw), cs = coss(o->oFaceAngleYaw), p[2][3], lo = 0.0f, hi = 1.0f, a, b, t, low[3], high[3];
+    const f32 *at[2] = { gLakituState.pos, gMarioState->pos };
+    s32 i;
+
+    if (gMarioObject == NULL || o->oDistanceToMario > 1600.0f) {
+        return FALSE;
+    }
+    for (i = 0; i < 2; i++) {
+        f32 dx = at[i][0] - o->oPosX, dz = at[i][2] - o->oPosZ;
+
+        p[i][0] = dx * cs - dz * sn;
+        p[i][1] = at[i][1] - o->oPosY + 90.0f * i;
+        p[i][2] = dx * sn + dz * cs;
+    }
+    vec3f_set(low, -half - 40.0f, -50.0f, back - 40.0f);
+    vec3f_set(high, half + 40.0f, height + 20.0f, front + 40.0f);
+    for (i = 0; i < 3; i++) {   // clip the line of sight by the three pairs of planes
+        f32 d = p[1][i] - p[0][i];
+
+        if (absf(d) < 0.01f) {
+            if (p[0][i] < low[i] || p[0][i] > high[i]) {
+                return FALSE;
+            }
+            continue;
+        }
+        a = (low[i] - p[0][i]) / d;
+        b = (high[i] - p[0][i]) / d;
+        if (a > b) {
+            t = a, a = b, b = t;
+        }
+        lo = max(lo, a);
+        hi = min(hi, b);
+    }
+    return lo < hi && lo < 0.97f;
 }
 
 static struct ObjectHitbox sHitHitbox = {
@@ -504,6 +543,13 @@ static s32 mario_hits_domino(s32 i) {
     return FALSE;
 }
 
+/** He stands where it would fall: it only rocks, and he goes round it. */
+static s32 mario_before_domino(void) {
+    f32 dx = gMarioState->pos[0] - o->oPosX, dz = gMarioState->pos[2] - o->oPosZ;
+
+    return dx * sins(o->oFaceAngleYaw) + dz * coss(o->oFaceAngleYaw) > 30.0f;
+}
+
 void bhv_tbt_domino_loop(void) {
     s32 i = o->oBehParams2ndByte, last = i == TBT_DOMINO_COUNT - 1;
 
@@ -524,7 +570,8 @@ void bhv_tbt_domino_loop(void) {
                 o->oTbtN--;
                 o->oFaceAngleRoll = DEG(1.6f) * sins(o->oTbtN * 0x1400) * o->oTbtN / 24.0f;
             } else if (!sDominoes.running && o->oDistanceToMario < 1500.0f && mario_hits_domino(i)) {
-                if (i == 0) {
+                sDominoes.pushed = 0;
+                if (i == 0 && !mario_before_domino()) {
                     sDominoes.running = TRUE;
                     domino_hit(0);
                     domino_camera(TRUE);
@@ -578,6 +625,13 @@ void bhv_tbt_domino_loop(void) {
 
         case DOMINO_LIES:
             break;
+    }
+    {   // when it stands before the camera one can look through it
+        static const u8 sSolid[] = { MODEL_TBT_DOMINO_A, MODEL_TBT_DOMINO_B, MODEL_TBT_DOMINO_C, MODEL_TBT_DOMINO_D };
+        static const u8 sClear[] = { MODEL_TBT_DOMINO_A_CLEAR, MODEL_TBT_DOMINO_B_CLEAR, MODEL_TBT_DOMINO_C_CLEAR, MODEL_TBT_DOMINO_D_CLEAR };
+        f32 h = tbt_domino_chain[i][3];
+
+        cur_obj_set_model(o->oAction == DOMINO_STANDS && hides_mario(0.25f * h, -0.15f * h, 0.0f, h) ? sClear[i % 4] : sSolid[i % 4]);
     }
     if (last && sDominoes.running && sDominoes.chest < 2) {
         hold_mario();
@@ -647,6 +701,7 @@ enum { JACK_SLEEPS, JACK_PLAYS, JACK_OUT, JACK_CLOSES };
 static struct {
     s32 state, timer;
     f32 lid, lidSpeed;  // degrees
+    s32 flies;          // Mario is on his way up
 } sJack;
 
 /** "That's the way the money goes, pop! goes the weasel": beat and note. */
@@ -708,12 +763,17 @@ void bhv_tbt_jack_lid_loop(void) {
         case JACK_PLAYS:
             sJack.lid = (0.4f + 1.8f * sJack.timer / JACK_POP) * absf(sins(sJack.timer * 0x2AAA));
             jack_music(sJack.timer);
+            sJack.flies = FALSE;
+            if (sJack.timer < JACK_POP && mario_distance(o->oPosX, o->oPosZ) < 700.0f) {  // the crank, the lid, the moon above
+                cc_watch(-2900.0f, 700.0f, 5400.0f, -3880.0f, 700.0f, 4250.0f, TRUE);
+            }
             if (sJack.timer == JACK_POP) {
                 if (mario_rides() || (mario_distance(o->oPosX + 300.0f * sins(o->oFaceAngleYaw), o->oPosZ + 300.0f * coss(o->oFaceAngleYaw)) < 360.0f && m->pos[1] > 500.0f && m->pos[1] < 700.0f)) {
                     m->pos[1] += 30.0f;
                     drop_and_set_mario_action(m, ACT_TWIRLING, 0);
                     mario_set_forward_vel(m, 0.0f);
                     m->vel[1] = JACK_LAUNCH;
+                    sJack.flies = TRUE;
                     play_sound(SOUND_MARIO_YAHOO, m->marioObj->header.gfx.cameraToObject);
                 }
                 cur_obj_play_sound_2(SOUND_GENERAL_BOING1);
@@ -727,6 +787,9 @@ void bhv_tbt_jack_lid_loop(void) {
 
         case JACK_OUT:
             jack_music(sJack.timer + JACK_POP);
+            if (sJack.flies && sJack.timer < 22) {  // up he goes; the stick is his again before he gets to the moon
+                cc_watch(-3300.0f, 2200.0f, 5700.0f, -4500.0f, 3200.0f, 3600.0f, TRUE);
+            }
             sJack.lid += sJack.lidSpeed;
             sJack.lidSpeed = 0.88f * sJack.lidSpeed + 0.1f * (114.0f - sJack.lid);  // swings out and stays open
             if (sJack.timer == 12) {
@@ -1083,6 +1146,7 @@ void bhv_tbt_marble_loop(void) {
 #define SEAT_HALF_Z 120.0f
 
 static s32 sFireMoves;
+static s32 sFireOpen;   // until Mario leaves the course
 
 void bhv_tbt_doll_loop(void) {
     o->collisionData = (Collision *) tbt_doll_a_collision;
@@ -1118,6 +1182,10 @@ void bhv_tbt_fire_panel_loop(void) {
     switch (o->oAction) {
         case 0:
             sFireMoves = FALSE;
+            if (sFireOpen) {
+                o->oAction = 2;
+                return;
+            }
             if (absf(m->pos[0] - SEAT_X) < SEAT_HALF_X && absf(m->pos[2] - SEAT_Z) < SEAT_HALF_Z && m->pos[1] == m->floorHeight && m->pos[1] > 100.0f && m->pos[1] < 200.0f) {
                 if (++o->oTbtN > 15) {
                     o->oAction = 1;
@@ -1143,15 +1211,204 @@ void bhv_tbt_fire_panel_loop(void) {
             if (o->oTimer >= 84) {
                 cur_obj_play_sound_2(SOUND_GENERAL_BOX_LANDING);
                 let_mario_go();
+                sFireOpen = TRUE;
                 o->oAction = 2;
             }
             break;
 
         case 2:
+            o->oPosY = o->oHomeY - 366.0f;
             if (o->oTimer == 30) {
                 sFireMoves = FALSE;
             }
             return;
+    }
+    load_object_collision_model();
+}
+
+/** The chimney of the doll's house, seen from the room: it smokes when the way behind the fire is open. */
+void bhv_tbt_chimney_loop(void) {
+    if (sFireOpen && o->oTimer % 14 == 0) {
+        puff(FALSE, o->oPosX + 40.0f * (random_float() - 0.5f), o->oPosY, o->oPosZ, 2.6f, 9.0f, 5.0f);
+    }
+}
+
+/** The rocking horse upstairs: rocks by itself, stops dead when Mario comes near or looks at it for long. */
+void bhv_tbt_rocker_loop(void) {
+    o->collisionData = (Collision *) tbt_rocking_horse_collision;
+    if (o->oDistanceToMario < 420.0f || (o->oDistanceToMario < 900.0f && abs_angle_diff(o->oAngleToMario + 0x8000, gMarioState->faceAngle[1]) < 0x1400)) {
+        o->oTbtA *= 0.8f;
+    } else {
+        o->oTbtA += (1.0f - o->oTbtA) * 0.03f;
+    }
+    o->oTbtN += 0x380;
+    o->oFaceAnglePitch = DEG(11.0f) * o->oTbtA * sins(o->oTbtN);
+    if (o->oTbtA > 0.4f && o->oDistanceToMario < 1600.0f && (o->oTbtN & 0x7FFF) < 0x380) {
+        cur_obj_play_sound_2(SOUND_GENERAL_BOAT_TILT1);
+    }
+    load_object_collision_model();
+}
+
+/** Pupils of a portrait: they stay on Mario. */
+void bhv_tbt_portrait_eyes_loop(void) {
+    f32 dx = gMarioState->pos[0] - o->oHomeX, dz = gMarioState->pos[2] - o->oHomeZ, cs = coss(o->oFaceAngleYaw), sn = sins(o->oFaceAngleYaw);
+    f32 side = dx * cs - dz * sn, front = dx * sn + dz * cs, dy = gMarioState->pos[1] + 100.0f - o->oHomeY, d = sqrtf(side * side + front * front + dy * dy) + 1.0f;
+
+    side = 7.0f * side / d;
+    o->oPosX = o->oHomeX + side * cs;
+    o->oPosZ = o->oHomeZ - side * sn;
+    o->oPosY = o->oHomeY + 5.0f * dy / d;
+}
+
+// -- the room itself ---------------------------------------------------------------------------------------------
+/** First look at the room: the camera comes down with Mario while the block castle and the moon stand behind him. */
+void bhv_tbt_arrival_loop(void) {
+    struct MarioState *m = gMarioState;
+    s32 lands = m->action == ACT_SPAWN_SPIN_AIRBORNE || m->action == ACT_SPAWN_SPIN_LANDING;
+    f32 t = o->oTimer / 46.0f;
+
+    if (o->oTimer == 0) {
+        if (!lands) {   // came through a door or out of the dark: nothing to show
+            obj_mark_for_deletion(o);
+            return;
+        }
+        sFireOpen = FALSE;
+    }
+    t = t < 1.0f ? t * t * (3.0f - 2.0f * t) : 1.0f;
+    if (!lands && (++o->oTbtN > 24 || m->controller->buttonPressed != 0 || m->controller->stickMag > 20.0f || mario_distance(o->oHomeX, o->oHomeZ) > 300.0f)) {
+        obj_mark_for_deletion(o);
+        return;
+    }
+    cc_watch(-2850.0f - 90.0f * t, 850.0f - 390.0f * t, 6300.0f + 60.0f * t, -2350.0f - 130.0f * t, 1030.0f - 730.0f * t, 4800.0f + 400.0f * t, !lands);
+}
+
+/** Head of the teddy bear. Turns, very slowly, to whoever climbs about on the bed. */
+void bhv_tbt_teddy_head_loop(void) {
+    s16 body = DEG(28.0f), turn = o->oAngleToMario - body;
+
+    if (o->oDistanceToMario > 3400.0f || gMarioState->pos[1] < 1300.0f || absf(turn) > DEG(120.0f)) {
+        turn = 0;
+    }
+    turn = max(-DEG(62.0f), min(DEG(62.0f), turn));
+    o->oFaceAngleYaw = approach_s16_symmetric(o->oFaceAngleYaw, body + turn, 0x70);
+    o->oFaceAngleRoll = approach_s16_symmetric(o->oFaceAngleRoll, (s16) (body + turn - o->oFaceAngleYaw) / 6, 0x30);
+}
+
+// -- the paper plane ---------------------------------------------------------------------------------------------
+// Lies on top of the bookshelf. With Mario on it, it slides over the edge and sails past the window to the bed.
+#define PLANE_SPEED 42.0f
+#define PLANE_STEP 60.0f     // between two points of tbt_plane_path
+
+enum { PLANE_WAITS, PLANE_FLIES, PLANE_LIES };
+
+static void plane_at(f32 s, Vec3f out) {
+    s32 i = s / PLANE_STEP, k;
+    f32 t;
+
+    i = max(0, min(tbt_plane_path_count - 2, i));
+    t = s / PLANE_STEP - i;
+    for (k = 0; k < 3; k++) {
+        out[k] = tbt_plane_path[i][k] + (tbt_plane_path[i + 1][k] - tbt_plane_path[i][k]) * t;
+    }
+}
+
+/** From behind and above, a bit to the right, over the shoulder of the pilot. */
+static void plane_camera(f32 *dir) {
+    f32 *eye = &o->oHomeX;  // not needed for anything else
+    f32 x = o->oPosX - dir[0] * 950.0f - dir[2] * 260.0f, y = o->oPosY + 470.0f, z = o->oPosZ - dir[2] * 950.0f + dir[0] * 260.0f;
+
+    if (o->oTbtN == 0) {
+        o->oTbtN = 1;
+        eye[0] = x, eye[1] = y, eye[2] = z;
+    }
+    eye[0] += (x - eye[0]) * 0.12f;
+    eye[1] += (y - eye[1]) * 0.12f;
+    eye[2] += (z - eye[2]) * 0.12f;
+    cc_watch(eye[0], eye[1], eye[2], o->oPosX + dir[0] * 700.0f, o->oPosY + 60.0f, o->oPosZ + dir[2] * 700.0f, TRUE);
+}
+
+void bhv_tbt_plane_loop(void) {
+    struct MarioState *m = gMarioState;
+    f32 length = (tbt_plane_path_count - 1) * PLANE_STEP, dx, dz, d, speed, bank;
+    s32 rides = mario_rides();
+    Vec3f p, q;
+    s16 yaw, pitch, roll;
+
+    o->collisionData = (Collision *) tbt_paper_plane_collision;
+    switch (o->oAction) {
+        case PLANE_WAITS:
+            not_moving();
+            plane_at(0.0f, p);
+            plane_at(PLANE_STEP, q);
+            o->oPosX = p[0], o->oPosY = p[1], o->oPosZ = p[2];
+            o->oFaceAngleYaw = atan2s(q[2] - p[2], q[0] - p[0]);
+            o->oFaceAnglePitch = 0;
+            o->oFaceAngleRoll = rides ? 0 : DEG(1.2f) * sins(o->oTimer * 0x300);  // a draught
+            o->oTbtA = o->oTbtB = 0.0f;
+            o->oTbtN = 0;
+            if (!rides) {
+                o->oTimer = o->oTimer > 0x1000 ? 0 : o->oTimer;
+                o->oTbtC = 0.0f;
+            } else if (++o->oTbtC > 18.0f) {
+                o->oAction = PLANE_FLIES;
+                cur_obj_play_sound_2(SOUND_ACTION_SPIN);
+            }
+            break;
+
+        case PLANE_FLIES:
+            // a push, then down the wind, and at last it slides over the quilt
+            speed = min(PLANE_SPEED, 6.0f + 0.9f * o->oTimer);
+            d = length - o->oTbtA;
+            speed = min(speed, 3.0f + d * 0.045f);
+            o->oTbtA += speed;
+            plane_at(o->oTbtA, p);
+            plane_at(min(length, o->oTbtA + 240.0f), q);
+            dx = q[0] - p[0], dz = q[2] - p[2];
+            d = sqrtf(dx * dx + dz * dz);
+            yaw = d > 20.0f ? (s16) atan2s(dz, dx) : (s16) o->oFaceAngleYaw;
+            yaw = approach_s16_symmetric(o->oFaceAngleYaw, yaw, 0x200);
+            pitch = d > 20.0f ? (s16) (-0.7f * (s16) atan2s(d, q[1] - p[1])) : 0;
+            // it leans into the bend, and to the side where Mario stands
+            bank = (s16) (yaw - o->oFaceAngleYaw) * -3.4f;
+            if (rides) {
+                f32 side = (m->pos[0] - o->oPosX) * coss(yaw) - (m->pos[2] - o->oPosZ) * sins(yaw);
+
+                bank += -5.0f * side;
+            }
+            roll = max(-DEG(11.0f), min(DEG(11.0f), bank)) + DEG(1.5f) * sins(o->oTimer * 0x500);
+            if (length - o->oTbtA < 500.0f) {
+                roll = pitch = 0;
+            }
+            roll = approach_s16_symmetric(o->oFaceAngleRoll, roll, 0x50);
+            pitch = approach_s16_symmetric(o->oFaceAnglePitch, pitch, 0x40);
+            move_to(p[0], p[1], p[2], pitch, yaw, roll);
+            if (o->oDistanceToMario < 2000.0f) {
+                cur_obj_play_sound_1(SOUND_ENV_WIND2);
+            }
+            if (o->oTimer == 45 && rides) {
+                play_sound(SOUND_MARIO_YAHOO, m->marioObj->header.gfx.cameraToObject);
+            }
+            if (rides && o->oTbtA > 1500.0f && length - o->oTbtA > 700.0f) {
+                Vec3f dir;
+
+                vec3f_set(dir, sins(yaw), 0.0f, coss(yaw));
+                plane_camera(dir);
+            }
+            if (length - o->oTbtA < 8.0f) {
+                o->oAction = PLANE_LIES;
+                dust_ring(o->oPosX, o->oPosY, o->oPosZ, 1.6f, 6, 8.0f);
+            }
+            break;
+
+        case PLANE_LIES:
+            not_moving();
+            o->oFaceAnglePitch = approach_s16_symmetric(o->oFaceAnglePitch, 0, 0x40);
+            o->oFaceAngleRoll = approach_s16_symmetric(o->oFaceAngleRoll, 0, 0x40);
+            if (o->oTimer > 60 && !rides && (o->oDistanceToMario > 900.0f || o->oTimer > 300)) {
+                dust_ring(o->oPosX, o->oPosY + 40.0f, o->oPosZ, 3.0f, 8, 12.0f);
+                o->oAction = PLANE_WAITS;
+            }
+            break;
     }
     load_object_collision_model();
 }

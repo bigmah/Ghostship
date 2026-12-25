@@ -187,8 +187,11 @@ def button(r, h, color):
     return out
 
 
+TEDDY_NECK = (0, 900, 40)     # where the head sits; it is a model of its own and turns
+
+
 def teddy():
-    """Sitting bear, about 1500 high, facing +z."""
+    """Sitting bear without his head, facing +z; with it about 1500 high."""
     f, l = "fur", "fur_light"
     out = sphere(0, 480, 0, 430, 10, 6, f, 500)
     belly = sphere(0, 455, 128, 330, 12, 8, l, 385)
@@ -197,13 +200,7 @@ def teddy():
     out += tube(seam, 9, 4, "oak_dark", caps=False)
     for (x, y, z) in seam[1:-1]:
         out += box(-34, -6, -4, 34, 6, 12, "oak_dark", skip=("back",)).move(x, y, z)
-    out += sphere(0, 1190, 40, 370, 10, 6, f, 340)
-    out += sphere(0, 1110, 330, 165, 8, 4, l, 135)
-    out += sphere(0, 1190, 478, 58, 6, 4, "black", 42)
     for s in (-1, 1):
-        out += sphere(s * 285, 1470, 20, 140, 7, 4, f)
-        out += sphere(s * 285, 1470, 70, 98, 6, 4, l)
-        out += sphere(s * 150, 1270, 345, 42, 6, 4, "black")
         out += sphere(s * 420, 640, 130, 165, 7, 4, f, 290).rot_x(0)
         out += sphere(s * 300, 170, 500, 185, 7, 4, f, 175).scale(1, 1, 1)
         out += sphere(s * 300, 200, 640, 130, 6, 4, l, 150)
@@ -217,6 +214,21 @@ def teddy():
         out += w if s > 0 else w.flip()
     out += sphere(0, 895, 425, 66, 6, 4, "cloth_red")
     return out
+
+
+def teddy_head():
+    """Origin at the neck."""
+    f, l = "fur", "fur_light"
+    out = sphere(0, 1190, 40, 370, 12, 8, f, 340)
+    out += sphere(0, 1110, 330, 165, 10, 5, l, 135)
+    out += sphere(0, 1190, 478, 58, 7, 4, "black", 42)
+    out += tube([(0, 1150, 498), (0, 1090, 494), (-62, 1112, 470)], 7, 4, "oak_dark", caps=False) + tube([(0, 1090, 494), (62, 1112, 470)], 7, 4, "oak_dark", caps=False)
+    for s in (-1, 1):
+        out += sphere(s * 285, 1470, 20, 140, 8, 5, f)
+        out += sphere(s * 285, 1470, 70, 98, 7, 4, l)
+        out += sphere(s * 150, 1270, 345, 42, 8, 5, "black") + sphere(s * 150 + 12, 1286, 382, 9, 5, 3, "cloth_white")
+    x, y, z = TEDDY_NECK
+    return out.move(-x, -y, -z)
 
 
 def teddy_col(depth=0):

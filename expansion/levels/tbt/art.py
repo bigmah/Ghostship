@@ -265,6 +265,31 @@ def pages():
     return tg.shade(tg.solid(32, 32, "#f1e6c8"), 0.78 + 0.3 * n)
 
 
+def copy_book():
+    """Page of a copy book: blue lines, a red margin, a few words of ink nobody can read."""
+    x, y = tg.grid(64, 64)
+    img = tg.shade(tg.solid(64, 64, "#fbf8ee"), 0.97 + 0.05 * tg.noise(64, 64, 8, 3))
+    img = tg.draw(img, ((y * 8) % 1 < 0.1) * 0.75, "#7aa4dc")
+    img = tg.draw(img, (np.abs(x - 0.14) < 0.012) * 0.85, "#e0584a")
+    word = (tg.noise(64, 8, 32, 9, cells_y=8) > 0.5).repeat(8, axis=0)
+    line = np.abs(((y * 8) % 1) - 0.62 - 0.16 * np.sin(x * 130) * np.cos(x * 47)) < 0.12
+    return tg.draw(img, (line & word & (x > 0.2) & (x < 0.93)) * 0.8, "#4a5a9a")
+
+
+def cobweb():
+    """Quarter of a web, its middle in the lower left corner. RGBA."""
+    x, y = tg.grid(64, 64)
+    y = 1 - y
+    r, a = np.hypot(x, y), np.arctan2(y, x) / (math.pi / 2)
+    spokes = np.abs(a * 6 - np.round(a * 6)) * r < 0.045
+    sag = r * (1 + 0.10 * np.cos((a * 6 % 1 - 0.5) * math.pi))
+    rings = np.zeros_like(x, bool)
+    for q in (0.18, 0.32, 0.47, 0.63, 0.8, 0.98):
+        rings |= np.abs(sag - q) < 0.011
+    m = (spokes | rings) & (r < 1.0)
+    return tg.with_alpha(tg.solid(64, 64, "#dfe2f0"), m * 1.0)
+
+
 def siding():
     """Clapboards of the doll's house, greyish white for tinting."""
     _, y = tg.grid(32, 32)
@@ -597,6 +622,10 @@ def materials(L):
     for k in ("star", "rocket", "dino"):
         m("sticker_" + k, tex=sticker(k), fit=True, layer="alpha", collide=False)
     m("pages", tex=pages(), tile=300)
+    m("copy_book", tex=copy_book(), tile=620)
+    m("cobweb", tex=cobweb(), fit=True, layer="alpha", collide=False, two_sided=True)
+    m("snow", tint=(0.93, 0.96, 1.0))
+    m("yard_camera", surface="SURFACE_CLOSE_CAMERA")
     m("track", tex=track(), tile=(460, 700))
     m("track_ramp", tex="track", tile=(460, 700), surface="SURFACE_VERY_SLIPPERY")
     m("track_side", tex=wood(32, 32, "#b07e42", 7, 0.15), tile=400)
@@ -672,15 +701,16 @@ def house_fire():
     return np.dstack([img[..., :3], a]).astype(np.float32)
 
 
-def house_portrait():
-    """A doll's portrait. The eyes are just a bit too far open."""
+def house_portrait(pupils=True):
+    """A doll's portrait. The eyes are just a bit too far open. Without pupils: they are an object and move."""
     img = tg.shade(tg.solid(32, 32, "#4a3a5c"), 0.8 + 0.4 * tg.noise(32, 32, 4, 8))
     img = tg.draw(img, tg.mask_circle(32, 32, 0.5, 1.0, 0.3), "#7a2f48")
     img = tg.draw(img, tg.mask_circle(32, 32, 0.5, 0.42, 0.27), "#3a241a")
     img = tg.draw(img, tg.mask_circle(32, 32, 0.5, 0.48, 0.21), "#f0dcc0")
     for x in (0.41, 0.59):
         img = tg.draw(img, tg.mask_circle(32, 32, x, 0.45, 0.066), "#ffffff")
-        img = tg.draw(img, tg.mask_circle(32, 32, x, 0.45, 0.034), "#101010")
+        if pupils:
+            img = tg.draw(img, tg.mask_circle(32, 32, x, 0.45, 0.034), "#101010")
     img = tg.draw(img, tg.mask_rect(32, 32, 0.45, 0.59, 0.55, 0.62), "#b03040")
     return border(img, 0.12, "#c89a3c")
 
@@ -716,6 +746,8 @@ def house_materials(L):
     m("house_night", tex=house_night(), fit=True, shade=False)
     m("house_fire", tex=house_fire(), fit=True, layer="alpha", shade=False, collide=False, two_sided=True)
     m("house_portrait", tex=house_portrait(), fit=True)
+    m("house_portrait_blind", tex=house_portrait(False), fit=True)
+    m("panel_shade", tint=(0.42, 0.34, 0.36))
     m("house_clock", tex=house_clock(), fit=True)
     m("house_mirror", tex=house_mirror(), fit=True)
     m("button_eye", tex=button_eye(), fit=True)
