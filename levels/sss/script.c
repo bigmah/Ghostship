@@ -26,6 +26,7 @@
 #include "levels/sss/objects.h"
 
 #include "actors/common1.h"
+#include "assets/actors/spindrift/geo.h"
 
 #include "make_const_nonconst.h"
 
@@ -45,6 +46,11 @@ const LevelScript level_sss_entry[] = {
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SSS_JELLY, sss_jelly_geo),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SSS_JAWBREAKER, sss_jawbreaker_geo),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SSS_BUMPER, sss_bumper_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SSS_RAFT_CRACKED, sss_raft_cracked_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SSS_RAFT_BIT, sss_raft_bit_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SSS_SHARD, sss_shard_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SSS_BUBBLE, sss_bubble_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SPINDRIFT, spindrift_geo), // its group would replace the bullies
 
     AREA(/*index*/ 1, sss_area_1_geo),
         JUMP_LINK(sss_area_1_objects),

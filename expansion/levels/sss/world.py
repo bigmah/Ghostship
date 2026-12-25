@@ -27,6 +27,9 @@ DOUGH, DOUGH_YAW = (-1450, 3650), -13.7
 CANNON = (2850, 5450)
 BLUFFS = [(-6150, 1000, 900, 760, 240, -8), (-6750, 250, 900, 900, 500, 6), (-6850, -700, 820, 900, 780, -4)]   # x, z, w, d, height, yaw
 
+JELLY3 = (-6250, 3300)                              # on the far bank
+JAW_HOLE = (2086, 187)                             # radius, angle: where the jawbreakers come out of the second tier
+
 PATHS = [([(0, 6150), (80, 5200), (-120, 4200), (100, 3100), (250, 2000), (330, 850)], 470),
          ([(60, 3350), (1100, 2700), (2300, 1700), (3500, 900)], 420),
          ([(3700, -300), (3600, -1500), (4500, -2400), (5250, -3150), (5400, -4150), (4950, -5100), (3900, -5800), (2600, -5850), (1500, -5450),
@@ -401,7 +404,8 @@ def top(a, R):
             m += bevel_box(x, Y3 - 4 + k * 204, z, 330 - 26 * k, 207, 330 - 26 * k, 22, "sugar_white", t + yaw * (1 - 2 * k))
     a.add("sugar_steps", m)
     arch_mouth(a, C(R[3] - 4, DOOR_T, Y3), DOOR_T, "ic_white", w=330, h=440)
-    fruit = [(0, 2560, 126, 120), (0, 2590, 172, 100), (0, 2590, 316, 118), (1, 1950, 180, 96), (1, 1940, 232, 104), (1, 1930, 316, 92), (2, 1370, 30, 90), (2, 1370, 205, 86), (2, 1360, 262, 90),
+    arch_mouth(a, C(JAW_HOLE[0], JAW_HOLE[1], Y1 - 6), JAW_HOLE[1], "red", w=430, h=440)
+    fruit = [(0, 2190, 336, 104), (0, 2600, 289, 112), (0, 2590, 316, 118), (1, 1950, 180, 96), (1, 1940, 232, 104), (1, 1930, 316, 92), (2, 1370, 30, 90), (2, 1370, 205, 86), (2, 1360, 262, 90),
              (0, 2590, 50, 120)]
     m = Mesh()
     for i, (tier, r, t, s) in enumerate(fruit):
@@ -1062,4 +1066,6 @@ def build(L):
     a.collision("death", quad((-8191, -3400, 8191), (8191, -3400, 8191), (8191, -3400, -8191), (-8191, -3400, -8191)), "SURFACE_DEATH_PLANE")
     a.camera("CAMERA_MODE_RADIAL", focus=(CX, 0, CZ), far=22000).sky("sky").envfx("ENVFX_MODE_NONE")
     import objects
+    import paths
+    info["rafts"] = paths.build(L)
     objects.place(L, a, info)

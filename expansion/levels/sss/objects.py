@@ -1,12 +1,11 @@
-"""What lies and stands around in area 1: coins, signs, poles, warps, and the first position of every machine."""
+"""What lies and stands around in area 1: coins, signs, poles, warps, stars, enemies and machines."""
 import math
 
 from shapes import *
 import world as W
+from paths import LEDGE
 from world import C, CX, CZ, height, river_at, roll_point
 
-SOLID = "bhvSssSolid"                   # a model that only stands there; machines get their own behavior later
-RAFT, MINT, CANDLE, FLAME, JELLY, JAW, BUMP = ("MODEL_SSS_" + n for n in ("RAFT", "MINT", "CANDLE", "FLAME", "JELLY", "JAWBREAKER", "BUMPER"))
 LINE, RING, RING_UP, ARROW, COLUMN, FLY = 0x00, 0x02, 0x03, 0x04, 0x01, 0x10
 
 
@@ -14,8 +13,10 @@ def place(L, a, info):
     def coin_group(x, y, z, yaw, kind, note=""):
         a.obj("MODEL_NONE", "bhvCoinFormation", (x, y, z), yaw, f"0x{kind << 16:08X}", note=note)
 
-    def solid(model, col, x, y, z, yaw=0, note=""):
-        a.obj(model, SOLID, (x, y, z), yaw, f"0x{col << 16:08X}", note=note)
+    def machine(name, x, y, z, yaw=0, byte=0, star=0, acts="ALL_ACTS", note=""):
+        """byte: 2nd parameter byte, star: 1st one"""
+        model = "MODEL_NONE" if name in ("JawMaker", "Doughnut", "Fudge", "Lakitu") else "MODEL_SSS_" + name.upper()
+        a.obj(model, "bhvSss" + name, (x, y, z), yaw, f"0x{(star << 24) + (byte << 16):08X}", acts, note=note)
 
     def sign(x, z, yaw, dialog, y=None):
         a.obj("MODEL_WOODEN_SIGNPOST", "bhvMessagePanel", (x, height(x, z) if y is None else y, z), yaw, f"{dialog} << 16")
@@ -44,8 +45,6 @@ def place(L, a, info):
         m += picture(0, 0, 0, 230, 230, "mint_mark").rot_x(-90).move(x, y + 3, z)
     a.add("warp_marks", m, col=False, ao=False)
 
-    a.obj("MODEL_NONE", "bhvSssLakitu", (0, start_y, 6550), note="camera")
-
     # -- signs
     sign(330, 6260, 20, "DIALOG_205")
     sign(700, 960, 18, "DIALOG_206")
@@ -68,25 +67,61 @@ def place(L, a, info):
     for x, z, h, _ in W.CANES:
         pole(x, z, h)
 
-    # -- machines (first position; see NOTES.md for their paths)
-    d, n = 520, 0
-    while d < W.RIVER_LENGTH - 300:
-        (x, y, z), yaw = river_at(d)
-        solid(RAFT, 0, x, y - 14, z, yaw + 37 * n, "raft")
-        d += 700
-        n += 1
-    for t in (-9.5, 9.5):
-        x, y, z = C(1790, t, W.Y2 - 64)
-        solid(MINT, 1, x, y, z, 0, "peppermint disc")
-    for r, t in W.CANDLES:
-        x, y, z = C(r, t, W.Y4)
-        solid(CANDLE, 2, x, y, z, t, "candle")
-        a.obj(FLAME, "bhvSssFlame", (x, y + 318, z), 0, 0, note="flame")
-    solid(JELLY, 3, jx, height(jx, jz), jz, 0, "jelly at the doughnut")
-    x, y, z = C(1215, 238, W.Y3)
-    solid(JELLY, 3, x, y, z, 0, "jelly on the third tier")
-    x, z = -6250, 3300
-    solid(JELLY, 3, x, height(x, z), z, 0, "jelly on the far bank")
+    # -- machines
+    x, y, z = river_at(420)[0]
+    for i in range(info["rafts"]):
+        machine("Raft", x, y, z, byte=i, note="cookie raft")
+    for i, t in enumerate((-9.5, 9.5)):
+        machine("Mint", *C(1790, t, W.Y2 - 64), byte=i, note="peppermint disc")
+    for i, (r, t) in enumerate(W.CANDLES):
+        machine("Candle", *C(r, t, W.Y4), t, byte=i, star=1, note="candle")
+    machine("Jelly", jx, height(jx, jz), jz, note="jelly at the doughnut")
+    machine("Jelly", *C(1215, 238, W.Y3), note="jelly on the third tier")
+    x, z = W.JELLY3
+    machine("Jelly", x, height(x, z), z, note="jelly on the far bank")
+    x, y, z = C(*W.JAW_HOLE, W.Y1)
+    machine("JawMaker", x, y, z, W.JAW_HOLE[1], byte=11, acts="ACT_1", note="jawbreakers, now and then")
+    machine("JawMaker", x, y, z, W.JAW_HOLE[1], byte=6, acts="ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6", note="jawbreakers, one after the other")
+    machine("Doughnut", W.DOUGH[0], dough_y, W.DOUGH[1], W.DOUGH_YAW, note="through the doughnut")
+    machine("Fudge", *river_at(3000)[0], note="bubbles and sound of the river")
+    machine("Lakitu", 0, start_y, 6550, note="camera")
+
+    # -- stars
+    LATER = "ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6"
+    a.obj("MODEL_STAR", "bhvStar", (CX, W.Y4 + 300, CZ), 0, "0x00000000", "ACT_1", note="star 1, on top")
+    a.obj("MODEL_NONE", "bhvCcStarMarker", C(420, 0, W.Y4 + 260), 0, "0x01000000", "ACT_1", note="star 2 lands here")
+    a.obj("MODEL_NONE", "bhvCcStarMarker", (CX, W.Y4 + 300, CZ), 0, "0x01000000", LATER, note="star 2 lands here")
+    a.obj("MODEL_STAR", "bhvStar", (LEDGE[0], 60, LEDGE[2]), 0, "0x02000000", note="star 3, inside the Swiss roll")
+    a.obj("MODEL_NONE", "bhvHiddenRedCoinStar", (4650, 550, 1700), 0, "0x03000000", note="star 4, red coins")
+    lx, lz = W.LAKE
+    a.obj("MODEL_BULLY_BOSS", "bhvSssBully", (lx, 240, lz), 90, "0x04000000", "ACT_5", note="star 5, the burnt bully")
+
+    # -- enemies
+    def foe(model, bhv, x, z, y=None, yaw=0, param=0, acts="ALL_ACTS"):
+        a.obj(model, bhv, (x, height(x, z) if y is None else y, z), yaw, param, acts)
+    foe("MODEL_NONE", "bhvGoombaTripletSpawner", 1000, 3450)
+    for r, t in ((2480, 288), (2560, 312), (2350, 324)):                             # first tier, left
+        x, y, z = C(r, t, W.Y1)
+        foe("MODEL_GOOMBA", "bhvGoomba", x, z, y)
+    x, y, z = C(1750, 326, W.Y2)
+    foe("MODEL_GOOMBA", "bhvGoomba", x, z, y)
+    foe("MODEL_GOOMBA", "bhvGoomba", 3450, 2850)
+    foe("MODEL_GOOMBA", "bhvGoomba", 4750, 3250)
+    foe("MODEL_KOOPA_WITH_SHELL", "bhvKoopa", -2850, 1000, param="0x00010000")       # his shell floats on fudge
+    foe("MODEL_BLACK_BOBOMB", "bhvBobomb", -3500, -2500)
+    foe("MODEL_BLACK_BOBOMB", "bhvBobomb", -2900, -5700)
+    for x, z in ((-1980, 4560), (-2950, 4560), (-2180, 6300)):
+        foe("MODEL_PIRANHA_PLANT", "bhvPiranhaPlant", x, z)
+    x, _, z = W.in_house(760, 0, 720)
+    foe("MODEL_PIRANHA_PLANT", "bhvPiranhaPlant", x, z)
+    foe("MODEL_BULLY", "bhvSmallBully", -4100, -2050)                                # on the bank of the river
+    foe("MODEL_BULLY", "bhvSmallBully", -3900, -600)
+    for s in (-1, 1):
+        foe("MODEL_BULLY", "bhvSmallBully", lx + 330 * s, lz - 200 * s, 240, 90 * s, 0, "ACT_1 | ACT_2 | ACT_3 | ACT_4")
+    foe("MODEL_SPINDRIFT", "bhvSpindrift", 2900, -5150)
+    foe("MODEL_SPINDRIFT", "bhvSpindrift", -500, -6250)
+    foe("MODEL_FLYGUY", "bhvFlyGuy", 5250, 3050, height(5250, 3050) + 250)
+    a.coin_ring((lx, 300, lz), 520, 8, acts="ACT_6")                                 # nobody is left to guard them
 
     # -- cannon
     a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (W.CANNON[0], cannon_y, W.CANNON[1]), 180, "0x00400000", note="cannon")

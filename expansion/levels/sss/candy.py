@@ -147,6 +147,26 @@ def cookie(w=64, h=64):
     return img
 
 
+def cracked(img, seed=5):
+    """Cracks from the middle to the edge, as on a cookie that has gone soft."""
+    h, w = img.shape[:2]
+    rng = np.random.default_rng(seed)
+    for i in range(6):
+        a = i / 6 * math.tau + rng.uniform(-.3, .3)
+        x, y, pts = .5, .5, [(.5, .5)]
+        for k in range(6):
+            a += rng.uniform(-.55, .55)
+            x, y = x + .085 * math.cos(a), y + .085 * math.sin(a)
+            pts.append((x, y))
+        for k, (p, q) in enumerate(zip(pts, pts[1:])):
+            dx, dy = q[0] - p[0], q[1] - p[1]
+            l, t = math.hypot(dx, dy) or 1, .006 + .003 * k
+            n = (-dy / l * t, dx / l * t)
+            quad = [(p[0] + n[0], p[1] + n[1]), (q[0] + n[0], q[1] + n[1]), (q[0] - n[0], q[1] - n[1]), (p[0] - n[0], p[1] - n[1])]
+            img = draw(img, mask_poly(w, h, quad), "#4a200c")
+    return img
+
+
 def choc_bar(w=64, h=64, color="#6a3518"):
     """One repeat = 2x2 segments of a bar, each with a raised, shiny face."""
     def big(W, H):

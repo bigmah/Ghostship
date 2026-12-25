@@ -1,4 +1,7 @@
 """The things that move: models with their collision, around (0, 0, 0). Their behaviors are in levels/sss/objects.c."""
+import math
+
+import candy
 from shapes import *
 
 
@@ -11,9 +14,36 @@ def solid_disc(r, y0, y1, mat, n=12):
     return prism(circle(0, 0, r, n), y0, y1, mat)
 
 
-def raft_mesh(r=215, h=52, n=12):
-    return fit_disc(r - 14, h, "cookie", n) + lathe([(r - 30, 0), (r, h * .45), (r - 14, h)], n, "biscuit_side") + \
+def raft_mesh(r=215, h=52, n=12, top="cookie"):
+    return fit_disc(r - 14, h, top, n) + lathe([(r - 30, 0), (r, h * .45), (r - 14, h)], n, "biscuit_side") + \
         disc(0, 0, 0, r - 30, n, "biscuit_side").flip()
+
+
+def raft_bit(r=215, h=52):
+    """A quarter of the raft; its tip lies in the middle of the cookie."""
+    rim = [(r * math.sin(math.radians(a)), r * math.cos(math.radians(a))) for a in range(0, 91, 15)]
+    f = lambda p, k, y: (p[0] * k, y, p[1] * k)
+    top = [(0, h, 0)] + [f(p, (r - 14) / r, h) for p in rim]
+    m = facing(top, (0, 1, 0), mat="cookie_crack", uv=[(.5 + p[0] / r / 2, .5 - p[2] / r / 2) for p in top])
+    m += facing([(0, 0, 0)] + [f(p, (r - 30) / r, 0) for p in rim], (0, -1, 0), mat="biscuit_side")
+    for p, q in zip(rim, rim[1:]):
+        out = (p[0] + q[0], 0, p[1] + q[1])
+        m += facing([f(p, (r - 30) / r, 0), f(q, (r - 30) / r, 0), f(q, 1, h * .45), f(p, 1, h * .45)], out, mat="biscuit_side")
+        m += facing([f(p, 1, h * .45), f(q, 1, h * .45), f(q, (r - 14) / r, h), f(p, (r - 14) / r, h)], out, mat="biscuit_side")
+    for p, d in ((rim[0], (-1, 0, 0)), (rim[-1], (0, 0, -1))):
+        m += facing([(0, 0, 0), f(p, (r - 30) / r, 0), f(p, 1, h * .45), f(p, (r - 14) / r, h), (0, h, 0)], d, mat="crumb_in")
+    return m
+
+
+def shard_mesh(s=70):
+    """A splinter of the jawbreaker: a piece of its shell with all its colours."""
+    m = Mesh()
+    cone_ = [(s * .62 * math.sin(math.radians(a)), s * .55 * math.cos(math.radians(a))) for a in (10, 95, 170, 260, 320)]
+    for k, (y0, y1) in enumerate(((0, .3), (.3, .55), (.55, 1))):
+        for p, q in zip(cone_, cone_[1:] + cone_[:1]):
+            f = lambda p, y: (p[0] * (1 - y * .92), y * s * 1.7, p[1] * (1 - y * .92))
+            m += facing([f(p, y0), f(q, y0), f(q, y1), f(p, y1)], (p[0] + q[0], 0, p[1] + q[1]), mat=("jaw0", "jaw1", "jaw2")[k])
+    return m + facing([(p[0], 0, p[1]) for p in cone_], (0, -1, 0), mat="jaw3")
 
 
 def mint_mesh(r=235, h=64, n=12):
@@ -48,9 +78,18 @@ def build(L):
     for i, c in enumerate(((1, .32, .50), (1, .96, .90), (.25, .72, .95), (1, .84, .25), (.55, .85, .35))):
         L.material(f"jaw{i}", tint=c)
 
+    L.material("cookie_crack", tex=candy.cracked(candy.cookie()), fit=True, surface="SURFACE_NOT_SLIPPERY")
+    L.material("crumb_in", tint=(.80, .55, .30), collide=False)
+    L.material("bubble", tex=candy.gloss("#5a2a12", "#ffe2c0", "#30120a"), envmap=True, collide=False)
+
     raft = L.model("raft", cull=600)
     raft.add("cookie", raft_mesh(), col=False)
     raft.collision("solid", solid_disc(210, 0, 52, None, 10), "SURFACE_NOT_SLIPPERY")
+
+    L.model("raft_cracked", cull=600).add("cookie", raft_mesh(top="cookie_crack"), col=False)
+    L.model("raft_bit", cull=400).add("bit", raft_bit(), col=False)
+    L.model("shard", cull=300, lit=True).add("shard", shard_mesh(), col=False)
+    L.model("bubble", cull=300, lit=True).add("bubble", lathe([(100, 0), (96, 34), (78, 66), (44, 90), (0, 100)], 9, "bubble"), col=False)
 
     mint = L.model("mint", cull=600)
     mint.add("disc", mint_mesh(), col=False)
@@ -73,13 +112,12 @@ def build(L):
     jelly.add("mould", jelly_mesh(), col=False)
     jelly.collision("solid", solid_disc(212, 0, 200, None, 10))
 
-    jaw = L.model("jawbreaker", cull=500, lit=True)
+    jaw = L.model("jawbreaker", cull=500, lit=True, shadow=(1, 150, 300))
     ball = Mesh()
     for i in range(8):
         a0, a1 = -90 + 22.5 * i, -90 + 22.5 * (i + 1)
-        ball += sphere(0, 0, 0, 200, 12, 1, f"jaw{(0, 1, 2, 1, 3, 1, 4, 0)[i]}", lo=a0, hi=a1)
-    jaw.add("ball", ball)
+        ball += sphere(0, 0, 0, 170, 12, 1, f"jaw{(0, 1, 2, 1, 3, 1, 4, 0)[i]}", lo=a0, hi=a1)
+    jaw.add("ball", ball, col=False)
 
     bump = L.model("bumper", cull=500)
     bump.add("drop", gumdrop(0, 0, 0, 150, "gum_y", 9), col=False)
-    bump.collision("solid", solid_disc(150, -20, 150, None, 8))

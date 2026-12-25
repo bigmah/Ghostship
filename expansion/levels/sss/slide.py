@@ -366,8 +366,9 @@ def place(L, a, e):
     for i, off in BUMPERS:                                          # gumdrops off the middle, with room to pass on both sides: no pocket to get caught in
         p = T[i]
         sx, sz = side(p, T[i + 1])
-        a.obj("MODEL_SSS_BUMPER", "bhvSssSolid", (p[0] + sx * off, p[1] - e["bank"][i] * off + 6, p[2] + sz * off), 36 * i, "0x00040000", note=f"bumper at ring {i}")
+        a.obj("MODEL_SSS_BUMPER", "bhvSssBumper", (p[0] + sx * off, p[1] - e["bank"][i] * off + 6, p[2] + sz * off), 36 * i, 0, note=f"bumper at ring {i}")
     ex, ez = e["end"]
     a.coin_ring((ex, e["end_y"] + 60, ez), 420, 8)
+    a.obj("MODEL_STAR", "bhvStar", (ex, e["end_y"] + 250, ez), 0, "0x05000000", note="star 6")
     x, y, z = q[9]
     a.obj("MODEL_1UP", "bhv1Up", (x, y + 90, z), note="in the short cut")
