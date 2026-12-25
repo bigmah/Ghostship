@@ -403,12 +403,15 @@ def hanging_bridge(a, b, sag=170, width=260, n=12):
 
 
 # == bridges ======================================================================================================
+# Where the bank rises under a bridge it gets too low to walk (Mario needs 160): he would stick to nothing. Masonry fills that wedge.
 def covered_bridge(x, z0, z1, y, w):
     """-> (solid, decoration)"""
     m, deco = Mesh(), Mesh()
     a, e = w / 2, w / 2 + 40
     for s0, s1 in ((z0 - 90, z0 + 170), (z1 - 170, z1 + 90)):
         m += box(x - a - 90, -160, s0, x + a + 90, y - 6, s1, {"side": "drystone", "top": "stone"}, skip=("bottom",))
+    for s0, s1 in ((z0 + 170, z0 + 350), (z1 - 345, z1 - 170)):
+        m += box(x - a + 10, -300, s0, x + a - 10, y - 50, s1, "drystone", skip=("bottom", "top"))
     zc = (z0 + z1) / 2
     m += prism([(x - 330, zc), (x - 230, zc - 90), (x + 230, zc - 90), (x + 330, zc), (x + 230, zc + 90), (x - 230, zc + 90)], -460, y - 90, {"side": "drystone", "top": "stone"}, bottom=False)
     m += box(x - e, y - 60, z0, x + e, y, z1, {"top": "deck_close", "side": "beam", "bottom": "dark"})
@@ -468,6 +471,8 @@ def plank_bridge(x0, x1, z, y, w=300):
         col += c
         for i in (2, 4):
             m += box(P[i][0] - 30, -430, z + s * (w / 2 - 40) - 30, P[i][0] + 30, P[i][1] - 30, z + s * (w / 2 - 40) + 30, "bark", skip=("top", "bottom"))
+    m += box(x0, -200, z - w / 2 + 12, x0 + 205, y - 22, z + w / 2 - 12, "drystone", skip=("bottom", "top"))
+    m += box(x1 - 445, -200, z - w / 2 + 12, x1, y - 12, z + w / 2 - 12, "drystone", skip=("bottom", "top"))
     for i in (2, 4):
         deco += beam((P[i][0], 60, z - 120), (P[i][0], P[i][1] - 50, z + 120), 26, "darkwood") + beam((P[i][0], 60, z + 120), (P[i][0], P[i][1] - 50, z - 120), 26, "darkwood")
     return m, deco, col
@@ -503,6 +508,8 @@ def stone_bridge(x, z0, z1, y, w=330):
             out.face(*(t[::-1] if s < 0 else t), mat="stone")
         out.face((x - w / 2 + 44, hump(b), zb), (x + w / 2 - 44, hump(b), zb), (x + w / 2 - 44, hump(a), za), (x - w / 2 + 44, hump(a), za), mat="cobble")
         out.face((x - w / 2, ua, za), (x + w / 2, ua, za), (x + w / 2, ub, zb), (x - w / 2, ub, zb), mat="drystone")
+    for za, zb in ((z0 + 90, z0 + 255), (z1 - 305, z1 - 90)):
+        out += box(x - w / 2 + 6, -460, za, x + w / 2 - 6, 118, zb, "drystone", skip=("bottom", "top"))
     for c in piers:  # the straight sides of the openings
         for s in (-1, 1):
             z = z0 + l * c + s * r

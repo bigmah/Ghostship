@@ -1,0 +1,79 @@
+boot wmh 6
+fast on
+wait 20
+expect y > 900
+expect coursestars == 0
+echo == down to the farm
+goto 620 5700 70 150
+goto 1600 5520 70 150
+goto 2700 5000 70 150
+goto 3450 4400 70 150
+goto 3480 3600 50 150
+stop
+wait 5
+echo == up the barn
+aim 3970 3600
+wait 5
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 20
+expect y > 420
+aim 3970 3280
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 45
+expect y > 625
+aim 4250 3300
+wait 3
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 30
+expect y > 630
+aim 4470 3220
+wait 4
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 30
+expect y > 930
+goto 4480 3150 60 150
+stop
+aim 4900 3150
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 30
+expect y > 1150
+goto 5250 3000 25 150
+expect y > 1455
+goto 5250 2300 70 150
+goto 5250 2000 70 150
+expect y > 1470
+stop
+wait 20
+expect WmhBalloon:0:action == 0
+goto 5250 1540 40 150
+stop
+echo == the flight
+until WmhBalloon:0:action == 2 120
+until WmhBalloon:0:action == 3 900
+wait 30
+expect y > 2300
+expect coins >= 6
+expect coursestars == 0
+goto -330 -5870 60 150
+aim -380 -5980
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 1
+until coursestars == 1 90
