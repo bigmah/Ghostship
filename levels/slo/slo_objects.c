@@ -1467,3 +1467,144 @@ void bhv_slo_heart_glow_loop(void) {
     show_heart();
     place_coin_star();
 }
+
+/* ------------------------------------------------------------------ *
+ * 13. What is in the air. One bhvSloAir stands at each source,          *
+ *     0x00BB0000: BB = one of these. They rest while Mario is far away.  *
+ * ------------------------------------------------------------------ */
+
+enum { AIR_STEAM, AIR_VOLCANO, AIR_SNOW, AIR_WATERFALL, AIR_FALLING_STAR, AIR_POOL };
+
+/** A soft cloud or a flake: grows, drifts, fades. */
+static struct Object *spawn_puff(s32 model, f32 x, f32 y, f32 z, f32 size, f32 grow, s32 life) {
+    struct Object *puff = spawn_object(o, model, bhvSloPuff);
+
+    puff->header.gfx.node.flags |= GRAPH_RENDER_BILLBOARD;
+    puff->oPosX = x;
+    puff->oPosY = y;
+    puff->oPosZ = z;
+    puff->oSloSize = size;
+    puff->oSloSpeed = grow;
+    puff->oSloCount = life;
+    puff->oSloPhase = random_float() * 65536.0f;
+    puff->oOpacity = 0;
+    obj_scale(puff, size);
+    return puff;
+}
+
+void bhv_slo_puff_loop(void) {
+    f32 t = (f32) o->oTimer / o->oSloCount;
+
+    if (t >= 1.0f) {
+        obj_mark_for_deletion(o);
+        return;
+    }
+    o->oOpacity = 170.0f * sins(t * 0x8000);
+    o->oPosX += o->oVelX + sins((s32) o->oSloPhase + o->oTimer * 0x500) * 1.6f;
+    o->oPosY += o->oVelY;
+    o->oPosZ += o->oVelZ + coss((s32) o->oSloPhase + o->oTimer * 0x380) * 1.6f;
+    cur_obj_scale(o->oSloSize + o->oSloSpeed * o->oTimer);
+}
+
+/** Now and then one falls, high up and far behind everything, where the camera looks. */
+static void falling_star(void) {
+    if (o->oAction == 0) {
+        if (o->oTimer > 200 + o->oSloCount) {
+            s32 angle = atan2s(gLakituState.focus[2] - gLakituState.pos[2], gLakituState.focus[0] - gLakituState.pos[0])
+                        + (s32) random_f32_around_zero(0x2000);
+            s32 side = random_u16() & 1 ? 0x4000 : -0x4000;
+
+            angle -= side / 7; // so that it crosses the middle of the picture
+            o->oPosX = gLakituState.pos[0] + sins(angle) * 15000.0f;
+            o->oPosY = gLakituState.pos[1] + 2300.0f + random_float() * 2000.0f;
+            o->oPosZ = gLakituState.pos[2] + coss(angle) * 15000.0f;
+            o->oVelX = sins(angle + side) * 260.0f;
+            o->oVelY = -95.0f;
+            o->oVelZ = coss(angle + side) * 260.0f;
+            o->oSloCount = random_float() * 260.0f;
+            o->oAction = 1;
+        }
+        return;
+    }
+    o->oPosX += o->oVelX;
+    o->oPosY += o->oVelY;
+    o->oPosZ += o->oVelZ;
+    spawn_ember(o->oPosX, o->oPosY, o->oPosZ, 9.0f * sins(o->oTimer * 0x8000 / 26), 16);
+    if (o->oTimer >= 25) {
+        o->oAction = 0;
+    }
+}
+
+void bhv_slo_air_loop(void) {
+    s32 kind = o->oBehParams2ndByte;
+    s32 t = gGlobalTimer;
+    struct Object *puff;
+
+    if (kind == AIR_FALLING_STAR) {
+        falling_star();
+        return;
+    }
+    if (o->oDistanceToMario > 3000.0f || (gTimeStopState & TIME_STOP_ENABLED)) {
+        return;
+    }
+    switch (kind) {
+        case AIR_STEAM: // the tea is still hot
+            if ((t % 9) == 0) {
+                puff = spawn_puff(MODEL_MIST, o->oPosX + random_f32_around_zero(150.0f), o->oPosY, o->oPosZ + random_f32_around_zero(150.0f), 0.8f, 0.045f, 55);
+                puff->oVelY = 5.0f;
+            }
+            break;
+
+        case AIR_VOLCANO: // the size of a stool, and active
+            if ((t % 80) == (((o->oBehParams >> 24) & 0xFF) ? 40 : 0)) {
+                s32 i;
+
+                for (i = 0; i < 3; i++) {
+                    puff = spawn_puff(MODEL_SMOKE, o->oPosX, o->oPosY + 12.0f * i, o->oPosZ, 0.9f, 0.05f, 40 + 6 * i);
+                    puff->oVelY = 4.0f + i;
+                }
+                for (i = 0; i < 4; i++) {
+                    puff = spawn_ember(o->oPosX, o->oPosY, o->oPosZ, 0.8f, 22);
+                    puff->oPosX += random_f32_around_zero(50.0f);
+                    puff->oPosZ += random_f32_around_zero(50.0f);
+                    puff->oVelY = 5.0f + random_float() * 5.0f;
+                }
+                if (o->oDistanceToMario < 1200.0f) {
+                    cur_obj_play_sound_2(SOUND_GENERAL_QUIET_BUBBLE2);
+                }
+            }
+            break;
+
+        case AIR_SNOW:
+            if (t & 1) {
+                puff = spawn_puff(MODEL_WHITE_PARTICLE_SMALL, o->oPosX + random_f32_around_zero(1900.0f), o->oPosY + 650.0f + random_f32_around_zero(400.0f),
+                                  o->oPosZ + random_f32_around_zero(1900.0f), 0.9f + random_float() * 0.8f, 0.0f, 90);
+                puff->oVelX = -2.0f;
+                puff->oVelY = -7.0f;
+            }
+            cur_obj_play_sound_1(SOUND_ENV_WIND2);
+            break;
+
+        case AIR_WATERFALL: // of the moss planet, over the edge into the void
+            if ((t % 5) == 0) {
+                puff = spawn_puff(MODEL_MIST, o->oPosX + random_f32_around_zero(180.0f), o->oPosY + random_f32_around_zero(60.0f), o->oPosZ + random_f32_around_zero(180.0f),
+                                  0.9f, 0.06f, 40);
+                puff->oVelY = -7.0f;
+            }
+            cur_obj_play_sound_1(SOUND_ENV_WATERFALL2);
+            break;
+
+        case AIR_POOL: // sparks over the molten gold inside the sun
+            if ((t % 5) == 0) {
+                s32 angle = random_u16();
+                f32 r = 130.0f + 430.0f * random_float();
+
+                puff = spawn_ember(sins(angle) * r, -40.0f, coss(angle) * r, 0.5f + 0.5f * random_float(), 70);
+                puff->oVelY = 4.0f + 4.0f * random_float();
+            }
+            if ((t % 47) == 0 && gMarioObject->oPosY < 700.0f) {
+                cur_obj_play_sound_2(SOUND_GENERAL_QUIET_BUBBLE2);
+            }
+            break;
+    }
+}

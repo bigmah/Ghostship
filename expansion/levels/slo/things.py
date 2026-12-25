@@ -220,6 +220,14 @@ def launch_star():
 
 gear_ring(); mobile(); comet(); small_machines(); wall_gear(); launch_star()
 a.obj("MODEL_NONE", "bhvSloWorld", (0, 0, 0), note="camera, pond, net")
+# in the air: steam over the teacup, two small volcanoes, snow, the waterfall of the moss planet, falling stars
+AIR = lambda kind, first=0: f"0x{first:02X}{('steam', 'volcano', 'snow', 'waterfall', 'star', 'pool').index(kind):02X}0000"
+a.obj("MODEL_NONE", "bhvSloAir", P(33, 5325, WHEEL_Y + 215), param=AIR("steam"), note="air")
+for i, (vx, vz, h, _) in enumerate(VOLCANOES):
+    a.obj("MODEL_NONE", "bhvSloAir", (B612["c"][0] + vx, B612["c"][1] + h, B612["c"][2] + vz), param=AIR("volcano", i), note="air")
+a.obj("MODEL_NONE", "bhvSloAir", (centre(ICE)[0], ICE["y"], centre(ICE)[2]), param=AIR("snow"), note="air")
+a.obj("MODEL_NONE", "bhvSloAir", on(MOSS, 0, 1125, 70), param=AIR("waterfall"), note="air")
+a.obj("MODEL_NONE", "bhvSloAir", (0, 5000, 0), param=AIR("star"), note="air")
 a.obj("MODEL_SLO_SUN", "bhvSloSun", (0, SUN_Y, 0), note="the sun's head")
 LATER = "ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6"
 BB = lambda v, aa=0, dd=0: f"0x{aa:02X}{v:02X}00{dd:02X}"

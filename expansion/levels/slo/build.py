@@ -869,7 +869,7 @@ def b612():
     top = boulder(R * 0.93, 420, 9, "rock", "moss_tiny")
     solid("b612", top.move(x, y, z), top.move(x, y, z).remove(lambda n, c: n[1] < -0.45))
     p, hull = Mesh(), Mesh()
-    for vx, vz, h, r in ((-200, -80, 120, 85), (-120, 150, 80, 60)):  # volcanoes the size of a stool
+    for vx, vz, h, r in VOLCANOES:  # volcanoes the size of a stool
         p += spin([(r, 0), (r * 0.62, h * 0.55), (r * 0.42, h), (r * 0.3, h - 4), (r * 0.2, h - 24)], 10, "strata").move(vx, 0, vz) + disc(vx, h - 22, vz, r * 0.24, 10, "molten")
         hull += spin([(r * 0.9, 0), (r * 0.5, h), (0, h)], 6, "strata").move(vx, 0, vz)
     rx, rz = 130, -20                                           # the rose under its glass bell

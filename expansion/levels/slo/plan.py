@@ -66,6 +66,7 @@ ROCKS = {                                                       # stepping stone
 }
 CRESCENT = dict(a=290.5, r=5150, R=260, y=1680)
 B612 = dict(c=(6541, 240, 5118), R=420)                        # the tiny planet with the rose
+VOLCANOES = [(-200, -80, 120, 85), (-120, 150, 80, 60)]           # on the secret planet: x, z, height, radius; the size of a stool
 FAR = dict(c=(-6300, 2200, -6300), R=520)                      # where the comet passes
 MOBILE = dict(r=3700, y=1550, R=330)                           # three small planets hanging from the mast; one turn in 52 s
 

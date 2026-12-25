@@ -256,6 +256,7 @@ b.obj("MODEL_SLO_CORE_PENDULUM", "bhvSloCorePendulum", P(*PENDULUM), yaw=PENDULU
 b.obj("MODEL_SLO_CORE_WHEEL", "bhvSloCoreWheel", (0, CORE_WHEEL[2], 0), note="wheel")
 for y, d, i in CORE_COGS:
     b.obj("MODEL_SLO_CORE_COG" + (f"_{i}" if i else ""), "bhvSloCoreCog", (0, y, 0), yaw=d, param=BB(i), note="cog")
+b.obj("MODEL_NONE", "bhvSloAir", (0, 0, 0), param="0x00050000", note="sparks over the pool")
 b.obj("MODEL_SLO_GLOW", "bhvSloHeartGlow", (0, HEART_Y, 0), note="heart")
 b.obj("MODEL_STAR", "bhvStar", (0, HEART_Y + 330 + 250, 0), param="0x05000000", note="star 6")
 for d in (75, 255, 315):

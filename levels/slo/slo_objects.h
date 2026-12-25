@@ -64,6 +64,8 @@ extern const BehaviorScript bhvSloTurner[]; // both areas
 extern const BehaviorScript bhvSloLaunchStar[];
 extern const BehaviorScript bhvSloLaunchTop[];
 extern const BehaviorScript bhvSloWorld[];
+extern const BehaviorScript bhvSloAir[]; // both areas
+extern const BehaviorScript bhvSloPuff[];
 // area 2
 extern const BehaviorScript bhvSloCoreGear[];
 extern const BehaviorScript bhvSloCorePiston[];
@@ -106,5 +108,7 @@ extern void bhv_slo_turner_loop(void);
 extern void bhv_slo_launch_star_init(void);
 extern void bhv_slo_launch_star_loop(void);
 extern void bhv_slo_world_loop(void);
+extern void bhv_slo_air_loop(void);
+extern void bhv_slo_puff_loop(void);
 
 #endif
