@@ -737,7 +737,7 @@ extern "C" void Harness_ApplyPad(void* data) {
         it = --it->frames <= 0 ? sTimed.erase(it) : it + 1;
     }
     float x = (float)sStickX, y = (float)sStickY;
-    if (sAim != Aim::None && Playing() && gMarioState->area != nullptr) {
+    if (sAim != Aim::None && Playing() && gMarioState->area != nullptr && gMarioState->area->camera != nullptr) {
         s16 yaw = sAimYaw;
         if (sAim == Aim::Point) {
             yaw = atan2s(sAimZ - gMarioState->pos[2], sAimX - gMarioState->pos[0]);
