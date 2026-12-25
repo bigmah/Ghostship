@@ -42,7 +42,7 @@ static const struct {
     { 6490, 2107, 520, 880 },   { 6743, -275, 520, 910 }, { 3900, 2350, 460, 520 }, // the small ones
     { 2450, 3850, 560, 700 },   // slice of cake
     { -6150, 1000, 560, 330 },  { -6750, 250, 600, 580 }, { -6850, -700, 600, 860 }, // bars of chocolate
-    { -5085, 4131, 760, 880 },  { -4880, 4800, 760, 880 },  { -4675, 5469, 760, 880 }, // Swiss roll
+    { -4784, 5115, 960, 850 },  { -4589, 5751, 960, 850 },  { -4395, 6387, 960, 850 }, // Swiss roll
 };
 
 /** Is there something big between Mario and a camera that stands in the direction (outX, outZ) from him? */
@@ -64,7 +64,7 @@ static s32 camera_would_be_inside(f32 outX, f32 outZ, f32 margin) {
 
 /** In the tunnel of the Swiss roll: 17 degrees from the z axis, 1990 long. */
 static s32 mario_is_in_swiss_roll(f32 margin) {
-    f32 x = gMarioState->pos[0] + 4880.0f, z = gMarioState->pos[2] - 4800.0f;
+    f32 x = gMarioState->pos[0] + 4589.0f, z = gMarioState->pos[2] - 5751.0f; // from its middle
 
     return gMarioState->pos[1] < 650.0f && ABS(x * 0.292f + z * 0.956f) < 1000.0f + margin && ABS(x * 0.956f - z * 0.292f) < 720.0f;
 }
@@ -74,21 +74,20 @@ void bhv_sss_lakitu_loop(void) {
     s16 outward = atan2s(pos[2] - gCamera->areaCenZ, pos[0] - gCamera->areaCenX);
     s16 yaw = atan2s(gCamera->pos[2] - pos[2], gCamera->pos[0] - pos[0]); // C buttons and running turn it away from "outward"
 
-    if (gCamera->cutscene != 0) {
-        return;
-    }
-    if (gCamera->mode == CAMERA_MODE_RADIAL) {
+    // Only the area's own mode is changed; swimming, cannons and C-up have theirs, and camera_course_processing does the rest.
+    if (gCamera->defMode == CAMERA_MODE_RADIAL) {
         if (mario_is_in_swiss_roll(0.0f) || camera_would_be_inside(sins(outward), coss(outward), 70.0f)
             || (o->oTimer > 60 && camera_would_be_inside(sins(yaw), coss(yaw), 0.0f))) {
-            set_camera_mode(gCamera, CAMERA_MODE_FREE_ROAM, 30);
+            gCamera->defMode = gLakituState.defMode = CAMERA_MODE_FREE_ROAM;
+            if (gCamera->mode == CAMERA_MODE_RADIAL && gCamera->cutscene == 0) {
+                set_camera_mode(gCamera, CAMERA_MODE_FREE_ROAM, 30); // quicker than the usual two seconds
+            }
             o->oTimer = 0;
         }
-    } else if (gCamera->mode == CAMERA_MODE_FREE_ROAM) {
-        if (o->oTimer > 45 && !mario_is_in_swiss_roll(150.0f) && !camera_would_be_inside(sins(outward), coss(outward), 220.0f)
-            && !camera_would_be_inside(sins(outward + DEGREES(35)), coss(outward + DEGREES(35)), 0.0f)
-            && !camera_would_be_inside(sins(outward - DEGREES(35)), coss(outward - DEGREES(35)), 0.0f)) {
-            set_camera_mode(gCamera, CAMERA_MODE_RADIAL, 45);
-            o->oTimer = 0;
-        }
+    } else if (o->oTimer > 45 && !mario_is_in_swiss_roll(150.0f) && !camera_would_be_inside(sins(outward), coss(outward), 220.0f)
+               && !camera_would_be_inside(sins(outward + DEGREES(35)), coss(outward + DEGREES(35)), 0.0f)
+               && !camera_would_be_inside(sins(outward - DEGREES(35)), coss(outward - DEGREES(35)), 0.0f)) {
+        gCamera->defMode = gLakituState.defMode = CAMERA_MODE_RADIAL;
+        o->oTimer = 0;
     }
 }

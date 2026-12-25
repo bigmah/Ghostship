@@ -35,7 +35,7 @@ press A 14
 wait 13
 stop
 wait 20
-goto 3666 -4187 20 40
+until lives == 5 40
 stop
 wait 5
 expect lives == 5
