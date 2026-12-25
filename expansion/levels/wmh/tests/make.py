@@ -168,9 +168,11 @@ w.write("maze_gate.txt")
 w = W("boot wmh 5", "fast on", "wait 20", "tp -3500 230 330 270", "wait 10", "expect WmhPumpkin:0:action == 0", "aim -5150 330", "until WmhPumpkin:0:action == 1 60")
 w("stop", "until WmhPumpkin:0:action == 3 250", "wait 60", "press A 2", "wait 40", "press A 2", "wait 40", "press A 2", "until WmhPumpkin:0:action == 4 90", "wait 70")
 PAGES = [q for _ in range(5) for q in ("press A 2", "wait 26")]
-for k, d in enumerate((820, 540, 540)):  # the first time he has to run after it, then it comes by itself
-    w(f"echo == hit {k + 1}", "aimobj WigglerHead" if k == 0 else "stop", *([f"until WigglerHead:0:dist > {d + 20} 300"] if k else []), f"until WigglerHead:0:dist < {d} 600", "press A 9", "until vy < 0 40",
-      "until WigglerHead:0:action == 3 60", "aim -5150 330", "wait 30", "stop", "wait 45", *PAGES, "until grounded == 1 60")
+# the first time he runs after it, then it comes by itself: he gets out of its way and jumps when it is near enough
+for k, (d, way) in enumerate(((820, ()), (540, ((-4500, 700), (-4500, 100))), (640, ((-5800, 700),)))):
+    w(f"echo == hit {k + 1}", *(["aimobj WigglerHead"] if k == 0 else [f"goto {x} {z} 90 90" for x, z in way] + ["stop"]), f"until WigglerHead:0:dist < {d} 600", "press A 9", "until vy < 0 40",
+      "until WigglerHead:0:action == 3 60", "aim -5150 330")
+    w("until action == 262 200", "stop", "wait 30", *PAGES, "aim -4500 700", "wait 25", "until grounded == 1 60", "stop")
 w("echo == the star", "until bhvStar:count >= 4 400", "wait 150", "aim -5150 330", "until near -5150 210 330 260 400", "stop", "expect WmhPumpkin:0:action == 5", "expect WigglerHead:count == 0", "expect coursestars == 0").jump(-5150,330,run=2,hold=14,settle=1)("until coursestars == 1 90")
 w.write("star5_wiggler.txt")
 

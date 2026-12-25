@@ -111,7 +111,7 @@ foe("CHUCKYA", "bhvChuckya", 250, -5600, "ACT_3 | ACT_6")
 # moles in the pumpkin patch, whenever nobody fights there
 MOLES = "ACT_1 | ACT_2 | ACT_3 | ACT_4 | ACT_6"
 for x, z in ((-5500, -250), (-4900, 150), (-5650, 500), (-5050, 850), (-4500, 450), (-5300, 200)):
-    foe("DL_MONTY_MOLE_HOLE", "bhvMontyMoleHole", x, z, MOLES, y=P.PATCH_Y)
+    foe("DL_MONTY_MOLE_HOLE", "bhvMontyMoleHole", x, z, MOLES, y=P.PATCH_Y + 9)  # above the vines
 for byte in (0, 1):
     foe("MONTY_MOLE", "bhvMontyMole", -5150, 330, MOLES if byte == 0 else "ACT_4 | ACT_6", y=P.PATCH_Y, byte=byte)
 for x, z in ((-4200, -500), (-4230, -850), (-4380, -700), (-3950, -470), (-4060, -720)):  # what the lodger left behind

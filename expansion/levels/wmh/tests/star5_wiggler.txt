@@ -23,9 +23,9 @@ press A 9
 until vy < 0 40
 until WigglerHead:0:action == 3 60
 aim -5150 330
-wait 30
+until action == 262 200
 stop
-wait 45
+wait 30
 press A 2
 wait 26
 press A 2
@@ -36,18 +36,22 @@ press A 2
 wait 26
 press A 2
 wait 26
+aim -4500 700
+wait 25
 until grounded == 1 60
+stop
 echo == hit 2
+goto -4500 700 90 90
+goto -4500 100 90 90
 stop
-until WigglerHead:0:dist > 560 300
 until WigglerHead:0:dist < 540 600
 press A 9
 until vy < 0 40
 until WigglerHead:0:action == 3 60
 aim -5150 330
-wait 30
+until action == 262 200
 stop
-wait 45
+wait 30
 press A 2
 wait 26
 press A 2
@@ -58,18 +62,21 @@ press A 2
 wait 26
 press A 2
 wait 26
+aim -4500 700
+wait 25
 until grounded == 1 60
+stop
 echo == hit 3
+goto -5800 700 90 90
 stop
-until WigglerHead:0:dist > 560 300
-until WigglerHead:0:dist < 540 600
+until WigglerHead:0:dist < 640 600
 press A 9
 until vy < 0 40
 until WigglerHead:0:action == 3 60
 aim -5150 330
-wait 30
+until action == 262 200
 stop
-wait 45
+wait 30
 press A 2
 wait 26
 press A 2
@@ -80,7 +87,10 @@ press A 2
 wait 26
 press A 2
 wait 26
+aim -4500 700
+wait 25
 until grounded == 1 60
+stop
 echo == the star
 until bhvStar:count >= 4 400
 wait 150

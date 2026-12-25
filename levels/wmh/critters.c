@@ -68,7 +68,7 @@ void bhv_wmh_debris_loop(void) {
 void wmh_leaf_at(f32 x, f32 y, f32 z, s16 yaw, f32 speed, s32 life) {
     struct Object *leaf;
 
-    if (gObjectCounter > 330) { // nothing important may be pushed out by leaves
+    if (gObjectCounter > 480) { // nothing important may be pushed out by leaves
         return;
     }
     leaf = spawn_object_abs_with_rot(o, 0, MODEL_WMH_LEAF, bhvWmhLeaf, x, y, z, random_u16(), random_u16(), 0);

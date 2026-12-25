@@ -103,6 +103,11 @@ for x, y, z, n_ in ((-4417, P.PATCH_Y + 433, -696, 5), (MID[0] + 183, P.MAZE_Y +
                     (P.STONE[0] + 560, G(P.STONE[0] + 560, -5500), -5500, 0)):
     thing(a, "crow_down", "bhvWmhCrow", (x, y, z), "crow", 180, byte=n_)
 
+# -- what one hears
+a.obj("MODEL_NONE", "bhvWaterfallSoundLoop", (P.FALLS_X, 500, -6400), note="waterfall")
+for k, (x, z) in enumerate(((-2650, 1750), (1500, -6300), (3500, 5250), (-4750, 6300), (6300, -3500))):
+    a.obj("MODEL_NONE", "bhvBirdsSoundLoop", (x, G(x, z) + 450, z), param=f"0x{k % 3:04X}0000", note="birds")
+
 # -- the cannon south of the river, with its bob-omb
 a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (P.CANNON[0], P.CANNON[2] - 2, P.CANNON[1]), 90, "0x00350000", acts=LATER, note="cannon")
 a.obj("MODEL_BOBOMB_BUDDY", "bhvBobombBuddyOpensCannon", (P.CANNON[0] + 290, P.CANNON[2], P.CANNON[1] + 40), 20, acts=LATER, note="opens the cannon")
