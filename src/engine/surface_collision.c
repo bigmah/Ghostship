@@ -1,6 +1,8 @@
 #include <libultra/types.h>
 
 #include "sm64.h"
+#include "level_table.h"
+#include "game/area.h"
 #include "game/debug.h"
 #include "game/level_update.h"
 #include "game/mario.h"
@@ -503,7 +505,7 @@ struct Surface *find_floor_from_list(struct SurfaceNode *surfaceNode, s32 x, s32
             continue;
         }
         // The list is sorted by each triangle's first vertex only, so a steep slope can come before a platform
-        // that stands higher at this point: look at all of them and keep the highest.
+        // that stands higher at this point: the added courses look at all of them and keep the highest.
         if (floor != NULL && height <= *pheight) {
             continue;
         }
@@ -517,9 +519,13 @@ struct Surface *find_floor_from_list(struct SurfaceNode *surfaceNode, s32 x, s32
             s.normal.z = nz;
             s.originOffset = oo;
             floor = &s;
-            continue;
+        } else {
+            floor = surf;
         }
-        floor = surf;
+        //! (Surface Cucking) The original levels keep the first floor, as they always did, even if it isn't the highest.
+        if (gCurrLevelNum < LEVEL_TBT) {
+            break;
+        }
     }
 
     return floor;

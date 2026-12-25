@@ -10,6 +10,7 @@ struct ScrollingMaterial {
     s16 width, height;
     f32 du, dv; // texels per frame
     u8 layer;
+    f32 step;   // jump by this many texels instead of gliding, 0 = glide
 };
 
 Gfx *geo_scroll_material(s32 callContext, struct GraphNode *node, const struct ScrollingMaterial *table);

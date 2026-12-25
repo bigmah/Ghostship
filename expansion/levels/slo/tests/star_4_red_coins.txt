@@ -117,10 +117,10 @@ state
 tp 4570 1240 -2625 0
 wait 12
 wait 10
-expect star4 == 0
+expect star3 == 0
 aim 4720 -2725 0.6
 wait 6
 press A 20
-until star4 == 1 60
-expect star4 == 1
+until star3 == 1 60
+expect star3 == 1
 exit

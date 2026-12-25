@@ -317,6 +317,7 @@ bool Value(const std::string& name, float* out) {
     else if (name == "z") *out = m->pos[2];
     else if (name == "vy") *out = m->vel[1];
     else if (name == "fvel") *out = m->forwardVel;
+    else if (name == "yaw") *out = m->faceAngle[1] * 180.0f / 32768.0f;
     else if (name == "floory") *out = m->floorHeight;
     else if (name == "ceil") *out = m->ceilHeight;
     else if (name == "hp") *out = (float)(m->health >> 8);
@@ -337,6 +338,11 @@ bool Value(const std::string& name, float* out) {
     else if (name == "camy") *out = gLakituState.pos[1];
     else if (name == "camz") *out = gLakituState.pos[2];
     else if (name == "cammode") *out = gCamera != nullptr ? gCamera->mode : 0;
+    else if (name.size() == 5 && name.compare(0, 4, "star") == 0 && name[4] >= '0' && name[4] <= '6') { // star0..star6: is it collected?
+        const u32 stars =
+            gCurrCourseNum > 0 ? save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) : 0;
+        *out = (float)((stars >> (name[4] - '0')) & 1);
+    }
     else if (name == "coursestars") {
         const u32 stars =
             gCurrCourseNum > 0 ? save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) : 0;
@@ -359,8 +365,6 @@ bool Value(const std::string& name, float* out) {
         else if (what == "action") *out = o != nullptr ? (float)o->oAction : NAN;
         else if (what == "timer") *out = o != nullptr ? (float)o->oTimer : NAN;
         else return false;
-    } else if (name.rfind("star", 0) == 0 && name.size() == 5 && gCurrCourseNum > 0) { // star1 ... star7: 1 when it's collected
-        *out = (save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) >> (name[4] - '1')) & 1;
     } else return false;
     return true;
 }

@@ -63,7 +63,8 @@ L.export()
   - `layer`: `opaque`, `alpha` (cut-out), `transparent` (with `alpha=0.6`), `decal`, `transparent_decal` (coplanar details).
   - `surface`: any `SURFACE_*`; `force`: 4th value for wind, currents, moving sand. `collide=False`: look only.
   - `shade=False`: full bright, for lamps and signs. `foliage=True`: lit from above, for crossed planes. `envmap=True`: shiny.
-  - `fit=True`: the face shows the whole image once (`picture()`, signs, windows). `scroll=(u, v)`: repeats per second.
+  - `fit=True`: the face shows the whole image once (`picture()`, signs, windows). `scroll=(u, v)`: repeats per second; with
+    `step=0.25` it jumps by quarter repeats, which turns a painted row of four bulbs into a running light.
 - `sun(direction, color, ambient, ground, ao, ao_dist, shadow, max_edge)`: light baked into the vertices. Lower `max_edge` (default 700) gives
   finer shadows and more triangles; `area.add(..., max_edge=300)` does it for one part.
 - `level.ceiling_inset = 4` lets the collision of all ceilings end 4 units before their outline. Without it a slab has spots beside its edge where

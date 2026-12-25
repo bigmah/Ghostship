@@ -3,6 +3,7 @@ import math
 import pathlib
 import time
 from collections import defaultdict
+from itertools import groupby
 
 import bpy
 import numpy as np
@@ -447,7 +448,7 @@ class Writer:
                     per_frame = [m["scroll"][0] * t.w / 30, -m["scroll"][1] * t.h / 30]
                     nodes[(room, layer)].append(f"GEO_ASM({len(self.scrolls)}, {self.level.name}_geo_scroll),")
                     self.scrolls.append(f"{{ {base}_{mat}_begin, {base}_{mat}_draw, {t.w}, {t.h}, {per_frame[0]:.5f}f, "
-                                        f"{per_frame[1]:.5f}f, {LAYERS[layer][0]} }},")
+                                        f"{per_frame[1]:.5f}f, {LAYERS[layer][0]}, {m['step'] * t.w:.3f}f }},")
                 else:
                     cmds += begin + draw + end
             if cmds:
@@ -486,7 +487,7 @@ class Writer:
     def collision(self, group, limit=None):
         """Welded integer collision. -> (symbol or None, room bytes)"""
         level, name = self.level, f"{self.level.name}_{group.name}_collision"
-        by, index, verts, dropped = defaultdict(list), {}, [], 0
+        tris, index, verts, dropped = [], {}, [], 0
         inset = self.ceiling_shift(group) if level.ceiling_inset else {}
         for part in group.parts:
             if not part.col:
@@ -509,7 +510,12 @@ class Writer:
                     if length(cross(sub(tri[1], tri[0]), sub(tri[2], tri[0]))) < 1:
                         dropped += 1
                         continue
-                    orders = upright(tri, exact)
+                    orders = []
+                    for t in upright(tri, exact):
+                        # The game takes the first floor it finds and sorts them by the height of their first corner alone: start
+                        # with the highest one (the lowest of a ceiling), or a ramp standing on the ground is found after the ground.
+                        k = max(range(3), key=lambda i: t[i][1] * (1 if n0[1] >= 0 else -1))
+                        orders.append(t[k:] + t[:k])
                     if m and m["two_sided"] and part.vis and abs(n0[1]) < 0.99:
                         orders += [t[::-1] for t in orders]
                     for o in orders:
@@ -519,10 +525,15 @@ class Writer:
                                 index[p] = len(verts)
                                 verts.append(p)
                             ids.append(index[p])
-                        by[(surface, force)].append((ids, part.room))
+                        ys = [p[1] for p in o]
+                        key = (0, -max(ys), -min(ys)) if n0[1] > 0.005 else (1, min(ys), max(ys)) if n0[1] < -0.005 else (2, surface, force or 0)
+                        tris.append((key, (surface, force), ids, part.room))
         for p in verts:
             if max(abs(c) for c in p) > 32767:
                 raise ValueError(f"{group.name}: collision point {p} is out of range")
+        # Floors that start at the same height are found in the order they are loaded: put the flat ones before the steep ones.
+        tris.sort(key=lambda t: t[0])
+        by = [(k, [t[2:] for t in run]) for k, run in groupby(tris, key=lambda t: t[1])]
         if not by and not group.water_boxes:
             return None, []
         if limit and len(verts) > limit:
@@ -533,7 +544,7 @@ class Writer:
         for i in range(0, len(verts), 6):
             o.append("    " + " ".join(f"COL_VERTEX({x}, {y}, {z})," for x, y, z in verts[i:i + 6]))
         rooms = []
-        for (surface, force), ts in by.items():
+        for (surface, force), ts in by:
             o.append(f"    COL_TRI_INIT({surface}, {len(ts)}),")
             if surface in FORCE_SURFACES:
                 row = [f"COL_TRI_SPECIAL({a}, {b}, {c}, {force or 0})," for (a, b, c), _ in ts]

@@ -6,7 +6,7 @@ warp slo 2 10
 wait 20
 tp 202 2000 554 0
 wait 12
-expect star6 == 0
+expect star5 == 0
 until obj bhvSloCoreCog 1 yaw -27 1 1000
 aim -135 543 1
 wait 7
@@ -49,7 +49,7 @@ wait 25
 aim 0 0 0.5
 wait 10
 press A 20
-until star6 == 1 60
-expect star6 == 1
+until star5 == 1 60
+expect star5 == 1
 expect hp == 8
 exit

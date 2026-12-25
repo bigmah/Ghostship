@@ -1,0 +1,22 @@
+# Act 6: the balloon man on the plaza tells where his five balloons are. In the other acts neither he nor the balloons are there.
+boot mnc 6
+wait 100
+tp -480 170 1900 180
+wait 20
+aim -480 1700
+wait 14
+stop
+wait 40
+press B 2
+wait 40
+expect action == 262
+shot balloon_man.png
+press A 2
+wait 60
+press A 2
+wait 60
+expect action == 1
+aim -300 2200
+wait 20
+stop
+expect z > 1900

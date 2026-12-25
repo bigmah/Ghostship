@@ -27,7 +27,7 @@ state
 goto -2650 4590 60 260
 wait 20
 expect obj bhvSloLightLine 0 gone
-expect star5 == 0
+expect star4 == 0
 fast off
 wait 2
 fast on

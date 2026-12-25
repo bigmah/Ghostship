@@ -2,7 +2,7 @@
 fast on
 boot slo 2
 wait 90
-expect star7 == 0
+expect star6 == 0
 tp 712 20 2656 0
 wait 12
 coins 99
@@ -16,6 +16,6 @@ wait 2
 objects bhvSpawnedStar
 goto 1577 2253 40 100 0.6
 press A 22
-until star7 == 1 90
-expect star7 == 1
+until star6 == 1 90
+expect star6 == 1
 exit

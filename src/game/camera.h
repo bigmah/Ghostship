@@ -671,6 +671,7 @@ extern_s void transition_next_state(UNUSED struct Camera* c, s16 frames);
 extern_s void set_camera_mode(struct Camera* c, s16 mode, s16 frames);
 extern_s void camera_set_zone_view(f32 dist, s16 pitch);
 extern_s void update_camera(struct Camera* c);
+extern_s void hold_camera(Vec3f pos, Vec3f focus, f32 speed);
 extern_s void reset_camera(struct Camera* c);
 extern_s void init_camera(struct Camera* c);
 extern_s void select_mario_cam_mode(void);

@@ -2,7 +2,7 @@
 fast on
 boot slo 2
 wait 90
-expect star2 == 0
+expect star1 == 0
 tp -4361 1130 -3326 0
 wait 12
 goto -4289 -3631 90 260
@@ -63,6 +63,6 @@ goto -4824 1804 40 100 0.4
 stop
 wait 5
 press A 20
-until star2 == 1 60
-expect star2 == 1
+until star1 == 1 60
+expect star1 == 1
 exit

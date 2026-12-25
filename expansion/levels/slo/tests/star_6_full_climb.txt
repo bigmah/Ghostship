@@ -4,7 +4,7 @@ boot slo 6
 wait 90
 tp -330 3030 330 0
 wait 12
-expect star6 == 0
+expect star5 == 0
 aim 0 0 1
 until area == 2 200
 stop
@@ -271,6 +271,6 @@ wait 25
 aim 0 0 0.5
 wait 10
 press A 20
-until star6 == 1 60
-expect star6 == 1
+until star5 == 1 60
+expect star5 == 1
 exit
