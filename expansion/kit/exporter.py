@@ -302,6 +302,20 @@ def second_cycle(c):
     return f"{head}({', '.join(first)}, 0, 0, 0, COMBINED, 0, 0, 0, COMBINED)"
 
 
+def upright(tri, exact):
+    """A wall must stay a wall: rounding can tilt a tall triangle so far (normal y over 0.01) that the game takes it for a floor or a ceiling.
+    Cut at the upright line through the middle corner, both halves are exactly upright. exact: normal before rounding."""
+    n = norm(polygon_normal(tri))
+    if abs(exact[1]) > 0.004 or not 0.01 < abs(n[1]) < 0.2:
+        return [tri]
+    far = max(range(3), key=lambda i: math.hypot(tri[i][0] - tri[i - 1][0], tri[i][2] - tri[i - 1][2]))
+    a, b, m = tri[far - 1], tri[far], tri[(far + 1) % 3]
+    dx, dz = b[0] - a[0], b[2] - a[2]
+    t = ((m[0] - a[0]) * dx + (m[2] - a[2]) * dz) / ((dx * dx + dz * dz) or 1)
+    cut = (m[0], int(round(a[1] + (b[1] - a[1]) * t)), m[2])
+    return [t for t in ([a, cut, m], [cut, b, m]) if len(set(t)) == 3]
+
+
 class Writer:
     def __init__(self, level):
         self.level, self.out, self.used_tex, self.scrolls = level, [], [], []
@@ -444,10 +458,36 @@ class Writer:
     def dl(self, name, cmds, static=True):
         self.out.append(f"{'static ' if static else ''}const Gfx {name}[] = {{\n" + "\n".join(f"    {c}," for c in cmds) + "\n    gsSPEndDisplayList(),\n};\n")
 
+    def ceiling_shift(self, group):
+        """{corner: (dx, dz)} that pulls the outline of all ceilings inwards. Where a floor and the ceiling under it end at the same
+        line, rounding leaves spots with a ceiling and no floor, and Mario bumps into thin air when he jumps off there."""
+        faces, count, shift = [], defaultdict(int), defaultdict(lambda: [0.0, 0.0])
+        for part in group.parts:
+            if part.col:
+                for f in part.mesh.faces:
+                    pts = [tuple(int(round(c)) for c in p) for p in f.pts]
+                    if len(set(pts)) > 2 and polygon_normal(pts)[1] < -0.01:
+                        faces.append(pts)
+                        for a, b in zip(pts, pts[1:] + pts[:1]):
+                            count[frozenset((a, b))] += 1
+        for pts in faces:
+            area = sum(a[0] * b[2] - b[0] * a[2] for a, b in zip(pts, pts[1:] + pts[:1]))
+            for a, b in zip(pts, pts[1:] + pts[:1]):
+                dx, dz = b[0] - a[0], b[2] - a[2]
+                l = math.hypot(dx, dz)
+                if count[frozenset((a, b))] == 1 and l > 0:
+                    k = math.copysign(self.level.ceiling_inset / l, area)
+                    for p in (a, b):
+                        shift[p][0] -= dz * k
+                        shift[p][1] += dx * k
+        lim = self.level.ceiling_inset
+        return {p: tuple(max(-lim, min(lim, v)) for v in d) for p, d in shift.items()}
+
     def collision(self, group, limit=None):
         """Welded integer collision. -> (symbol or None, room bytes)"""
         level, name = self.level, f"{self.level.name}_{group.name}_collision"
         by, index, verts, dropped = defaultdict(list), {}, [], 0
+        inset = self.ceiling_shift(group) if level.ceiling_inset else {}
         for part in group.parts:
             if not part.col:
                 continue
@@ -461,15 +501,17 @@ class Writer:
                 pts = [p for i, p in enumerate(pts) if p != pts[i - 1]]
                 if len(pts) < 3:
                     continue
-                n0 = polygon_normal(pts)
+                n0, exact = polygon_normal(pts), polygon_normal(f.pts)
+                if inset and n0[1] < -0.01:
+                    pts = [(int(round(p[0] + inset[p][0])), p[1], int(round(p[2] + inset[p][1]))) if p in inset else p for p in pts]
                 for idx in polygon_triangles(pts, n0):
                     tri = [pts[i] for i in idx]
                     if length(cross(sub(tri[1], tri[0]), sub(tri[2], tri[0]))) < 1:
                         dropped += 1
                         continue
-                    orders = [tri]
+                    orders = upright(tri, exact)
                     if m and m["two_sided"] and part.vis and abs(n0[1]) < 0.99:
-                        orders.append(tri[::-1])
+                        orders += [t[::-1] for t in orders]
                     for o in orders:
                         ids = []
                         for p in o:

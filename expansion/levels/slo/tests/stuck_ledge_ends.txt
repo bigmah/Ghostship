@@ -1,0 +1,92 @@
+# inside the sun: walk from the steps against the lowest ledge, and into its other end: nobody disappears
+fast on
+boot slo
+wait 60
+god on
+warp slo 2 10
+wait 20
+tp 839 180 -1244 240
+wait 12
+aim 562 -1391 1
+wait 45
+stop
+wait 5
+expect floory >= 159
+expect floory <= 161
+aim 1014 -1050 1
+until near 1014 80 -1050 150 60
+stop
+tp 895 180 -1326 240
+wait 12
+aim 599 -1483 1
+wait 45
+stop
+wait 5
+expect floory >= 159
+expect floory <= 161
+aim 1084 -1122 1
+until near 1084 80 -1122 150 60
+stop
+tp 951 180 -1409 240
+wait 12
+aim 637 -1576 1
+wait 45
+stop
+wait 5
+expect floory >= 159
+expect floory <= 161
+aim 1153 -1194 1
+until near 1153 80 -1194 150 60
+stop
+tp 895 180 -1326 240
+wait 12
+aim 599 -1483 1
+wait 6
+press A 12
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+expect floory >= 229
+expect floory <= 231
+tp -679 20 -1393 100
+wait 12
+aim -269 -1526 1
+wait 45
+stop
+wait 5
+expect floory >= -5
+expect floory <= 40
+aim -783 -1161 1
+wait 30
+stop
+wait 5
+expect x < -560
+tp -731 20 -1499 100
+wait 12
+aim -290 -1643 1
+wait 45
+stop
+wait 5
+expect floory >= -5
+expect floory <= 40
+aim -849 -1258 1
+wait 30
+stop
+wait 5
+expect x < -560
+tp -789 20 -1618 100
+wait 12
+aim -313 -1773 1
+wait 45
+stop
+wait 5
+expect floory >= -5
+expect floory <= 40
+aim -923 -1368 1
+wait 30
+stop
+wait 5
+expect x < -560
+exit

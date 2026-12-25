@@ -1,0 +1,94 @@
+# sun, part 2: pendulum > gear > wheel round the heart > deck
+fast on
+boot slo
+wait 90
+god on
+warp slo 2 10
+wait 20
+tp 1272 1150 1067 0
+wait 12
+goto 1466 779 40 260
+stop
+until obj bhvSloCorePendulum 0 near 1655 1214 -54 45 200
+until obj bhvSloCorePendulum 0 near 1668 1238 129 45 200
+goto 1466 779 45 260
+aim 1678 268 1
+until near 1523 1130 641 60 110
+press A 14
+wait 8
+until near 1678 1416 268 260 100
+dir -23 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1200
+expect floory <= 1290
+wait 2
+until obj bhvSloCorePendulum 0 near 1634 1238 -360 50 200
+aim 1408 -880 1
+wait 4
+press A 14
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+expect floory >= 1329
+expect floory <= 1331
+goto 1368 -923 90 260
+goto 1146 -1187 45 260
+aim 26 -1490 1
+until near 857 1330 -1265 60 110
+press A 22
+wait 8
+until near 26 1650 -1490 260 100
+dir 75 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1509
+expect floory <= 1540
+goto 259 -1467 45 260
+aim -895 -1326 1
+until near -168 1510 -1415 60 110
+press A 22
+wait 8
+until near -895 1830 -1326 260 100
+dir 97 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1689
+expect floory <= 1691
+wait 2
+goto -1170 -1091 90 260
+goto -1024 -955 60 260
+stop
+wait 20
+until obj bhvSloCoreCog 1 yaw 168 1 1000
+goto -826 -771 40 260
+aim 0 0 1
+until near -702 1822 -655 60 60
+stop
+wait 12
+state
+expect floory >= 1820
+expect floory <= 1824
+wait 2
+aim 0 0 1
+wait 6
+press A 16
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+expect floory >= 1979
+expect floory <= 1981
+fast off
+wait 2
+fast on
+exit

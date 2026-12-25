@@ -1,0 +1,33 @@
+# ten coins over the middle mesa; the launch star on the tall mesa throws to the star chart
+fast on
+boot slo 2
+wait 60
+expect hp == 8
+tp -4867 850 1950 120
+wait 12
+expect obj bhvExclamationBox 0 exists
+press A 14
+wait 60
+until coins >= 5 200
+state
+goto -4785 1972 40 260
+stop
+wait 32
+aim -4417 2019 1
+wait 3
+press A 24
+until near -4417 1230 2019 260 90
+dir -97 1
+wait 7
+stop
+until floory == 1030 60
+aim -4417 2019 0.4
+until vy > 30 90
+stop
+until grounded == 1 120
+wait 10
+state
+expect floory >= 349
+expect floory <= 356
+expect hp == 8
+exit

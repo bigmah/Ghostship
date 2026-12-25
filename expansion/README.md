@@ -66,6 +66,8 @@ L.export()
   - `fit=True`: the face shows the whole image once (`picture()`, signs, windows). `scroll=(u, v)`: repeats per second.
 - `sun(direction, color, ambient, ground, ao, ao_dist, shadow, max_edge)`: light baked into the vertices. Lower `max_edge` (default 700) gives
   finer shadows and more triangles; `area.add(..., max_edge=300)` does it for one part.
+- `level.ceiling_inset = 4` lets the collision of all ceilings end 4 units before their outline. Without it a slab has spots beside its edge where
+  rounding leaves the ceiling but not the floor, and Mario now and then bumps into thin air when he jumps off (default 0: off).
 - `fog(color, start, end)`: 0..1000, very non-linear: 980 starts around 4300 units when far is 20000. `area.fog = False` switches it off.
 - `skybox(name, image)`: use with `area.sky(name)` -> `BACKGROUND_<LEVEL>`. The horizon is at half height, it wraps around.
 - `area(index)`, `model(name, shadow=, cull=, billboard=, scale=, lit=)`, `c(text)` for extra C.
@@ -96,7 +98,9 @@ picture spline helix`, methods `move scale rot_x rot_y rot_z flip two_sided pain
 ## Shared game code
 
 - `cc_objects.h`: `bhvCcMovingPlatform` (0xAABB00DD: speed, distance/50, 2 = vertical, 4 = waits for Mario), `bhvCcCollectItem` +
-  `bhvCcCollectGoal` (star for collecting all N items), `bhvCcStarMarker` (where a vanilla boss drops its star).
+  `bhvCcCollectGoal` (star for collecting all N items), `bhvCcStarMarker` (where a vanilla boss drops its star),
+  `bhvCcGravityZone` (0xAABB00DD: gravity in percent, radius/50, height/200 times 2: low gravity on planets).
+  A machine that needs a wider view calls `camera_set_zone_view(extra distance, extra pitch)` in every frame of it.
 - `geo_scroll_material`: used by `scroll`.
 - Camera in the added courses follows the floor type: `SURFACE_CLOSE_CAMERA` and `SURFACE_NO_CAM_COL_SLIPPERY` close, `SURFACE_CAMERA_FREE_ROAM` free roam,
   `SURFACE_CAMERA_8_DIR` 8 directions, `SURFACE_BOSS_FIGHT_CAMERA` boss; any other floor returns to the area's own mode.

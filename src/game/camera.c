@@ -899,6 +899,36 @@ s16 find_in_bounds_yaw_wdw_bob_thi(Vec3f pos, Vec3f origin, s16 yaw) {
 }
 
 /**
+ * Places and machines can ask for a wider view: farther away (units) and more from above (angle). An object of an added
+ * course calls camera_set_zone_view() in every frame in which it wants that; the camera glides there and back again.
+ * Counts for the radial and 8 direction cameras, not for the close, fixed and free ones.
+ */
+static f32 sZoneViewDist = 0.0f, sZoneViewPitch = 0.0f;
+static f32 sZoneViewWantedDist, sZoneViewWantedPitch;
+static u32 sZoneViewTime = 0, sZoneViewUpdated = 0;
+
+void camera_set_zone_view(f32 dist, s16 pitch) {
+    sZoneViewWantedDist = dist;
+    sZoneViewWantedPitch = pitch;
+    sZoneViewTime = gGlobalTimer;
+}
+
+static void add_zone_view(f32 *dist, s16 *pitch) {
+    if (sZoneViewUpdated != gGlobalTimer) {
+        s32 wanted = gGlobalTimer - sZoneViewTime <= 1;
+
+        if (gGlobalTimer - sZoneViewUpdated > 30) { // another area or a cutscene in between
+            sZoneViewDist = sZoneViewPitch = 0.0f;
+        }
+        sZoneViewUpdated = gGlobalTimer;
+        sZoneViewDist += ((wanted ? sZoneViewWantedDist : 0.0f) - sZoneViewDist) * 0.06f;
+        sZoneViewPitch += ((wanted ? sZoneViewWantedPitch : 0.0f) - sZoneViewPitch) * 0.06f;
+    }
+    *dist += sZoneViewDist;
+    *pitch += (s16) sZoneViewPitch;
+}
+
+/**
  * Rotates the camera around the area's center point.
  */
 s32 update_radial_camera(struct Camera *c, Vec3f focus, Vec3f pos) {
@@ -914,6 +944,7 @@ s32 update_radial_camera(struct Camera *c, Vec3f focus, Vec3f pos) {
     f32 baseDist = 1000.f;
 
     sAreaYaw = camYaw - sModeOffsetYaw;
+    add_zone_view(&baseDist, &pitch);
     calc_y_to_curr_floor(&posY, 1.f, 200.f, &focusY, 0.9f, 200.f);
     focus_on_mario(focus, pos, posY + yOff, focusY + yOff, sLakituDist + baseDist, pitch, camYaw);
     camYaw = find_in_bounds_yaw_wdw_bob_thi(pos, focus, camYaw);
@@ -936,6 +967,7 @@ s32 update_8_directions_camera(struct Camera *c, Vec3f focus, Vec3f pos) {
     f32 baseDist = 1000.f;
 
     sAreaYaw = camYaw;
+    add_zone_view(&baseDist, &pitch);
     calc_y_to_curr_floor(&posY, 1.f, 200.f, &focusY, 0.9f, 200.f);
     focus_on_mario(focus, pos, posY + yOff, focusY + yOff, sLakituDist + baseDist, pitch, camYaw);
     pan_ahead_of_player(c, FALSE);
@@ -1355,6 +1387,7 @@ s32 update_outward_radial_camera(struct Camera *c, Vec3f focus, Vec3f pos) {
     f32 focusY;
 
     sAreaYaw = camYaw - sModeOffsetYaw - DEGREES(180);
+    add_zone_view(&baseDist, &pitch);
     calc_y_to_curr_floor(&posY, 1.f, 200.f, &focusY, 0.9f, 200.f);
     focus_on_mario(focus, pos, posY + yOff, focusY + yOff, sLakituDist + baseDist, pitch, camYaw);
 
@@ -6856,6 +6889,9 @@ s16 camera_course_processing(struct Camera *c) {
                         set_camera_mode_boss_fight(c);
                     } else if (sMarioGeometry.currFloorType == SURFACE_CAMERA_8_DIR) {
                         transition_to_camera_mode(c, CAMERA_MODE_8_DIRECTIONS, 60);
+                    } else if ((c->defMode == CAMERA_MODE_RADIAL && c->mode == CAMERA_MODE_OUTWARD_RADIAL)
+                               || (c->defMode == CAMERA_MODE_OUTWARD_RADIAL && c->mode == CAMERA_MODE_RADIAL)) {
+                        transition_to_camera_mode(c, c->defMode, 30); // swings round Mario
                     } else if (c->defMode == CAMERA_MODE_RADIAL && c->mode != CAMERA_MODE_CLOSE) {
                         set_camera_mode_radial(c, 60);
                     } else {

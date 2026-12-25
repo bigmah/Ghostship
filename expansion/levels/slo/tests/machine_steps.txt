@@ -1,0 +1,77 @@
+# steps on the toothed ring: a stair to the hub
+fast on
+boot slo 2
+wait 90
+until obj bhvSloGearRing 0 yaw 180 158 300
+tp -1360 170 1225 0
+wait 12
+until obj bhvSloGearRing 0 yaw 0 0.1 900
+wait 3
+goto -1225 1360 45 260
+aim -628 1724 1
+until near -1062 150 1459 60 110
+press A 14
+wait 8
+until near -628 470 1724 260 100
+dir -121 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 329
+expect floory <= 331
+until obj bhvSloGearRing 0 yaw 180 158 300
+until obj bhvSloGearRing 0 yaw 0 0.1 900
+wait 3
+aim 0 1835 1
+wait 5
+press A 16
+wait 14
+stop
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+aim 0 1835 1
+wait 25
+stop
+wait 10
+expect floory >= 499
+expect floory <= 501
+until obj bhvSloGearRing 0 yaw 180 158 300
+until obj bhvSloGearRing 0 yaw 0 0.1 900
+wait 3
+aim 628 1724 1
+wait 5
+press A 16
+wait 14
+stop
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+aim 628 1724 1
+wait 25
+stop
+wait 10
+expect floory >= 659
+expect floory <= 661
+until obj bhvSloGearRing 0 yaw 180 158 300
+until obj bhvSloGearRing 0 yaw 0 0.1 900
+wait 3
+aim 445 1222 1
+wait 2
+press A 16
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+expect floory >= 799
+expect floory <= 801
+fast off
+wait 2
+fast on
+exit

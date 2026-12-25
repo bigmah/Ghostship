@@ -1,0 +1,276 @@
+# star 6 in one go, without a teleport: from the crown into the sun, all the way up
+fast on
+boot slo 6
+wait 90
+tp -330 3030 330 0
+wait 12
+expect star6 == 0
+aim 0 0 1
+until area == 2 200
+stop
+until grounded == 1 200
+wait 20
+goto 1429 -825 45 260
+aim 976 -1343 1
+until near 1205 0 -1081 60 110
+press A 20
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 159
+expect floory <= 161
+goto 952 -1360 45 260
+stop
+wait 32
+aim 618 -1530 1
+wait 3
+press A 12
+until near 618 430 -1530 260 110
+dir 63 1
+wait 7
+stop
+until grounded == 1 110
+wait 14
+state
+expect floory >= 229
+expect floory <= 231
+wait 2
+goto -116 -1656 45 260
+aim -1045 -1290 1
+until near -348 230 -1564 60 110
+press A 22
+wait 8
+until near -1045 580 -1290 260 100
+dir 112 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 439
+expect floory <= 441
+goto -1308 -1022 45 260
+aim -1498 79 1
+until near -1352 440 -766 60 110
+press A 22
+wait 8
+until near -1498 760 79 260 100
+dir 170 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 619
+expect floory <= 650
+wait 2
+goto -1492 -157 45 260
+aim -1327 964 1
+until near -1431 620 259 60 110
+press A 22
+wait 8
+until near -1327 940 964 260 100
+dir -172 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 799
+expect floory <= 801
+goto -1153 1194 50 260
+stop
+until obj bhvSloCorePiston 0 near -368 750 1597 40 300
+goto -1022 1308 45 260
+aim -369 1598 1
+until near -803 800 1405 60 110
+press A 12
+wait 8
+until near -369 1040 1598 260 100
+dir -114 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 720
+expect floory <= 955
+wait 2
+goto -424 1584 45 260
+aim -29 1640 1
+until near -316 900 1599 90 110
+press A 8
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 820
+expect floory <= 1055
+until obj bhvSloCorePiston 1 near -28 1040 1639 12 300
+goto -29 1640 45 260
+stop
+wait 32
+aim 369 1598 1
+wait 3
+press A 9
+until near 369 1260 1598 260 110
+dir -84 1
+wait 7
+stop
+until grounded == 1 110
+wait 14
+state
+expect floory >= 880
+expect floory <= 1110
+until obj bhvSloCorePiston 2 near 368 1100 1597 12 300
+stop
+wait 32
+aim 993 1318 1
+wait 3
+press A 20
+until near 993 1330 1318 260 110
+dir -66 1
+wait 7
+stop
+until grounded == 1 110
+wait 14
+state
+expect floory >= 1129
+expect floory <= 1131
+goto 1234 1111 40 260
+stop
+wait 25
+goto 1466 779 40 260
+stop
+until obj bhvSloCorePendulum 0 near 1655 1214 -54 45 200
+until obj bhvSloCorePendulum 0 near 1668 1238 129 45 200
+goto 1466 779 45 260
+aim 1678 268 1
+until near 1523 1130 641 60 110
+press A 14
+wait 8
+until near 1678 1416 268 260 100
+dir -23 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1200
+expect floory <= 1290
+wait 2
+until obj bhvSloCorePendulum 0 near 1634 1238 -360 50 200
+aim 1408 -880 1
+wait 4
+press A 14
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+expect floory >= 1329
+expect floory <= 1331
+goto 1368 -923 90 260
+goto 1146 -1187 45 260
+aim 26 -1490 1
+until near 857 1330 -1265 60 110
+press A 22
+wait 8
+until near 26 1650 -1490 260 100
+dir 75 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1509
+expect floory <= 1540
+goto 259 -1467 45 260
+aim -895 -1326 1
+until near -168 1510 -1415 60 110
+press A 22
+wait 8
+until near -895 1830 -1326 260 100
+dir 97 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1689
+expect floory <= 1691
+wait 2
+goto -1170 -1091 90 260
+goto -1024 -955 60 260
+stop
+wait 20
+until obj bhvSloCoreCog 0 yaw 168 1 1000
+goto -826 -771 40 260
+aim 0 0 1
+until near -702 1822 -655 60 60
+stop
+wait 12
+state
+expect floory >= 1820
+expect floory <= 1824
+wait 2
+aim 0 0 1
+wait 6
+press A 16
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+expect floory >= 1979
+expect floory <= 1981
+wait 2
+goto 282 530 50 260
+stop
+wait 20
+goto 201 554 14 200 0.35
+stop
+wait 20
+until ceil < 2200 900
+until ceil > 2200 200
+wait 2
+press A 25
+wait 7
+stick 80 0
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+expect floory >= 2195
+expect floory <= 2197
+wait 2
+until ceil < 2400 900
+until ceil > 2400 200
+wait 128
+stick 80 0
+wait 2
+press A 25
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+expect floory >= 2411
+expect floory <= 2413
+wait 2
+wait 10
+aim 0 0 1
+wait 3
+press A 25
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+expect floory >= 2609
+expect floory <= 2612
+wait 2
+wait 25
+aim 0 0 0.5
+wait 10
+press A 20
+until star6 == 1 60
+expect star6 == 1
+exit

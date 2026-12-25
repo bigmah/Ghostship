@@ -1,0 +1,21 @@
+# out of the sun by the brass funnel
+fast on
+boot slo
+wait 90
+god on
+warp slo 2 10
+wait 20
+goto 958 -803 90 260
+goto 1256 336 90 260
+goto 571 1224 90 260
+wait 2
+aim 0 1500 1
+until area == 1 120
+stop
+wait 60
+state
+wait 2
+expect area == 1
+expect floory >= 799
+expect floory <= 801
+exit

@@ -32,5 +32,7 @@ void stop_and_set_height_to_floor(struct MarioState *);
 s32 stationary_ground_step(struct MarioState *);
 s32 perform_ground_step(struct MarioState *);
 s32 perform_air_step(struct MarioState *, u32);
+void mario_set_zone_gravity(f32 gravity);
+f32 mario_get_gravity(void);
 
 #endif // MARIO_STEP_H

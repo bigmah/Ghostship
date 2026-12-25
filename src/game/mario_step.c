@@ -549,7 +549,39 @@ u32 should_strengthen_gravity_for_jump_ascent(struct MarioState *m) {
     return FALSE;
 }
 
+/**
+ * Gravity around Mario, 1 is normal. Low gravity zones (bhvCcGravityZone in the added courses) report themselves with
+ * mario_set_zone_gravity() in every frame that he is inside. He keeps the gravity he took off with until he lands,
+ * so a jump off a planet has the same arc all the way down.
+ */
+static f32 sMarioGravity = 1.0f;
+static f32 sZoneGravity = 1.0f;
+static u32 sZoneTime = 0;    // frame of the last report of a zone
+static u32 sAirStepTime = 0; // frame of the last air step
+static u8 sLandedInAirStep = TRUE;
+
+void mario_set_zone_gravity(f32 gravity) {
+    sZoneGravity = gravity;
+    sZoneTime = gGlobalTimer;
+}
+
+f32 mario_get_gravity(void) {
+    return sMarioGravity;
+}
+
+static void update_mario_gravity(void) {
+    if (gGlobalTimer - sZoneTime <= 1) {
+        sMarioGravity = sZoneGravity;
+    } else if (sLandedInAirStep || gGlobalTimer - sAirStepTime > 1) {
+        sMarioGravity = 1.0f;
+    }
+    sLandedInAirStep = FALSE;
+    sAirStepTime = gGlobalTimer;
+}
+
 void apply_gravity(struct MarioState *m) {
+    f32 oldVelY = m->vel[1];
+
     if (m->action == ACT_TWIRLING && m->vel[1] < 0.0f) {
         apply_twirl_gravity(m);
     } else if (m->action == ACT_SHOT_FROM_CANNON) {
@@ -595,6 +627,12 @@ void apply_gravity(struct MarioState *m) {
             m->vel[1] = -75.0f;
         }
     }
+
+    // Letting go of A cuts a jump short by more than this: that, pounding and cannon shots stay as they are.
+    if (oldVelY > m->vel[1] && oldVelY - m->vel[1] <= 4.0f && m->action != ACT_GROUND_POUND
+        && m->action != ACT_SHOT_FROM_CANNON) {
+        m->vel[1] = oldVelY + (m->vel[1] - oldVelY) * sMarioGravity;
+    }
 }
 
 void apply_vertical_wind(struct MarioState *m) {
@@ -631,6 +669,7 @@ s32 perform_air_step(struct MarioState *m, u32 stepArg) {
     s32 stepResult = AIR_STEP_NONE;
 
     m->wall = NULL;
+    update_mario_gravity();
 
     for (i = 0; i < 4; i++) {
         intendedPos[0] = m->pos[0] + m->vel[0] / 4.0f;
@@ -653,6 +692,8 @@ s32 perform_air_step(struct MarioState *m, u32 stepArg) {
             break;
         }
     }
+
+    sLandedInAirStep = stepResult == AIR_STEP_LANDED;
 
     if (m->vel[1] >= 0.0f) {
         m->peakHeight = m->pos[1];

@@ -1,0 +1,124 @@
+# dial > ice > floes > moon > moonlets > crescent
+fast on
+boot slo
+wait 90
+god on
+tp 98 10 -2798 0
+wait 12
+goto 0 -3500 90 260
+goto 0 -4300 90 260
+goto 0 -4420 90 260
+wait 2
+goto -420 -4500 90 260
+goto -820 -4920 90 260
+state
+wait 2
+goto -624 -5156 50 260
+stop
+wait 32
+aim -1959 -4849 1
+until near -960 300 -5079 125 110
+press A 22
+wait 8
+until near -1959 670 -4849 260 100
+dir 103 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 525
+expect floory <= 535
+goto -1828 -4922 60 260
+aim -3059 -4242 1
+until near -2161 530 -4738 70 110
+press A 22
+wait 8
+until near -3059 905 -4242 260 100
+dir 119 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 760
+expect floory <= 770
+goto -2955 -4350 60 260
+aim -3834 -3436 1
+until near -3219 765 -4076 70 110
+press A 22
+wait 8
+until near -3834 1140 -3436 260 100
+dir 136 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 990
+expect floory <= 1060
+goto -4170 -2177 90 260
+goto -4538 -2620 90 260
+state
+wait 2
+goto -4361 -3326 90 260
+goto -4289 -3631 90 260
+goto -5061 -1711 60 260
+aim -5552 -731 1
+until near -5123 1000 -1586 70 110
+press A 22
+wait 8
+until near -5552 1280 -731 260 100
+dir 153 1
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 1040
+expect floory <= 1215
+wait 22
+goto -5579 -773 50 100 0.5
+stop
+wait 12
+aim -4998 131 1
+until near -5482 1120 -622 130 110
+press A 22
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1260
+expect floory <= 1425
+wait 22
+goto -4975 87 50 100 0.5
+stop
+wait 12
+aim -5497 1069 1
+until near -5059 1330 246 130 110
+press A 22
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1470
+expect floory <= 1635
+wait 2
+wait 22
+goto -5558 1002 50 100 0.5
+stop
+wait 12
+aim -4824 1804 1
+until near -5409 1540 1164 130 110
+press A 22
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+wait 2
+expect floory >= 1675
+expect floory <= 1685
+exit

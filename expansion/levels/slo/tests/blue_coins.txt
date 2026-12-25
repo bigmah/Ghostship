@@ -1,0 +1,28 @@
+# blue coins: pound the switch, ride the chute
+fast on
+boot slo
+wait 60
+god on
+tp 40 700 -5240 0
+wait 12
+press A 6
+wait 9
+press Z 3
+wait 40
+state
+expect y > 400
+wait 5
+wait 2
+dir 25 1
+until z > -4860 60
+dir 8 1
+until z > -4700 60
+dir 3 1
+until z > -3500 200
+dir -8 1
+until z > -3200 60
+stop
+wait 40
+state
+expect coins >= 15
+exit

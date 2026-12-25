@@ -1,0 +1,27 @@
+# the pond has a bottom: Mario stays on the great wheel below it
+fast on
+boot slo
+wait 60
+god on
+tp 4250 -1070 2300 0
+wait 12
+aim 4400 3000 1
+until z > 2450 60
+expect y < -900
+until z > 2850 60
+stop
+expect y < -900
+expect floory < -900
+tp 4700 -1040 3050 0
+wait 12
+aim 4820 2400 1
+until z < 2450 90
+stop
+expect y < -900
+tp 4590 700 2650 0
+wait 12
+wait 60
+expect y < 290
+expect y > 0
+expect cammode == 8
+exit

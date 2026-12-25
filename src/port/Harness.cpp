@@ -316,6 +316,7 @@ bool Value(const std::string& name, float* out) {
     else if (name == "vy") *out = m->vel[1];
     else if (name == "fvel") *out = m->forwardVel;
     else if (name == "floory") *out = m->floorHeight;
+    else if (name == "ceil") *out = m->ceilHeight;
     else if (name == "hp") *out = (float)(m->health >> 8);
     else if (name == "coins") *out = m->numCoins;
     else if (name == "stars") *out = m->numStars;
@@ -330,6 +331,10 @@ bool Value(const std::string& name, float* out) {
     else if (name == "music") *out = gSequencePlayers[0].enabled ? gSequencePlayers[0].seqId : 0;
     else if (name == "loops") *out = sHeard.loops;
     else if (name == "dropped") *out = sHeard.dropped;
+    else if (name == "camx") *out = gLakituState.pos[0];
+    else if (name == "camy") *out = gLakituState.pos[1];
+    else if (name == "camz") *out = gLakituState.pos[2];
+    else if (name == "cammode") *out = gCamera != nullptr ? gCamera->mode : 0;
     else if (name == "coursestars") {
         const u32 stars =
             gCurrCourseNum > 0 ? save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) : 0;
@@ -352,6 +357,8 @@ bool Value(const std::string& name, float* out) {
         else if (what == "action") *out = o != nullptr ? (float)o->oAction : NAN;
         else if (what == "timer") *out = o != nullptr ? (float)o->oTimer : NAN;
         else return false;
+    } else if (name.rfind("star", 0) == 0 && name.size() == 5 && gCurrCourseNum > 0) { // star1 ... star7: 1 when it's collected
+        *out = (save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) >> (name[4] - '1')) & 1;
     } else return false;
     return true;
 }
@@ -496,6 +503,20 @@ bool Run(const Command& c) {
             const float dx = m->pos[0] - F(c, 2), dy = m->pos[1] - F(c, 3), dz = m->pos[2] - F(c, 4);
             ok = sqrtf(dx * dx + dy * dy + dz * dz) < F(c, 5, 100);
             timeout = I(c, 6, 300);
+        } else if (S(c, 1) == "obj") {
+            // until obj <behavior> <index> near <x> <y> <z> <radius> [timeout] | ... yaw <degrees> <tolerance> [timeout]
+            // until obj <behavior> <index> exists|gone [timeout]
+            Object* o = FindObject(S(c, 2), I(c, 3, 0));
+            const std::string what = S(c, 4);
+            if (what == "exists" || what == "gone") {
+                ok = (o != nullptr) == (what == "exists");
+            } else if (o != nullptr && what == "near") {
+                const float dx = o->oPosX - F(c, 5), dy = o->oPosY - F(c, 6), dz = o->oPosZ - F(c, 7);
+                ok = sqrtf(dx * dx + dy * dy + dz * dz) < F(c, 8, 100);
+            } else if (o != nullptr) {
+                ok = fabsf(remainderf(o->oFaceAngleYaw * 360.0f / 65536.0f - F(c, 5), 360.0f)) < F(c, 6, 3);
+            }
+            timeout = I(c, what == "near" ? 9 : what == "yaw" ? 7 : 5, 300);
         } else {
             float value = 0;
             if (!Value(S(c, 1), &value)) {

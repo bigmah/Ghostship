@@ -14,6 +14,7 @@
 #include "game/area.h"
 #include "game/behavior_actions.h"
 #include "game/interaction.h"
+#include "game/mario_step.h"
 #include "game/obj_behaviors.h"
 #include "game/object_helpers.h"
 #include "game/object_list_processor.h"
@@ -254,5 +255,24 @@ void cc_star_marker_override(f32 *x, f32 *y, f32 *z) {
             return;
         }
         obj = (struct Object *) obj->header.next;
+    }
+}
+
+/* ------------------------------------------------------------------ *
+ * 4. Low (or high) gravity zone: OBJECT(MODEL_NONE, x,y,z, 0,0,0,      *
+ *    0xAABB00DD, bhvCcGravityZone), an upright cylinder from y up      *
+ *      AA  gravity in percent (60 -> jumps 1.7 times as high and far)  *
+ *      BB  radius / 50                                                 *
+ *      DD  height / 200, times 2 (bit 0 has to stay clear)             *
+ *    Mario keeps the gravity he took off with until he lands.          *
+ * ------------------------------------------------------------------ */
+void bhv_cc_gravity_zone_loop(void) {
+    f32 dx = gMarioObject->oPosX - o->oPosX;
+    f32 dy = gMarioObject->oPosY - o->oPosY;
+    f32 dz = gMarioObject->oPosZ - o->oPosZ;
+    f32 radius = o->oBehParams2ndByte * 50.0f;
+
+    if (dx * dx + dz * dz < radius * radius && dy > -50.0f && dy < (o->oBehParams & 0xFE) * 100.0f) {
+        mario_set_zone_gravity(((o->oBehParams >> 24) & 0xFF) / 100.0f);
     }
 }
