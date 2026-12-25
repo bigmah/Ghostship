@@ -126,7 +126,7 @@ def foes(a):
     def foe(model, bhv, pos, yaw=0, param="0", acts="ALL_ACTS"):
         a.obj(model, bhv, pos, yaw, param, acts=acts)
     # rug and floor
-    foe("MODEL_NONE", "bhvGoombaTripletSpawner", (700, 14, 2050))
+    foe("MODEL_NONE", "bhvGoombaTripletSpawner", (2000, 14, -500))
     foe("MODEL_GOOMBA", "bhvGoomba", (-1900, 14, 900), 90)
     foe("MODEL_GOOMBA", "bhvGoomba", (3000, 0, 4300), 180)
     foe("MODEL_NONE", "bhvGoombaTripletSpawner", (3050, 24, -2300), 0, f"{2 | 2 << 2} << 16")          # five tiny ones before the drawers
@@ -135,7 +135,7 @@ def foes(a):
     foe(model_id("soldier"), "bhvTbtSoldier", (cx + 1250, 514, cz), 0, "8 << 16")
     foe(model_id("soldier"), "bhvTbtSoldier", (cx, 14, cz + 740), 90, "3 << 16")
     foe(model_id("soldier"), "bhvTbtSoldier", (cx - 800, 1014, cz - 1250), 90, "3 << 16", acts="ACT_1")
-    foe(model_id("soldier"), "bhvTbtSoldier", (cx, 14, cz + 1900), 90, "9 << 16", acts="ACT_1 | ACT_2")
+    foe(model_id("soldier"), "bhvTbtSoldier", (cx, 14, cz + 2180), 90, "9 << 16", acts="ACT_1 | ACT_2")
     foe("MODEL_BLACK_BOBOMB", "bhvBobomb", (cx + 800, 14, cz - 300), 0)
     foe("MODEL_BLACK_BOBOMB", "bhvBobomb", (cx - 800, 14, cz - 500), 0)
     # over the bed and in the dark below

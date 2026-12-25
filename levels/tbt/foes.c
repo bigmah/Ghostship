@@ -271,6 +271,11 @@ void bhv_tbt_windup_key_loop(void) {
         obj_mark_for_deletion(o);
         return;
     }
+    if (s->header.gfx.node.flags & GRAPH_RENDER_ACTIVE) {
+        cur_obj_unhide();
+    } else {
+        cur_obj_hide();
+    }
     sn = sins(s->oFaceAngleYaw);
     cs = coss(s->oFaceAngleYaw);
     o->oPosX = s->oPosX - 45.0f * sn;

@@ -1,0 +1,27 @@
+# Tea party: Mario takes the fourth chair, the fire sinks, the hidden stair behind it leads to the attic.
+boot tbt
+wait 40
+warp tbt 2 0x0E
+wait 40
+tp 860 5 640 180
+wait 20
+aim 860 420 0.6
+wait 1
+press A 14
+wait 9
+until z < 460 30
+stop
+until grounded == 1 60
+wait 5
+expect floory > 100
+# the scene
+wait 150
+goto 1060 200 40 60
+goto 1300 -900 60 100
+goto 1500 -1250 60 100
+goto 1500 -1650 60 100
+goto 1100 -1700 60 100
+goto -1250 -1700 60 500
+expect floory > 1590
+expect lives == 4
+goto 1100 0 60 300

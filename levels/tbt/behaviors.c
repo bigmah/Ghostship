@@ -73,6 +73,7 @@ const BehaviorScript bhvTbtSoldier[] = {
     OR_INT(oFlags, (FLAGS | OBJ_FLAG_SET_FACE_YAW_TO_MOVE_YAW)),
     DROP_TO_FLOOR(),
     SET_HOME(),
+    SET_FLOAT(oDrawingDistance, 9000),
     SET_OBJ_PHYSICS(/*Wall hitbox radius*/ 60, /*Gravity*/ -400, /*Bounciness*/ -50, /*Drag strength*/ 1000, /*Friction*/ 1000, /*Buoyancy*/ 0, /*Unused*/ 0, 0),
     BEGIN_LOOP(),
         CALL_NATIVE(bhv_tbt_soldier_loop),
