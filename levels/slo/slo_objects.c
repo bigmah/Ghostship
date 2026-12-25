@@ -935,7 +935,16 @@ static void heart_camera(void) {
     f32 y = gMarioState->pos[1];
 
     if (y < 1750.0f || r > 1130.0f) {
-        gCamera->defMode = CAMERA_MODE_OUTWARD_RADIAL;
+        // down at the edge of the lava the column would stand between the camera and Mario
+        if (y > 1200.0f || r > 1000.0f) {
+            gCamera->defMode = CAMERA_MODE_OUTWARD_RADIAL;
+        } else if (r < 720.0f) {
+            gCamera->defMode = CAMERA_MODE_RADIAL;
+        }
+        // Mario fell past the deck and the camera is still above it: it would stay there, looking at planks
+        if (y < 1700.0f && gCamera->pos[1] > 1900.0f && sqr(gCamera->pos[0]) + sqr(gCamera->pos[2]) < sqr(900.0f)) {
+            gCamera->pos[1] = gLakituState.curPos[1] = gLakituState.goalPos[1] = 1720.0f;
+        }
     } else {
         camera_set_zone_view(0.0f, DEG(13));
         if (r < 740.0f && gMarioState->floorHeight > 1970.0f) {

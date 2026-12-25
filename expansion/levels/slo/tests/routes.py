@@ -337,9 +337,9 @@ star5(4,'star_5_constellation',[0,2,4,1,3])
 w=W('chart: mistakes wipe it'); w('boot slo 4','wait 90')
 c=centre(CHART); pads=[(c[0]+p[0],c[1],c[2]+p[2]) for p in PADS]
 w.tp((pads[0][0]*.7+c[0]*.3,370,pads[0][2]*.7+c[2]*.3)); w.go(pads[0],50); w('stop','wait 10','until obj bhvSloLightLine 0 near %d 356 %d 60 5'%(pads[0][0],pads[0][2]))
-w.go((c[0]+P(6,800)[0],0,c[2]+P(6,800)[2])); w.go(pads[1],50); w('stop','wait 20','objects LightLine').shot('neighbour')
+w.go((c[0]+P(6,800)[0],0,c[2]+P(6,800)[2])); w.go(pads[1],50); w('stop','wait 20','expect obj bhvSloLightLine 0 gone').shot('neighbour')
 w.go(c,60); w.go(pads[2],50); w('stop','wait 10'); w.go(pads[4],50); w('stop','wait 10')
-w.go((pads[2][0]*.5+pads[4][0]*.5+P(330+72*3,150)[0],0,pads[2][2]*.5+pads[4][2]*.5+P(330+72*3,150)[2]),50); w('objects LightLine'); w.go(c,60); w('wait 20','objects LightLine').shot('smudged')
+w.go((pads[2][0]*.5+pads[4][0]*.5+P(330+72*3,150)[0],0,pads[2][2]*.5+pads[4][2]*.5+P(330+72*3,150)[2]),50); w('expect obj bhvSloLightLine 1 exists','state'); w.go(c,60); w('wait 20','expect obj bhvSloLightLine 0 gone','expect star5 == 0').shot('smudged')
 save('machine_constellation_mistakes', w)
 
 # ---- star_7
@@ -362,7 +362,10 @@ save('machine_mobile', w)
 
 # ---- ring and steps
 w=W('toothed ring: rides Mario round, the steps lead to the hub'); w('boot slo 2','wait 90')
-w.tp(P(100,1900,170)); w('wait 230','state').shot('a')
+w('until obj bhvSloGearRing 0 yaw 60 0.1 900'); w.tp(P(100,1900,170)); w('wait 5').floor(149,151)
+for k in (1,2,3):          # 30 degrees a step, Mario stands still on it
+    q=P(100-30*k,1900,150); w(f'until near {q[0]:.0f} 150 {q[2]:.0f} 40 400')
+w('state').floor(149,151).shot('a')
 save('machine_ring', w)
 
 # the steps turn with the ring: from the ring up to the hub, one hop in every rest at 0 degrees

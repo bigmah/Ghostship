@@ -29,7 +29,6 @@
 #define MODEL_SLO_SPINDRIFT       0x37 // the vanilla ids of these two collide with the Pokey's
 #define MODEL_SLO_BULLY           0x38
 #define MODEL_SLO_CORE_COG_1      0x39
-#define MODEL_SLO_CORE_COG_2      0x3A
 #define MODEL_SLO_HELMET_SHARD    0x3B
 
 // area 1

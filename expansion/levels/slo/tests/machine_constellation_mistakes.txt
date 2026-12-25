@@ -12,7 +12,7 @@ goto -2566 5386 90 260
 goto -2208 5080 50 260
 stop
 wait 20
-objects LightLine
+expect obj bhvSloLightLine 0 gone
 wait 2
 goto -2650 4590 60 260
 goto -2047 4321 50 260
@@ -22,10 +22,12 @@ goto -3296 4453 50 260
 stop
 wait 10
 goto -2687 4238 50 260
-objects LightLine
+expect obj bhvSloLightLine 1 exists
+state
 goto -2650 4590 60 260
 wait 20
-objects LightLine
+expect obj bhvSloLightLine 0 gone
+expect star5 == 0
 fast off
 wait 2
 fast on
