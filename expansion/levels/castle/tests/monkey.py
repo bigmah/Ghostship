@@ -3,7 +3,7 @@
 
     python3 expansion/levels/castle/tests/monkey.py [folder] [--runs 4] [--first 0] [--rooms gallery,balcony]
 
-A run is about 70 moves. Reported as FAIL: Mario outside of his room, over no floor, squashed for 10 frames or more, a life lost, a crash.
+A run is about 70 moves. Reported as FAIL: Mario outside of his room, in the next room without a door, over no floor, squashed for 10 frames or more, a life lost, a crash.
 Reported as CAMERA (look at it, no failure): the camera outside of the room for a second or more.
 The same number gives the same run: <folder>/<room>_<number>.txt can be played again with run.py.
 """
@@ -32,6 +32,7 @@ STARTS = {
     "cellar_den": (6, 0x00, [(-1400, 0, 560), (-1250, 0, 470)]),
 }
 MIDDLE = {"nursery": (1900, 850), "nursery_den": (3640, 850), "conservatory": (0, -3950), "kitchen": (1900, -950), "cellar_den": (-1450, 480)}
+DOORS = {0x1320, 0x1321, 0x1322, 0x132E, 0x132F, 0x1331}  # pulling, pushing, coming out of a door, key and star doors
 STATE = re.compile(r"frame=(\d+) level=(\d+) area=(\d+).*?pos=\((-?\d+),(-?\d+),(-?\d+)\).*?action=0x(\w+) floorY=(-?\d+).*? room=(\d+).*?lives=(-?\d+).*?cam=\((-?\d+),(-?\d+),(-?\d+)\)")
 
 
@@ -42,7 +43,7 @@ def script(room, number, moves=70):
     for _ in range(moves // 10):
         x, y, z = r.choice(places)
         cx, cz = MIDDLE.get(room, (0, 0))  # his back to the middle of the room, or the camera starts behind the wall
-        s += ["stop", f"warp LEVEL_CASTLE {area} {node}", f"tp {x} {y} {z} {round(math.degrees(math.atan2(x - cx, z - cz)))}", "wait 3"]
+        s += ["stop", "echo NEXT PLACE", f"warp LEVEL_CASTLE {area} {node}", f"tp {x} {y} {z} {round(math.degrees(math.atan2(x - cx, z - cz)))}", "wait 3", "echo HERE"]
         for _ in range(10):
             d, m = r.randrange(360), r.random()
             if m < .2:
@@ -79,7 +80,7 @@ def depth(area, room, x, z, mario_x):
 def way_on(area, room, x, y, z):
     """Behind the walls, but with a floor of its own: paintings, doors, the balcony."""
     if area == 4:
-        return {1: abs(x) < 80 or x > 690 and min(abs(z - 850), abs(z + 950)) < 80, 2: x > 2995 and 500 < z < 1200 or x < 810, 3: abs(x) < 320, 4: x > 2995 and abs(z + 950) < 320 or x < 810}.get(room, True)
+        return {1: abs(x) < 80 or x > 690 and min(abs(z - 850), abs(z + 950)) < 80, 2: x > 2995 and 500 < z < 1200 or x < 810 and abs(z - 850) < 90 and y < 200, 3: abs(x) < 320, 4: x > 2995 and abs(z + 950) < 320 or x < 810 and abs(z + 950) < 90 and y < 200}.get(room, True)
     if area == 5:
         return x > 1390 and abs(z) < 190 and y > 900 or abs(x) < 320
     return abs(x) < 320 or x < -1090 and 380 < z < 560
@@ -89,7 +90,10 @@ def judge(log):
     """Returns what went wrong and where the camera got lost."""
     bad, lost, lives, squashed, out, frames = [], [], None, 0, None, 0
     last = None
+    was, door_at, placed = None, -100, False  # room and frame before, last frame at a door, whether he's where the script put him
     for line in log.splitlines():
+        if line.startswith("ECHO"):
+            was, placed = None, "HERE" in line
         m = STATE.search(line) if line.startswith("TRACE") else None
         if not m:
             continue
@@ -98,9 +102,19 @@ def judge(log):
         cam = tuple(map(int, m.groups()[10:13]))
         last = level
         if level != 6 or area < 4:
-            lives, out, squashed = None if level == 6 else lives, None, 0
+            lives, out, squashed, was = None if level == 6 else lives, None, 0, None
             continue
         frames += 1
+        if action in DOORS:
+            door_at = frame
+        if area == 4 and placed and room == 0:
+            pass  # on something that moves: the train, a toy
+        elif area == 4 and placed:
+            if was is not None and room != was and frame - door_at > 20:
+                bad.append(f"from room {was} into room {room} without a door, frame {frame} ({x}, {y}, {z})")
+            was = room
+        else:
+            was = None
         where = f"frame {frame} ({x}, {y}, {z})"
         if lives is not None and n < lives:
             bad.append(f"life lost, {where}")
