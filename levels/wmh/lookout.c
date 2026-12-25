@@ -26,7 +26,7 @@
 #define STONE_Z -5980.0f
 
 /* ---- trees --------------------------------------------------------------------------------------------------------------------------- *
- * All trees are bhvTree: one billboard that Mario can climb. When a crown stands between the camera and him, or fills the picture, it
+ * Trees are bhvTree, billboards that Mario can climb, or bhvWmhAppleTree. When a crown stands between the camera and him, or fills the picture, it
  * fades in three steps and comes back afterwards. Its trunk stays climbable.                                                              */
 static const struct {
     s16 model[3];
@@ -36,6 +36,7 @@ static const struct {
     { { MODEL_WMH_TREE_CRIMSON, MODEL_WMH_TREE_CRIMSON_A, MODEL_WMH_TREE_CRIMSON_B }, 370, 170, 830 },
     { { MODEL_WMH_TREE_GOLD, MODEL_WMH_TREE_GOLD_A, MODEL_WMH_TREE_GOLD_B }, 370, 170, 830 },
     { { MODEL_WMH_POPLAR, MODEL_WMH_POPLAR_A, MODEL_WMH_POPLAR_B }, 220, 100, 1060 },
+    { { MODEL_WMH_APPLE_TREE, MODEL_WMH_APPLE_TREE_A, MODEL_WMH_APPLE_TREE_B }, 220, 120, 440 },
 };
 
 #define oKind OBJECT_FIELD_S32(0x1B) // index + 1; -1: not one of these
@@ -52,10 +53,10 @@ static f32 overlap(f32 a, f32 half, f32 frame) {
     return MAX(hi - lo, 0.0f) / (2.0f * frame);
 }
 
-static void look_after_trees(void) {
-    struct ObjectNode *list = &gObjectLists[OBJ_LIST_POLELIKE];
+static void look_after_trees(s32 which, const BehaviorScript *behavior) {
+    struct ObjectNode *list = &gObjectLists[which];
     struct Object *tree;
-    const BehaviorScript *trees = segmented_to_virtual(bhvTree);
+    const BehaviorScript *trees = segmented_to_virtual(behavior);
     f32 *eye = gLakituState.pos;
     Vec3f f, r, u, v;
     f32 d, l, k;
@@ -83,7 +84,7 @@ static void look_after_trees(void) {
         }
         if (tree->oKind == 0) {
             tree->oKind = -1;
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < (s32) ARRAY_COUNT(sTrees); i++) {
                 if (tree->header.gfx.sharedChild == gLoadedGraphNodes[sTrees[i].model[0]]) {
                     tree->oKind = i + 1;
                 }
@@ -135,14 +136,16 @@ static const struct {
     // the west road along the patch: big pumpkins on the valley side
     { -3520, 100, 40, -2750, 430, 560, BESIDE, -560, 780, 440 },
     { -3790, 100, -2350, -3040, 430, 40, BESIDE, -80, 940, 470 },
+    // the plank bridge: the valley's camera would fly through the water wheel; from here the wheel is in the picture
+    { 3480, 180, -420, 5060, 480, 300, BESIDE, 520, 790, 420 },
     // the yard between barn and river: the barn on the valley side
-    { 3270, 150, 1200, 5680, 430, 4620, BESIDE, -190, -960, 570 },
+    { 3270, 150, 1200, 5680, 430, 4620, BESIDE, -190, -960, 740 },
     // the stubble field with its bales
     { 1700, 150, 2700, 3270, 560, 4450, OUTWARD, 0, 860, 720 },
     // under the Old Stone
     { -1900, 200, -7100, 1140, 700, -4860, ROUND, 0, 940, 470 },
     // out of the covered bridge, to the foot of the hill
-    { -420, 200, 1250, 1300, 440, 2150, OUTWARD, 0, 640, 760 },
+    { -420, 200, 1250, 2150, 440, 2150, OUTWARD, 0, 640, 760 },
 };
 #define HOME_DIST 1010.0f // the valley's camera
 #define HOME_HIGH 330.0f
@@ -256,7 +259,8 @@ static void keep_chuckya(void) {
 
 void bhv_wmh_lookout_loop(void) {
     keep_chuckya();
-    look_after_trees();
+    look_after_trees(OBJ_LIST_POLELIKE, bhvTree);
+    look_after_trees(OBJ_LIST_DEFAULT, bhvWmhAppleTree);
     hold_shots();
     arrival();
 }

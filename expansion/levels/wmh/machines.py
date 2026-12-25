@@ -44,7 +44,8 @@ def flat_picture(name, size, mat, y0, **kw):
 flat_picture("glow", 300, "glow", -150, cull=300)
 flat_picture("puff", 200, "puff", -100, cull=400)
 flat_picture("puff_thin", 200, "puff_thin", -100, cull=400)
-flat_picture("apple_tree", 460, "apple_tree", -10, cull=600)
+for k_ in ("apple_tree", "apple_tree_a", "apple_tree_b"):  # the last two for lookout.c
+    flat_picture(k_, 460, k_, -10, cull=600)
 q_ = 620
 L.model("foam_ring", cull=900).add("foam_ring", Mesh().face((-q_, 0, q_), (q_, 0, q_), (q_, 0, -q_), (-q_, 0, -q_), mat="foam_ring", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]))
 machine("eyes", V.eyes(), cull=100, shadow=None)

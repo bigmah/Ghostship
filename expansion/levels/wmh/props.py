@@ -708,7 +708,8 @@ def name_board(x, y, z, yaw=0, deep=30):
     for s in (-1, 1):
         m += cbox(s * 250, -deep, 0, 46, 390 + deep, 46, "bark")
     m += picture(0, 268, 21, 560, 140, "sign") + box(-290, 188, -18, 290, 348, 18, "beam")
-    m += slab([(-340, 372, 74), (340, 372, 74), (340, 446, 0), (-340, 446, 0)], 14, "roof_red", "white") + slab([(340, 372, -74), (-340, 372, -74), (-340, 446, 0), (340, 446, 0)], 14, "roof_red", "white")
+    # flatter than 45 degrees: at 45 the upper edge of one half would lie in the other half's face
+    m += slab([(-340, 378, 84), (340, 378, 84), (340, 446, 0), (-340, 446, 0)], 14, "roof_red", "white") + slab([(340, 378, -84), (-340, 378, -84), (-340, 446, 0), (340, 446, 0)], 14, "roof_red", "white")
     c = box(-290, -deep, -30, 290, 440, 30, "beam")
     return Mesh(), m.rot_y(yaw).move(x, y, z), c.rot_y(yaw).move(x, y, z)
 

@@ -63,6 +63,8 @@ extern const GeoLayout wmh_glow_geo[];
 extern const GeoLayout wmh_puff_geo[];
 extern const GeoLayout wmh_puff_thin_geo[];
 extern const GeoLayout wmh_apple_tree_geo[];
+extern const GeoLayout wmh_apple_tree_a_geo[];
+extern const GeoLayout wmh_apple_tree_b_geo[];
 extern const GeoLayout wmh_foam_ring_geo[];
 extern const GeoLayout wmh_eyes_geo[];
 extern const GeoLayout wmh_apple_geo[];

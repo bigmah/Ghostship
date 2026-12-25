@@ -69,6 +69,8 @@ const LevelScript level_wmh_entry[] = {
     LOAD_MODEL_FROM_GEO(MODEL_WMH_FOAM_RING, wmh_foam_ring_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_EYES, wmh_eyes_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_APPLE_TREE, wmh_apple_tree_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_APPLE_TREE_A, wmh_apple_tree_a_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_APPLE_TREE_B, wmh_apple_tree_b_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_APPLE, wmh_apple_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_STAGE_GATE, wmh_stage_gate_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_SAILS, wmh_sails_geo),

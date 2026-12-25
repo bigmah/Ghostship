@@ -133,6 +133,8 @@ for k in ("tree_orange", "tree_crimson", "tree_gold", "poplar"):
     for x_, alpha_ in (("a", .62), ("b", .26)):  # for lookout.c, when they stand in front of Mario
         M(f"{k}_{x_}", k, fit=True, clamp=True, shade=False, layer="transparent", alpha=alpha_, collide=False, tint=(1, .96, .94))
 M("apple_tree", "apple_tree", fit=True, clamp=True, shade=False, layer="alpha", collide=False, tint=(1, .97, .92))
+for x_, alpha_ in (("a", .62), ("b", .26)):
+    M("apple_tree_" + x_, "apple_tree", fit=True, clamp=True, shade=False, layer="transparent", alpha=alpha_, collide=False, tint=(1, .97, .92))
 M("mush_red", "mushcap", (1, 1), **LOOK)
 M("mush_gold", "mushcap", (1, 1), tint=(1, .95, .35), **LOOK)
 M("mush_stem", tint=(1, .92, .80), **LOOK)

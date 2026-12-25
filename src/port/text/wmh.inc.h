@@ -21,7 +21,7 @@ DIALOG(DIALOG_196, 4, 30, "Prize pumpkins!\nDo not touch, kick, ride\nor carve. 
 // watermill
 DIALOG(DIALOG_197, 4, 30, "MILL RIVER\nThe wheel lifts anything\nthat swims under it from\nthis side up to the loft.\nFrom there a trough runs\nto the waterfall. What\nlies behind it? Nobody\nhas dared to get wet.")
 // balloon
-DIALOG(DIALOG_198, 4, 30, "BALLOON RIDES\nStep into the basket,\nhold on to your cap.\nOne stop: the Old Stone.\nThe pilot is an old hat\nat this. He is, in fact,\nan old hat. Please do\nnot wear the pilot.")
+DIALOG(DIALOG_198, 4, 30, "BALLOON RIDES\nOne stop: the Old Stone.\nStamp your foot or box\nthe burner, and she\njumps. Hold on to your\ncap! The pilot is an old\nhat at this. He is, in\nfact, an old hat.")
 // Old Stone
 DIALOG(DIALOG_199, 4, 30, "THE OLD STONE\nToo steep for boots, too\nhigh for ladders. Only\nthe wind goes up there.\nThe barn on the other\nside of the valley knows\nhow to travel with it.\n")
 // millpond

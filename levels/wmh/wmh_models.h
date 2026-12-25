@@ -49,3 +49,5 @@
 #define MODEL_WMH_APPLE_TREE   0x4C
 #define MODEL_WMH_APPLE        0x4D
 #define MODEL_WMH_STAGE_GATE   0x4E // along x, foot at the origin
+#define MODEL_WMH_APPLE_TREE_A 0x4F // half and mostly transparent, for lookout.c
+#define MODEL_WMH_APPLE_TREE_B 0x50
