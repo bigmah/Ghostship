@@ -15,6 +15,7 @@ SIDE = 2 * R * math.tan(math.radians(15))
 TOP = 1880
 SLIT_W, SLIT_LO, SLIT_R = 190, 905, 330   # half width of the slit, where it starts, radius where it ends near the top
 SCOPE = (560, 330)               # middle of the podium
+AIM = 21.4                       # the telescope is turned this much from due east, towards the slit
 NIGHT = (0.94, 0.96, 1.24)
 
 
@@ -142,7 +143,7 @@ def dome(r):
     sill += tube([pt(SLIT_R * 0.985, ry[1] - 4, 90 - d + 2 * d * i / 6) for i in range(7)], 15, 6, "brass_flat")
     # a balcony in the foot of the slit
     r0, _ = at_y(SLIT_LO)
-    sill += box(r0 - 120, SLIT_LO - 26, -SLIT_W, r0 + 210, SLIT_LO, SLIT_W, "brass_dark") + box(r0 + 196, SLIT_LO, -SLIT_W, r0 + 210, SLIT_LO + 70, SLIT_W, "brass_flat")
+    sill += box(r0 - 215, SLIT_LO - 26, -SLIT_W, r0 + 210, SLIT_LO, SLIT_W, "brass_dark") + box(r0 + 196, SLIT_LO, -SLIT_W, r0 + 210, SLIT_LO + 70, SLIT_W, "brass_flat")
     return shell_, frame_ + sill, r0
 
 
@@ -152,7 +153,8 @@ def telescope(L, a, r):
     steps_ = Mesh()
     for i in range(3):
         steps_ += box(px - 420 + i * 42, 0, pz - 90, px - 250, 26 + 26 * i, pz + 90, "walnut_plain", skip=("bottom",))
-    r.add("podium", pod.remove(lambda n, c: False) + steps_)
+    turn = lambda m: m.move(-px, 0, -pz).rot_y(AIM).move(px, 0, pz)  # so that it looks out through the slit
+    r.add("podium", pod + turn(steps_))
     # tube from the eyepiece up to the slit
     a0, a1 = (px - 190, 300), (px + 640, 838)
     ang = math.atan2(a1[1] - a0[1], a1[0] - a0[0])
@@ -172,7 +174,7 @@ def telescope(L, a, r):
         t = TAU * k / 20
         wheel += cbox(0, -8, 122, 18, 16, 18, "brass_flat").rot_y(math.degrees(t))
     mount += wheel.rot_x(90).move(px + 90, 300, pz + 136)
-    r.prop("scope", tube_ + finder + mount, None)
+    r.prop("scope", turn(tube_ + finder + mount), None)
     # to walk on: a flat strip along the top, and the sides
     walk = Mesh()
     n = (-math.sin(ang), math.cos(ang))
@@ -181,14 +183,14 @@ def telescope(L, a, r):
     for z0, z1, u0, u1 in ((-62, -34, 20, 66), (-34, 34, 66, 66), (34, 62, 66, 20)):
         walk.face(c(0, u0, z0), c(0, u1, z1), c(1, u1 + 12, z1), c(1, u0 + 12, z0))
     walk = walk if polygon_up(Mesh([walk.faces[1]])) else walk.flip()
-    r.a.collision("scope_walk", walk, "SURFACE_NOT_SLIPPERY", room=1)
-    r.a.collision("scope_side", Mesh().face(c(0, -50, -62), c(1, -50, -62), c(1, 30, -62), c(0, 20, -62)).two_sided() + Mesh().face(c(0, -50, 62), c(1, -50, 62), c(1, 30, 62), c(0, 20, 62)).two_sided(), room=1)
-    r.a.collision("scope_foot", cylinder(px + 90, 80, pz, 100, 250, 8), room=1)
+    r.a.collision("scope_walk", turn(walk), "SURFACE_NOT_SLIPPERY", room=1)
+    r.a.collision("scope_side", turn(Mesh().face(c(0, -50, -62), c(1, -50, -62), c(1, 30, -62), c(0, 20, -62)).two_sided() + Mesh().face(c(0, -50, 62), c(1, -50, 62), c(1, 30, 62), c(0, 20, 62)).two_sided()), room=1)
+    r.a.collision("scope_foot", turn(cylinder(px + 90, 80, pz, 100, 250, 8)), room=1)
     # steps up to the eyepiece
     stool = Mesh()
     for i in range(3):
         stool += box(px - 292 + 0, 90, pz - 200 + i * 60, px - 180, 160 + i * 70, pz - 140 + i * 60, "walnut_plain", skip=("bottom",))
-    r.add("ladder", stool)
+    r.add("ladder", turn(stool))
     r.a.obj("MODEL_1UP", "bhv1Up", (CORNER - 60, SLIT_LO + 8, 0), 0, 0, note="balcony in the slit")
     return a1
 
@@ -229,6 +231,7 @@ def build(L, a):
     shell_, frame_, r0 = dome(r)
     r.add("dome", shell_)
     r.add("slit", frame_)
+    r.a.collision("slit_glass", quad((r0 + 190, SLIT_LO, -SLIT_W - 300), (r0 + 190, SLIT_LO, SLIT_W + 300), (r0 - 500, TOP, SLIT_W + 300), (r0 - 500, TOP, -SLIT_W - 300)).two_sided(), room=1)
     ribs = Mesh()
     for t in range(15, 375, 30):
         if t in (75, 105):
@@ -333,6 +336,7 @@ def build(L, a):
     a.obj("MODEL_TOAD", "bhvToadMessage", (-560, 0, 520), 40, "DIALOG_176 << 24")
     for i in range(4):
         t = i / 3
-        a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (lerp(SCOPE[0] - 40, SCOPE[0] + 560, t), lerp(300, 838, (150 + 600 * t) / 830) + 108, SCOPE[1]), 0, 0, note="on the telescope")
+        q = lerp(-40, 560, t)
+        a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (SCOPE[0] + q * math.cos(math.radians(AIM)), lerp(300, 838, (150 + 600 * t) / 830) + 108, SCOPE[1] - q * math.sin(math.radians(AIM))), 0, 0, note="on the telescope")
     r.painting(walls[180], 3, 0x32, 0x64, 0x1F, "LEVEL_SLO", floor_mat="marble")
     return walls[0]

@@ -1,0 +1,406 @@
+# The original castle still works: its doors in both directions (all unlocked), its paintings and warps.
+boot LEVEL_CASTLE 1
+wait 30
+stars 80
+flags 0x10FEF1
+# wood left
+warp LEVEL_CASTLE 1 0
+tp -123 20 -676 225
+wait 20
+expect room == 1
+dir 225
+until room == 2 200
+wait 45
+stop
+echo wood left in
+dir 45
+until room == 1 200
+wait 45
+stop
+echo wood left back
+# wood right
+warp LEVEL_CASTLE 1 0
+tp -1923 20 -676 135
+wait 20
+expect room == 1
+dir 135
+until room == 2 200
+wait 45
+stop
+echo wood right in
+dir 315
+until room == 1 200
+wait 45
+stop
+echo wood right back
+# BoB
+warp LEVEL_CASTLE 1 0
+tp -2912 225 -793 270
+wait 20
+expect room == 1
+dir 270
+until room == 5 200
+wait 45
+stop
+echo BoB in
+dir 90
+until room == 1 200
+wait 45
+stop
+echo BoB back
+# WF
+warp LEVEL_CASTLE 1 0
+tp 256 20 -864 180
+wait 20
+expect room == 1
+dir 180
+until room == 6 200
+wait 45
+stop
+echo WF in
+dir 0
+until room == 1 200
+wait 45
+stop
+echo WF back
+# PSS
+warp LEVEL_CASTLE 1 0
+tp 496 634 -1328 135
+wait 20
+expect room == 1
+dir 135
+until room == 4 200
+wait 45
+stop
+echo PSS in
+dir 315
+until room == 1 200
+wait 45
+stop
+echo PSS back
+# JRB
+warp LEVEL_CASTLE 1 0
+tp 865 225 -229 90
+wait 20
+expect room == 1
+dir 90
+until room == 7 200
+wait 45
+stop
+echo JRB in
+dir 270
+until room == 1 200
+wait 45
+stop
+echo JRB back
+# CCM
+warp LEVEL_CASTLE 1 0
+tp -2303 20 -864 180
+wait 20
+expect room == 1
+dir 180
+until room == 8 200
+wait 45
+stop
+echo CCM in
+dir 0
+until room == 1 200
+wait 45
+stop
+echo CCM back
+# 8 stars
+warp LEVEL_CASTLE 1 0
+tp -2504 532 -1315 225
+wait 20
+expect room == 1
+dir 225
+until room == 3 200
+wait 45
+stop
+echo 8 stars in
+dir 45
+until room == 1 200
+wait 45
+stop
+echo 8 stars back
+# 50 stars
+warp LEVEL_CASTLE 2 0
+# 70 stars
+warp LEVEL_CASTLE 2 0
+# wood 1
+warp LEVEL_CASTLE 3 0
+tp -3097 -1259 1644 180
+wait 20
+expect room == 1
+dir 180
+until room == 2 200
+wait 45
+stop
+echo wood 1 in
+dir 0
+until room == 1 200
+wait 45
+stop
+echo wood 1 back
+# wood 2
+warp LEVEL_CASTLE 3 0
+tp -332 -747 415 180
+wait 20
+expect room == 1
+dir 180
+until room == 4 200
+wait 45
+stop
+echo wood 2 in
+dir 0
+until room == 1 200
+wait 45
+stop
+echo wood 2 back
+# wood 3
+warp LEVEL_CASTLE 3 0
+tp 507 -1157 -869 90
+wait 20
+expect room == 2
+dir 90
+until room == 4 200
+wait 14
+stop
+echo wood 3 in
+dir 270
+until room == 2 200
+wait 45
+stop
+echo wood 3 back
+# HMC
+warp LEVEL_CASTLE 3 0
+tp 916 -1054 -2661 90
+wait 20
+expect room == 2
+dir 90
+until room == 3 200
+wait 45
+stop
+echo HMC in
+dir 270
+until room == 2 200
+wait 45
+stop
+echo HMC back
+# 30 stars
+warp LEVEL_CASTLE 3 0
+tp 517 -1054 1997 270
+wait 20
+expect room == 5
+dir 270
+until room == 1 200
+wait 45
+stop
+echo 30 stars in
+dir 90
+until room == 5 200
+wait 45
+stop
+echo 30 stars back
+# upstairs key
+warp LEVEL_CASTLE 1 0
+tp -1100 522 -874 180
+wait 10
+dir 180
+until area == 2 200
+stop
+wait 60
+echo upstairs key
+# basement key
+warp LEVEL_CASTLE 1 0
+tp -1100 -1064 1122 180
+wait 10
+dir 180
+until area == 3 200
+stop
+wait 60
+echo basement key
+# back down
+warp LEVEL_CASTLE 2 0
+tp -1100 522 3221 180
+wait 10
+dir 180
+until area == 1 200
+stop
+wait 60
+echo back down
+# back up
+warp LEVEL_CASTLE 3 0
+tp -1100 -1064 722 0
+wait 10
+dir 0
+until area == 1 200
+stop
+wait 60
+echo back up
+# front door
+warp LEVEL_CASTLE 1 0
+tp -1023 10 1980 0
+wait 10
+dir 0
+until level == 16 200
+stop
+wait 60
+echo front door
+# courtyard
+warp LEVEL_CASTLE 1 0
+tp -1023 -91 -4960 180
+wait 10
+dir 180
+until level == 26 200
+stop
+wait 60
+echo courtyard
+# bob
+warp LEVEL_CASTLE 1 0
+tp -4702 429 -460 270
+wait 20
+dir 270
+wait 14
+press A 8
+until level == 9 250
+stop
+wait 40
+echo painting bob
+# ccm
+warp LEVEL_CASTLE 1 0
+tp -2304 -287 -3832 180
+wait 20
+dir 180
+wait 14
+press A 8
+until level == 5 250
+stop
+wait 40
+echo painting ccm
+# wf
+warp LEVEL_CASTLE 1 0
+tp 256 -184 -3985 180
+wait 20
+dir 180
+wait 14
+press A 8
+until level == 24 250
+stop
+wait 40
+echo painting wf
+# jrb
+warp LEVEL_CASTLE 1 0
+tp 3780 429 -230 90
+wait 20
+dir 90
+wait 14
+press A 8
+until level == 12 250
+stop
+wait 40
+echo painting jrb
+# lll
+warp LEVEL_CASTLE 3 0
+tp -1382 -1106 -3422 180
+wait 20
+dir 180
+wait 14
+press A 8
+until level == 22 250
+stop
+wait 40
+echo painting lll
+# ssl
+warp LEVEL_CASTLE 3 0
+tp -2918 -1157 -1595 0
+wait 20
+dir 0
+wait 14
+press A 8
+until level == 8 250
+stop
+wait 40
+echo painting ssl
+# ddd
+warp LEVEL_CASTLE 3 0
+tp 2936 -1055 1996 90
+wait 20
+dir 90
+wait 14
+press A 8
+until level == 23 250
+stop
+wait 40
+echo painting ddd
+# wdw
+warp LEVEL_CASTLE 2 0
+tp -659 1325 377 180
+wait 20
+dir 180
+wait 14
+press A 8
+until level == 11 250
+stop
+wait 40
+echo painting wdw
+# thi_tiny
+warp LEVEL_CASTLE 2 0
+tp -4795 1375 2720 0
+wait 20
+dir 0
+wait 4
+press A 8
+until level == 13 250
+stop
+wait 40
+echo painting thi_tiny
+# ttm
+warp LEVEL_CASTLE 2 0
+tp -675 1377 3510 0
+wait 20
+dir 0
+wait 14
+press A 14
+until level == 36 250
+stop
+wait 40
+echo painting ttm
+# ttc
+warp LEVEL_CASTLE 2 0
+tp -204 2733 7150 0
+wait 20
+dir 0
+press A 8
+until level == 14 250
+stop
+wait 40
+echo painting ttc
+# sl
+warp LEVEL_CASTLE 2 0
+tp 3538 1428 249 180
+wait 20
+dir 180
+wait 14
+press A 8
+until level == 10 250
+stop
+wait 40
+echo painting sl
+# thi_huge
+warp LEVEL_CASTLE 2 0
+tp -4795 1530 -2772 180
+wait 20
+dir 180
+wait 14
+press A 8
+until level == 13 250
+stop
+wait 40
+echo painting thi_huge
+# hmc
+warp LEVEL_CASTLE 3 0
+tp 2483 -1300 -2662 0
+until level == 7 250
+wait 40
+echo painting hmc

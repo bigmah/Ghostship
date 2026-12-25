@@ -250,7 +250,7 @@ def build(L, a):
     for i in range(3):
         plaque += cbox(0, 18 + 11 * i, 9, (60, 104, 88)[i], 4, 2, "brass_dark")
     r.prop("plaque", east.put(plaque, 1690 - mid, 120))
-    a.obj("MODEL_NONE", "bhvMessagePanel", (X - 26, 0, 1690), 270, "DIALOG_178 << 24", note="plaque under the oval frame")
+    a.obj("MODEL_NONE", "bhvMessagePanel", (X - 26, 0, 1690), 270, "DIALOG_178 << 16", note="plaque under the oval frame")
     a.obj("MODEL_TOAD", "bhvToadMessage", (-360, 0, 1720), 35, "DIALOG_170 << 24")
     lean = frame(420, 300, 40, 26, "gilded") + Mesh().face((-210, -150, 8), (210, -150, 8), (210, 150, 8), (-210, 150, 8), mat="canvas_old")
     r.prop("frame_floor", lean.rot_x(-14).rot_y(270).move(X - 62, 184, -2060), cbox(X - 45, -10, -2060, 90, 350, 470))
