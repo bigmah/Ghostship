@@ -1,0 +1,186 @@
+# act 1 in one go, without any tp: from the start up the missing slice, the second ramp, the discs, the third ramp and the sugar cubes to star 1
+boot sss 1
+wait 60
+fast on
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+goto 80 5200 150 300
+goto -120 4200 150 300
+goto 100 3100 150 300
+goto 250 2000 150 300
+goto 640 420 150 300
+aim 531 -320
+wait 8
+hold A
+wait 12
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 263
+expect y < 287
+goto 660 -400 60 300
+aim 0 -190
+wait 6
+hold A
+wait 12
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 536
+expect y < 560
+goto 200 -170 60 300
+aim -582 -160
+wait 6
+hold A
+wait 12
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 808
+expect y < 832
+goto -1150 -308 150 300
+goto -1992 -1150 150 300
+goto -2561 -1849 150 300
+goto -2269 -3610 150 300
+goto -810 -4792 150 300
+goto -375 -4670 150 300
+goto -783 -4452 150 300
+goto -1754 -3772 150 300
+goto -2255 -2698 150 300
+goto -2277 -2061 150 300
+stop
+wait 15
+expect y > 1505
+expect y < 1552
+goto -1691 -1684 150 300
+goto -1093 -998 150 300
+stop
+# a goomba guards the discs: let it come and jump on it
+until bhvGoomba:2:dist < 330 150
+landon bhvGoomba 2
+hold A
+wait 8
+release A
+until grounded == 1 60
+stop
+wait 10
+expect hp == 8
+goto -745 -772 100 300
+stop
+wait 15
+aim -295 -535
+wait 5
+hold A
+wait 12
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1505
+expect y < 1552
+# straight on over both turning discs
+aim 295 -535
+wait 2
+hold A
+wait 12
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1505
+expect y < 1552
+aim 745 -772
+wait 2
+hold A
+wait 12
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1505
+expect y < 1552
+goto 1494 -1047 150 300
+goto 1409 -1349 150 300
+goto 1569 -1729 150 300
+goto 1645 -2590 150 300
+goto 1073 -3579 150 300
+stop
+wait 15
+expect y > 2150
+goto 625 -3383 150 300
+goto 1250 -2300 150 300
+goto 803 -1342 150 300
+goto 174 -1062 150 300
+stop
+wait 15
+expect y > 2208
+expect y < 2232
+goto -421 -1144 150 300
+goto -976 -1324 150 300
+goto -1212 -1600 150 300
+stop
+wait 15
+aim -993 -1816
+wait 2
+hold A
+wait 12
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 2411
+expect y < 2435
+aim -795 -1532
+wait 2
+hold A
+wait 12
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 2615
+expect y < 2639
+aim -504 -1814
+wait 2
+hold A
+wait 12
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 2808
+expect y < 2832
+expect bhvStar:count == 2
+goto -330 -2070 60 100
+aim 0 -1710
+wait 11
+hold A
+wait 10
+release A
+until coursestars == 1 60
+expect coursestars == 1

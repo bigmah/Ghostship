@@ -1,6 +1,6 @@
 """18 Sweet, Sweet Summit. blender -b --python expansion/levels/sss/build.py
 
-candy.py paints the textures and the sky, shapes.py has the shapes, world.py builds area 1, slide.py area 2, machines.py the
+candy.py paints the textures and the sky, boss.py has the burnt bully, shapes.py has the shapes, world.py builds area 1, slide.py area 2, machines.py the
 models that move. NOTES.md has the map."""
 import pathlib
 import sys
@@ -14,7 +14,7 @@ L = Level("sss")
 FAST = "fast" in sys.argv          # no .blend, coarser light: for quick looks
 
 # -- light and air ------------------------------------------------------------------------------------------------
-L.sun((-0.42, 0.86, 0.50), color=(0.44, 0.38, 0.29), ambient=(0.68, 0.62, 0.68), ground=(0.60, 0.46, 0.52), ao=0.58, ao_dist=800, shadow=0.55,
+L.sun((-0.42, 0.86, 0.50), color=(0.42, 0.36, 0.27), ambient=(0.76, 0.70, 0.72), ground=(0.70, 0.58, 0.60), ao=0.50, ao_dist=800, shadow=0.55,
       max_edge=760)
 L.fog((1.0, 0.80, 0.84), 992, 1000)
 L.skybox("sky", candy.sky())
@@ -59,8 +59,8 @@ mat("burnt", tile=520, surface=STONE)
 mat("burnt_edge", tile=240, surface=STONE)
 mat("ginger", tile=420, surface=STONE)
 mat("choc", tile=440, surface=STONE)
-mat("strawberry", tile=(300, 300))
-L.material("leaf", tint=(.20, .55, .20), two_sided=False, collide=False)
+mat("strawberry", tile=(150, 150), tint=(1.12, 1.05, 1.05))
+L.material("leaf", tint=(.24, .66, .22), two_sided=True, collide=False)
 L.material("stem", tint=(.42, .30, .12), collide=False)
 L.material("stick", tint=(1.3, 1.26, 1.2), collide=False)
 L.material("white", tint=(1, .97, .93))
@@ -79,12 +79,14 @@ mat("porcelain", tile=700, surface="SURFACE_DEFAULT")
 mat("plate_band", tile=(620, 1))
 mat("sugar_white", tile=200, tint=(1.4, 1.36, 1.38), surface=STONE)
 for c in "rgypo":
-    mat("gum_" + c, tile=230)
+    mat("gum_" + c, tile=150, tint=(1.12, 1.1, 1.1))
 L.material("cherry", tex=candy.gloss("#e0102c"), envmap=True)
+L.material("crown", tex=candy.gloss("#ffb818", "#fffbe0", "#c86a08"), envmap=True, collide=False)
+L.material("pearl", tex=candy.gloss("#fff2ee", "#ffffff", "#e0b8cc"), envmap=True, collide=False)
 L.material("silver", tint=(.92, .95, 1.05), surface=STONE)
 L.material("steel", tex=candy.steel(), fit=True, tint=(1.25, 1.25, 1.25), surface=STONE)
-L.material("fudge", tex="fudge", tile=(620, 900), surface="SURFACE_BURNING", scroll=(0, -0.16), fog=True)
-L.material("fudge_still", tex="fudge", tile=(700, 700), surface="SURFACE_BURNING", scroll=(0.012, 0.02))
+L.material("fudge", tex="fudge", tile=(620, 900), surface="SURFACE_BURNING", scroll=(0, -0.16), fog=True, tint=(1.15, 1.1, 1.05))
+L.material("fudge_still", tex="fudge", tile=(700, 700), surface="SURFACE_BURNING", scroll=(0.012, 0.02), tint=(1.15, 1.1, 1.05))
 L.material("fudge_fall", tex="fudge", tile=(620, 1100), surface="SURFACE_BURNING", scroll=(0, -0.55), collide=False, two_sided=True)
 L.material("milk", tex="milk", tile=520, layer="transparent", alpha=.86, scroll=(.02, .03), collide=False, two_sided=True)
 L.material("milk_in", tint=(.97, .74, .81))
@@ -92,16 +94,18 @@ L.material("cloud", tex="cloud", layer="transparent", fit=True, shade=False, col
 L.material("gingerman", tex="gingerman", layer="alpha", fit=True, collide=False, two_sided=False)
 for f in ("flower", "flower_b"):
     L.material(f, tex=f, layer="alpha", fit=True, collide=False, two_sided=False, foliage=True)
-L.material("window", tex=candy.window(), fit=True, collide=False)
+L.material("window", tex=candy.window(), fit=True, collide=False, shade=False)
 L.material("door", tex=candy.door(), fit=True, collide=False)
 L.material("ovenglow", tex=candy.oven(), fit=True, shade=False, collide=False)
 L.material("arrow", tex=candy.arrow(), fit=True, layer="alpha", collide=False, two_sided=True)
 
+import boss  # noqa: E402
 import machines  # noqa: E402
 import world  # noqa: E402
 import slide  # noqa: E402
 
 machines.build(L)
+boss.build(L)
 world.build(L)
 slide.build(L)
 L.export(blend=not FAST)

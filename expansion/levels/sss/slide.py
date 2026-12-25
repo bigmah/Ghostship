@@ -81,6 +81,7 @@ def stations(pts, y, step=STEP):
     return out, bank
 
 
+DEATH = -8700                   # works 2048 above itself: 540 below the last biscuit, so that a hop over its edge is not the end yet
 FORK, MERGE = 38, 56            # rings of the main track where the short cut leaves and comes back
 JUMP = 105                      # ring in front of the gap
 GAP, FALL = 270, 300
@@ -204,24 +205,30 @@ def build(L):
         L.material("under_" + f, tex="drip_" + f, tile=(420, 1), tint=(1.2, 1.15, 1.15))
     L.material("track_under", tex="sp_vanilla", tile=460)
     for f in ("choc", "vanilla", "pink"):
-        L.material("hall_" + f, tex="sp_" + f, tile=1900, collide=False, tint=(1.1, 1.05, 1.05))
-    L.material("hall_cream", tex="cream", tile=1500, collide=False, tint=(1.2, 1.15, 1.15))
-    L.material("hall_jam", tex="jam", tile=1300, collide=False)
-    L.material("hall_top", tex="ic_choc", tile=1800, collide=False)
+        L.material("hall_" + f, tex="sp_" + f, tile=1250, collide=False, tint=(1.1, 1.05, 1.05))
+    L.material("hall_cream", tex="cream", tile=1100, collide=False, tint=(1.2, 1.15, 1.15))
+    L.material("hall_jam", tex="jam", tile=1000, collide=False)
+    L.material("hall_top", tex="ic_choc", tile=1200, collide=False)
     L.material("pillar", tex="cane", tile=(TAU * 1700 / 4, 2400), tint=(1.1, 1.05, 1.05))
-    L.material("lake", tex="milk", tile=1800, collide=False, tint=(1.05, .72, .80), scroll=(.02, .03))
+    L.material("lake", tex="milk", tile=1200, collide=False, tint=(1.05, .72, .80), scroll=(.02, .03))
     L.material("lamp", tint=(1, .93, .62), shade=False, fog=False, collide=False)
     L.material("lamp_halo", tex=candy.halo(), layer="transparent", fit=True, shade=False, fog=False, collide=False, two_sided=True)
 
     L.material("sl_arrow", tex=candy.arrow(), fit=True, layer="alpha", collide=False, tint=(1.2, 1.2, 1.2))
     P, bank = stations(ROUTE, TOP_Y)
+    bank = [b * min(1, max(0, len(bank) - 3 - i) / 8) for i, b in enumerate(bank)]       # level again where it meets the biscuit
     Q, qbank = chute(P)
     # the gap: everything behind it lies lower and starts a little later
     low = [(x, y - FALL, z) for x, y, z in P[JUMP:]]
     t = GAP / math.dist(low[0], low[1])
     low[0] = lerp(low[0], low[1], t)
+    # The track runs on into the round biscuit with its kerbs. Where a straight edge meets a round one there would be holes left and right.
+    e = side(low[-2], low[-1])
+    efwd = (e[1], -e[0])
+    x, y, z = low[-1]
+    into = low + [(x + efwd[0] * 340, y, z + efwd[1] * 340)]
     parts = [(P[:62], bank[:62], "sl_pink", "kerb", "under_white", 0), (P[61:JUMP + 1], bank[61:JUMP + 1], "sl_choc", "kerb_g", "under_pink", 61),
-             (low, bank[JUMP:], "sl_mint", "kerb", "under_choc", JUMP)]
+             (into, bank[JUMP:] + [0.0], "sl_mint", "kerb", "under_choc", JUMP)]
     s0 = side(P[FORK - 1], P[FORK])
     inner_right = s0[0] * P[FORK][0] + s0[1] * P[FORK][2] < 0
     opened = set(range(FORK - 2, FORK + 1)) | set(range(MERGE - 1, MERGE + 2))
@@ -258,8 +265,6 @@ def build(L):
     d = side(P[0], P[1])
     fwd = (d[1], -d[0])
     top, yaw0 = platform("start_biscuit", (P[0][0], P[0][2]), (-fwd[0], -fwd[1]), 900, P[0][1] - 1)
-    e = side(low[-2], low[-1])
-    efwd = (e[1], -e[0])
     end, yaw1 = platform("end_biscuit", (low[-1][0], low[-1][2]), efwd, 1150, low[-1][1] - 1)
     ends = dict(top=top, top_y=P[0][1] - 1, yaw=yaw0 + 180, end=end, end_y=low[-1][1] - 1, end_yaw=yaw1, track=P[:JUMP + 1] + low, bank=bank[:JUMP + 1] + bank[JUMP:], chute=Q, fwd=fwd, efwd=efwd)
 
@@ -329,7 +334,7 @@ def build(L):
         a.light(x * .93, y, z * .93, (1.0, .78, .48), 4200, .85, shadow=False)
     a.add("lamps", m, col=False, ao=False, max_edge=3000)
     a.add("lamp_halos", halo, col=False, ao=False, max_edge=3000)
-    a.collision("death", quad((-8191, -7000, 8191), (8191, -7000, 8191), (8191, -7000, -8191), (-8191, -7000, -8191)), "SURFACE_DEATH_PLANE")
+    a.collision("death", quad((-8191, DEATH, 8191), (8191, DEATH, 8191), (8191, DEATH, -8191), (-8191, DEATH, -8191)), "SURFACE_DEATH_PLANE")
     a.camera("CAMERA_MODE_SLIDE_HOOT", far=20000).sky((40, 14, 12))
     place(L, a, ends)
 

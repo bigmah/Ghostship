@@ -3,8 +3,7 @@ import math
 
 from shapes import *
 import world as W
-from paths import LEDGE
-from world import C, CX, CZ, height, river_at, roll_point
+from world import C, CX, CZ, height, river_at, river_side, roll_point
 
 LINE, RING, RING_UP, ARROW, COLUMN, FLY = 0x00, 0x02, 0x03, 0x04, 0x01, 0x10
 
@@ -36,14 +35,20 @@ def place(L, a, info):
     a.obj("MODEL_NONE", "bhvAirborneWarp", (mx, 535, mz), 15, "0x000C0000", note="back from the slide")
     dx, dy, dz = C(W.TIERS[3][0] + W.LIP - 30, W.DOOR_T, W.Y3)
     a.obj("MODEL_NONE", "bhvWarp", (dx, dy, dz), 0, "0x0C0B0000", note="into the slide")
-    fx, fz = -650, 1500
-    a.obj("MODEL_NONE", "bhvFadingWarp", ground(fx, fz), 0, "0x00140000", note="fading warp, meadow")
-    ux, uy, uz = C(1230, 200, W.Y3)
-    a.obj("MODEL_NONE", "bhvFadingWarp", (ux, uy, uz), 200, "0x00150000", note="fading warp, third tier")
-    m = Mesh()
+    fx, fz = W.WARP_A
+    a.obj("MODEL_NONE", "bhvFadingWarp", ground(fx, fz, 14), 0, "0x00140000", note="fading warp, meadow")
+    ux, uy, uz = C(*W.WARP_B, W.Y3)
+    a.obj("MODEL_NONE", "bhvFadingWarp", (ux, uy + 14, uz), 205, "0x00150000", note="fading warp, third tier")
+    m, s = Mesh(), Mesh()                                       # two big peppermints, lying on the ground
     for x, y, z in ((fx, height(fx, fz), fz), (ux, uy, uz)):
-        m += picture(0, 0, 0, 230, 230, "mint_mark").rot_x(-90).move(x, y + 3, z)
+        n, r = 16, 132
+        m += facing([(x + r * .93 * math.sin(TAU * i / n), y + 14, z + r * .93 * math.cos(TAU * i / n)) for i in range(n)], (0, 1, 0), mat="mintdisc",
+                    uv=[(.5 + .5 * math.sin(TAU * i / n), .5 - .5 * math.cos(TAU * i / n)) for i in range(n)])
+        for i in range(n):
+            m += lathe([(r, -10), (r, 9), (r * .93, 14)], 1, "red" if i // 2 % 2 else "white", x, z, arc=360 / n, start=360 / n * i).move(0, y, 0)
+        s += prism(circle(x, z, r, 12), y - 20, y + 14, None)
     a.add("warp_marks", m, col=False, ao=False)
+    a.collision("warp_marks_solid", s, "SURFACE_NOT_SLIPPERY")
 
     # -- signs
     sign(330, 6260, 20, "DIALOG_205")
@@ -75,6 +80,8 @@ def place(L, a, info):
         machine("Mint", *C(1790, t, W.Y2 - 64), byte=i, note="peppermint disc")
     for i, (r, t) in enumerate(W.CANDLES):
         machine("Candle", *C(r, t, W.Y4), t, byte=i, star=1, note="candle")
+    x, _, z = river_side(W.PIERS[0][0] - 215, 720)
+    sign(x, z, 80, "DIALOG_208")
     machine("Jelly", jx, height(jx, jz), jz, note="jelly at the doughnut")
     machine("Jelly", *C(1215, 238, W.Y3), note="jelly on the third tier")
     x, z = W.JELLY3
@@ -88,13 +95,17 @@ def place(L, a, info):
 
     # -- stars
     LATER = "ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6"
-    a.obj("MODEL_STAR", "bhvStar", (CX, W.Y4 + 320, CZ), 0, "0x00000000", "ACT_1", note="star 1, on top")
-    a.obj("MODEL_NONE", "bhvCcStarMarker", C(420, 0, W.Y4 + 260), 0, "0x01000000", "ACT_1", note="star 2 lands here")
-    a.obj("MODEL_NONE", "bhvCcStarMarker", (CX, W.Y4 + 320, CZ), 0, "0x01000000", LATER, note="star 2 lands here")
-    a.obj("MODEL_STAR", "bhvStar", (LEDGE[0], 60, LEDGE[2]), 0, "0x02000000", note="star 3, inside the Swiss roll")
-    a.obj("MODEL_NONE", "bhvHiddenRedCoinStar", (4650, 550, 1700), 0, "0x03000000", note="star 4, red coins")
+    a.obj("MODEL_STAR", "bhvStar", C(590, 0, W.Y4 + 230), 0, "0x00000000", "ACT_1", note="star 1, in front between two candles: not on the way from candle to candle")
+    a.obj("MODEL_NONE", "bhvCcStarMarker", (CX, W.Y4 + 320, CZ), 0, "0x01000000", note="star 2 lands here, below the crown")
+    x, y, z = roll_point(W.STAR3[0], -146, W.STAR3[1])
+    a.obj("MODEL_STAR", "bhvStar", (x, y + 92, z), 0, "0x02000000", note="star 3, inside the Swiss roll")
+    machine("Dome", x, y, z, W.ROLL_YAW, star=2, note="over star 3 until all five bells have rung")
+    for i, d in enumerate(W.BELLS):
+        (x, y, z), yaw = river_at(d)
+        machine("Bell", x, y + W.BELL_Y, z, yaw, byte=i, note="sugar bell")
+    a.obj("MODEL_NONE", "bhvHiddenRedCoinStar", (3960, 500, 1720), 0, "0x03000000", note="star 4, red coins")
     lx, lz = W.LAKE
-    a.obj("MODEL_BULLY_BOSS", "bhvSssBully", (lx, 240, lz), 90, "0x04000000", "ACT_5", note="star 5, the burnt bully")
+    a.obj("MODEL_SSS_BOSS0", "bhvSssBully", (lx, 240, lz), 90, "0x04000000", "ACT_5", note="star 5, the burnt bully")
 
     # -- enemies
     def foe(model, bhv, x, z, y=None, yaw=0, param=0, acts="ALL_ACTS"):
@@ -141,6 +152,8 @@ def place(L, a, info):
     a.coins([C(2290, 214 + 9 * i, lerp(W.Y1, W.Y2, (19 + 9 * i) / 75) + 70) for i in range(5)])
     a.coins([C(1760, 300 + 7 * i, W.Y2 + 60) for i in range(5)])
     a.coins([C(1790, t, W.Y2 + 90) for t in (-9.5, 9.5)])
+    a.coins([C(2000, 15, 275 + 60), C(2120, 0, 548 + 60), C(2230, -15, W.Y1 + 60)])                # up the steps
+    a.coins([(p[0], -160 + 60, p[2]) for p in (W.roll_point(545, 0, z) for z in (440, 680))])       # the first ledge in the Swiss roll
     a.coins([C(1670, 74 + 12 * i, lerp(W.Y2, W.Y3, (14 + 12 * i) / 82.5) + 70) for i in range(5)])
     a.coins([C(1970, 80 + 12 * i, W.Y2 + 60) for i in range(4)])
     a.coins([C(1215, 168 + 8 * i, W.Y3 + 60) for i in range(4)])
@@ -157,7 +170,7 @@ def place(L, a, info):
         x, z, h, *_ = W.LOLLIES[i]
         a.coins([(x, height(x, z) + 160 + 150 * k, z) for k in range(4)])
     # bridge and bluffs
-    a.coins([(lerp(-3900, -5100, i / 4), lerp(height(-3900, 620), height(-5100, 420), i / 4) + 150 * math.sin(math.pi * (.1 + .2 * i)) + 70, lerp(617, 421, i / 4)) for i in range(5)])
+    a.coins([(lerp(-3900, -5100, i / 4), lerp(height(-3900, 620), height(-5100, 420), i / 4) + W.BRIDGE_RISE * math.sin(math.pi * (.1 + .2 * i)) + 70, lerp(617, 421, i / 4)) for i in range(5)])
     for x, z, w, dd, h, yaw in W.BLUFFS:
         a.coins([(x + 140 * s, height(x, z) + h + 60, z) for s in (-1, 1)])
     # round the north
@@ -198,5 +211,6 @@ def place(L, a, info):
     x, z = -7150, -2250
     a.obj("MODEL_1UP", "bhv1Up", ground(x, z, 60), note="behind the bluffs, over the fudge")
     a.obj("MODEL_HEART", "bhvRecoveryHeart", ground(-2250, -4560, 100))
+    a.obj("MODEL_HEART", "bhvRecoveryHeart", roll_point(580, -60, 560), note="where one rests in the Swiss roll")
     x, y, z = C(2560, 300, W.Y1)
     a.obj("MODEL_HEART", "bhvRecoveryHeart", (x, y + 100, z))

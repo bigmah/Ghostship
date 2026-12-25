@@ -1,0 +1,27 @@
+# without the bells no star: from the bank before the Swiss roll one cookie leads to the ledge, but the glass dome stays shut, from the side and from above
+boot sss 3
+wait 60
+tp -4959 -100 6079 340
+wait 20
+expect y > -170
+expect y < -150
+expect bhvSssDome:0:action == 0
+goto -4995 6210 30 60
+aim -5030 6383
+wait 60
+expect coursestars == 0
+expect bhvSssDome:0:action == 0
+echo on top of it
+hold A
+wait 14
+release A
+wait 20
+expect coursestars == 0
+press Z
+wait 30
+expect coursestars == 0
+stop
+tp -5030 160 6383 0
+wait 20
+expect y > 90
+expect coursestars == 0

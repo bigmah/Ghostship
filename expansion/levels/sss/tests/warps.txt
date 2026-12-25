@@ -35,10 +35,10 @@ tp -650 80 1700 180
 wait 20
 goto -650 1500 40 100
 stop
-until near -421 2220 -3456 60 200
+until near -448 2234 -3261 60 200
 wait 60
 goto -300 -3300 60 100
 wait 10
-goto -421 -3456 40 100
+goto -448 -3261 40 100
 stop
-until near -650 15 1500 60 200
+until near -650 27 1500 60 200

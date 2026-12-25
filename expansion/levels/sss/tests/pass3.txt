@@ -1,0 +1,125 @@
+# act 3 in one go, without any tp: from the start along the west road to the pier, the whole ride, star 3
+boot sss 3
+wait 60
+fast on
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+goto 80 5200 150 300
+goto -60 4200 150 300
+goto -900 2700 150 300
+goto -2200 1900 150 300
+goto -3000 1250 150 300
+goto -3150 200 150 300
+goto -3230 -900 150 300
+goto -3800 -1180 150 300
+goto -4450 -1500 150 300
+goto -4915 -1770 60 300
+stop
+wait 10
+fast off
+goto -5262 -1550 40 90
+stop
+wait 5
+expect y > 90
+until bhvSssRaft:17:z < -1700 1300
+until bhvSssRaft:17:z > -1600 300
+aimobj bhvSssRaft 17
+wait 3
+hold A
+wait 6
+release A
+landon bhvSssRaft 17
+until grounded == 1 60
+expect grounded == 1
+stop
+wait 62
+echo on to raft 16
+aimobj bhvSssRaft 16
+wait 9
+hold A
+wait 14
+release A
+landon bhvSssRaft 16
+until grounded == 1 60
+expect grounded == 1
+stop
+wait 71
+echo on to raft 15
+aimobj bhvSssRaft 15
+wait 9
+hold A
+wait 14
+release A
+landon bhvSssRaft 15
+until grounded == 1 60
+expect grounded == 1
+stop
+wait 71
+echo on to raft 14
+aimobj bhvSssRaft 14
+wait 9
+hold A
+wait 14
+release A
+landon bhvSssRaft 14
+until grounded == 1 60
+expect grounded == 1
+stop
+wait 20
+echo on to raft 13
+aimobj bhvSssRaft 13
+wait 9
+hold A
+wait 14
+release A
+landon bhvSssRaft 13
+until grounded == 1 60
+expect grounded == 1
+stop
+expect bhvSssBell:0:action == 1
+expect bhvSssBell:1:action == 1
+expect bhvSssBell:2:action == 1
+expect bhvSssBell:3:action == 1
+expect bhvSssBell:4:action == 1
+expect hp == 8
+echo off at the first ledge
+until z > 5060 90
+aim -4190 5190
+wait 8
+hold A
+wait 14
+release A
+until grounded == 1 60
+stop
+wait 10
+expect grounded == 1
+expect y > -170
+expect y < -150
+expect x > -4500
+expect bhvSssDome:count == 0
+echo raft 14 comes by
+until bhvSssRaft:14:z > 5250 200
+aimobj bhvSssRaft 14
+wait 6
+hold A
+wait 8
+release A
+landon bhvSssRaft 14
+until grounded == 1 60
+expect grounded == 1
+expect y < -250
+stop
+until z > 5980 150
+aim -5000 6180
+wait 6
+hold A
+wait 14
+release A
+until grounded == 1 60
+aim -5030 6383
+until coursestars == 1 90
+expect coursestars == 1

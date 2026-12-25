@@ -194,9 +194,9 @@ def fudge(w=64, h=64, seed=3):
     f = 0.5 + 0.5 * np.sin((x * 2 + a * 1.5) * math.tau)
     g = 0.5 + 0.5 * np.sin((x * 3 - a * 1.1 + .3) * math.tau + 2 * math.sin(1) * np.sin(y * math.tau))
     t = .62 * f + .38 * g
-    img = ramp(t, (0, "#3a160a"), (.40, "#5c2710"), (.70, "#8a4119"), (.88, "#b9622a"), (1, "#eeb06a"))
+    img = ramp(t, (0, "#431506"), (.34, "#6b2a0c"), (.58, "#a84a12"), (.74, "#f0861e"), (.86, "#ffae38"), (1, "#ffdc82"))
     gl = np.exp(-((t - .80) / .035) ** 2) * noise(w, h, 5, seed + 4, cells_y=3)
-    return np.clip(mix(img, rgb("#ffe6bf"), np.clip(gl * 1.1, 0, 1) * .75), 0, 1)
+    return np.clip(mix(img, rgb("#fff2c0"), np.clip(gl * 1.1, 0, 1) * .7), 0, 1)
 
 
 def mint(w=64, h=64, dark="#4fc592", light="#a4f2c6", seed=2):
@@ -485,19 +485,126 @@ def arrow(w=32, h=32):
     return img
 
 
+def toffee(w=64, h=64):
+    """Banks of the river: soft caramel in layers."""
+    x, y = grid(w, h)
+    n = fbm(w, h, 4, 3, 6)
+    t = .5 + .5 * np.sin((y * 3 + n * .55) * math.tau)
+    img = ramp(np.clip(.55 * t + .45 * n, 0, 1), "#a8662c", "#cd8d48", "#e6b26a")
+    return shade(img, .94 + .12 * noise(w, h, 24, 3))
+
+
+def cocoa(w=64, h=64):
+    """Ground hazelnuts with cocoa powder dusted over them."""
+    n = fbm(w, h, 5, 4, 4)
+    n = (n - n.min()) / np.ptp(n)
+    img = ramp(.55 * n + .45 * noise(w, h, 32, 6), "#a87448", "#c99a6a", "#e2bd8c")
+    img = mix(img, ramp(noise(w, h, 32, 8), "#6e4226", "#8c5834"), np.clip((fbm(w, h, 3, 3, 15) - .52) * 5, 0, 1) * .75)
+    rng = np.random.default_rng(3)
+    for _ in range(22):
+        a, b = rng.integers(w), rng.integers(h)
+        img[b, a] = img[b, a] * .4 + rgb("#f6dcb0") * .6
+    return img
+
+
+def ragged(tex, seed=0, fine=False, w=64, h=32):
+    """Border strip with cut-out alpha: solid at the lower edge, bits strewn towards the upper one."""
+    rng = np.random.default_rng(seed)
+    x, y = grid(w, h)
+    img = np.asarray(tex, np.float32)[:h, :w, :3].copy()
+    al = np.zeros((h, w), np.float32)
+    al = np.maximum(al, (y > .80 + .10 * np.sin(x * math.tau * 3 + seed) * noise(w, h, 5, seed, cells_y=1)).astype(np.float32))
+    for i in range(130 if fine else 46):
+        cy = 1 - (rng.random() ** 1.5) * .96
+        r = (.012 + .016 * rng.random() if fine else .022 + .032 * rng.random()) * (.55 + .6 * cy)
+        cx, sq = rng.random(), rng.uniform(.8, 1.3)
+        d = np.hypot((x - cx + .5) % 1 - .5, (y - cy) * h / w * sq)
+        m = d < r
+        al = np.where(m, 1, al)
+        k = np.clip(1.12 - .5 * np.clip((d / r), 0, 1) ** 3, .6, 1.2)
+        if not fine:
+            img = np.where(m[..., None], np.clip(img * k[..., None], 0, 1), img)
+    return tg.with_alpha(np.clip(img, 0, 1), al)
+
+
+def _cells(w, h, n, seed):
+    """Distance to the border between two cells of a tileable Voronoi pattern, 0 on the border."""
+    rng = np.random.default_rng(seed)
+    x, y = grid(w, h)
+    p = (np.stack(np.meshgrid(np.arange(n), np.arange(n)), -1).reshape(-1, 2) + rng.uniform(.12, .88, (n * n, 2))) / n
+    d = np.sort(np.stack([np.hypot((x - a + .5) % 1 - .5, (y - b + .5) % 1 - .5) for a, b in p]), 0)
+    return d[1] - d[0]
+
+
+def ember(w=64, h=64, n=4, seed=8):
+    """Charred biscuit whose cracks still glow."""
+    img = ramp(fbm(w, h, 6, 4, seed), "#2c140a", "#4e2612", "#7a4220")
+    c, hot = _cells(w, h, n, seed), noise(w, h, 4, seed + 1)
+    hot = np.clip((hot - .30) * 2.6, 0, 1)
+    img = mix(img, rgb("#ff6a14"), np.clip(1 - c / (.02 + .055 * hot), 0, 1) * np.clip(hot * 1.4, .06, 1))
+    return mix(img, rgb("#ffd560"), np.clip(1 - c / .030, 0, 1) * np.clip(hot * 1.6 - .5, 0, 1))
+
+
+def boss_face(w=64, h=64):
+    """Front of the burnt bully: golden in the middle, black at the edge, cracks that glow towards the rim, pricked with a fork."""
+    x, y = grid(w, h)
+    r = np.hypot(x - .5, y - .5) * 2
+    img = ramp(fbm(w, h, 8, 4, 3), "#c07c38", "#dba257", "#edbf78")
+    img = mix(img, rgb("#5a2c14"), np.clip((r - .55 + (fbm(w, h, 6, 3, 9) - .5) * .5) * 2.6, 0, 1) * .92)
+    c = _cells(w, h, 5, 21)
+    k = np.clip((r - .58) * 3.4, 0, 1)
+    img = mix(img, rgb("#ff6a14"), np.clip(1 - c / .030, 0, 1) * k)
+    img = mix(img, rgb("#ffd560"), np.clip(1 - c / .012, 0, 1) * k)
+    for i in range(12):
+        a = math.tau * (i + .5) / 12
+        img = draw(img, mask_circle(w, h, .5 + .36 * math.cos(a), .5 + .36 * math.sin(a), .014), "#6a3818", .8)
+    return img
+
+
+def glass(w=32, h=32):
+    """Clear glass with two gleams, for the dome."""
+    x, y = grid(w, h)
+    img = ramp(y, "#bfe4ff", "#d8f0ff", "#ffffff")
+    return mix(img, rgb("#ffffff"), np.clip(1 - np.abs(((x * 2) % 1) - .4) * 7, 0, 1) * .9)
+
+
+def heat(w=32, h=32):
+    """Glow that rises from the hot fudge, fading upwards."""
+    x, y = grid(w, h)
+    n = noise(w, h, 5, 4, cells_y=1) * .22
+    return tg.with_alpha(ramp(y, "#ff7a1c", "#ff9a30", "#ffd880"), np.clip((y - .08 - n) / .95, 0, 1) ** 1.35)
+
+
+def foil(w=32, h=32):
+    """Crumpled gold foil, for envmap."""
+    n = noise(w, h, 7, 3) * .6 + noise(w, h, 14, 8) * .4
+    return ramp((n - n.min()) / np.ptp(n), (0, "#8a5208"), (.35, "#d8921c"), (.6, "#ffcf4a"), (.82, "#fff0a0"), (1, "#ffffff"))
+
+
+def sugarglass(w=64, h=64):
+    """Pane of boiled sugar: pink, with bubbles and a broad gleam."""
+    x, y = grid(w, h)
+    img = ramp(fbm(w, h, 3, 3, 12), "#ff6fa6", "#ff9cc4", "#ffc4dc")
+    img = mix(img, rgb("#ffffff"), np.clip(1 - np.abs(((x + y * .6) % 1) - .45) * 9, 0, 1) * .5)
+    rng = np.random.default_rng(2)
+    for _ in range(12):
+        img = draw(img, mask_circle(w, h, rng.random(), rng.random(), .012 + .02 * rng.random()), "#ffeef6", .6)
+    return img
+
+
 # -- sky ---------------------------------------------------------------------------------------------------------
 def sky(w=504, h=504):
     """Candy-floss dusk: layers of round puffs over a pink to turquoise sky, milky haze at the horizon."""
     x, y = grid(w, h)
-    img = ramp(y, (0, "#3f8fdc"), (.22, "#5fb0ee"), (.36, "#93d4f4"), (.44, "#c9e6f2"), (.49, "#ffdfe0"), (.53, "#ffeed8"), (.62, "#ffc7da"), (1, "#f49ac2"))
+    img = ramp(y, (0, "#2c80d8"), (.24, "#45a2ea"), (.38, "#5cb9f0"), (.45, "#86d2f4"), (.485, "#bfe6f2"), (.51, "#ffe6dc"), (.53, "#ffeed8"), (.62, "#ffc7da"), (1, "#f49ac2"))
     rng = np.random.default_rng(5)
 
-    def puff(cx, cy, r, tones, soft=2.5):
+    def puff(cx, cy, r, tones, soft=2.5, light=0.0):
         nonlocal img
         px, py = (x * w - cx + w / 2) % w - w / 2, y * h - cy
         d = np.hypot(px, py)
         m = np.clip((r - d) / soft, 0, 1)
-        lit = np.clip(.56 - py / r * .40 - px / r * .16, 0, 1)
+        lit = np.clip(.56 + light - py / r * .34 - px / r * .14, 0, 1)
         img = mix(img, ramp(lit, *tones), m)
 
     def bank(cx, cy, width, height, tones, n, soft=2.5):
@@ -506,29 +613,31 @@ def sky(w=504, h=504):
             t = rng.random() * 2 - 1
             top = height * (1 - abs(t) ** 1.7)
             u = rng.random()
-            pts.append((cx + t * width, cy - top * u, (0.34 + .3 * rng.random()) * height * (1 - .45 * u) * (1 - .35 * abs(t))))
-        for p in sorted(pts, key=lambda p: p[1] - .3 * p[2]):
-            puff(*p, tones, soft)
+            pts.append((cx + t * width, cy - top * u, (0.38 + .3 * rng.random()) * height * (1 - .5 * u) * (1 - .45 * abs(t)), u * (1 - abs(t))))
+        for px, py, r, u in sorted(pts, key=lambda p: p[1] - .3 * p[2]):
+            puff(px, py, r, tones, soft, (u - .42) * .55)                  # dark below, bright on top
 
-    haze = np.clip(1 - np.abs(y - .535) / .07, 0, 1)[..., None]
-    img = mix(img, rgb("#ffe6d2"), haze[..., 0] * .35)
     pink, peach = ("#d97fb8", "#ffa9cf", "#ffd9e8", "#fffafa"), ("#f08fb4", "#ffbfcf", "#ffe3d8", "#fffaf0")
-    high = ("#b99ae0", "#f3b6e0", "#ffe2f2", "#ffffff")
-    for cx, cy, a, b, n in ((70, 128, 74, 30, 34), (250, 92, 58, 24, 26), (330, 150, 88, 34, 40), (452, 110, 52, 22, 24), (170, 176, 46, 16, 20)):
-        bank(cx, cy, a, b, high, n)
+    # A quarter of the width fills the screen, so these are small. The rows from 190 to 235 are the ones one sees while playing.
+    high = ("#c094e2", "#f8b0da", "#ffdcee", "#ffffff")
+    for cx, cy, a, b, n in ((30, 60, 34, 14, 40), (170, 96, 40, 17, 50), (300, 48, 30, 13, 36), (420, 104, 42, 18, 54), (85, 140, 30, 13, 40), (250, 150, 26, 11, 34), (490, 152, 28, 12, 36),
+                            (40, 206, 33, 17, 60), (118, 222, 20, 10, 34), (190, 200, 38, 19, 70), (262, 226, 24, 12, 40), (330, 208, 30, 15, 54), (402, 196, 24, 12, 40), (452, 224, 34, 17, 60)):
+        bank(cx, cy, a, b, high, n, 1.4)
     for i in range(7):          # soft towers standing on the horizon
-        bank(i * 72 + rng.integers(-16, 16), 280 + rng.integers(0, 8), rng.integers(30, 52), rng.integers(22, 58), peach, 26, 4)
+        bank(i * 72 + rng.integers(-16, 16), 280 + rng.integers(0, 8), rng.integers(30, 52), rng.integers(22, 52), peach, 26, 4)
     for row, (cy, s) in enumerate(((306, 24), (340, 34), (384, 46), (440, 60), (500, 70))):   # the floss sea underneath
         for i in range(8):
             bank(i * 63 + row * 27 + rng.integers(-10, 10), cy + s * .5, 58, s, pink, 18)
-    return np.clip(img, 0, 1)
+    # the game keeps 32 steps of each colour: a fine pattern hides them
+    k = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 26 - .29
+    return np.clip(img + (np.tile(k, (h // 4 + 1, w // 4 + 1))[:h, :w] / 31)[..., None], 0, 1)
 
 
 TEXTURES = {
     "mint": lambda: mint(),
     "mint_deep": lambda: mint(dark="#2f9f80", light="#74dcb0", seed=7),
     "crumbs": lambda: crumbs(),
-    "cocoa": lambda: tg.shade(ramp(fbm(64, 64, 6, 4, 4) * .7 + .3 * noise(64, 64, 32, 6), "#744026", "#a0603a", "#c58455"), 1),
+    "cocoa": lambda: cocoa(),
     "icing_sugar": lambda: sugar("#f6dfe6", 64, 64, 3),
     "vanilla_ice": lambda: scoop("#ffe6b4", seed=1),
     "strawberry_ice": lambda: scoop("#ff9dba", seed=2),

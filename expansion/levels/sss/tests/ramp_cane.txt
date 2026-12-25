@@ -1,0 +1,25 @@
+# the candy cane at the end of the second ramp: a pole from the first tier up to the second
+boot sss 1
+wait 60
+tp -2067 900 -1292 200
+wait 20
+aim -2173 -1577
+wait 3
+hold A
+wait 8
+release A
+until action >= 320 60
+expect action >= 320
+stick 0 80
+until y > 1570 300
+wait 4
+expect y > 1570
+hold A
+wait 4
+aim -1989 -1804
+wait 20
+release A
+until grounded == 1 60
+stop
+expect y > 1520
+expect y < 1560

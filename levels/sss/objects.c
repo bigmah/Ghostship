@@ -5,16 +5,19 @@
 #include "engine/math_util.h"
 #include "engine/surface_collision.h"
 #include "engine/surface_load.h"
+#include "game/area.h"
 #include "game/behavior_actions.h"
 #include "game/camera.h"
 #include "game/interaction.h"
 #include "game/level_update.h"
+#include "game/game_init.h"
 #include "game/mario.h"
 #include "game/obj_behaviors.h"
 #include "game/object_helpers.h"
 #include "game/object_list_processor.h"
 #include "game/spawn_sound.h"
 #include "behavior_data.h"
+#include "dialog_ids.h"
 #include "model_ids.h"
 #include "object_constants.h"
 #include "object_fields.h"
@@ -40,6 +43,9 @@ static struct Object *throw_debris(s32 model, s16 yaw, f32 forwardVel, f32 velY,
     bit->oVelY = velY;
     bit->oGravity = gravity;
     bit->oHealth = life;
+    if (model == MODEL_SMOKE) { // a flat sheet, without its back
+        obj_set_billboard(bit);
+    }
     return bit;
 }
 
@@ -344,6 +350,18 @@ void bhv_sss_candle_loop(void) {
             break;
 
         case CANDLE_WISHED:
+            if (o->oTimer == 0) { // confetti from all five
+                s32 i;
+
+                for (i = 0; i < 8; i++) {
+                    struct Object *bit = throw_debris(MODEL_SSS_SHARD, i * 0x2000 + random_u16() / 16, 6.0f + 9.0f * random_float(), 24.0f + 16.0f * random_float(),
+                                                      -1.8f, 0.16f + 0.10f * random_float(), 46);
+
+                    bit->oPosY += 310.0f;
+                    bit->oAngleVelPitch = 0x700 + random_u16() / 32;
+                    bit->oAngleVelYaw = random_u16() / 40;
+                }
+            }
             o->oCandleFlame = approach_f32(o->oCandleFlame, 0.0f, 0.25f, 0.25f);
             if (o->oCandleLast && o->oTimer == 20) { // the star stops the time, so first the flame goes out and the smoke rises
                 spawn_default_star(o->oPosX, o->oPosY + 500.0f, o->oPosZ); // flies to the marker in the level
@@ -466,6 +484,139 @@ void bhv_sss_jelly_loop(void) {
     scale_squashed(1.0f + CLAMP(o->oWobble, -0.65f, 0.6f) + 0.02f * sins(o->oTimer * 0x500));
     if (o->oAction == JELLY_WAITS && (o->oJellyWait == 0 || m->pos[1] > top + 20.0f)) {
         load_object_collision_model();
+    }
+}
+
+/* -- sugar bells and the glass dome ---------------------------------------------------------------------------------- *
+ * Five bells hang over the river and ring when Mario comes through below them. The star in the Swiss roll lies under a *
+ * dome of glass that lifts when all of them have rung. A bell stays rung when Mario has to start again further up, and  *
+ * also while he is on the slide.                                                                                       */
+#define oBellSwing    OBJECT_FIELD_F32(0x1B) // angle
+#define oBellSwingVel OBJECT_FIELD_F32(0x1C)
+#define oBellSide     OBJECT_FIELD_F32(0x1D) // how far downstream of it Mario was a frame ago
+
+enum { BELL_WAITS, BELL_RUNG };
+enum { DOME_SHUT, DOME_LIFTS };
+
+#define DOME_LIFT_FRAMES 36
+
+/** How many bells haven't rung yet, and how many there are. */
+static s32 bells_left(s32 *all) {
+    struct ObjectNode *list = &gObjectLists[OBJ_LIST_DEFAULT], *node;
+    s32 left = 0;
+
+    *all = 0;
+    for (node = list->next; node != list; node = node->next) {
+        struct Object *bell = (struct Object *) node;
+
+        if (bell->behavior == segmented_to_virtual(bhvSssBell) && bell->activeFlags != ACTIVE_FLAG_DEACTIVATED) {
+            *all += 1;
+            left += bell->oAction == BELL_WAITS;
+        }
+    }
+    return left;
+}
+
+static void sparkle_at(f32 x, f32 y, f32 z) {
+    struct Object *sparkle = spawn_object(o, MODEL_NONE, bhvSparkleSpawn);
+
+    sparkle->oPosX += x;
+    sparkle->oPosY += y;
+    sparkle->oPosZ += z;
+}
+
+/** The orange number of the red coins, over Mario's head: the bells themselves hang too high for his camera. */
+static void number_over_mario(s32 number, f32 ahead) {
+    struct Object *digit = spawn_object_relative(number, 0, 0, 0, o, MODEL_NUMBER, bhvOrangeNumber);
+
+    digit->oPosX = gMarioState->pos[0] + ahead * sins(o->oMoveAngleYaw);
+    digit->oPosY = gMarioState->pos[1] + 90.0f;
+    digit->oPosZ = gMarioState->pos[2] + ahead * coss(o->oMoveAngleYaw);
+}
+
+void bhv_sss_bell_init(void) {
+    if ((o->oBehParams >> 8) & 1) { // has rung before Mario left the area
+        o->oAction = BELL_RUNG;
+        cur_obj_set_model(MODEL_SSS_BELL_GOLD);
+    }
+}
+
+void bhv_sss_bell_loop(void) {
+    struct MarioState *m = gMarioState;
+    f32 dx = m->pos[0] - o->oPosX, dz = m->pos[2] - o->oPosZ;
+    f32 s = sins(o->oMoveAngleYaw), c = coss(o->oMoveAngleYaw);
+    f32 side = dx * s + dz * c, across = dx * c - dz * s;
+    s32 i, all, left;
+
+    if (o->oTimer > 1 && side * o->oBellSide < 0.0f && ABS(side) < 200.0f && ABS(across) < 540.0f && m->pos[1] < o->oPosY + 100.0f) {
+        o->oBellSwingVel += side > 0.0f ? 1500.0f : -1500.0f;
+        if (o->oAction == BELL_WAITS) {
+            o->oAction = BELL_RUNG;
+            set_object_respawn_info_bits(o, 1);
+            cur_obj_set_model(MODEL_SSS_BELL_GOLD);
+            left = bells_left(&all);
+            number_over_mario(all - left, 170.0f); // where he will be in a moment
+            play_sound(SOUND_MENU_COLLECT_SECRET + ((u8) (all - left - 1) << 16), gGlobalSoundSource);
+            for (i = 0; i < 6; i++) {
+                sparkle_at(130.0f * sins(i * 0x2AAA), -120.0f + 90.0f * coss(i * 0x2AAA), 0.0f);
+            }
+            if (left == 0) {
+                play_puzzle_jingle();
+            }
+        }
+    }
+    o->oBellSide = side;
+    o->oBellSwingVel += -o->oBellSwing * 0.045f - o->oBellSwingVel * 0.025f;
+    o->oBellSwing += o->oBellSwingVel;
+    o->oFaceAnglePitch = (s32) CLAMP(o->oBellSwing, -9000.0f, 9000.0f) + (s32) (sins(gGlobalTimer * 0x1C0 + o->oBehParams2ndByte * 0x3000) * 500.0f);
+    if (o->oAction == BELL_WAITS && o->oDistanceToMario < 4500.0f && (o->oTimer + o->oBehParams2ndByte * 11) % 45 == 0) { // "here!"
+        sparkle_at(60.0f * (random_float() - 0.5f), -130.0f, 60.0f * (random_float() - 0.5f));
+    }
+}
+
+void bhv_sss_dome_loop(void) {
+    struct Object *star = cur_obj_nearest_object_with_behavior(bhvStar);
+    s32 all, left;
+    f32 t;
+
+    if (star != NULL && dist_between_objects(o, star) > 300.0f) {
+        star = NULL;
+    }
+    switch (o->oAction) {
+        case DOME_SHUT:
+            if (star != NULL) {
+                star->oIntangibleTimer = -1;
+            }
+            load_object_collision_model();
+            if (o->oDistanceToMario > 1700.0f || o->oTimer < 10) {
+                break;
+            }
+            left = bells_left(&all);
+            if (left == 0) { // where he can see it
+                cur_obj_play_sound_2(SOUND_GENERAL_SWISH_AIR);
+                o->oAction = DOME_LIFTS;
+            } else if (o->oDistanceToMario < 330.0f && !(gMarioState->action & ACT_FLAG_AIR) && o->oTimer > 90) { // so many are missing
+                number_over_mario(left, 0.0f);
+                play_sound(SOUND_MENU_CAMERA_BUZZ, gGlobalSoundSource);
+                o->oTimer = 0;
+            }
+            break;
+
+        case DOME_LIFTS:
+            t = (f32) o->oTimer / DOME_LIFT_FRAMES;
+            o->oPosY = o->oHomeY + 330.0f * t * t;
+            o->oFaceAngleYaw += 0x300 + o->oTimer * 0x60;
+            cur_obj_scale(t < 0.6f ? 1.0f : (1.0f - t) / 0.4f);
+            if (o->oTimer % 4 == 0) {
+                sparkle_at(120.0f * sins(o->oTimer * 0x1900), 40.0f, 120.0f * coss(o->oTimer * 0x1900));
+            }
+            if (o->oTimer >= DOME_LIFT_FRAMES) {
+                if (star != NULL) {
+                    star->oIntangibleTimer = 0;
+                }
+                obj_mark_for_deletion(o);
+            }
+            break;
     }
 }
 
@@ -607,7 +758,9 @@ void bhv_sss_doughnut_loop(void) {
 }
 
 /* -- the burnt bully ------------------------------------------------------------------------------------------------ *
- * A Big Bully who isn't done after one bath: twice he jumps back out of the fudge, a bit bigger and a bit quicker.     */
+ * A Big Bully who isn't done after one bath: twice he jumps back out of the fudge, a bit bigger and a bit quicker.     *
+ * The fight is the original's. His looks are his own: a sandwich biscuit that rocks along on two feet of chocolate,   *
+ * which are objects too. There is only one of him, so what only his looks need lies in plain variables.               */
 #define oBossDunks OBJECT_FIELD_S32(0x21)
 #define oBossAwake OBJECT_FIELD_S32(0x22)
 
@@ -616,9 +769,134 @@ enum { BOSS_ROARS = 110, BOSS_SIZZLES, BOSS_LEAPS, BOSS_DIES };
 #define BOSS_BATHS 3
 #define BOSS_LEAP_FRAMES 34
 
+#define BOSS_SIZE(boss) (1.0f + 0.07f * (boss)->oBossDunks)
+#define BOSS_MIDDLE 152.0f // above his feet
+
+static s16 sBossStride;                // turns once for two steps
+static f32 sBossStep;                  // 0: stands, 1: walks
+static f32 sBossSquash, sBossSquashVel; // spring, 0 is his own shape
+static s32 sBossWas;                   // his action a frame ago
+static s32 sBossPuff;                  // counts frames between two puffs of smoke
+
 void bhv_sss_bully_init(void) {
+    s32 i;
+
     bhv_big_bully_init();
     o->oFriction = 0.945f; // slides further than his cousin, he has to get wet three times
+    sBossStride = 0;
+    sBossStep = sBossSquash = sBossSquashVel = 0.0f;
+    sBossWas = o->oAction;
+    for (i = 0; i < 2; i++) {
+        spawn_object(o, MODEL_SSS_BOSS_FOOT, bhvSssBossFoot)->oBehParams2ndByte = i;
+    }
+}
+
+static void boss_gets_wet(void) {
+    static const s32 models[] = { MODEL_SSS_BOSS0, MODEL_SSS_BOSS1, MODEL_SSS_BOSS2 };
+
+    cur_obj_set_model(models[MIN(o->oBossDunks, 2)]);
+}
+
+/** Leans, rocks, wobbles. Runs last, and places what is drawn by itself. */
+static void boss_looks(void) {
+    s32 walks = o->oAction == BULLY_ACT_PATROL || o->oAction == BULLY_ACT_CHASE_MARIO || o->oAction == BULLY_ACT_BACK_UP;
+    s32 pawing = o->oAction == BULLY_ACT_CHASE_MARIO && o->oTimer < 10; // before each charge
+    s16 yaw = (o->oFlags & OBJ_FLAG_SET_FACE_YAW_TO_MOVE_YAW) ? o->oMoveAngleYaw : o->oFaceAngleYaw;
+    f32 size = BOSS_SIZE(o), height, *pos = o->header.gfx.pos;
+    s32 pitch = 0;
+
+    sBossStride += pawing ? 0x2000 : (s16) (CLAMP(o->oForwardVel, 0.0f, 40.0f) * 300.0f);
+    sBossStep += ((walks ? 1.0f : 0.0f) - sBossStep) * 0.3f;
+    if (o->oAction != sBossWas) {
+        if (o->oAction == BULLY_ACT_KNOCKBACK) { // a bit of him crumbles away
+            sBossSquashVel = -0.13f;
+            burst(MODEL_SSS_RAFT_BIT, 4 + 2 * o->oBossDunks, 15.0f, 0.15f);
+        } else if (sBossWas == BOSS_LEAPS) {
+            sBossSquashVel = -0.21f;
+        }
+        sBossWas = o->oAction;
+    }
+    switch (o->oAction) {
+        case BULLY_ACT_CHASE_MARIO:
+            pitch = pawing ? -0x500 : 0x980;
+            break;
+        case BULLY_ACT_KNOCKBACK:
+            pitch = -(s32) (MIN(o->oForwardVel, 40.0f) * 0x4C);
+            break;
+        case BULLY_ACT_BACK_UP:
+            pitch = -0x300;
+            break;
+        case BOSS_ROARS:
+            pitch = o->oTimer < 12 ? -0x900 : 0x500;
+            if (o->oTimer == 15 || o->oTimer == 30) {
+                sBossSquashVel = -0.11f;
+            }
+            break;
+    }
+    if (o->oAction == BOSS_LEAPS) { // two somersaults
+        o->oFaceAnglePitch = (s16) -(o->oTimer * 0x20000 / BOSS_LEAP_FRAMES);
+    } else {
+        o->oFaceAnglePitch = (s16) o->oFaceAnglePitch + (pitch - (s16) o->oFaceAnglePitch) / 3;
+    }
+    o->oFaceAngleRoll = sins(sBossStride) * 0x4C0 * sBossStep;
+    if (o->oAction == BOSS_SIZZLES || o->oAction == BOSS_DIES) {
+        o->oFaceAngleRoll = (random_float() - 0.5f) * 0x900;
+    }
+
+    sBossSquashVel += -sBossSquash * 0.30f - sBossSquashVel * 0.24f;
+    sBossSquash = CLAMP(sBossSquash + sBossSquashVel, -0.4f, 0.4f);
+    height = 1.0f + sBossSquash;
+    obj_scale_xyz(o, size / sqrtf(height), size * height, size / sqrtf(height));
+
+    vec3f_copy(pos, &o->oPosX);
+    pos[1] += ABS(sins(sBossStride)) * 12.0f * sBossStep + 4.0f;
+    if (o->oAction == BOSS_LEAPS) { // turns round his middle
+        f32 r = BOSS_MIDDLE * size;
+
+        pos[0] -= sins(yaw) * sins(o->oFaceAnglePitch) * r;
+        pos[1] += r - coss(o->oFaceAnglePitch) * r;
+        pos[2] -= coss(yaw) * sins(o->oFaceAnglePitch) * r;
+    }
+    vec3s_set(o->header.gfx.angle, o->oFaceAnglePitch, yaw, o->oFaceAngleRoll);
+
+    if (++sBossPuff % 14 == 0 && o->oDistanceToMario < 5000.0f && o->oAction != BOSS_DIES) { // still smokes from the oven
+        struct Object *puff = throw_debris(MODEL_SMOKE, random_u16(), 2.0f, 5.0f, 0.0f, 0.9f, 26);
+
+        puff->oPosY += 250.0f * size;
+    }
+}
+
+void bhv_sss_boss_foot_loop(void) {
+    struct Object *boss = o->parentObj;
+    f32 side = o->oBehParams2ndByte ? 1.0f : -1.0f, size, x, y, z, reach;
+    s16 phase = sBossStride + (o->oBehParams2ndByte ? 0x8000 : 0), yaw;
+
+    if (!(boss->activeFlags & ACTIVE_FLAG_ACTIVE) || boss->behavior != segmented_to_virtual(bhvSssBully)) {
+        obj_mark_for_deletion(o);
+        return;
+    }
+    size = BOSS_SIZE(boss);
+    yaw = boss->header.gfx.angle[1];
+    x = side * 50.0f;
+    y = MAX(coss(phase), 0.0f) * 30.0f * sBossStep;
+    z = sins(phase) * 42.0f * sBossStep;
+    o->oFaceAnglePitch = -(s32) (sins(phase) * 0xC00 * sBossStep);
+    if (boss->oAction == BULLY_ACT_KNOCKBACK) { // heels dug in
+        reach = MIN(boss->oForwardVel, 40.0f) / 40.0f;
+        z += 48.0f * reach;
+        o->oFaceAnglePitch = -(s32) (0x1400 * reach);
+    } else if (boss->oAction == BOSS_LEAPS) { // goes round with him
+        s16 pitch = boss->oFaceAnglePitch;
+
+        z = -BOSS_MIDDLE * sins(pitch);
+        y = BOSS_MIDDLE - BOSS_MIDDLE * coss(pitch);
+        o->oFaceAnglePitch = pitch;
+    }
+    o->oPosX = boss->oPosX + (x * coss(yaw) + z * sins(yaw)) * size;
+    o->oPosY = boss->oPosY + y * size;
+    o->oPosZ = boss->oPosZ + (z * coss(yaw) - x * sins(yaw)) * size;
+    o->oFaceAngleYaw = yaw + (s32) (side * 0x700);
+    cur_obj_scale(size);
 }
 
 static void boss_music(s32 on) {
@@ -668,6 +946,7 @@ static void boss_steps(void) {
         o->oAction = ++o->oBossDunks < BOSS_BATHS ? BOSS_SIZZLES : BOSS_DIES;
         cur_obj_play_sound_2(SOUND_OBJ2_LARGE_BULLY_ATTACKED);
         cur_obj_become_intangible();
+        boss_gets_wet();
         spawn_mist_particles_variable(0, 0, 40.0f);
         o->oForwardVel = 0.0f;
         o->oBullyPrevX = o->oPosX;
@@ -708,7 +987,6 @@ void bhv_sss_bully_loop(void) {
 
         case BOSS_SIZZLES:
             o->oPosY = o->oBullyPrevY - MIN(o->oTimer, 20) * 7.0f;
-            o->oFaceAngleYaw += 0x900;
             if (o->oTimer % 6 == 0) {
                 struct Object *smoke = spawn_object(o, MODEL_SMOKE, bhvBobombBullyDeathSmoke);
 
@@ -719,7 +997,6 @@ void bhv_sss_bully_loop(void) {
             if (o->oTimer >= 34) {
                 cur_obj_play_sound_2(SOUND_OBJ_KING_BOBOMB_JUMP);
                 burst(MODEL_SSS_BUBBLE, 12, 24.0f, 0.22f);
-                cur_obj_scale(1.0f + 0.07f * o->oBossDunks);
                 o->oBullyPrevY = o->oPosY;
                 o->oAction = BOSS_LEAPS;
             }
@@ -730,7 +1007,8 @@ void bhv_sss_bully_loop(void) {
             o->oPosX = o->oBullyPrevX + (o->oHomeX - o->oBullyPrevX) * t;
             o->oPosY = o->oBullyPrevY + (o->oHomeY - o->oBullyPrevY) * t + 520.0f * 4.0f * t * (1.0f - t);
             o->oPosZ = o->oBullyPrevZ + (o->oHomeZ - o->oBullyPrevZ) * t;
-            o->oFaceAngleYaw += 0x1800;
+            obj_turn_toward_object(o, gMarioObject, 16, 0xC00);
+            o->oFaceAngleYaw = o->oMoveAngleYaw;
             if (o->oTimer % 3 == 0) {
                 throw_debris(MODEL_SSS_BUBBLE, random_u16(), 3.0f, 0.0f, -3.0f, 0.2f, 30);
             }
@@ -744,6 +1022,7 @@ void bhv_sss_bully_loop(void) {
                 o->oMoveAngleYaw = o->oFaceAngleYaw;
                 o->oVelY = 0.0f;
                 o->oBullyKBTimerAndMinionKOCounter = 0;
+                cur_obj_scale(BOSS_SIZE(o));
                 bhv_big_bully_init(); // hitbox of his new size
                 o->oFriction = 0.945f;
                 cur_obj_become_tangible();
@@ -765,10 +1044,14 @@ void bhv_sss_bully_loop(void) {
             boss_steps();
             break;
     }
+    if (o->activeFlags & ACTIVE_FLAG_ACTIVE) {
+        boss_looks();
+    }
 }
 
 /* -- the river itself ------------------------------------------------------------------------------------------------ */
-#define oFudgeAt OBJECT_FIELD_S32(0x1B) // point of the river that is nearest to Mario
+#define oFudgeAt     OBJECT_FIELD_S32(0x1B) // point of the river that is nearest to Mario
+#define oFudgeBounce OBJECT_FIELD_S32(0x1C) // Mario has just burnt his feet in the Swiss roll
 
 static void spawn_bubble(f32 x, f32 y, f32 z) {
     struct Object *bubble = spawn_object(o, MODEL_SSS_BUBBLE, bhvSssBubble);
@@ -780,11 +1063,48 @@ static void spawn_bubble(f32 x, f32 y, f32 z) {
     obj_scale(bubble, 0.01f);
 }
 
+/** Is Mario in the tunnel of the Swiss roll, 17 degrees from the z axis and 1990 long? */
+static s32 in_swiss_roll(f32 margin) {
+    f32 *pos = gMarioState->pos;
+    f32 x = pos[0] + 4589.0f, z = pos[2] - 5751.0f; // from its middle
+
+    return pos[1] < 650.0f && ABS(x * 0.292f + z * 0.956f) < 1000.0f + margin && ABS(x * 0.956f - z * 0.292f) < 720.0f;
+}
+
+#define TUNNEL_BOUNCE 48.0f
+
+/**
+ * Burnt feet throw Mario 1100 high. Below the roof of the Swiss roll that ended in the fudge again and again. In there he goes
+ * less high, sets off where the stick points once he is above the ledges, and comes down on what he flies over.
+ */
+static void tunnel_bounce(void) {
+    struct MarioState *m = gMarioState;
+
+    if (m->action != ACT_LAVA_BOOST || !in_swiss_roll(0.0f)) {
+        o->oFudgeBounce = FALSE;
+    } else if (m->vel[1] > TUNNEL_BOUNCE) {
+        m->vel[1] = TUNNEL_BOUNCE;
+        mario_set_forward_vel(m, 0.0f); // the side of a ledge would throw him back
+        o->oFudgeBounce = TRUE;
+    } else if (o->oFudgeBounce) {
+        if (m->vel[1] < 30.0f) {
+            o->oFudgeBounce = FALSE;
+            if (m->intendedMag > 8.0f) {
+                m->faceAngle[1] = m->intendedYaw;
+                mario_set_forward_vel(m, 16.0f);
+            }
+        }
+    } else if (m->floor != NULL && m->floor->type != SURFACE_BURNING) {
+        mario_set_forward_vel(m, m->forwardVel * 0.6f);
+    }
+}
+
 /** Sits in the river next to Mario: its sound, and slow bubbles between the rafts and the banks. */
 void bhv_sss_fudge_loop(void) {
     f32 *mario = gMarioState->pos, best = 1e12f;
     s32 i;
 
+    tunnel_bounce();
     if (o->oTimer % 8 == 0) {
         for (i = 0; i < sss_raft_path_count; i++) {
             f32 d = sqr(sss_raft_path[i][0] - mario[0]) + sqr(sss_raft_path[i][2] - mario[2]);
@@ -801,6 +1121,15 @@ void bhv_sss_fudge_loop(void) {
         return;
     }
     cur_obj_play_sound_1(o->oFudgeAt > sss_raft_path_count - 20 ? SOUND_ENV_WATERFALL2 : SOUND_ENV_MOVINGSAND);
+    if (o->oTimer % 5 == 0 && !in_swiss_roll(300.0f)) { // steam, over as much of the river as one sees from here
+        struct Object *steam = throw_debris(MODEL_SMOKE, random_u16(), 1.5f, 5.0f, 0.0f, 4.5f + 3.0f * random_float(), 60);
+
+        i = CLAMP(o->oFudgeAt + (s32) (random_float() * 260.0f) - 130, 0, sss_raft_path_count - 1);
+        steam->oPosX = sss_raft_path[i][0] + (random_float() - 0.5f) * 800.0f;
+        steam->oPosY = sss_raft_path[i][1] + 30.0f;
+        steam->oPosZ = sss_raft_path[i][2] + (random_float() - 0.5f) * 800.0f;
+        steam->oOpacity = 110;
+    }
     if (o->oTimer % 5 == 0) {
         i = o->oFudgeAt + (s32) (random_float() * 50.0f) - 25;
         if (i >= 0 && i < sss_raft_path_count - 1) {
@@ -846,6 +1175,7 @@ static const struct {
     { 4000, -4100, 930, 1100 }, // gingerbread house
     { 5350, 700, 1000, 1100 },  // the big scoop
     { 6490, 2107, 520, 880 },   { 6743, -275, 520, 910 }, { 3900, 2350, 460, 520 }, // the small ones
+    { 2950, 2600, 300, 260 },   // the lost cone
     { 2450, 3850, 560, 700 },   // slice of cake
     { -6150, 1000, 560, 330 },  { -6750, 250, 600, 580 }, { -6850, -700, 600, 860 }, // bars of chocolate
     { -4784, 5115, 960, 850 },  { -4589, 5751, 960, 850 },  { -4395, 6387, 960, 850 }, // Swiss roll
@@ -868,16 +1198,14 @@ static s32 camera_would_be_inside(f32 outX, f32 outZ, f32 margin) {
     return FALSE;
 }
 
-/** In the tunnel of the Swiss roll (17 degrees from the z axis, 1990 long) or on top of the cake, where every step over the
- *  middle would whirl the camera round. */
+/** In the tunnel of the Swiss roll or on top of the cake, where every step over the middle would whirl the camera round. */
 static s32 circling_is_no_good(f32 margin) {
     f32 *pos = gMarioState->pos;
-    f32 x = pos[0] + 4589.0f, z = pos[2] - 5751.0f; // from the middle of the roll
 
     if (pos[1] > 2750.0f - margin && sqr(pos[0]) + sqr(pos[2] + 2300.0f) < sqr(950.0f + margin)) {
         return TRUE;
     }
-    return pos[1] < 650.0f && ABS(x * 0.292f + z * 0.956f) < 1000.0f + margin && ABS(x * 0.956f - z * 0.292f) < 720.0f;
+    return in_swiss_roll(margin);
 }
 
 #define oLakituRide OBJECT_FIELD_S32(0x1B) // rises while Mario rides on rafts, falls when he has left them
@@ -888,6 +1216,9 @@ void bhv_sss_lakitu_loop(void) {
     s16 outward = atan2s(pos[2] - gCamera->areaCenZ, pos[0] - gCamera->areaCenX);
     s16 yaw = atan2s(gCamera->pos[2] - pos[2], gCamera->pos[0] - pos[0]); // C buttons and running turn it away from "outward"
 
+    if (o->oTimer > 30 && !(gMarioState->action & ACT_FLAG_INTANGIBLE)) { // greeted once is enough, not each time he comes back from the slide
+        gCurrentArea->dialog[0] = (u8) DIALOG_NONE;
+    }
     if (platform != NULL && platform->behavior == segmented_to_virtual(bhvSssRaft)) {
         o->oLakituRide = MIN(o->oLakituRide + 3, 75);
     } else if (o->oLakituRide > 0) {

@@ -70,6 +70,28 @@ const BehaviorScript bhvSssJelly[] = {
     END_LOOP(),
 };
 
+const BehaviorScript bhvSssBell[] = {
+    BEGIN(OBJ_LIST_DEFAULT),
+    OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),
+    SET_FLOAT(oDrawingDistance, 16000),
+    CALL_NATIVE(bhv_sss_bell_init),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_sss_bell_loop),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvSssDome[] = {
+    BEGIN(OBJ_LIST_SURFACE),
+    OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),
+    LOAD_COLLISION_DATA(sss_dome_collision),
+    SET_FLOAT(oCollisionDistance, 1200),
+    SET_FLOAT(oDrawingDistance, 20000),
+    SET_HOME(),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_sss_dome_loop), // loads the collision itself
+    END_LOOP(),
+};
+
 const BehaviorScript bhvSssJawMaker[] = {
     BEGIN(OBJ_LIST_SPAWNER),
     OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),
@@ -106,13 +128,23 @@ const BehaviorScript bhvSssDoughnut[] = {
 
 const BehaviorScript bhvSssBully[] = {
     BEGIN(OBJ_LIST_GENACTOR),
-    OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_SET_FACE_YAW_TO_MOVE_YAW | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),
-    LOAD_ANIMATIONS(oAnimations, bully_seg5_anims_0500470C),
+    OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_SET_FACE_YAW_TO_MOVE_YAW)),
+    LOAD_ANIMATIONS(oAnimations, bully_seg5_anims_0500470C), // nothing of his moves by them, but the sound of his steps does
+    SET_FLOAT(oDrawingDistance, 16000),
     DROP_TO_FLOOR(),
     SET_HOME(),
     CALL_NATIVE(bhv_sss_bully_init),
     BEGIN_LOOP(),
         CALL_NATIVE(bhv_sss_bully_loop),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvSssBossFoot[] = {
+    BEGIN(OBJ_LIST_DEFAULT), // after the bully himself
+    OR_INT(oFlags, OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE),
+    SET_FLOAT(oDrawingDistance, 16000),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_sss_boss_foot_loop),
     END_LOOP(),
 };
 

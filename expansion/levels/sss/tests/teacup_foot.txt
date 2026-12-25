@@ -1,0 +1,19 @@
+# below the rim of the teacup: Mario can walk up to the foot, but the milk stays in the cup
+boot sss 1
+wait 60
+tp -500 200 -6450 90
+wait 20
+aim 900 -6450
+wait 90
+stop
+expect x < 160
+expect y < 120
+expect grounded == 1
+expect action < 192
+goto -300 -5600 150 200
+aim 900 -6450
+wait 90
+stop
+expect y < 120
+expect grounded == 1
+expect action < 192

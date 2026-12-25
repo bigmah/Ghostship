@@ -15,6 +15,15 @@
 #define MODEL_SSS_RAFT_BIT     0x3D
 #define MODEL_SSS_SHARD        0x3E
 #define MODEL_SSS_BUBBLE       0x3F
+#define MODEL_SSS_BELL         0x40
+#define MODEL_SSS_BELL_GOLD    0x41
+#define MODEL_SSS_DOME         0x42
+
+// The burnt bully takes the places of models that no object of this level uses (they are loaded with the bullies and the piranha plants)
+#define MODEL_SSS_BOSS0        MODEL_BULLY_BOSS    // fresh from the oven
+#define MODEL_SSS_BOSS1        MODEL_METALLIC_BALL // after one bath
+#define MODEL_SSS_BOSS2        MODEL_CHAIN_CHOMP   // after two
+#define MODEL_SSS_BOSS_FOOT    MODEL_KOOPA_FLAG
 
 // Tables made by expansion/levels/sss/paths.py
 extern const Vec3f sss_raft_path[]; // one point every 8 frames
@@ -28,6 +37,8 @@ extern const BehaviorScript bhvSssRaft[];       // BB: which one, they leave 64 
 extern const BehaviorScript bhvSssMint[];       // turns; BB 1: the other way round
 extern const BehaviorScript bhvSssCandle[];     // AA: star for having all of them dark
 extern const BehaviorScript bhvSssJelly[];
+extern const BehaviorScript bhvSssBell[];       // over the river; BB: which one
+extern const BehaviorScript bhvSssDome[];       // AA: the star below it, which is free when all bells have rung
 extern const BehaviorScript bhvSssJawMaker[];   // hole in the cake; BB: seconds between two jawbreakers
 extern const BehaviorScript bhvSssBumper[];
 extern const BehaviorScript bhvSssDoughnut[];   // in its hole: rewards the first jump through
@@ -37,6 +48,7 @@ extern const BehaviorScript bhvSssLakitu[];     // one per area 1: looks after t
 
 // Made by the ones above
 extern const BehaviorScript bhvSssFlame[];
+extern const BehaviorScript bhvSssBossFoot[];   // two of them
 extern const BehaviorScript bhvSssJawbreaker[];
 extern const BehaviorScript bhvSssBubble[];
 extern const BehaviorScript bhvSssDebris[];
@@ -49,12 +61,16 @@ extern void bhv_sss_candle_loop(void);
 extern void bhv_sss_flame_loop(void);
 extern void bhv_sss_jelly_init(void);
 extern void bhv_sss_jelly_loop(void);
+extern void bhv_sss_bell_init(void);
+extern void bhv_sss_bell_loop(void);
+extern void bhv_sss_dome_loop(void);
 extern void bhv_sss_jaw_maker_loop(void);
 extern void bhv_sss_jawbreaker_loop(void);
 extern void bhv_sss_bumper_loop(void);
 extern void bhv_sss_doughnut_loop(void);
 extern void bhv_sss_bully_init(void);
 extern void bhv_sss_bully_loop(void);
+extern void bhv_sss_boss_foot_loop(void);
 extern void bhv_sss_fudge_loop(void);
 extern void bhv_sss_bubble_loop(void);
 extern void bhv_sss_debris_loop(void);

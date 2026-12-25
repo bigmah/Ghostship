@@ -43,6 +43,8 @@ press A
 wait 45
 press A
 wait 45
+press A
+wait 45
 tp 3330 122 1445 180
 wait 25
 press B
@@ -91,6 +93,17 @@ wait 25
 press B
 wait 30
 expect action == 264
+press A
+wait 45
+tp -4986 230 -1812 260
+wait 25
+press B
+wait 30
+expect action == 264
+press A
+wait 45
+press A
+wait 45
 press A
 wait 45
 tp 0 2260 -1000 180
