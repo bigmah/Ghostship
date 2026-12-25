@@ -2,6 +2,7 @@
 
 #define INCLUDED_FROM_CAMERA_C
 
+#include "cc_objects.h"
 #include "prevent_bss_reordering.h"
 #include "game/game_values.h"
 #include "sm64.h"
@@ -3183,6 +3184,55 @@ void manual_cam_modes(struct Camera *c) {
     }
 }
 
+/* A shot held by an object of an added course, see cc_camera_hold() in cc_objects.h. */
+static struct {
+    Vec3f pos, focus;
+    s16 frames; // the shot ends when no object asks for it any more
+    s16 blend;  // frames it takes to glide there and back, 0: cut
+    f32 weight;
+} sCcShot;
+
+void cc_camera_hold(f32 x, f32 y, f32 z, f32 focusX, f32 focusY, f32 focusZ, s16 blend) {
+    vec3f_set(sCcShot.pos, x, y, z);
+    vec3f_set(sCcShot.focus, focusX, focusY, focusZ);
+    sCcShot.blend = blend;
+    sCcShot.frames = 2;
+}
+
+/* Moves the camera towards the shot, just before Lakitu follows it. The mode's own camera goes on underneath. */
+static s32 cc_apply_camera_shot(struct Camera *c) {
+    f32 step = sCcShot.blend > 0 ? 1.0f / sCcShot.blend : 1.0f;
+    f32 t;
+    s32 i;
+
+    if (c->cutscene != 0 || c->mode == CAMERA_MODE_C_UP || c->mode == CAMERA_MODE_INSIDE_CANNON
+        || (gCameraMovementFlags & CAM_MOVE_INIT_CAMERA) || (sStatusFlags & CAM_FLAG_FRAME_AFTER_CAM_INIT)) {
+        sCcShot.weight = 0.0f;
+        sCcShot.frames = 0;
+        return FALSE;
+    }
+    if (sCcShot.frames > 0) {
+        sCcShot.frames--;
+        sCcShot.weight = MIN(sCcShot.weight + step, 1.0f);
+    } else {
+        sCcShot.weight = MAX(sCcShot.weight - step, 0.0f);
+    }
+    if (sCcShot.weight <= 0.0f) {
+        return FALSE;
+    }
+    if (sCcShot.blend == 0) { // Lakitu is there at once
+        gLakituState.posHSpeed = gLakituState.posVSpeed = 1.0f;
+        gLakituState.focHSpeed = gLakituState.focVSpeed = 1.0f;
+    }
+    t = sCcShot.weight * sCcShot.weight * (3.0f - 2.0f * sCcShot.weight);
+    for (i = 0; i < 3; i++) {
+        c->pos[i] += (sCcShot.pos[i] - c->pos[i]) * t;
+        c->focus[i] += (sCcShot.focus[i] - c->focus[i]) * t;
+    }
+    c->nextYaw = c->yaw = calculate_yaw(c->focus, c->pos);
+    return TRUE;
+}
+
 /**
  * The main camera update function.
  * Gets controller input, checks for cutscenes, handles mode changes, and moves the camera
@@ -3406,7 +3456,24 @@ void update_camera(struct Camera *c) {
         }
     }
 
-    update_lakitu(c);
+    {
+        Vec3f ownPos, ownFocus;
+        s16 ownYaw = c->yaw;
+        s16 ownNextYaw = c->nextYaw;
+
+        vec3f_copy(ownPos, c->pos);
+        vec3f_copy(ownFocus, c->focus);
+        if (cc_apply_camera_shot(c)) {
+            update_lakitu(c);
+            // the camera of the mode continues from where it would be without the shot; Mario's stick follows the shot (c->yaw)
+            vec3f_copy(gLakituState.goalPos, ownPos);
+            vec3f_copy(gLakituState.goalFocus, ownFocus);
+            gLakituState.yaw = ownYaw;
+            gLakituState.nextYaw = ownNextYaw;
+        } else {
+            update_lakitu(c);
+        }
+    }
 
     gLakituState.lastFrameAction = sMarioCamState->action;
     CALL_EVENT(CameraUpdate, c);
