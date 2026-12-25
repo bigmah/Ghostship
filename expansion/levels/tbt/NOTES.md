@@ -258,5 +258,5 @@ The second round changed the castle's south wall (thinner, glass), the yard, the
 3. Who stands still on a wagon may be hit by one or two of the yoyos under the bed and pushed off, by where he stands: of 14 moments to get on, tried 15 frames apart,
    2 brought a Mario who never touched the stick to the star. Dodging the yoyos with the stick wasn't tried.
 4. Played by scripts only. Searched for traps in two ways: with the game's own movement code outside the game (hundreds of thousands of random runs, against the static
-   collision), and with about a thousand short random plays in the real game around the machines, which found no place without a way out. No person with a controller
+   collision), and with about fifteen hundred short random plays in the real game around the machines, which found no place without a way out. No person with a controller
    has played it since.
