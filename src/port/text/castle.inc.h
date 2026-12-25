@@ -105,9 +105,9 @@ of Mario.\"\n\
 The frame is still empty.\n\
 How embarrassing!")
 DIALOG(DIALOG_179, 5, 30, "Psst, Mario! Do you see\n\
-that door behind me? For\n\
-years there was only a\n\
-wall. Last night it was\n\
+that door by the stairs?\n\
+For years there was only\n\
+a wall. Last night it was\n\
 just...there!\n\
 Moonlight shines out from\n\
 under it, even at noon.\n\

@@ -4,6 +4,7 @@
 1. A new file. All four star doors are unlocked with real input, then a star is taken in each new course and saved in the menu.
 2. The same file in a new game, through title screen and file select: counters, score pages, pause screens, doors still open.
 3. A file as the original version wrote it (version 2, 120 stars): it loads, and the 121st star is saved.
+4. Bowser's last words with 120 and with all 155 stars: look at the pictures 4_*.png.
 """
 import json
 import pathlib
@@ -189,6 +190,41 @@ def old_file(folder):
     return d
 
 
+BOWSER = """boot LEVEL_CASTLE 0
+fast on
+wait 40
+expect stars == {stars}
+warp LEVEL_BOWSER_3 1 0x0A 1
+wait 400
+press A
+wait 60
+press A
+wait 60
+press A
+wait 60
+press A
+wait 60
+until bhvBowser:0:action != 5 400
+until bhvBowser:0:action != 6 400
+wait 30
+objaction bhvBowser 0 4
+wait 200
+tpobj bhvBowser 0 0 0 300
+wait 5
+aim 0 0
+wait 6
+stop
+wait 90
+shot 4_bowser_{stars}_a.png
+press A
+wait 60
+shot 4_bowser_{stars}_b.png
+press A
+wait 60
+shot 4_bowser_{stars}_c.png
+"""
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     first = play("1_new", script_new())
@@ -217,6 +253,15 @@ def main():
     check(all(n["courseStars"][k] & 0x7F == o["courseStars"][k] & 0x7F for k in OLD), "all old stars are where they were")
     check(all(n["courseCoinScores"][k] >= v for k, v in o["courseCoinScores"].items()), "coin scores kept")
     check((n["flags"] & 0x1F10FCFF) == (o["flags"] & 0x1F10FCFF), f"keys, caps and doors kept ({n['flags']:#x})")
+
+    # Bowser counts them: a word of his own only for all 155 (the action of the fight's end is set, not fought for)
+    play("4_120", BOWSER.format(stars=120), old)
+    everything = OUT / "saves_all"
+    shutil.copytree(old, everything, dirs_exist_ok=True)
+    a = dict(o, version=3, courseStars=dict(o["courseStars"], BITDW=1, **{c[0]: 0x7F for c in COURSES}))
+    (everything / "save_0.json").write_text(json.dumps(a))
+    check(total(a) == 155, "155 stars are all there are")
+    play("4_155", BOWSER.format(stars=155), everything)
 
     print(f"{len(FAILED)} failed; pictures in {OUT}")
     sys.exit(bool(FAILED))

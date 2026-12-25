@@ -1,0 +1,91 @@
+# The star that is enough for a door of the wing: Mario is told once, after the save menu. Look at the pictures.
+# (Course 1 and 2 are filled up with `stars`, then a real star is taken in a new course.)
+boot LEVEL_CASTLE 1
+fast on
+wait 40
+stars 4
+warp 39 1 0x0A 1
+wait 100
+press A
+wait 40
+tpobj bhvStar 0
+until level == 6 700
+until action == 0x127 200
+expect stars == 5
+wait 200
+press A
+wait 60
+expect action == 0x105
+wait 40
+shot 05.png
+press A
+until action == 1 200
+wait 20
+stars 8
+warp 40 1 0x0A 1
+wait 100
+press A
+wait 40
+tpobj bhvStar 0
+until level == 6 700
+until action == 0x127 200
+expect stars == 10
+wait 200
+press A
+wait 60
+expect action == 0x105
+wait 40
+shot 10.png
+press A
+until action == 1 200
+wait 20
+stars 12
+warp 41 1 0x0A 1
+wait 100
+press A
+wait 40
+tpobj bhvStar 0
+until level == 6 700
+until action == 0x127 200
+expect stars == 15
+wait 200
+press A
+wait 60
+expect action == 0x105
+wait 40
+shot 15.png
+press A
+until action == 1 200
+wait 20
+stars 31
+warp 42 1 0x0A 1
+wait 100
+press A
+wait 40
+tpobj bhvStar 0
+until level == 6 700
+until action == 0x127 200
+expect stars == 35
+wait 200
+press A
+wait 60
+expect action == 0x105
+wait 40
+shot 35.png
+press A
+until action == 1 200
+wait 20
+stars 33
+warp 43 1 0x0A 1
+wait 100
+press A
+wait 40
+tpobj bhvStar 0
+until level == 6 700
+until action == 0x127 200
+expect stars == 38
+wait 200
+press A
+wait 60
+until action == 1 200
+wait 20
