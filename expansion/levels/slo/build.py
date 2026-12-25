@@ -25,6 +25,8 @@ M("brass", tex=art.brass(), tile=320)
 M("brass_dark", tex="brass", tile=320, tint=(0.66, 0.54, 0.56))
 M("gold", tex=art.shine_map(), envmap=True)                 # mirrors the sky: for the pieces that catch the eye
 M("knob", tex=art.knob(), fit=True)
+M("ruby", tex=art.jewel("#7a0420", "#e0183c", "#ff8a90"), fit=True, shade=False)     # jewels on the crown
+M("sapphire", tex=art.jewel("#0c1c78", "#2660e8", "#90c4ff"), fit=True, shade=False)
 M("hoop_rod", tex=art.sheet_rod(), tile=(320, 110))         # v goes round a thin ring
 M("plate", tex=art.brass_plate(), tile=260)
 M("band", tex="plate", tile=1)                             # the same as a strip: v 0..1 is its width
@@ -322,7 +324,7 @@ def sun():
     for i in range(10):
         tall = i % 2 == 0
         q = cone(0, 0, 0, 60, 330 if tall else 200, 4, "ray", smooth=False, bottom=False).paint(col=(1.0, 0.86, 0.5))
-        spikes += (q + sphere(0, (330 if tall else 200) + 14, 0, 30, 6, 4, "gold")).rot_x(14).move(0, c - 10, 655).rot_y(18 + 36 * i)
+        spikes += (q + knob(0, (330 if tall else 200) + 14, 0, 31, "ruby" if tall else "sapphire")).rot_x(14).move(0, c - 10, 655).rot_y(18 + 36 * i)
         t = 330 if tall else 200
         thorns += spin([(50, 0), (50, t * 0.62), (0, t)], 4, "ray").move(0, c - 10, 655 + t * 0.12).rot_y(18 + 36 * i)      # upright: leaning sides count as floors
     a.add("crown_spikes", spikes, col=False, ao=False)

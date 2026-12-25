@@ -826,6 +826,12 @@ def knob(size=16):
     return sheen(t, size, size, 3, 0.02)
 
 
+def jewel(dark, mid, light, size=16):
+    """A polished stone, lit from above."""
+    x, y = grid(size, size)
+    return ramp(y, (0, light), (0.16, "#ffffff"), (0.30, light), (0.52, mid), (0.80, dark), (1.0, mid))
+
+
 def crystal_facet(w=32, h=64):
     """Ice, v up: pale tip, deep foot, one sharp glint."""
     x, y = grid(w, h)

@@ -207,9 +207,9 @@ save('star_6_heart_of_the_sun', w)
 w=W('star 6 in one go, without a teleport: from the crown into the sun, all the way up'); w('boot slo 6','wait 90'); w.tp((-330,CROWN_Y+20,330))
 w('expect star6 == 0','aim 0 0 1','until area == 2 200','stop','until grounded == 1 200','wait 20')
 pistons(w)
-w('until obj bhvSloCorePiston 1 near %d 1040 %d 12 300'%P(359,1640)[::2])
+w('until obj bhvSloCorePiston 1 near %d 832 %d 14 400'%P(359,1640)[::2],'until obj bhvSloCorePiston 1 near %d 1040 %d 12 300'%P(359,1640)[::2])     # it has just come up, whenever he got here
 stand(w,P(359,1640,1000),P(13,1640,1060),9); w.floor(880,1110)
-w('until obj bhvSloCorePiston 2 near %d 1100 %d 12 300'%P(13,1640)[::2]); stand(w,(P(13,1640)[0],'here',P(13,1640)[2]),P(37,1650,1130),20); w.floor(1129,1131)
+w('until obj bhvSloCorePiston 2 near %d 892 %d 14 400'%P(13,1640)[::2],'until obj bhvSloCorePiston 2 near %d 1100 %d 12 300'%P(13,1640)[::2]); stand(w,(P(13,1640)[0],'here',P(13,1640)[2]),P(37,1650,1130),20); w.floor(1129,1131)
 w.go(P(48,R),40); w('stop','wait 25'); pendulum(w,0); w.go(P(28,600),50); w('stop','wait 20','goto %d %d 14 200 0.35'%P(20,590)[::2],'stop','wait 20'); cogs_by_eye(w)
 save('star_6_full_climb', w)
 
@@ -507,3 +507,55 @@ p=P(30,2000,300); w.tp(P(90,1900,WHEEL_Y+300)); w('until grounded == 1 100','wai
 for d,r in ((15,3095),(195,3112),(35,804)):                      # and dropped exactly on the seams of the nets, then across them
     w.tp(P(d,r,WHEEL_Y+500),d); w('until grounded == 1 100','wait 10','expect floory > -1200'); w.tp(P(d,r-250 if r>1000 else 1050,WHEEL_Y+100),d); w(f'dir {d if r>1000 else d+180} 1','wait 60','stop','wait 15','state','expect floory > -1120','expect floory < -900')
 save('outer_net', w)
+
+# ---- off the edge in every direction: from the secret planet, from the comet, from below the nets
+MOVES={'jump':['press A 25'],'long jump':['hold Z','wait 2','press A 5','wait 6','release Z'],'walk':[]}
+HOME=('until grounded == 1 300','wait 5','state','expect y > -1200','expect hp == 8','expect lives >= 4')      # there is a 1-up on the secret planet
+w=W('off the secret planet: walk, jump and long jump in twelve directions, the sun always brings him back'); w('boot slo 1','wait 50'); b=B612['c']
+for kind,move in MOVES.items():
+    for d in range(0,360,30):
+        s_,u,e=P(d+180,150),P(d,2500),P(d,300); w(f'echo {kind} {d}'); w.tp((b[0]+s_[0],b[1]+40,b[2]+s_[2]))
+        w(f'aim {b[0]+u[0]:.0f} {b[2]+u[2]:.0f} 1','wait 19',*move,'wait 40','stop',*HOME)
+save('overboard_secret_planet', w)
+
+w=W('off the comet, outwards, all along its way'); path,step=comet_path(); d=centre(DOCK); k=comet_point(0)
+ref=(1854,1597,-5544); i0=min(range(len(path)),key=lambda j:math.dist(path[j][:3],ref))
+for t,kind in ((60,'jump'),(210,'long jump'),(285,'jump'),(435,'long jump'),(585,'jump'),(660,'long jump'),(735,'jump'),(885,'jump'),(960,'long jump'),(1110,'jump')):
+    at_=i0*step
+    for _ in range(t): at_+=path[int(at_/step)%len(path)][3]
+    q=path[int(at_/step)%len(path)]
+    w('boot slo 3','wait 50',f'echo {kind} at {t}'); w.tp((d[0]-150,1370,d[2]+150)); w.go(k,60); w('stop','until obj bhvSloComet 0 near %d %d %d 60 400'%ref,f'wait {t}')
+    w(f'aim {q[0]*3:.0f} {q[2]*3:.0f} 1','wait 7',*MOVES[kind],'wait 60','stop',*HOME)
+save('overboard_comet', w)
+
+w=W('below the nets there is nothing: the sun lifts Mario up through them, also when he dives down there with wings'); w('boot slo 5','wait 60')
+for d in range(0,360,45): p=P(d,7500); w(f'echo below {d}',f'tp {p[0]:.0f} -1500 {p[2]:.0f}',*HOME)
+for r in (1000,3000,5000): w(f'echo below r {r}',f'tp {r} -1500 0',*HOME)
+w('echo dive','cap wing 3000','tp 7600 -500 0 180','wait 1','action 0x10880899','vel 40','stick 0 80','until y < -1500 100','stop','wait 40',*HOME)
+save('overboard_below_the_nets', w)
+
+# ---- wings: every launch star is a runway; nobody touches the stick for ten seconds
+w=W('with wings on: high up and past the sun from every launch star, still flying after 300 frames')
+for i,(a0,r0,_,_) in enumerate(LAUNCH):
+    p=P(a0,r0); w('boot slo 5','wait 60',f'echo wheel {i}','cap wing 3000'); w.tp(P(a0,r0-300,WHEEL_Y+20)); w(f'aim {p[0]:.0f} {p[2]:.0f} 0.8','until vy > 40 80','stick 0 0','until action == 153 60','expect y > 1800','wait 300','state','expect action == 153','expect y > 1000','expect hp == 8')
+save('wing_flights', w)
+
+# ---- the launch star on the hub: a short cut to the crown for who has its star
+w=W('hub to crown with a launch star, only when star 1 is there'); w('boot slo 6','wait 60','expect hp == 8','expect obj bhvSloLaunchStar 4 gone','star 0','warp slo 1 11','wait 40','expect obj bhvSloLaunchStar 4 exists','state').floor(HUB_Y-1,HUB_Y+1)
+p=P(*LAUNCH_HUB[0]); w.go(P(LAUNCH_HUB[0][0]+12,LAUNCH_HUB[0][1]),60); w(f'aim {p[0]:.0f} {p[2]:.0f} 0.8','until vy > 40 80','stop','until grounded == 1 150','wait 30','state').floor(CROWN_Y-1,CROWN_Y+1); w('expect hp == 8').shot('a')
+w('aim 0 0 1','until area == 2 100','stop','wait 20','expect area == 2')
+save('machine_launch_star_to_crown', w)
+
+# ---- the hundredth coin on the comet: the star waits at the dock
+d=centre(DOCK); k=comet_point(0)
+w=W('100th coin on the comet: its star appears at the dock, where the comet stops'); w('boot slo 3','wait 50','expect star7 == 0'); w.tp((d[0]-150,1370,d[2]+150)); w('coins 99'); w.go(k,60); w('stop','until coins >= 100 900','wait 100','state')
+w(f'until obj bhvSpawnedStarNoLevelExit 0 near {d[0]:.0f} {d[1]+249:.0f} {d[2]:.0f} 60 5','until obj bhvSloComet 0 near %d %d %d 60 1900'%k,'wait 20').shot('a')
+w.go((d[0],0,d[2]),110); w('stop','wait 25',f'aim {d[0]:.0f} {d[2]:.0f} 0.5','press A 22','until star7 == 1 60','state','expect star7 == 1')
+save('star_7_on_the_comet', w)
+
+# ---- three more views
+w=W('views: the heart on arrival, over the ramp to Mario behind it, over the pistons'); w('boot slo 2','wait 60','god on')
+w.tp((-330,CROWN_Y+20,330)); w('aim 0 0 1','until area == 2 200','stop','until grounded == 1 200','wait 5','state','expect camy > 1500').shot('heart'); w('until camy < 500 160','wait 40','state','expect camz > -400','expect camy < 400').shot('then')
+p=P(359,1640,1080); w.tp(p); w('wait 60','state','expect camy > 1350','expect y > 780').shot('piston')
+w('warp slo 1 10','wait 20'); w.tp((3653,-1060,821),90); w.go((4000,0,450),60); w.go((4250,0,250),40,200); w('stop','wait 70','state','expect camy > -500').shot('ramp')
+save('camera_views', w)

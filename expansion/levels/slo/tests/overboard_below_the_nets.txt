@@ -1,0 +1,109 @@
+# below the nets there is nothing: the sun lifts Mario up through them, also when he dives down there with wings
+fast on
+boot slo 5
+wait 60
+echo below 0
+tp 0 -1500 7500
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+echo below 45
+tp 5303 -1500 5303
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+echo below 90
+tp 7500 -1500 0
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+echo below 135
+tp 5303 -1500 -5303
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+echo below 180
+tp 0 -1500 -7500
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+echo below 225
+tp -5303 -1500 -5303
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+echo below 270
+tp -7500 -1500 -0
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+echo below 315
+tp -5303 -1500 5303
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+echo below r 1000
+tp 1000 -1500 0
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+echo below r 3000
+tp 3000 -1500 0
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+echo below r 5000
+tp 5000 -1500 0
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+echo dive
+cap wing 3000
+tp 7600 -500 0 180
+wait 1
+action 0x10880899
+vel 40
+stick 0 80
+until y < -1500 100
+stop
+wait 40
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+exit

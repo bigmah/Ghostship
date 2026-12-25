@@ -117,6 +117,14 @@ def ball(x, y, z, r, mat, n=6):
     return sphere(x, y, z, r, n, 4 if n > 6 else 3, mat)
 
 
+def knob(x, y, z, r, mat="knob"):
+    """Shaded brass ball: the picture runs from its top to its bottom."""
+    b = sphere(0, 0, 0, r, 8, 5, mat)
+    for f in b.faces:
+        f.uv = [(0.5, 0.5 + p[1] / r / 2.1) for p in f.pts]
+    return b.move(x, y, z)
+
+
 def post(x, y, z, h, mat, w=30, ball_mat="knob", ball_r=30):
     """Rail post with a shaded brass ball."""
     knob = sphere(0, 0, 0, ball_r, 6, 4, ball_mat)

@@ -105,6 +105,7 @@ wait 14
 state
 expect floory >= 820
 expect floory <= 1055
+until obj bhvSloCorePiston 1 near -28 832 1639 14 400
 until obj bhvSloCorePiston 1 near -28 1040 1639 12 300
 goto -29 1640 45 260
 stop
@@ -121,6 +122,7 @@ wait 14
 state
 expect floory >= 880
 expect floory <= 1110
+until obj bhvSloCorePiston 2 near 368 892 1597 14 400
 until obj bhvSloCorePiston 2 near 368 1100 1597 12 300
 stop
 wait 32
