@@ -1,0 +1,18 @@
+# Act 4: the cart is a runaway, it rushes through the station as long as Mario is in it.
+boot mnc 4
+wait 100
+tp 4300 640 290 90
+wait 10
+aim 4735 290
+wait 8
+press A 10
+until x > 4700 40
+stop
+fast on
+until x < 0 900
+until x > 5000 1700
+until x < 4760 300
+wait 120
+expect z < -500
+expect y > 680
+expect act == 4

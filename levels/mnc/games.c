@@ -308,8 +308,8 @@ void bhv_mnc_hoop_loop(void) {
     o->oHoopSide = side;
     o->oHoopSpin *= 0.95f;
     o->oFaceAngleYaw += (s32) o->oHoopSpin;
-    if (absf(o->oHoopSpin) < 0x200) { // comes to rest looking along x again
-        o->oFaceAngleYaw = approach_s16_symmetric(o->oFaceAngleYaw, 0x4000, 0x200);
+    if (absf(o->oHoopSpin) < 0x200) { // comes to rest as it was placed
+        o->oFaceAngleYaw = approach_s16_symmetric(o->oFaceAngleYaw, 0, 0x200);
     }
 }
 

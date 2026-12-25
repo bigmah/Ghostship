@@ -1,0 +1,32 @@
+# From the east plank onto the east trapeze, over to the west one in the middle, and onto the west plank.
+boot mnc
+wait 100
+god on
+warp mnc 2 10
+wait 60
+tp 940 920 0 270
+wait 170
+aim 0 0
+press A 12
+wait 9
+stop
+wait 40
+expect y > 930
+expect x < 660
+shot trapeze.png
+wait 25
+aim -900 0
+press A 10
+wait 16
+stop
+wait 15
+expect y > 930
+expect x < 0
+wait 40
+aim -900 0
+press A 12
+wait 10
+stop
+wait 30
+expect x < -850
+expect y > 880

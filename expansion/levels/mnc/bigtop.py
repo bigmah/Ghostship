@@ -89,8 +89,8 @@ def models(L):
     m = Mesh()
     for s in (-1, 1):
         m += strut((s * 130, 0, 0), (s * 130, 900, 0), 7, "cream_paint", n=3)
-    t.add("trapeze", m + box(-150, -16, -34, 150, 6, 34, {"side": "gold", "top": "red_paint"}), col=False)
-    t.collision("bar", box(-150, -16, -40, 150, 6, 40))
+    t.add("trapeze", m + box(-150, -16, -78, 150, 6, 78, {"side": "gold", "top": "red_paint"}), col=False)
+    t.collision("bar", box(-150, -16, -82, 150, 6, 82))
     s = L.model("spotlight", cull=3000)
     s.add("beam", lathe([(330, -2300), (40, 0)], 14, "beam"), col=False, ao=False)
 

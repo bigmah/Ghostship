@@ -29,10 +29,10 @@ static struct ObjectHitbox sCartHitbox = {
     /* damageOrCoinValue: */ 2,
     /* health:            */ 0,
     /* numLootCoins:      */ 0,
-    /* radius:            */ 125,
-    /* height:            */ 50, // whoever drops in from above is welcome
-    /* hurtboxRadius:     */ 125,
-    /* hurtboxHeight:     */ 50,
+    /* radius:            */ 200, // its nose reaches 155 in front of the middle
+    /* height:            */ 140, // uphill, what stands in front of it stands higher
+    /* hurtboxRadius:     */ 200,
+    /* hurtboxHeight:     */ 140,
 };
 
 static void track_point(f32 at, Vec3f dest) {
@@ -217,6 +217,7 @@ void bhv_mnc_cart_loop(void) {
     s16 yaw, pitch, rattle = 0;
 
     o->oIntangibleTimer = -1;
+    o->oInteractStatus = 0;
 
     switch (o->oAction) {
         case CART_WAITS:
@@ -274,8 +275,8 @@ void bhv_mnc_cart_loop(void) {
                 if (o->oCartLost == 40) {
                     cur_obj_play_sound_2(SOUND_OBJ_BOO_LAUGH_SHORT);
                 }
-                if (o->oCartLost > 4) {
-                    o->oIntangibleTimer = 0; // empty it's dangerous to stand in its way
+                if (o->oCartLost > 4 && abs_angle_diff(obj_angle_to_object(o, gMarioObject), o->oFaceAngleYaw) < 0x1C00) {
+                    o->oIntangibleTimer = 0; // empty it's dangerous to stand in its way, but only there
                 }
                 if (o->oCartLost > 90 && o->oDistanceToMario > 4200.0f) { // nobody sees it: back to the station at once
                     o->oCartAt = AT_STATION;

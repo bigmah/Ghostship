@@ -1,0 +1,24 @@
+# The carousel carries Mario round, on the deck and on a horse's back; from there he jumps for the brass ring, which is a 1-up.
+boot mnc
+wait 100
+expect lives == 4
+tp -1180 200 700 0
+wait 20
+expect near -1062 209 688 60
+wait 150
+expect near -591 209 -16 80
+wait 150
+expect near -1319 209 -484 80
+tp -595 460 382 90
+wait 26
+expect y > 480
+shot carousel_horse.png
+aim 200 100
+wait 2
+press A 12
+wait 6
+shot carousel_ring.png
+wait 24
+stop
+wait 5
+expect lives == 5

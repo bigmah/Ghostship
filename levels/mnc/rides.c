@@ -183,7 +183,7 @@ void bhv_mnc_cup_loop(void) {
 
 // ---- trapeze: placed at the seat's lowest point, hangs from 900 above. BB = 0 or 1: the two swing against each other ----
 #define TRAPEZE_L 900.0f
-#define TRAPEZE_SWING DEG(24)
+#define TRAPEZE_SWING DEG(20.5) // in the middle the two seats almost touch
 #define TRAPEZE_STEP (65536 / 150)
 
 void bhv_mnc_trapeze_loop(void) {

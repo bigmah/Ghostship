@@ -44,13 +44,14 @@ def rewards(k):
     # flying teacups: a crown of coins above them
     a.coins([(2450 + 345 * math.sin(math.radians(d)), 760, -2150 + 345 * math.cos(math.radians(d))) for d in range(0, 360, 60)])
     # brass ring, held out to the carousel's riders
-    x, z = l.CAROUSEL
-    y = k.ground(x + 1090, z)
-    k.a.add("ring_post", p.post(x + 1090, z, 15, y - 10, y + 770, "gold", 6) + cylinder(x + 1090, y - 10, z, 60, 40, 8, {"side": "red_paint", "top": "gold"}, bottom=False)
-            + strut((x + 1090, y + 740, z), (x + 960, y + 740, z), 11, "gold", n=4) + strut((x + 1090, y + 600, z), (x + 1000, y + 736, z), 8, "gold", n=3)
-            + sphere(x + 1090, y + 790, z, 26, 6, 4, "lamp"), col=False)
-    k.a.collision("ring_post_solid", cylinder(x + 1090, y - 10, z, 30, 760, 6, None, bottom=False))
-    a.obj("MODEL_MNC_BRASS_RING", "bhvMncBrassRing", (x + 960, y + 660, z), 90, note="brass ring")
+    x, z = l.CAROUSEL[0], l.CAROUSEL[1]
+    px, rx = x + 1010, x + 865
+    y = k.ground(px, z)
+    k.a.add("ring_post", p.post(px, z, 15, y - 10, y + 690, "gold", 6) + cylinder(px, y - 10, z, 60, 40, 8, {"side": "red_paint", "top": "gold"}, bottom=False)
+            + strut((px, y + 660, z), (rx, y + 660, z), 11, "gold", n=4) + strut((px, y + 520, z), (rx + 45, y + 656, z), 8, "gold", n=3)
+            + sphere(px, y + 710, z, 26, 6, 4, "lamp"), col=False)
+    k.a.collision("ring_post_solid", cylinder(px, y - 10, z, 30, 690, 6, None, bottom=False))
+    a.obj("MODEL_MNC_BRASS_RING", "bhvMncBrassRing", (rx, y + 580, z), 90, note="brass ring")
 
 
 def enemies(k):
@@ -74,7 +75,7 @@ def enemies(k):
     put("MODEL_BOO", "bhvBoo", 5000, 4300, y=l.STEP_1)
     put("MODEL_BOO", "bhvBoo", 4450, 3000, acts="ACT_1 | ACT_4 | ACT_6", y=l.STEP_1)
     # flying and buzzing
-    for x, y, z in ((-2250, 330, -5450), (3350, 330, -5450), (0, 1080, 4650)):
+    for x, y, z in ((-2250, 330, -5450), (3350, 330, -5450), (1350, 520, 3350)):
         put("MODEL_FLYGUY", "bhvFlyGuy", x, z, y=y)
     put("MODEL_AMP", "bhvCirclingAmp", 3480, -1190, 130, "1 << 16")
     put("MODEL_AMP", "bhvCirclingAmp", -3330, -5300, 90, "0 << 16", y=140)
