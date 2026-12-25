@@ -282,6 +282,11 @@ bool Value(const std::string& name, float* out) {
     else if (name == "grounded") *out = Grounded();
     else if (name == "action") *out = (float)(m->action & 0x1FF);
     else if (name == "redcoins") *out = gRedCoinsCollected;
+    else if (name.size() == 5 && name.compare(0, 4, "star") == 0 && name[4] >= '0' && name[4] <= '6') { // star0..star6: is it collected?
+        const u32 stars =
+            gCurrCourseNum > 0 ? save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) : 0;
+        *out = (float)((stars >> (name[4] - '0')) & 1);
+    }
     else if (name == "coursestars") {
         const u32 stars =
             gCurrCourseNum > 0 ? save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) : 0;
