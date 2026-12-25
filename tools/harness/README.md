@@ -26,6 +26,7 @@ Yaw is in degrees: 0 faces +z, 90 faces +x, 180 faces -z.
 | `hold <button>` / `release <button>` / `stop` | `stop` lets go of everything |
 | `until <value> <op> <n> [timeout]` | Wait until true. Values: x y z vy fvel floory hp coins stars lives level area act room grounded action redcoins coursestars |
 | `until near <x> <y> <z> <radius> [timeout]` | |
+| `until <behavior>:<index>:<x\|y\|z\|dist\|action\|timer> <op> <n>`, `<behavior>:count` | The same for an object, counted as in `tpobj`: `until WmhLift:0:y > 900`, `expect bhvGoomba:count == 3` |
 | `expect ...` | Like `until`, checked right now; prints PASS or FAIL |
 | `cam <ex ey ez> <fx fy fz>` / `cam off` | Place the camera |
 | `shot <name.png>` | Screenshot |
