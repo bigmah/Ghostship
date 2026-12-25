@@ -3183,6 +3183,39 @@ void manual_cam_modes(struct Camera *c) {
     }
 }
 
+static Vec3f sHeldCameraPos;
+static Vec3f sHeldCameraFocus;
+static f32 sHeldCameraSpeed;
+static u8 sHeldCameraFrames = 0;
+
+/**
+ * Lets an object of an added course place the camera, e.g. behind a vehicle or in front of a machine. It has to ask again
+ * every frame; afterwards Lakitu flies back to Mario by himself. Cutscenes, C-up and the cannon win over it.
+ * speed: how much of the way Lakitu covers in a frame, 0.05 (lazy) to 1 (at once).
+ */
+void hold_camera(Vec3f pos, Vec3f focus, f32 speed) {
+    vec3f_copy(sHeldCameraPos, pos);
+    vec3f_copy(sHeldCameraFocus, focus);
+    sHeldCameraSpeed = speed;
+    sHeldCameraFrames = 2;
+}
+
+static void update_held_camera(struct Camera *c) {
+    if (sHeldCameraFrames == 0) {
+        return;
+    }
+    sHeldCameraFrames--;
+    if (c->cutscene != 0 || c->mode == CAMERA_MODE_C_UP || c->mode == CAMERA_MODE_INSIDE_CANNON) {
+        return;
+    }
+    vec3f_copy(c->pos, sHeldCameraPos);
+    vec3f_copy(c->focus, sHeldCameraFocus);
+    c->nextYaw = calculate_yaw(c->focus, c->pos);
+    c->yaw = c->nextYaw;
+    gLakituState.posHSpeed = gLakituState.posVSpeed = sHeldCameraSpeed;
+    gLakituState.focHSpeed = gLakituState.focVSpeed = sHeldCameraSpeed;
+}
+
 /**
  * The main camera update function.
  * Gets controller input, checks for cutscenes, handles mode changes, and moves the camera
@@ -3366,6 +3399,7 @@ void update_camera(struct Camera *c) {
             }
         }
     }
+    update_held_camera(c);
     // Start any Mario-related cutscenes
     start_cutscene(c, get_cutscene_from_mario_status(c));
     stub_camera_2(c);
