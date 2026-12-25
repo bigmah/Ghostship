@@ -178,12 +178,38 @@ static s32 blocked(const f32 *a, const f32 *b) {
     return FALSE;
 }
 
-/* 0: he can't be seen from there, 1: half of him, 2: all of him. ahead: so many frames from now, if he runs on. */
-static s32 sees(f32 x, f32 y, f32 z, f32 ahead) {
-    f32 *p = gMarioState->pos;
-    f32 dx = gMarioState->vel[0] * ahead, dz = gMarioState->vel[2] * ahead;
-    Vec3f eye = { x + dx, y, z + dz }, head = { p[0] + dx, p[1] + 140.0f, p[2] + dz }, foot = { p[0] + dx, p[1] + 45.0f, p[2] + dz };
+#define AHEAD 11.0f // frames: about as long as it takes the camera to get anywhere
+static Vec3f sAhead; // where he will be then, seen from where he is
 
+/* He follows the ground, and a wall stops him: whoever runs against one doesn't get any further. */
+static void look_ahead(void) {
+    f32 *p = gMarioState->pos;
+    Vec3f from = { p[0], p[1] + 80.0f, p[2] }, to = { p[0] + gMarioState->vel[0] * AHEAD, p[1] + 80.0f, p[2] + gMarioState->vel[2] * AHEAD };
+
+    if (!(gMarioState->action & ACT_FLAG_AIR)) {
+        f32 floor = find_floor_height(to[0], p[1] + 250.0f, to[2]);
+
+        if (floor > p[1] - 250.0f) {
+            to[1] = floor + 80.0f;
+        }
+    }
+    if (blocked(from, to)) {
+        vec3f_copy(to, from);
+    }
+    vec3f_set(sAhead, to[0] - from[0], to[1] - from[1], to[2] - from[2]);
+}
+
+/* 0: he can't be seen from there, 1: half of him, 2: all of him. soon: when he has run on for a moment, and the camera with him. */
+static s32 sees(f32 x, f32 y, f32 z, s32 soon) {
+    Vec3f p, eye = { x, y, z }, head, foot;
+
+    vec3f_copy(p, gMarioState->pos);
+    if (soon) {
+        vec3f_add(p, sAhead);
+        vec3f_add(eye, sAhead);
+    }
+    vec3f_set(head, p[0], p[1] + 140.0f, p[2]);
+    vec3f_set(foot, p[0], p[1] + 45.0f, p[2]);
     return !blocked(eye, head) + !blocked(eye, foot);
 }
 
@@ -240,7 +266,7 @@ enum { NO_SHOT = 0, GOES_HOME = -1, LOOKS_ROUND = 100 };
 #define oEyeHigh  OBJECT_FIELD_F32(0x20)
 #define oTurn     OBJECT_FIELD_S32(0x21) // by C-left and C-right
 #define oPeek     OBJECT_FIELD_S32(0x22) // looks round an obstacle: index into sPeeks
-#define oHid      OBJECT_FIELD_S32(0x48) // frames since he can't be seen
+#define oHid      OBJECT_FIELD_S32(0x48) // grows while he can't be seen
 #define oLift     OBJECT_FIELD_F32(0x49) // the ground under the camera pushes it up
 #define oFree     OBJECT_FIELD_S32(0x4A) // frames since the first place is free again
 #define oLead     OBJECT_FIELD_F32(0x1D) // SHAFT: -1..1, which way he runs (area 2 has no oArrival)
@@ -263,34 +289,35 @@ static const struct {
     { 0x5FFF, 0.9f, 60.0f }, { -0x5FFF, 0.9f, 60.0f }, { 0, 0.5f, 60.0f }, { 0x7FFF, 0.8f, 100.0f },
 };
 
-static s32 sees_from(const struct Seat *seat, s32 peek, f32 y, f32 ahead) {
+static s32 sees_from(const struct Seat *seat, s32 peek, f32 y, s32 soon) {
     f32 *p = gMarioState->pos;
     s16 yaw = seat->yaw + sPeeks[peek].turn;
     f32 dist = seat->dist * sPeeks[peek].near;
 
-    return sees(p[0] + dist * sins(yaw), y + seat->high + sPeeks[peek].high, p[2] + dist * coss(yaw), ahead);
+    return sees(p[0] + dist * sins(yaw), y + seat->high + sPeeks[peek].high, p[2] + dist * coss(yaw), soon);
 }
-
-#define AHEAD 11.0f // frames: about as long as it takes the camera to get anywhere
 
 /* Finds out whether the camera has to look round something, and from where. */
 static void look_round(const struct Seat *seat, f32 y) {
-    s32 i, want;
+    s32 i, want, now, soon, had;
 
-    o->oFree = o->oPeek != 0 && sees_from(seat, 0, y, 0.0f) == 2 && sees_from(seat, 0, y, AHEAD) == 2 ? o->oFree + 1 : 0;
+    look_ahead();
+    o->oFree = o->oPeek != 0 && sees_from(seat, 0, y, FALSE) == 2 && sees_from(seat, 0, y, TRUE) == 2 ? o->oFree + 1 : 0;
     if (o->oFree > 24) {
         o->oPeek = o->oFree = 0;
     }
-    o->oHid = sees_from(seat, o->oPeek, y, 0.0f) == 0 || sees_from(seat, o->oPeek, y, AHEAD) == 0 ? o->oHid + 1 : 0;
-    if (o->oHid < 5) {
+    now = sees_from(seat, o->oPeek, y, FALSE);
+    soon = sees_from(seat, o->oPeek, y, TRUE);
+    o->oHid = now == 0 || soon == 0 ? o->oHid + 5 : now + soon < 4 ? o->oHid + 1 : 0; // half of him: there is no hurry
+    if (o->oHid < 25) {
         return;
     }
     o->oHid = 0;
-    for (want = 4; want >= 2; want--) { // now and soon, all of him if possible
+    had = now == 0 || soon == 0 ? 0 : now + soon;
+    for (want = 4; want >= 2 && want > had; want--) { // now and soon, all of him if possible, and better than it was
         for (i = 0; i < (s32) ARRAY_COUNT(sPeeks); i++) {
-            s32 now = sees_from(seat, i, y, 0.0f);
-
-            if (now > 0 && now + sees_from(seat, i, y, AHEAD) >= want) {
+            now = sees_from(seat, i, y, FALSE);
+            if (now > 0 && now + sees_from(seat, i, y, TRUE) >= want) {
                 o->oPeek = i;
                 return;
             }
@@ -416,7 +443,7 @@ static void hold_shots(void) {
         return;
     }
     // on its way past something it hurries
-    hurry = sees(gLakituState.pos[0], gLakituState.pos[1], gLakituState.pos[2], 0.0f) == 0;
+    hurry = sees(gLakituState.pos[0], gLakituState.pos[1], gLakituState.pos[2], FALSE) == 0;
     o->oEyeYaw = (s16) (o->oEyeYaw + (hurry ? CLAMP(turn / 6, -0x640, 0x640) : CLAMP(turn / 11, -0x320, 0x320)));
     o->oEyeDist += (seat.dist - o->oEyeDist) * (hurry ? 0.15f : 0.08f);
     o->oEyeHigh += (seat.high - o->oEyeHigh) * (hurry ? 0.15f : 0.08f);

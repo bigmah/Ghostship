@@ -280,6 +280,7 @@ for k, (i, deg, w, d) in P.NOOKS.items():
 land.region("bastion", box4(P.CANNON[0] - 260, P.CANNON[1] - 230, P.CANNON[0] + 420, P.CANNON[1] + 240), P.CANNON[2], "meadow_close", "drystone")
 land.region("cannon", box4(P.CANNON[0] - 100, P.CANNON[1] - 100, P.CANNON[0] + 100, P.CANNON[1] + 100), P.CANNON[2] - 345, "dark_floor", "drystone", False)
 land.region("race", box4(*P.RACE), -430, "shore", "drystone", False)
+land.line([(P.RACE[0], P.RACE_STILL), (P.RACE[2], P.RACE_STILL)])
 x0, z0, x1, z1 = P.WATERMILL
 land.region("millyard", box4(x0, z0 - 60, x1 + 60, z1 + 60), 215, "dirt", "drystone", False)
 
@@ -345,6 +346,8 @@ for f in floors.faces:  # what lies under water or at its edge
     s = shore(c[0], c[2]) if c[1] < 300 else 999
     if f.mat in ("meadow", "litter") and s < 130 and c[1] < 200 or f.mat == "shore":
         f.mat = "shore" if s > -200 or c[1] < -500 or math.hypot((c[0] - P.POND[0]) / P.POND[2], (c[2] - P.POND[1]) / P.POND[3]) < 1.05 else f"bed{nearest_dir(c[0], c[2])}"
+        if P.RACE[0] < c[0] < P.RACE[2] and P.RACE_STILL < c[2] < P.RACE[3]:
+            f.mat = "shore"
         f.uv = None
 
 

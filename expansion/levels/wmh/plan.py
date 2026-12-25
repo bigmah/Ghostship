@@ -95,6 +95,7 @@ FLUME = [(4560, -2740, 1200), (4640, -3500, 1215), (4600, -4500, 1240), (4380, -
 HANGING = ((4110, 1200, -2560), (1720, 1240, -1880))  # the hanging bridge from the deck to the third terrace
 WHEEL = (4565, 510, -1400, 740, 340)    # centre, radius of the pins its boards hang on, width (along x) of the water wheel
 RACE = (4365, -2330, 4790, -470)        # deep channel under the wheel (x0, z0, x1, z1)
+RACE_STILL = -760                       # south of this the river stands still in it: whoever drifts stops where the boards come up
 
 # -- houses and yards: centre x, z, half sizes, height, softness of the slope around
 WATERMILL = (4790, -2150, 6150, -650)   # footprint; the first 270 units are only one storey: a terrace at LOFT_Y

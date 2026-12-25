@@ -200,7 +200,7 @@ w.write("star6_balloon.txt")
 
 # == machines ==
 SWIM = lambda n: [q for _ in range(n) for q in ("press A 2", "wait 14")]
-w = W("boot wmh 1", "fast on", "wait 20", "tp 4575 0 -250 180", "wait 30", "aim 4575 -1300", *SWIM(4), "echo == the water wheel lifts him out of the river", "until y > 100 400", "stop", "until y > 1130 400", "aim 5200 -900", "wait 14", "stop", "wait 40")
+w = W("boot wmh 1", "fast on", "wait 20", "tp 4575 -78 -1050 180", "wait 5", "echo == the river carries him to where the boards come up, and one lifts him out", "until z > -820 300", "until grounded == 1 500", "until y > 1130 500", "aim 5200 -900", "wait 14", "stop", "wait 40")
 w.y(1140).go(4950,-1700).y(1140)
 w.write("wheel.txt")
 
