@@ -164,7 +164,7 @@ aim=lambda a,r=0,z=None: f'aim {P(a,r)[0]:.0f} {P(a,r)[2]:.0f} 1' if z is None e
 LAND=('wait 10','until grounded == 1 90','stop','wait 5','state')
 
 R=1660; F=dict(brake=False)
-COG=lambda i,yaw: f'until obj bhvSloCoreCog {i} yaw {yaw} 1 1000'      # 0 = the upper pair, 1 = the lower one
+COG=lambda i,yaw: f'until obj bhvSloCoreCog {i} yaw {yaw} 1 1000'      # 0 = the upper pair, 1 = the lower one; the other way round after walking in from area 1
 def pistons(w):                     # from the floor over the first gear to the second piston
     hop(w,P(120,1650,0),P(144,1660,160),340,hold=20,**F); w.floor(159,161)
     stand(w,P(145,1660,160),P(158,1650,230),12); w.floor(229,231).shot('b')
@@ -173,21 +173,23 @@ def pistons(w):                     # from the floor over the first gear to the 
     hop(w,P(264,1500,620),P(306,1640,800),420); w.floor(799,801)
     w.go(P(316,R),50); w('stop','until obj bhvSloCorePiston 0 near %d 750 %d 40 300'%P(347,1640)[::2]); hop(w,P(322,R,800),P(347,1640,900),240,hold=12); w.floor(720,955).shot('d')
     hop(w,P(345,1640,900),P(359,1640,1000),110,r=90,hold=8,**F); w.floor(820,1055)
-def pendulum(w,start=62):           # from the ledge at 1130 to the deck of the heart
-    w.go(P(start,R),40); w('stop',pend_at(-3),pend_at(-12))
+def pendulum(w,low=1):           # from the ledge at 1130 to the deck of the heart
+    w.go(P(62,R),40); w('stop',pend_at(-3),pend_at(-12))
     hop(w,P(62,R,1130),pend(-19),150,hold=14); w.floor(1200,1290).shot('a')
     w(pend_at(12,50),aim(122,R),'wait 4','press A 14',*LAND).floor(1329,1331)
     w.go(P(124,1650))
     hop(w,P(136,1650,1330),P(179,1490,1510),300); w.floor(1509,1540)
     hop(w,P(170,1490,1510),P(214,1600,1690),430); w.floor(1689,1691).shot('b')
-    w.go(P(227,1600)); w.go(P(227,1400),60); w('stop','wait 20'); w.go(P(227,1130),40)
+    w.go(P(227,1600)); w.go(P(227,1400),60); w('stop','wait 20',COG(low,168)); w.go(P(227,1130),40)      # when the lower cogs are elsewhere
     q=P(227,960); w('aim 0 0 1',f'until near {q[0]:.0f} 1822 {q[2]:.0f} 60 60','stop','wait 12','state').floor(1820,1824).shot('c')
     w('aim 0 0 1','wait 6','press A 16',*LAND).floor(D-1,D+1).shot('d')
-def cogs(w):                        # from the deck over both pairs of cogs to the cap and the star; starts at P(20, 590)
+TOP=lambda w: w('wait 10','aim 0 0 1','wait 3','press A 25',*LAND).floor(2609,2612).shot('c')('wait 25','aim 0 0 0.5','wait 10','press A 20','until star6 == 1 60','expect star6 == 1')
+def cogs(w):                        # from the deck over both pairs of cogs to the cap and the star; starts at P(20, 590), waits for the angles of the cogs
     w(COG(1,-27),aim(-14,560),'wait 7','press A 22',*LAND).floor(D+215,D+217).shot('a')
-    w.go(P(-8,556),45); w('stop',COG(0,96),aim(82,535),'wait 5','press A 25',*LAND).floor(D+431,D+433).shot('b')
-    w('wait 10','aim 0 0 1','wait 3','press A 25',*LAND).floor(2609,2612).shot('c')
-    w('wait 25','aim 0 0 0.5','wait 10','press A 20','until star6 == 1 60','expect star6 == 1')
+    w.go(P(-8,556),45); w('stop',COG(0,96),aim(82,535),'wait 5','press A 25',*LAND).floor(D+431,D+433).shot('b'); TOP(w)
+def cogs_by_eye(w):                 # the same from any angle: lets a cog pass overhead and jumps before the next one comes
+    w('until ceil < 2200 900','until ceil > 2200 200','wait 2','press A 25','wait 7','stick 80 0',*LAND).floor(D+215,D+217).shot('a')
+    w('until ceil < 2400 900','until ceil > 2400 200','wait 128','stick 80 0','wait 2','press A 25',*LAND).floor(D+431,D+433).shot('b'); TOP(w)
 
 w=W('sun, part 1: crown > into the sun > gear > pistons'); w('boot slo','wait 90','god on')
 w.tp((-330,CROWN_Y+20,330)); w('aim 0 0 1','until area == 2 200','stop','until grounded == 1 200','wait 20','state').shot('a'); w('expect area == 2')
@@ -208,7 +210,7 @@ pistons(w)
 w('until obj bhvSloCorePiston 1 near %d 1040 %d 12 300'%P(359,1640)[::2])
 stand(w,P(359,1640,1000),P(13,1640,1060),9); w.floor(880,1110)
 w('until obj bhvSloCorePiston 2 near %d 1100 %d 12 300'%P(13,1640)[::2]); stand(w,(P(13,1640)[0],'here',P(13,1640)[2]),P(37,1650,1130),20); w.floor(1129,1131)
-w.go(P(48,R),40); w('stop','wait 25'); pendulum(w); w.go(P(20,610),50); w('stop','wait 20'); cogs(w)
+w.go(P(48,R),40); w('stop','wait 25'); pendulum(w,0); w.go(P(28,600),50); w('stop','wait 20','goto %d %d 14 200 0.35'%P(20,590)[::2],'stop','wait 20'); cogs_by_eye(w)
 save('star_6_full_climb', w)
 
 w=W('out of the sun by the brass funnel'); w('boot slo','wait 90','god on','warp slo 2 10','wait 20')

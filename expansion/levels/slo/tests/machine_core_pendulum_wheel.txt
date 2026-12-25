@@ -68,6 +68,7 @@ goto -1170 -1091 90 260
 goto -1024 -955 60 260
 stop
 wait 20
+until obj bhvSloCoreCog 1 yaw 168 1 1000
 goto -826 -771 40 260
 aim 0 0 1
 until near -702 1822 -655 60 60

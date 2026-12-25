@@ -200,6 +200,7 @@ goto -1170 -1091 90 260
 goto -1024 -955 60 260
 stop
 wait 20
+until obj bhvSloCoreCog 0 yaw 168 1 1000
 goto -826 -771 40 260
 aim 0 0 1
 until near -702 1822 -655 60 60
@@ -220,13 +221,18 @@ state
 expect floory >= 1979
 expect floory <= 1981
 wait 2
-goto 209 573 50 260
+goto 282 530 50 260
 stop
 wait 20
-until obj bhvSloCoreCog 1 yaw -27 1 1000
-aim -135 543 1
+goto 201 554 14 200 0.35
+stop
+wait 20
+until ceil < 2200 900
+until ceil > 2200 200
+wait 2
+press A 25
 wait 7
-press A 22
+stick 80 0
 wait 10
 until grounded == 1 90
 stop
@@ -235,11 +241,11 @@ state
 expect floory >= 2195
 expect floory <= 2197
 wait 2
-goto -77 551 45 260
-stop
-until obj bhvSloCoreCog 0 yaw 96 1 1000
-aim 530 74 1
-wait 5
+until ceil < 2400 900
+until ceil > 2400 200
+wait 128
+stick 80 0
+wait 2
 press A 25
 wait 10
 until grounded == 1 90

@@ -149,7 +149,7 @@ def heart():
     h = sphere(0, HEART_Y, 0, 300, 14, 8, "ember")
     for f in h.faces:
         f.uv = None
-    b.add("heart", h, ao=False)
+    b.add("heart", h, col=False, ao=False)
     cage = Mesh()
     for i in range(4):
         cage += torus(0, 0, 0, 330, 15, 20, 4, "gold").rot_x(90).rot_y(45 * i).move(0, HEART_Y, 0)
@@ -157,7 +157,9 @@ def heart():
     cage += spin([(330, y), (330, y + 40), (270, y + 80)], 14, "gold")
     b.add("cage", cage, col=False)
     top = HEART_Y + 330
-    b.add("heart_cap", spin([(60, top - 50), (230, top - 30), (230, top + 10), (0, top + 10)], 14, ["core_brass", "gold", "core_plate"]))
+    b.add("heart_cap", spin([(60, top - 50), (230, top - 30), (230, top + 10), (0, top + 10)], 14, ["core_brass", "gold", "core_plate"]), col=False)
+    # to run into: upright from the deck to the middle of the cage, so that Mario never stands inside its foot
+    b.collision("heart_hull", spin([(322, y - 5), (322, HEART_Y + 10), (284, HEART_Y + 130), (232, HEART_Y + 210), (232, top + 10), (0, top + 10)], 14, "core_plate"))
     q = quad((-200, top + 12, 200), (200, top + 12, 200), (200, top + 12, -200), (-200, top + 12, -200), "rose")
     q.faces[0].uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
     b.add("cap_rose", q, col=False, ao=False)
