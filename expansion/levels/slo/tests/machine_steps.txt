@@ -33,6 +33,10 @@ until grounded == 1 90
 stop
 wait 5
 state
+aim 0 1835 1
+wait 25
+stop
+wait 10
 expect floory >= 499
 expect floory <= 501
 until obj bhvSloGearRing 0 yaw 180 158 300
@@ -48,6 +52,10 @@ until grounded == 1 90
 stop
 wait 5
 state
+aim 628 1724 1
+wait 25
+stop
+wait 10
 expect floory >= 659
 expect floory <= 661
 until obj bhvSloGearRing 0 yaw 180 158 300

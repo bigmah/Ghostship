@@ -68,7 +68,7 @@ c=centre(MOSS); w.tp(on(MOSS,-100,-900,160)); rock,R=rk("moss-ringed",0)
 w.go(edge(720,c,rock,0),80); w.jump(edge(990,c,rock,150),rock); w.shot('a').floor(290,310)
 p=nearest(rock,2045,ARCS_B); t=ringp(p,2100); w.jump(edge(270,rock,t,300),t); w.shot('b').floor(t[1]-90,t[1]+90)
 q=min((abs((a-p+180)%360-180),a) for a in range(360) if any(lo+6<=a<=hi-6 for lo,hi in ARCS_A))[1]
-t2=ringp(q,1460); w.jump(ringp(p,1900),t2); w.shot('c').floor(t2[1]-90,t2[1]+90)
+t2=ringp(q,1460); w.jump(ringp(p,1900),t2,hold=9); w.shot('c').floor(t2[1]-90,t2[1]+90)
 w.go(ringp(q,1545),60); t3=on(RINGED,*P(q,800)[::2],700); w.jump(ringp(q,1310),t3); w.shot('d').floor(695,705)
 w.go(on(RINGED,-640,-480),100); w.go(on(RINGED,0,-800),80); w.go(P(120,4000)); w.shot('e'); w.go(P(120,2500)); w.shot('f'); w.go(P(120,1350)); w('state').floor(795,805); w.shot('g')
 save('moss_and_rings', w)
@@ -196,7 +196,7 @@ w('wait 25','aim 0 0 0.5','wait 10','press A 20','until star6 == 1 60','expect s
 save('star_6_heart_of_the_sun', w)
 
 w=W('out of the sun by the brass funnel'); w('boot slo','wait 90','god on','warp slo 2 10','wait 20')
-w.go(P(20,1350)); w.shot('k'); w(aim(0,1500),'until area == 1 120','stop','wait 60','state').shot('l'); w('expect area == 1').floor(799,801)
+w.go(P(130,1250)); w.go(P(75,1300)); w.go(P(25,1350)); w.shot('k'); w(aim(0,1500),'until area == 1 120','stop','wait 60','state').shot('l'); w('expect area == 1').floor(799,801)
 save('warp_out_of_the_sun', w)
 
 # ---- blue_coins
@@ -255,7 +255,8 @@ save('one_ups', w)
 
 # ---- signs
 w=W('every sign: read with B'); w[:]=[w[0],'boot slo','wait 60','god on']
-for x,y,z,yaw,d in placed('SIGNPOST'):
+for x,y,z,yaw,d in sorted(placed('SIGNPOST'), key=lambda s: s[4]=='DIALOG_231'):
+    if d=='DIALOG_231': w('boot slo 3','wait 60','god on')     # the comet stops at the dock from act 3 on
     w(f"warp slo {2 if d=='DIALOG_236' else 1} 10",'wait 20',f'echo {d}')
     a=math.radians(yaw); w(f'tp {x+130*math.sin(a):.0f} {y+20} {z+130*math.cos(a):.0f} {yaw+180}','wait 25','expect action != 264','press B 3','wait 35','expect action == 264')
     for _ in range(3): w('press A 3','wait 30')
@@ -370,7 +371,7 @@ REST='until obj bhvSloGearRing 0 yaw 0 0.1 900'; AWAY='until obj bhvSloGearRing 
 w(AWAY); w.tp(P(-48,1830,170)); w(REST,'wait 3')
 hop(w,P(-42,1830,150),P(-20,1835,330),190,hold=14); w.floor(329,331)
 for d,y in ((0,500),(20,660)):
-    w(AWAY,REST,'wait 3',aim(d,1835),'wait 5','press A 16','wait 14','stop',*LAND).floor(y-1,y+1)
+    w(AWAY,REST,'wait 3',aim(d,1835),'wait 5','press A 16','wait 14','stop',*LAND); w(aim(d,1835),'wait 25','stop','wait 10').floor(y-1,y+1)
 w(AWAY,REST,'wait 3',aim(20,1300),'wait 2','press A 16',*LAND).floor(799,801).shot('a')
 save('machine_steps', w)
 

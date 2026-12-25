@@ -52,22 +52,6 @@ wait 30
 wait 10
 warp slo 1 10
 wait 20
-echo DIALOG_231
-tp 2294 1370 -4102 241
-wait 25
-expect action != 264
-press B 3
-wait 35
-expect action == 264
-press A 3
-wait 30
-press A 3
-wait 30
-press A 3
-wait 30
-wait 10
-warp slo 1 10
-wait 20
 echo DIALOG_239
 tp 2294 1370 -4102 241
 wait 25
@@ -182,6 +166,25 @@ warp slo 2 10
 wait 20
 echo DIALOG_236
 tp 209 20 -1092 158
+wait 25
+expect action != 264
+press B 3
+wait 35
+expect action == 264
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+wait 10
+boot slo 3
+wait 60
+god on
+warp slo 1 10
+wait 20
+echo DIALOG_231
+tp 2294 1370 -4102 241
 wait 25
 expect action != 264
 press B 3

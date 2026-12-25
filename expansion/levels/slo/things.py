@@ -202,7 +202,7 @@ a.obj("MODEL_STAR", "bhvStar", (FAR["c"][0], FAR["c"][1] + 300, FAR["c"][2]), pa
 a.obj("MODEL_NONE", "bhvHiddenRedCoinStar", (*centre(RINGED)[:1], 1220 + 240, centre(RINGED)[2]), param="0x03000000", note="star 4")
 
 # -- enemies ------------------------------------------------------------------------------------------------------
-for lx, lz, y in ((-420, 640, 250), (560, 420, 260), (120, -880, 160)):
+for lx, lz, y in ((-420, 640, 250), (560, 420, 260), (-620, -330, 260)):
     a.obj("MODEL_GOOMBA", "bhvGoomba", on(MOSS, lx, lz, y + 20), yaw=60, note="moss")
 a.obj("MODEL_PIRANHA_PLANT", "bhvPiranhaPlant", on(MOSS, 640, -560, 185), yaw=240, note="moss")
 for lx, lz in ((-520, 480), (620, 500), (-500, -500)):

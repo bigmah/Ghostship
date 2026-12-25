@@ -34,7 +34,7 @@ expect floory >= 321.8411588543361
 expect floory <= 501.8411588543361
 aim 5001 -1294 1
 until near 4891 422 -835 70 110
-press A 22
+press A 9
 wait 8
 until near 5001 602 -1294 260 100
 dir -14 1

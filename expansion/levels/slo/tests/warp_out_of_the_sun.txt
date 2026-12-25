@@ -5,7 +5,9 @@ wait 90
 god on
 warp slo 2 10
 wait 20
-goto 462 1269 90 260
+goto 958 -803 90 260
+goto 1256 336 90 260
+goto 571 1224 90 260
 wait 2
 aim 0 1500 1
 until area == 1 120
