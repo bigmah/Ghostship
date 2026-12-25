@@ -1,0 +1,21 @@
+# 100 coins
+fast on
+boot slo 2
+wait 90
+expect star6 == 0
+tp 712 20 2656 0
+wait 12
+coins 99
+goto 1577 2253 30 260
+wait 10
+state
+expect coins >= 100
+wait 120
+state
+wait 2
+objects bhvSpawnedStar
+goto 1577 2253 40 100 0.6
+press A 22
+until star6 == 1 90
+expect star6 == 1
+exit

@@ -3,18 +3,20 @@ import math
 import pathlib
 import time
 from collections import defaultdict
+from itertools import groupby
 
 import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from floor_order import first_corners
 from mesh import TAU, cross, dot, length, norm, polygon_normal, triangulate, lerp
 from sm64kit import LAYERS, GBI_FORMATS, REPO, SCALE, to_blender, Area, Model
 
 FORCE_SURFACES = {"SURFACE_0004", "SURFACE_FLOWING_WATER", "SURFACE_DEEP_MOVING_QUICKSAND", "SURFACE_SHALLOW_MOVING_QUICKSAND",
                   "SURFACE_MOVING_QUICKSAND", "SURFACE_HORIZONTAL_WIND", "SURFACE_INSTANT_MOVING_QUICKSAND"}
-LAYER_ORDER = ["opaque", "decal", "alpha", "transparent", "transparent_decal"]
+LAYER_ORDER = ["opaque", "decal", "alpha", "transparent", "transparent_decal", "transparent_late"]
 COINS = {"bhvYellowCoin": 1, "bhvOneCoin": 1, "bhvRedCoin": 2, "bhvThreeCoinsSpawn": 3, "bhvTenCoinsSpawn": 10,
          "bhvHiddenBlueCoin": 5, "bhvGoomba": 1, "bhvBobomb": 1}
 
@@ -155,7 +157,8 @@ def subdivide(tris, max_edge):
     again = [t for t in out if any(length(sub(t.p[i], t.p[(i + 1) % 3])) > shared[frozenset((key(t.p[i]), key(t.p[(i + 1) % 3])))]
                                    for i in range(3))]
     if again:
-        keep = [t for t in out if t not in set(again)]
+        cut_again = set(again)
+        keep = [t for t in out if t not in cut_again]
         return keep + subdivide_with(again, shared, max_edge)
     return out
 
@@ -232,6 +235,8 @@ def bake(level, group, tris):
         s = centre_sum[k]
         c = (s[0] / s[3], s[1] / s[3], s[2] / s[3])
         d = sub(c, p)
+        sink = min(0.0, dot(d, n))           # round shapes: the centres of the faces lie below the corner, don't dive in
+        d = tuple(d[i] - n[i] * sink for i in range(3))
         pull = min(0.25, 30 / max(1.0, length(d)))
         o = Vector([p[i] + d[i] * pull + n[i] * 6 for i in range(3)])
         occ = 0.0
@@ -283,7 +288,7 @@ def words(data):
 
 
 def combiner(m):
-    if m["layer"] in ("transparent", "transparent_decal"):
+    if m["layer"].startswith("transparent"):
         # opacity from the primitive colour: it survives fog, which takes over the vertex alpha
         return ("gsDPSetCombineLERP(TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0)"
                 if m["tex"] else "gsDPSetCombineLERP(0, 0, 0, SHADE, 0, 0, 0, PRIMITIVE, 0, 0, 0, SHADE, 0, 0, 0, PRIMITIVE)")
@@ -300,6 +305,20 @@ def second_cycle(c):
         return "gsDPSetCombineMode(G_CC_SHADE, G_CC_PASS2)"
     first = body.rstrip(")").split(", ")[:8]
     return f"{head}({', '.join(first)}, 0, 0, 0, COMBINED, 0, 0, 0, COMBINED)"
+
+
+def upright(tri, exact):
+    """A wall must stay a wall: rounding can tilt a tall triangle so far (normal y over 0.01) that the game takes it for a floor or a ceiling.
+    Cut at the upright line through the middle corner, both halves are exactly upright. exact: normal before rounding."""
+    n = norm(polygon_normal(tri))
+    if abs(exact[1]) > 0.004 or not 0.01 < abs(n[1]) < 0.2:
+        return [tri]
+    far = max(range(3), key=lambda i: math.hypot(tri[i][0] - tri[i - 1][0], tri[i][2] - tri[i - 1][2]))
+    a, b, m = tri[far - 1], tri[far], tri[(far + 1) % 3]
+    dx, dz = b[0] - a[0], b[2] - a[2]
+    t = ((m[0] - a[0]) * dx + (m[2] - a[2]) * dz) / ((dx * dx + dz * dz) or 1)
+    cut = (m[0], int(round(a[1] + (b[1] - a[1]) * t)), m[2])
+    return [t for t in ([a, cut, m], [cut, b, m]) if len(set(t)) == 3]
 
 
 class Writer:
@@ -324,13 +343,17 @@ class Writer:
         end = ["gsDPPipeSync()"]
         comb = combiner(m)
         mode = LAYERS[layer][1]
+        own = next(q for name, q in LAYERS.values() if name == LAYERS[layer][0])  # what the layer's next list expects
         if fog:
             c, a, b = self.level.fog_def
             r, g, bl = (int(round(x * 255)) for x in c)
             begin += ["gsDPSetCycleType(G_CYC_2CYCLE)", f"gsDPSetRenderMode(G_RM_FOG_SHADE_A, {mode}2)",
                       f"gsDPSetFogColor({r}, {g}, {bl}, 255)", f"gsSPFogPosition({a}, {b})", "gsSPSetGeometryMode(G_FOG)"]
-            end += ["gsDPSetCycleType(G_CYC_1CYCLE)", f"gsDPSetRenderMode({mode}, {mode}2)", "gsSPClearGeometryMode(G_FOG)"]
+            end += ["gsDPSetCycleType(G_CYC_1CYCLE)", f"gsDPSetRenderMode({own}, {own}2)", "gsSPClearGeometryMode(G_FOG)"]
             comb = second_cycle(comb)
+        elif mode != own:
+            begin.append(f"gsDPSetRenderMode({mode}, {mode}2)")
+            end.append(f"gsDPSetRenderMode({own}, {own}2)")
         if clear:
             begin.append(f"gsSPClearGeometryMode({' | '.join(clear)})")
             end.append(f"gsSPSetGeometryMode({' | '.join(clear)})")
@@ -433,7 +456,7 @@ class Writer:
                     per_frame = [m["scroll"][0] * t.w / 30, -m["scroll"][1] * t.h / 30]
                     nodes[(room, layer)].append(f"GEO_ASM({len(self.scrolls)}, {self.level.name}_geo_scroll),")
                     self.scrolls.append(f"{{ {base}_{mat}_begin, {base}_{mat}_draw, {t.w}, {t.h}, {per_frame[0]:.5f}f, "
-                                        f"{per_frame[1]:.5f}f, {LAYERS[layer][0]} }},")
+                                        f"{per_frame[1]:.5f}f, {LAYERS[layer][0]}, {m['step'] * t.w:.3f}f }},")
                 else:
                     cmds += begin + draw + end
             if cmds:
@@ -444,10 +467,37 @@ class Writer:
     def dl(self, name, cmds, static=True):
         self.out.append(f"{'static ' if static else ''}const Gfx {name}[] = {{\n" + "\n".join(f"    {c}," for c in cmds) + "\n    gsSPEndDisplayList(),\n};\n")
 
+    def ceiling_shift(self, group):
+        """{corner: (dx, dz)} that pulls the outline of all flat ceilings inwards (a steep one would turn into a wall). Where a floor and
+        the ceiling under it end at the same line, rounding leaves spots with a ceiling and no floor, and Mario bumps into thin air when
+        he jumps off there."""
+        faces, count, shift = [], defaultdict(int), defaultdict(lambda: [0.0, 0.0])
+        for part in group.parts:
+            if part.col:
+                for f in part.mesh.faces:
+                    pts = [tuple(int(round(c)) for c in p) for p in f.pts]
+                    if len(set(pts)) > 2 and polygon_normal(pts)[1] < -0.7:
+                        faces.append(pts)
+                        for a, b in zip(pts, pts[1:] + pts[:1]):
+                            count[frozenset((a, b))] += 1
+        for pts in faces:
+            area = sum(a[0] * b[2] - b[0] * a[2] for a, b in zip(pts, pts[1:] + pts[:1]))
+            for a, b in zip(pts, pts[1:] + pts[:1]):
+                dx, dz = b[0] - a[0], b[2] - a[2]
+                l = math.hypot(dx, dz)
+                if count[frozenset((a, b))] == 1 and l > 0:
+                    k = math.copysign(self.level.ceiling_inset / l, area)
+                    for p in (a, b):
+                        shift[p][0] -= dz * k
+                        shift[p][1] += dx * k
+        lim = self.level.ceiling_inset
+        return {p: tuple(max(-lim, min(lim, v)) for v in d) for p, d in shift.items()}
+
     def collision(self, group, limit=None):
         """Welded integer collision. -> (symbol or None, room bytes)"""
         level, name = self.level, f"{self.level.name}_{group.name}_collision"
-        by, index, verts, dropped = defaultdict(list), {}, [], 0
+        index, verts, dropped, kept = {}, [], 0, []
+        inset = self.ceiling_shift(group) if level.ceiling_inset else {}
         for part in group.parts:
             if not part.col:
                 continue
@@ -461,26 +511,46 @@ class Writer:
                 pts = [p for i, p in enumerate(pts) if p != pts[i - 1]]
                 if len(pts) < 3:
                     continue
-                n0 = polygon_normal(pts)
+                n0, exact = polygon_normal(pts), polygon_normal(f.pts)
+                if inset and n0[1] < -0.7:
+                    pts = [(int(round(p[0] + inset[p][0])), p[1], int(round(p[2] + inset[p][1]))) if p in inset else p for p in pts]
                 for idx in polygon_triangles(pts, n0):
                     tri = [pts[i] for i in idx]
                     if length(cross(sub(tri[1], tri[0]), sub(tri[2], tri[0]))) < 1:
                         dropped += 1
                         continue
-                    orders = [tri]
+                    orders = []
+                    for t in upright(tri, exact):
+                        # The game takes the first floor it finds and sorts them by the height of their first corner alone: start
+                        # with the highest one (the lowest of a ceiling), or a ramp standing on the ground is found after the ground.
+                        k = max(range(3), key=lambda i: t[i][1] * (1 if n0[1] >= 0 else -1))
+                        orders.append(t[k:] + t[:k])
                     if m and m["two_sided"] and part.vis and abs(n0[1]) < 0.99:
-                        orders.append(tri[::-1])
-                    for o in orders:
-                        ids = []
-                        for p in o:
-                            if p not in index:
-                                index[p] = len(verts)
-                                verts.append(p)
-                            ids.append(index[p])
-                        by[(surface, force)].append((ids, part.room))
+                        orders += [t[::-1] for t in orders]
+                    kept += [(list(o), surface, force, part.room) for o in orders]
+        # Floors that start at the same height are found in the order they are loaded: put the flat ones before the steep ones.
+        def load_order(k):
+            o, surface, force, _ = k
+            ny, ys = norm(polygon_normal(o))[1], [p[1] for p in o]
+            return (0, -max(ys), -min(ys)) if ny > 0.005 else (1, min(ys), max(ys)) if ny < -0.005 else (2, surface, force or 0)
+        kept.sort(key=load_order)
+        # Which corner comes first decides which of two floors above each other the game finds, see floor_order.py.
+        first, hidden = first_corners([tuple(k[0]) for k in kept])
+        if hidden > 20:
+            print(f"  {group.name}: {hidden} spots of 16x16 units where a lower floor hides a higher one (split the lower one)")
+        tris = []
+        for (o, surface, force, room), k in zip(kept, first):
+            ids = []
+            for p in o[k:] + o[:k]:
+                if p not in index:
+                    index[p] = len(verts)
+                    verts.append(p)
+                ids.append(index[p])
+            tris.append(((surface, force), ids, room))
         for p in verts:
             if max(abs(c) for c in p) > 32767:
                 raise ValueError(f"{group.name}: collision point {p} is out of range")
+        by = [(k, [t[1:] for t in run]) for k, run in groupby(tris, key=lambda t: t[0])]
         if not by and not group.water_boxes:
             return None, []
         if limit and len(verts) > limit:
@@ -491,7 +561,7 @@ class Writer:
         for i in range(0, len(verts), 6):
             o.append("    " + " ".join(f"COL_VERTEX({x}, {y}, {z})," for x, y, z in verts[i:i + 6]))
         rooms = []
-        for (surface, force), ts in by.items():
+        for (surface, force), ts in by:
             o.append(f"    COL_TRI_INIT({surface}, {len(ts)}),")
             if surface in FORCE_SURFACES:
                 row = [f"COL_TRI_SPECIAL({a}, {b}, {c}, {force or 0})," for (a, b, c), _ in ts]
@@ -716,7 +786,7 @@ def export(level, blend=True):
         if area:
             used = {p.room for p in g.parts if p.room}
             if used:
-                w.out.append(f"const RoomData {pre}_rooms[] = {{\n" + "\n".join("    " + " ".join(f"{r}," for r in rooms[i:i + 40]) for i in range(0, len(rooms), 40)) + "\n};\n")
+                w.out.append(f"const s8 {pre}_rooms[] = {{\n" + "\n".join("    " + " ".join(f"{r}," for r in rooms[i:i + 40]) for i in range(0, len(rooms), 40)) + "\n};\n")
             tail.append(geo_area(level, g, nodes, used))
             rows = [f"    OBJECT_WITH_ACTS({o['model']}, {o['pos'][0]}, {o['pos'][1]}, {o['pos'][2]}, {o['pitch']}, {o['yaw']}, {o['roll']}, "
                     f"{o['param']}, {o['behavior']}, {'ALL_ACTS' if o['acts'] == 'ALL_ACTS' else '(' + o['acts'] + ')'})," for o in g.objects]
@@ -732,7 +802,7 @@ def export(level, blend=True):
             decl.append(f"extern const GeoLayout {pre}_geo[];")
             if col:
                 decl.append(f"extern const Collision {pre}_collision[];")
-    head = [f"// Generated by expansion/levels/{level.name}/build.py. Don't edit: change that file and run it again.\n"]
+    head = [f"// Generated by expansion/levels/{level.source}/build.py. Don't edit: change that file and run it again.\n"]
     for name in w.used_tex:
         t, sym = level.textures[name], f"{level.name}_tex_{name}"
         if t.path:
@@ -748,16 +818,16 @@ def export(level, blend=True):
         scroll = (f"static const struct ScrollingMaterial {level.name}_scrolls[] = {{\n    " + "\n    ".join(w.scrolls) +
                   f"\n}};\n\nstatic Gfx *{level.name}_geo_scroll(s32 callContext, struct GraphNode *node, UNUSED Mat4 mtx) {{\n"
                   f"    return geo_scroll_material(callContext, node, {level.name}_scrolls);\n}}\n")
-    folder = REPO / "levels" / level.name
+    folder = REPO / "levels" / level.folder
     folder.mkdir(parents=True, exist_ok=True)
     text = "\n".join(head) + "\n\n" + "\n".join(w.out) + "\n" + scroll + "\n" + "\n".join(level.raw_c) + "\n" + "\n".join(tail)
     (folder / f"{level.name}_assets.inc.c").write_text(text)
     (folder / f"{level.name}_assets.h").write_text(
-        f"// Generated by expansion/levels/{level.name}/build.py\n#pragma once\n#include \"types.h\"\n#include \"surface_terrains.h\"\n\n" + "\n".join(decl) + "\n")
+        f"// Generated by expansion/levels/{level.source}/build.py\n#pragma once\n#include \"types.h\"\n#include \"surface_terrains.h\"\n\n" + "\n".join(decl) + "\n")
     for name, img in level.skyboxes.items():
         sym = f"{level.name}_skybox" + ("" if len(level.skyboxes) == 1 else f"_{name}")
-        (folder / f"{sym}.c").write_text(f"// Generated by expansion/levels/{level.name}/build.py\n" + skybox_c(sym, img))
+        (folder / f"{sym}.c").write_text(f"// Generated by expansion/levels/{level.source}/build.py\n" + skybox_c(sym, img))
     if blend:
-        blender_scene(level, baked, REPO / "expansion" / "levels" / level.name / f"{level.name}.blend")
+        blender_scene(level, baked, REPO / "expansion" / "levels" / level.source / f"{level.name}.blend")
     print("\n".join(report))
-    print(f"EXPORT OK: levels/{level.name}/{level.name}_assets.inc.c ({len(text) // 1024} KB) in {time.time() - start:.1f} s")
+    print(f"EXPORT OK: levels/{level.folder}/{level.name}_assets.inc.c ({len(text) // 1024} KB) in {time.time() - start:.1f} s")

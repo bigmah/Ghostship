@@ -1,0 +1,21 @@
+# The door of the doll's house, in and out.
+boot tbt
+wait 60
+tp -3700 10 5400 -90
+wait 5
+aim -4700 5400
+until area == 2 150
+stop
+wait 60
+expect area == 2
+expect z > 900
+goto 0 -300 80 200
+goto 0 1000 80 200
+stop
+wait 25
+aim 0 1500
+until area == 1 150
+stop
+wait 60
+expect area == 1
+expect floory > 50

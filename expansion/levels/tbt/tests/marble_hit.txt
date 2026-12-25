@@ -1,0 +1,8 @@
+# A marble knocks Mario down the chute.
+boot tbt
+wait 40
+tp 5450 300 4180 90
+wait 10
+until hp < 8 400
+expect hp < 8
+expect hp > 5

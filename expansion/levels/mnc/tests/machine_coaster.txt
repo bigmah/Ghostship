@@ -1,0 +1,46 @@
+# A whole lap without getting off: over the gap, down the plunge, through the tunnel, back to the station; that is worth a 1-up. The
+# cart waits there until Mario is out. Action 1 = he sits still: on the steep part he must not slide out of his seat.
+boot mnc
+wait 100
+expect lives == 4
+tp 4300 640 290 90
+wait 10
+aim 4735 290
+wait 8
+press A 10
+until x > 4700 40
+stop
+fast on
+until x < 100 900
+expect y > 2300
+until x < -4900 700
+expect action == 1
+wait 10
+expect action == 1
+wait 10
+expect action == 1
+wait 10
+expect action == 1
+until y < 450 700
+expect action == 1
+expect x < -5500
+shot coaster_plunge.png
+until x > 4300 900
+fast off
+expect y < 520
+shot coaster_tunnel.png
+until x > 5000 100
+until x < 4740 300
+wait 60
+expect near 4735 700 290 80
+expect lives == 5
+expect hp == 8
+wait 60
+expect near 4735 700 290 80
+aim 4300 250
+wait 5
+press A 8
+wait 20
+stop
+wait 30
+expect x < 4600

@@ -1,0 +1,29 @@
+# One full turn of the giant wheel: aboard at the stage, a 1-up right at the top, off again where it began.
+boot mnc
+wait 100
+tp -200 300 -3860 180
+wait 95
+aim -80 -4250
+until z < -4060 40
+wait 8
+stop
+wait 30
+expect y > 270
+fast on
+until y > 2700 900
+until x < 60 600
+shot wheel_park.png
+expect y > 3100
+wait 60
+expect lives == 5
+until x < -1300 600
+expect lives == 5
+until y < 340 900
+until x > -80 300
+fast off
+aim -80 -3600
+wait 30
+stop
+expect y < 330
+expect z > -4020
+expect hp == 8

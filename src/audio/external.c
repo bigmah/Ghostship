@@ -124,6 +124,7 @@ u8 sDialogSpeaker[] = {
     /*21*/ _,     _,     _,     _,     _,     _,     _,     _,     _,     _,
     /*22*/ _,     _,     _,     _,     _,     _,     _,     _,     _,     _,
     /*23*/ _,     _,     _,     _,     _,     _,     _,     _,     _,     _,
+    /*24*/ _,     _,     _,     _,     _,     _,     _,     _,
 };
 #undef _
 STATIC_ASSERT(ARRAY_COUNT(sDialogSpeaker) == DIALOG_COUNT,
@@ -322,11 +323,13 @@ u8 sBackgroundMusicDefaultVolume[] = {
     70,  // SEQ_EVENT_CUTSCENE_ENDING
     65,  // SEQ_MENU_FILE_SELECT
     0,   // SEQ_EVENT_CUTSCENE_LAKITU (not in JP)
-    75,  // SEQ_LEVEL_TBT
-    75,  // SEQ_LEVEL_WMH
-    75,  // SEQ_LEVEL_SSS
-    75,  // SEQ_LEVEL_MNC
+    80,  // SEQ_LEVEL_TBT
+    71,  // SEQ_LEVEL_WMH
+    73,  // SEQ_LEVEL_SSS
+    71,  // SEQ_LEVEL_MNC
     75,  // SEQ_LEVEL_SLO
+    100, // SEQ_TBT_NOTE
+    100, // SEQ_TBT_WHISTLE
 };
 
 STATIC_ASSERT(ARRAY_COUNT(sBackgroundMusicDefaultVolume) == SEQ_COUNT,

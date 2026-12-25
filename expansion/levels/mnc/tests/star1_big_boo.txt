@@ -1,0 +1,59 @@
+# Star 2 (act 2): through the curtain, into the ring, Big Boo's announcement, three ground pounds when he comes up from behind, the star.
+boot mnc 2
+wait 100
+god on
+tp -2500 720 -1250 270
+wait 10
+aim -2960 -1250
+until area == 2 200
+stop
+wait 60
+expect near 0 0 1960 200
+goto 330 1330 80 200
+goto 0 1000 80
+stop
+wait 130
+shot boo_show.png
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+echo == first hit: turn away, let him come, jump and pound
+aim 0 1600
+wait 12
+stop
+wait 270
+press A 8
+wait 3
+press Z 4
+wait 20
+shot boo_hit.png
+wait 70
+echo == second
+aim -500 300
+wait 10
+stop
+wait 34
+press A 8
+wait 3
+press Z 4
+wait 90
+echo == third
+aim 900 1100
+wait 10
+stop
+wait 14
+press A 8
+wait 3
+press Z 4
+wait 250
+shot boo_star.png
+goto 0 550 60
+aim 0 300
+wait 3
+press A 10
+until star1 == 1 60
+stop
+expect star1 == 1

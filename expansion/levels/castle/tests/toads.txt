@@ -1,0 +1,106 @@
+# The Toad in the lobby without a star (a), with three (b) and asked again (c, d); gallery Toad (e) and plaque (f) with all
+# stars of the wing. Look at the pictures.
+boot LEVEL_CASTLE 0
+fast on
+wait 40
+tp -1671 0 1130 0
+wait 60
+dir 0
+wait 16
+press B
+wait 2
+stop
+wait 75
+shot a0.png
+press A
+wait 60
+shot a1.png
+press A
+wait 60
+shot a2.png
+press A
+wait 60
+shot a3.png
+press A
+wait 60
+stars 3
+warp LEVEL_CASTLE 1 0
+tp -1671 0 1130 0
+wait 60
+dir 0
+wait 16
+press B
+wait 2
+stop
+wait 75
+shot b0.png
+press A
+wait 60
+shot b1.png
+press A
+wait 60
+wait 30
+tp -900 0 0 0
+wait 120
+tp -1671 0 1130 0
+wait 60
+dir 0
+wait 16
+press B
+wait 2
+stop
+wait 75
+shot c0.png
+press A
+wait 60
+shot c1.png
+press A
+wait 60
+shot c2.png
+press A
+wait 60
+shot c3.png
+press A
+wait 60
+tp -900 0 0 0
+wait 120
+tp -1671 0 1130 0
+wait 60
+dir 0
+wait 16
+press B
+wait 2
+stop
+wait 75
+shot d0.png
+press A
+wait 60
+press A
+wait 60
+# all stars of the wing: gallery Toad, plaque
+stars 140
+warp LEVEL_CASTLE 4 0
+tp -360 0 1850 180
+wait 60
+dir 180
+wait 16
+press B
+wait 2
+stop
+wait 75
+shot e0.png
+press A
+wait 60
+shot e1.png
+press A
+wait 60
+tp 560 0 1690 90
+wait 10
+press B
+wait 60
+shot f0.png
+press A
+wait 60
+shot f1.png
+press A
+wait 60

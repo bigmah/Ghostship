@@ -1,0 +1,49 @@
+# Two ducks, then into the big top and out again: the other three are still there and the fifth is worth its 1-up.
+boot mnc
+wait 60
+expect lives == 4
+fast on
+tp 600 60 3440 90
+wait 10
+aim 720 3440
+press A 14
+until coins >= 2 90
+stop
+expect coins == 2
+tp -2500 720 -1250 270
+wait 10
+aim -2960 -1250
+until area == 2 200
+stop
+wait 40
+aim 0 2600
+until area == 1 300
+stop
+wait 40
+expect lives == 4
+tp 600 60 3440 90
+wait 10
+aim 720 3440
+press A 14
+until x > 680 60
+aim 0 3440
+wait 5
+stop
+wait 30
+goto 703 3640 25 90
+wait 25
+goto 703 3240 25 90
+wait 25
+goto 703 3640 25 90
+wait 25
+goto 703 3240 25 90
+wait 25
+goto 703 3640 25 90
+wait 60
+goto 703 3240 25 90
+wait 60
+goto 703 3440 25 90
+stop
+wait 60
+expect coins == 5
+expect lives == 5

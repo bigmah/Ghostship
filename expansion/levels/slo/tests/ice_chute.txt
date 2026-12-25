@@ -1,0 +1,24 @@
+# ice chute
+fast on
+boot slo
+wait 90
+god on
+tp 100 530 -5170 0
+wait 12
+dir 20 1
+until z > -4700 160
+dir 0 1
+state
+wait 2
+until z > -3300 260
+state
+wait 2
+stop
+wait 70
+state
+expect floory >= -5
+expect floory <= 5
+fast off
+wait 2
+fast on
+exit

@@ -1,0 +1,13 @@
+# The yo-yos under the bed drop on the wagons. Mario stands still on the first one, is hit, and stays on the train.
+boot tbt 2
+wait 40
+tp 700 240 3050 0
+wait 200
+goto 540 3480 40 120
+stop
+until z < 1200 700
+expect hp == 8
+until z < -2000 400
+expect hp < 8
+expect hp > 4
+expect floory == 224

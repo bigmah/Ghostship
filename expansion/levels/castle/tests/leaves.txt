@@ -1,0 +1,69 @@
+# The four doors with a number, seen from the side: once open, their leaf swings away before Mario and closes behind him. Look at the pictures:
+# 1 the door is shut, 2 it stands open and Mario is on his way through, 3 it is shut again, or he is in the new area.
+boot LEVEL_CASTLE 0
+wait 30
+stars 80
+flags 0x80EFFFFF
+hud off
+warp LEVEL_CASTLE 4 0
+wait 10
+cam -330 260 -2100 0 140 -2500
+tp 0 0 -2330 180
+wait 20
+shot conservatory_1.png
+dir 180
+until z < -2385 60
+stop
+wait 24
+shot conservatory_2.png
+until room == 3 90
+wait 40
+cam 330 260 -2950 0 140 -2500
+wait 4
+shot conservatory_3.png
+warp LEVEL_CASTLE 4 0
+wait 10
+cam 300 260 -620 700 140 -950
+tp 530 0 -950 90
+wait 20
+shot kitchen_1.png
+dir 90
+until x > 580 60
+stop
+wait 24
+shot kitchen_2.png
+until room == 4 90
+wait 40
+cam 1200 260 -650 700 140 -950
+wait 4
+shot kitchen_3.png
+warp LEVEL_CASTLE 3 0
+wait 10
+cam -1100 -1050 2400 -814 -1140 2816
+tp -814 -1279 2660 0
+wait 20
+shot cellar_1.png
+dir 0
+until z > 2715 60
+stop
+wait 20
+shot cellar_2.png
+until area == 6 200
+cam off
+wait 60
+shot cellar_3.png
+warp LEVEL_CASTLE 2 1
+wait 10
+cam -2250 1450 700 -2432 1340 938
+tp -2300 1203 1010 -120
+wait 20
+shot observatory_1.png
+aim -2470 916
+until x < -2350 60
+stop
+wait 20
+shot observatory_2.png
+until area == 5 200
+cam off
+wait 60
+shot observatory_3.png

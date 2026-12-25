@@ -1,0 +1,28 @@
+# the star for 100 coins: 96 are given, the last ones and the star are picked up
+boot sss 4
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+coins 96
+tp 60 460 5650 180
+wait 20
+aim 60 4900
+until coins > 99 90
+stop
+wait 40
+wait 90
+aimobj bhvSpawnedStarNoLevelExit 0
+until z < 5120 90
+stop
+wait 25
+hold A
+wait 14
+release A
+until coursestars == 1 60
+wait 60
+expect coursestars == 1
+expect level == 41

@@ -1,0 +1,166 @@
+# Act 6 from the start to the star, without tp: gate, carousel, Mount Boo, big top by cannon, pier, and back to the moon fountain.
+boot mnc 6
+wait 100
+fast on
+goto 0 5600 200
+goto 0 4300 120
+goto -250 3700 80
+goto -620 3850 30 260 0.6
+stop
+wait 14
+aim -620 4020
+wait 4
+press A 8
+wait 20
+stick 0 80
+wait 230
+stick -80 0
+until yaw > 170 90
+stop
+wait 2
+press A 3
+aim -400 3500
+wait 34
+stop
+wait 20
+expect y > 750
+goto -300 4190 50
+goto -60 4190 30
+stop
+wait 10
+goto 0 3400 150
+goto 0 2900 150
+goto 0 1600 150
+goto 700 -400 150
+goto 300 -1700 150
+goto -930 -2250 90
+goto -2300 -1880 100
+goto -2300 -500 120
+goto -2300 -100 100
+goto -2750 200 60
+goto -2850 100 40 200 0.6
+stop
+wait 15
+aim -1180 100
+until x > -2400 60
+press A 12
+until grounded == 1 5
+wait 45
+goto -1180 100 60 90
+stop
+wait 20
+echo == Mount Boo: up its ramps, a backflip onto the peak
+goto -300 900 150
+goto 700 900 150
+goto 1500 700 120
+goto 3100 700 100
+goto 3300 1300 120
+goto 3560 1450 80
+goto 3760 2950 80
+expect y > 970
+goto 3130 3700 100
+goto 3130 3780 60
+goto 3960 4230 60
+stop
+expect y > 1380
+goto 4110 4190 30 160 0.5
+stop
+wait 15
+aim 3900 4190 0.4
+wait 3
+stop
+wait 12
+hold Z
+wait 4
+press A 12
+release Z
+wait 14
+aim 4500 4210
+wait 14
+stop
+wait 20
+expect y > 1800
+goto 4490 4210 50
+stop
+wait 10
+echo == above the big top: down again, cannon to the nest, up its mast
+goto 4060 4220 60
+goto 3130 3780 80
+goto 3300 3300 100
+goto 3700 2900 100
+goto 3560 1450 100
+goto 3300 800 120
+goto 3480 -350 40
+stop
+wait 20
+aim 3480 -1190
+wait 90
+stop
+wait 160
+stick 80 0
+wait 17
+stop
+wait 1
+stick 0 -40
+wait 3
+stop
+wait 3
+press A 3
+wait 220
+expect y > 2400
+stick 0 80
+wait 60
+stop
+echo == down the canvas and over to the pier
+press A 3
+until grounded == 1 90
+aim -3700 -4000
+wait 5
+press A 14
+wait 20
+until y < 720 400
+until grounded == 1 60
+goto -2550 -700 100
+goto -2300 -1880 100
+goto -930 -2250 120
+goto -1000 -3400 150
+goto -2300 -4300 150
+goto -3330 -4500 120
+goto -3330 -5200 60
+goto -3330 -5920 30 200 0.6
+stop
+wait 12
+aim -3330 -6110
+wait 4
+press A 8
+wait 12
+stick 0 80
+wait 130
+stop
+wait 6
+stick 0 80
+wait 40
+stop
+wait 5
+echo == back to the moon fountain
+press Z 3
+wait 20
+goto -3330 -5150 60
+goto -3330 -4600 100
+goto -2300 -4300 150
+goto -1000 -3400 150
+goto -300 -1900 150
+goto 700 -900 150
+goto 700 100 120
+goto 120 330 30 200 0.6
+stop
+wait 30
+goto 120 120 20 100 0.5
+stop
+wait 10
+aim 120 -150
+wait 4
+press A 12
+until star5 == 1 60
+stop
+expect star5 == 1

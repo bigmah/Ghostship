@@ -1,0 +1,20 @@
+# Hit from the front the smallest domino only rocks: it would fall on Mario. From behind the row he still can be seen, the dominoes
+# between him and the camera turn to glass (look at the picture).
+boot tbt 3
+wait 60
+tp -1620 5 5830 0
+wait 10
+aim -1700 5760
+wait 6
+stop
+face -135
+press B 5
+wait 60
+wait 40
+expect y < 5
+objects Domino
+goto -1211 5807 40 100
+stop
+wait 40
+shot domino_front.png
+state

@@ -1,0 +1,21 @@
+# start - up the fork - onto the slice of cake
+boot sss 1
+wait 60
+fast on
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+goto 700 6000 150 300
+goto 1330 5730 60 300
+goto 2380 4050 90 300
+stop
+wait 15
+expect y > 620
+goto 1998 3730 150 300
+stop
+wait 15
+expect y > 661
+expect y < 685

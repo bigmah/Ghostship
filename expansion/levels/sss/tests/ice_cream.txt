@@ -1,0 +1,89 @@
+# sauce road - four wafers - top of the ice cream
+boot sss 1
+wait 60
+fast on
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+stop
+tp 3500 300 900 90
+wait 20
+goto 4250 1200 150 300
+goto 4328 1290 90 300
+goto 4563 1574 90 300
+goto 4876 1764 90 300
+goto 5230 1838 90 300
+goto 5582 1792 90 300
+goto 5889 1634 90 300
+goto 6115 1389 90 300
+goto 6235 1094 90 300
+goto 6247 794 90 300
+goto 6247 606 90 300
+goto 6225 482 90 300
+stop
+wait 15
+expect y > 848
+expect y < 872
+aim 5868 266
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1048
+expect y < 1072
+aim 5929 751
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1248
+expect y < 1272
+aim 5663 1073
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1448
+expect y < 1472
+aim 5316 1092
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1648
+expect y < 1672
+aim 5350 700
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1888
+expect y < 1912

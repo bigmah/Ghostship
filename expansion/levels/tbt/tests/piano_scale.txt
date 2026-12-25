@@ -1,0 +1,16 @@
+# Piano: the scale, walked from 1 to 8 (every key sinks), gives five coins.
+boot tbt
+wait 40
+tp 3850 400 410 0
+wait 10
+aim 3850 2360 0.6
+wait 40
+expect floory < 340
+until z > 1820 200
+stop
+expect floory < 340
+# eight coins lie on the keys, the ninth is out of the reward
+wait 60
+tpobj bhvMovingYellowCoin 0 0 20 0
+wait 10
+expect coins > 8

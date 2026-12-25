@@ -1,0 +1,41 @@
+# The cart shed east of the station: up the heap of coal, onto the roof, a 1-up.
+boot mnc
+wait 60
+expect lives == 4
+tp 5560 480 740 90
+wait 10
+aim 5940 735
+wait 6
+press A 8
+until x > 5760 40
+stop
+wait 40
+expect y > 530
+aim 5940 735
+wait 2
+press A 8
+until x > 5830 60
+stop
+wait 40
+expect y > 620
+aim 5940 735
+wait 2
+press A 8
+until x > 5890 60
+stop
+wait 40
+expect y > 700
+aim 5760 380
+wait 2
+press A 14
+wait 9
+aim 5960 0
+wait 16
+stop
+wait 10
+expect y > 800
+shot shed_roof.png
+goto 5960 -170 60 120
+stop
+until lives == 5 60
+expect lives == 5

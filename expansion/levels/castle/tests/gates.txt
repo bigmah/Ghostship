@@ -1,0 +1,237 @@
+# Every door with a number: refuses with one star less, opens with enough. Also one door and one key door of the original.
+# A refusal is Mario reading (action 0x105); then he's still in front of the door.
+boot LEVEL_CASTLE 0
+fast on
+wait 30
+expect stars == 0
+tp -1900 0 830 -45
+wait 10
+aim -2110 1040
+until area == 4 200
+stop
+wait 80
+echo gallery: open without a star
+tp 550 0 850 90
+wait 5
+dir 90
+until room == 2 200
+wait 40
+stop
+echo nursery: open without a star
+warp LEVEL_CASTLE 1 0
+tp 256 20 -864 180
+wait 20
+expect room == 1
+dir 180
+until action == 0x105 200
+stop
+wait 50
+shot WF_1_closed.png
+press A
+wait 70
+expect action == 1
+echo WF_1: closed
+expect room == 14
+stars 1
+warp LEVEL_CASTLE 1 0
+tp 256 20 -864 180
+wait 20
+dir 180
+wait 45
+stop
+until action == 0x105 300
+wait 60
+shot WF_1_unlocked.png
+press A
+until action == 1 200
+wait 5
+dir 180
+until room == 6 300
+stop
+wait 90
+echo WF_1: open
+warp LEVEL_CASTLE 1 0
+tp -1023 512 -900 180
+wait 20
+expect floory > 500
+dir 180
+until action == 0x105 200
+stop
+wait 50
+shot upstairs_key_closed.png
+press A
+wait 70
+expect action == 1
+echo upstairs_key: closed
+expect area == 1
+flags 0x20
+warp LEVEL_CASTLE 1 0
+tp -1023 512 -900 180
+wait 20
+dir 180
+wait 45
+stop
+until area == 2 400
+wait 90
+shot upstairs_key_unlocked.png
+echo upstairs_key: open
+stars 4
+warp LEVEL_CASTLE 4 0
+tp 0 0 -2300 180
+wait 20
+dir 180
+until action == 0x105 200
+stop
+wait 50
+shot conservatory_closed.png
+press A
+wait 70
+expect action == 1
+echo conservatory: closed
+expect room == 1
+stars 5
+warp LEVEL_CASTLE 4 0
+tp 0 0 -2300 180
+wait 20
+dir 180
+wait 45
+stop
+until action == 0x105 300
+wait 60
+shot conservatory_unlocked.png
+press A
+until action == 1 200
+wait 5
+dir 180
+until room == 3 300
+stop
+wait 90
+echo conservatory: open
+warp LEVEL_CASTLE 4 0
+tp 0 0 -2300 180
+wait 20
+dir 180
+until room == 3 300
+stop
+wait 90
+echo conservatory again, at once: open
+stars 9
+warp LEVEL_CASTLE 4 0
+tp 550 0 -950 90
+wait 20
+dir 90
+until action == 0x105 200
+stop
+wait 50
+shot kitchen_closed.png
+press A
+wait 70
+expect action == 1
+echo kitchen: closed
+expect room == 1
+stars 10
+warp LEVEL_CASTLE 4 0
+tp 550 0 -950 90
+wait 20
+dir 90
+wait 45
+stop
+until action == 0x105 300
+wait 60
+shot kitchen_unlocked.png
+press A
+until action == 1 200
+wait 5
+dir 90
+until room == 4 300
+stop
+wait 90
+echo kitchen: open
+warp LEVEL_CASTLE 4 0
+tp 550 0 -950 90
+wait 20
+dir 90
+until room == 4 300
+stop
+wait 90
+echo kitchen again, at once: open
+stars 14
+warp LEVEL_CASTLE 3 0
+tp -814 -1279 2600 0
+wait 20
+dir 0
+until action == 0x105 200
+stop
+wait 50
+shot cellar_closed.png
+press A
+wait 70
+expect action == 1
+echo cellar: closed
+expect area == 3
+stars 15
+warp LEVEL_CASTLE 3 0
+tp -814 -1279 2600 0
+wait 20
+dir 0
+wait 45
+stop
+until action == 0x105 300
+wait 60
+shot cellar_unlocked.png
+press A
+until action == 1 200
+wait 5
+dir 0
+until area == 6 300
+stop
+wait 90
+echo cellar: open
+warp LEVEL_CASTLE 3 0
+tp -814 -1279 2600 0
+wait 20
+dir 0
+until area == 6 300
+stop
+wait 90
+echo cellar again, at once: open
+stars 34
+warp LEVEL_CASTLE 2 1
+tp -2250 1203 1040 -120
+wait 20
+aim -2470 916
+until action == 0x105 200
+stop
+wait 50
+shot observatory_closed.png
+press A
+wait 70
+expect action == 1
+echo observatory: closed
+expect area == 2
+stars 35
+warp LEVEL_CASTLE 2 1
+tp -2250 1203 1040 -120
+wait 20
+aim -2470 916
+wait 45
+stop
+until action == 0x105 300
+wait 60
+shot observatory_unlocked.png
+press A
+until action == 1 200
+wait 5
+aim -2470 916
+until area == 5 300
+stop
+wait 90
+echo observatory: open
+warp LEVEL_CASTLE 2 1
+tp -2250 1203 1040 -120
+wait 20
+aim -2470 916
+until area == 5 300
+stop
+wait 90
+echo observatory again, at once: open

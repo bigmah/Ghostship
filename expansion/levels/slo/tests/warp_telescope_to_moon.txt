@@ -1,0 +1,94 @@
+# desert, chart, stairs, balcony, telescope, fading warp
+fast on
+boot slo
+wait 90
+god on
+tp -2511 10 1450 0
+wait 12
+goto -3204 1850 90 260
+goto -3811 2200 90 260
+state
+wait 2
+expect floory >= 445
+expect floory <= 480
+goto -4330 2500 90 260
+state
+wait 2
+goto -4672 2628 90 260
+goto -4996 2607 50 260
+goto -5030 2558 45 260
+stop
+wait 32
+aim -5160 2263 1
+wait 3
+press A 20
+until near -5160 840 2263 150 110
+dir 24 1
+wait 7
+stop
+until grounded == 1 110
+wait 14
+state
+wait 2
+expect floory >= 635
+expect floory <= 645
+goto -5134 2167 45 260
+stop
+wait 32
+aim -4867 1950 1
+wait 3
+press A 24
+until near -4867 1030 1950 260 110
+dir -51 1
+wait 7
+stop
+until grounded == 1 110
+wait 14
+state
+expect floory >= 825
+expect floory <= 835
+goto -4744 1983 45 260
+stop
+wait 32
+aim -4417 2019 1
+wait 3
+press A 28
+until near -4417 1230 2019 260 110
+dir -96 1
+wait 7
+stop
+until grounded == 1 110
+wait 14
+state
+until grounded == 1 200
+wait 20
+expect floory >= 349
+expect floory <= 356
+wait 2
+tp -1450 10 2511 0
+wait 12
+goto -1950 3377 90 260
+goto -2300 3984 90 260
+expect floory >= 349
+expect floory <= 356
+goto -2450 4890 90 260
+state
+wait 2
+goto -1924 5031 90 260
+goto -1368 5369 90 260
+wait 2
+goto -769 5733 90 260
+state
+expect floory >= 799
+expect floory <= 850
+wait 2
+stop
+wait 10
+goto -840 6180 50 200
+goto -627 6100 40 200
+stop
+wait 100
+state
+wait 2
+expect y > 1100
+exit

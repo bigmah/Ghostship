@@ -1,0 +1,21 @@
+# The hundredth coin brings its star. (The first 99 are given; the park has 156 without the enemies.)
+boot mnc 3
+wait 100
+god on
+coins 99
+tp 0 320 5200 180
+wait 20
+goto 0 4900 40
+stop
+wait 90
+expect coins >= 100
+shot star_100.png
+goto 0 5080 30
+aim 0 5250
+wait 2
+press A 14
+until star6 == 1 40
+stop
+expect star6 == 1
+wait 200
+expect level == 42

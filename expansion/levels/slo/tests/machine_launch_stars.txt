@@ -1,0 +1,48 @@
+# launch stars: from the great wheel back up to the dial
+fast on
+boot slo
+wait 60
+expect hp == 8
+tp 1427 -1080 4667 0
+wait 12
+wait 10
+aim 1149 4609 0.8
+until vy > 40 60
+stop
+until grounded == 1 120
+wait 10
+state
+expect floory >= -5
+expect floory <= 5
+expect near 850 0 2615 330
+expect hp == 8
+wait 60
+tp 1652 -1080 -4539 0
+wait 12
+wait 10
+aim 1836 -4326 0.8
+until vy > 40 60
+stop
+until grounded == 1 120
+wait 10
+state
+expect floory >= -5
+expect floory <= 5
+expect near 1075 0 -2531 330
+expect hp == 8
+wait 60
+tp -2912 -1080 -3727 0
+wait 12
+wait 10
+aim -2638 -3768 0.8
+until vy > 40 60
+stop
+until grounded == 1 120
+wait 10
+state
+expect floory >= -5
+expect floory <= 5
+expect near -1577 0 -2253 330
+expect hp == 8
+wait 60
+exit

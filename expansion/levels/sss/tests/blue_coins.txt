@@ -1,0 +1,26 @@
+# ground pound on the switch in the Lolly Wood, then along the path
+boot sss 1
+wait 60
+goto 80 5200 150 300
+goto -60 4500 150 300
+goto -1000 4750 100 300
+goto -1600 4900 100 300
+goto -2200 4500 100 300
+goto -2700 4460 100 300
+goto -2930 4430 40 100
+stop
+wait 10
+aim -3120 4420
+wait 4
+press A 10
+wait 12
+stop
+press Z
+wait 30
+goto -2700 4460 70 200
+goto -2330 4600 70 200
+goto -1980 4790 70 200
+goto -1580 4890 70 200
+goto -1180 4820 70 200
+goto -780 4700 70 200
+expect coins >= 35

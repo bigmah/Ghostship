@@ -1,0 +1,36 @@
+# the star ledge in the Swiss roll holds Mario: against the wall, into its corners, along its edge and off again by himself
+boot sss 3
+wait 60
+tp -5080 -130 6200 287
+wait 10
+echo into the wall and both corners
+dir 287
+wait 40
+expect y > -165
+expect y < -150
+aim -5260 6020
+wait 40
+expect y > -165
+aim -5110 6400
+wait 40
+expect y > -165
+expect y < -150
+echo and free again: he can jump and walk away from the wall
+aim -4900 6130
+wait 4
+hold A
+wait 10
+release A
+until grounded == 1 40
+stop
+expect y > -165
+expect x > -5080
+echo along the edge
+tp -4990 -130 5910 17
+wait 5
+goto -4855 6330 40 60
+stop
+wait 10
+expect y > -165
+expect y < -150
+expect hp == 8

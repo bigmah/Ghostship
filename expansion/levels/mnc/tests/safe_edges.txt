@@ -1,0 +1,56 @@
+# The edges of the map: nobody gets from Mount Boo onto the cliffs, and nobody climbs the coaster's plunge.
+boot mnc 3
+wait 60
+god on
+fast on
+echo == from the first step of Mount Boo over the cliff
+tp 5300 1000 3900 0
+until grounded == 1 60
+wait 5
+aim 7000 4300
+wait 12
+press A 10
+wait 70
+stop
+wait 40
+expect x < 6500
+expect y < 1100
+tp 5200 1000 4350 0
+until grounded == 1 60
+wait 5
+aim 5700 7000
+wait 12
+press A 10
+wait 70
+stop
+wait 40
+expect z < 5200
+expect y < 1100
+echo == up the plunge: from right below the boom
+tp -5209 1578 -5323 120
+wait 1
+aim -4280 -5905
+press A 10
+wait 25
+press A 10
+wait 25
+press A 10
+wait 60
+stop
+wait 30
+expect y < 1300
+echo == and from its foot with a run-up
+tp -5850 380 -3000 180
+until grounded == 1 60
+wait 5
+aim -5700 -4600
+wait 50
+press A 10
+wait 24
+press A 10
+wait 24
+press A 10
+wait 40
+stop
+wait 60
+expect y < 1200

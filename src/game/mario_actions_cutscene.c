@@ -50,6 +50,10 @@ s8 D_8032CBE8 = 0;
 s8 D_8032CBEC[7] = { 2, 3, 2, 1, 2, 3, 2 };
 
 u8 sStarsNeededForDialog[] = { 1, 3, 8, 30, 50, 70 };
+// The doors to the added rooms, and what tells Mario that he can open them now.
+static const struct { s16 stars; s16 dialog; } sStarsNeededForWingDialog[] = {
+    { 5, DIALOG_242 }, { 10, DIALOG_242 }, { 15, DIALOG_246 }, { 35, DIALOG_247 },
+};
 
 /**
  * Data for the jumbo star cutscene. It specifies the flight path after triple
@@ -234,6 +238,13 @@ s32 get_star_collection_dialog(struct MarioState *m) {
         if (m->prevNumStarsForDialog < numStarsRequired && m->numStars >= numStarsRequired) {
             dialogID = i + DIALOG_141;
             break;
+        }
+    }
+
+    for (i = 0; dialogID == 0 && i < ARRAY_COUNT(sStarsNeededForWingDialog); i++) {
+        numStarsRequired = sStarsNeededForWingDialog[i].stars;
+        if (m->prevNumStarsForDialog < numStarsRequired && m->numStars >= numStarsRequired) {
+            dialogID = (sStarsNeededForWingDialog[i].dialog << 16) + numStarsRequired; // the number goes into the text
         }
     }
 

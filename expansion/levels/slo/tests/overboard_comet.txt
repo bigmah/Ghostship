@@ -1,0 +1,219 @@
+# off the comet, outwards, all along its way
+fast on
+boot slo 3
+wait 50
+echo jump at 60
+tp 2200 1370 -3920 0
+wait 12
+goto 2695 -4668 60 260
+stop
+until obj bhvSloComet 0 near 1854 1597 -5544 60 400
+wait 60
+aim -77 -19971 1
+wait 7
+press A 25
+wait 60
+stop
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+boot slo 3
+wait 50
+echo long jump at 210
+tp 2200 1370 -3920 0
+wait 12
+goto 2695 -4668 60 260
+stop
+until obj bhvSloComet 0 near 1854 1597 -5544 60 400
+wait 210
+aim -16196 -22466 1
+wait 7
+hold Z
+wait 2
+press A 5
+wait 6
+release Z
+wait 60
+stop
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+boot slo 3
+wait 50
+echo jump at 285
+tp 2200 1370 -3920 0
+wait 12
+goto 2695 -4668 60 260
+stop
+until obj bhvSloComet 0 near 1854 1597 -5544 60 400
+wait 285
+aim -20566 -21591 1
+wait 7
+press A 25
+wait 60
+stop
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+boot slo 3
+wait 50
+echo long jump at 435
+tp 2200 1370 -3920 0
+wait 12
+goto 2695 -4668 60 260
+stop
+until obj bhvSloComet 0 near 1854 1597 -5544 60 400
+wait 435
+aim -22514 -11779 1
+wait 7
+hold Z
+wait 2
+press A 5
+wait 6
+release Z
+wait 60
+stop
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+boot slo 3
+wait 50
+echo jump at 585
+tp 2200 1370 -3920 0
+wait 12
+goto 2695 -4668 60 260
+stop
+until obj bhvSloComet 0 near 1854 1597 -5544 60 400
+wait 585
+aim -19706 6699 1
+wait 7
+press A 25
+wait 60
+stop
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+boot slo 3
+wait 50
+echo long jump at 660
+tp 2200 1370 -3920 0
+wait 12
+goto 2695 -4668 60 260
+stop
+until obj bhvSloComet 0 near 1854 1597 -5544 60 400
+wait 660
+aim -14063 15417 1
+wait 7
+hold Z
+wait 2
+press A 5
+wait 6
+release Z
+wait 60
+stop
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+boot slo 3
+wait 50
+echo jump at 735
+tp 2200 1370 -3920 0
+wait 12
+goto 2695 -4668 60 260
+stop
+until obj bhvSloComet 0 near 1854 1597 -5544 60 400
+wait 735
+aim -5930 21951 1
+wait 7
+press A 25
+wait 60
+stop
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+boot slo 3
+wait 50
+echo jump at 885
+tp 2200 1370 -3920 0
+wait 12
+goto 2695 -4668 60 260
+stop
+until obj bhvSloComet 0 near 1854 1597 -5544 60 400
+wait 885
+aim 12086 16801 1
+wait 7
+press A 25
+wait 60
+stop
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+boot slo 3
+wait 50
+echo long jump at 960
+tp 2200 1370 -3920 0
+wait 12
+goto 2695 -4668 60 260
+stop
+until obj bhvSloComet 0 near 1854 1597 -5544 60 400
+wait 960
+aim 18609 8720 1
+wait 7
+hold Z
+wait 2
+press A 5
+wait 6
+release Z
+wait 60
+stop
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+boot slo 3
+wait 50
+echo jump at 1110
+tp 2200 1370 -3920 0
+wait 12
+goto 2695 -4668 60 260
+stop
+until obj bhvSloComet 0 near 1854 1597 -5544 60 400
+wait 1110
+aim 16907 -9730 1
+wait 7
+press A 25
+wait 60
+stop
+until grounded == 1 300
+wait 5
+state
+expect y > -1200
+expect hp == 8
+expect lives >= 4
+exit

@@ -1,0 +1,111 @@
+# sun, part 1: crown > into the sun > gear > pistons
+fast on
+boot slo
+wait 90
+god on
+tp -330 3030 330 0
+wait 12
+aim 0 0 1
+until area == 2 200
+stop
+until grounded == 1 200
+wait 20
+state
+wait 2
+expect area == 2
+goto 1429 -825 45 260
+aim 976 -1343 1
+until near 1205 0 -1081 60 110
+press A 20
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 159
+expect floory <= 161
+goto 952 -1360 45 260
+stop
+wait 32
+aim 618 -1530 1
+wait 3
+press A 12
+until near 618 430 -1530 260 110
+dir 63 1
+wait 7
+stop
+until grounded == 1 110
+wait 14
+state
+expect floory >= 229
+expect floory <= 231
+wait 2
+goto -116 -1656 45 260
+aim -1045 -1290 1
+until near -348 230 -1564 60 110
+press A 22
+wait 8
+until near -1045 580 -1290 260 100
+dir 112 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 439
+expect floory <= 441
+goto -1308 -1022 45 260
+aim -1498 79 1
+until near -1352 440 -766 60 110
+press A 22
+wait 8
+until near -1498 760 79 260 100
+dir 170 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 619
+expect floory <= 650
+wait 2
+goto -1492 -157 45 260
+aim -1327 964 1
+until near -1431 620 259 60 110
+press A 22
+wait 8
+until near -1327 940 964 260 100
+dir -172 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 799
+expect floory <= 801
+goto -1153 1194 50 260
+stop
+until obj bhvSloCorePiston any near -368 750 1597 40 300
+goto -1022 1308 45 260
+aim -369 1598 1
+until near -803 800 1405 60 110
+press A 12
+wait 8
+until near -369 1040 1598 260 100
+dir -114 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 720
+expect floory <= 955
+wait 2
+goto -424 1584 45 260
+aim -29 1640 1
+until near -316 900 1599 90 110
+press A 8
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 820
+expect floory <= 1055
+exit

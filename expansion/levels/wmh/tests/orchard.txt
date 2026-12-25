@@ -1,0 +1,25 @@
+boot wmh 1
+fast on
+wait 20
+echo == a punch
+stop
+tp -860 300 -4260 180
+wait 12
+aim -860 -4520
+wait 7
+stop
+wait 4
+press B 2
+until WmhApple:count >= 2 40
+until coins >= 1 60
+expect WmhAppleTree:count == 6
+shot orchard.png
+echo == a stamp, and somebody was asleep up there
+stop
+tp 90 300 -4350 0
+wait 12
+press A 12
+wait 8
+press Z 3
+until WmhApple:count >= 3 60
+expect bhvGoomba:count >= 1

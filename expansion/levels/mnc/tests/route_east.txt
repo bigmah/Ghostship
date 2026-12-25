@@ -1,0 +1,45 @@
+# The east yard, the alley, ghost mountain up to its second step, terrace, station, cannon stage and the scrapyard.
+boot mnc
+wait 100
+god on
+fast on
+tp 1300 170 1000 90
+wait 10
+goto 1850 1500 100
+goto 1500 2100 100
+goto 1700 2500 150
+goto 1500 3000 100
+goto 2100 3300 150
+goto 2700 3000 150
+goto 2350 4000 150
+echo == terrace and station
+tp 1500 170 700 90
+wait 10
+goto 3100 700 100
+expect y > 440
+goto 3500 280 100
+goto 4340 280 100
+expect y > 600
+goto 3600 280 100
+goto 3300 1300 150
+goto 3560 1450 100
+echo == ghost mountain
+goto 3760 2950 80
+expect y > 970
+goto 3130 3700 120
+goto 3130 3780 80
+goto 4060 4290 60
+expect y > 1410
+echo == alley
+tp 6100 460 1500 0
+wait 10
+goto 6100 2300 100
+goto 4600 2200 80
+goto 3700 2230 80
+echo == scrapyard
+tp 3400 160 -3300 90
+wait 10
+goto 4300 -3500 100
+goto 4500 -3400 100
+goto 4400 -4000 100
+goto 4800 -4550 120

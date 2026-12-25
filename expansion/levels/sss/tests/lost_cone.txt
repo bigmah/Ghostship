@@ -1,0 +1,18 @@
+# the lost cone on the lawn is solid: Mario can't walk through its open end, and can stand on its back
+boot sss 1
+wait 60
+tp 3290 60 2560 250
+wait 10
+aim 2700 2690
+wait 40
+stop
+expect x > 3090
+tp 2960 420 2590 250
+wait 6
+expect floory > 170
+tp 2900 60 3250 180
+wait 20
+aim 2900 2640
+until z < 2700 60
+expect floory > 60
+stop

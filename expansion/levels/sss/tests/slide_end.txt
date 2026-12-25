@@ -1,0 +1,60 @@
+# the end of the slide without steering: down either edge and hands off, everybody comes to rest on the last biscuit or just before it
+boot sss 6
+wait 60
+warp sss 2 0x0A
+wait 60
+echo ring 162, -400 to the right
+tp -29 -5261 6537 -104
+wait 500
+expect area == 2
+expect y < -5900
+expect y > -6130
+expect grounded == 1
+aim -6400 750
+until near -6400 -6116 750 330 200
+stop
+wait 10
+echo ring 162, 0 to the right
+tp 68 -5261 6149 -104
+wait 500
+expect area == 2
+expect y < -5900
+expect y > -6130
+expect grounded == 1
+aim -6400 750
+until near -6400 -6116 750 330 200
+stop
+wait 10
+echo ring 162, 400 to the right
+tp 166 -5261 5761 -104
+wait 500
+expect area == 2
+expect y < -5900
+expect y > -6130
+expect grounded == 1
+aim -6400 750
+until near -6400 -6116 750 330 200
+stop
+wait 10
+echo ring 169, -420 to the right
+tp -4259 -5757 5085 -128
+wait 500
+expect area == 2
+expect y < -5900
+expect y > -6130
+expect grounded == 1
+aim -6400 750
+until near -6400 -6116 750 330 200
+stop
+wait 10
+echo ring 169, 420 to the right
+tp -3742 -5757 4424 -128
+wait 500
+expect area == 2
+expect y < -5900
+expect y > -6130
+expect grounded == 1
+aim -6400 750
+until near -6400 -6116 750 330 200
+stop
+wait 10

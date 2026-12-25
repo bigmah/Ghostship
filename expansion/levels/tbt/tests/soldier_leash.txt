@@ -1,0 +1,10 @@
+# The guard before the gate keeps to his beat: whoever lures him and then waits for the train on the platform is left alone.
+boot tbt 2
+wait 40
+tp 700 20 2350 0
+wait 60
+goto 700 2960 60 100
+stop
+wait 900
+expect hp == 8
+expect floory > 220

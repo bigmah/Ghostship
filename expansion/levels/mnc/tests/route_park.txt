@@ -1,0 +1,41 @@
+# On foot from the start through the arch, down the midway, over the plaza, jetty, hill, back lot and out by the hole in the fence.
+boot mnc
+wait 100
+god on
+fast on
+expect near 0 640 6500 200
+goto 0 5600 200
+goto 0 4250 120
+goto 0 2900 150
+goto 0 1600 150
+expect y > 140
+echo == jetty and back up the slipway
+goto 700 -1400 200
+goto 700 -3500 150
+goto 1800 -4500 100
+goto 1800 -5150 100
+expect y < 60
+goto -1500 -5200 150
+goto -1700 -5100 80
+goto -1700 -4500 100
+expect y > 140
+echo == hill
+goto -1000 -3400 150
+goto -900 -2250 150
+goto -2500 -1830 60
+expect y > 690
+goto -2300 -500 150
+goto -2300 -100 150
+goto -3000 430 150
+goto -3900 300 150
+echo == back lot
+goto -3900 2400 80
+expect y < 200
+goto -3850 2950 80
+goto -3600 3400 60
+goto -3380 3420 60
+goto -3200 3800 80
+goto -2800 4040 80
+goto -2450 4000 100
+goto -1700 4500 150
+goto -1300 5000 150

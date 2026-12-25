@@ -1,0 +1,37 @@
+# The duck stall: jump on the counter and catch all five ducks as they glide by. A coin each, a 1-up for the last.
+boot mnc
+wait 60
+expect lives == 4
+fast on
+tp 600 60 3440 90
+wait 10
+shot ducks.png
+aim 720 3440
+press A 14
+until x > 680 60
+aim 0 3440
+wait 5
+stop
+wait 20
+expect y > 130
+fast off
+wait 10
+shot ducks_counter.png
+fast on
+goto 703 3640 25 90
+wait 25
+goto 703 3240 25 90
+wait 25
+goto 703 3640 25 90
+wait 25
+goto 703 3240 25 90
+wait 25
+goto 703 3640 25 90
+wait 25
+goto 703 3240 25 90
+wait 25
+goto 703 3440 25 90
+wait 25
+expect coins > 4
+until lives == 5 200
+expect lives == 5

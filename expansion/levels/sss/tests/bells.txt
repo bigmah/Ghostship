@@ -1,0 +1,45 @@
+# a sugar bell rings when Mario drifts below it, stays rung when he starts again further up, and also when he has been on the slide
+boot sss 3
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+expect bhvSssBell:count == 5
+tp -4915 240 -1770 300
+wait 10
+goto -5262 -1550 40 90
+stop
+wait 5
+expect y > 90
+until bhvSssRaft:17:z > -1600 300
+aimobj bhvSssRaft 17
+wait 3
+hold A
+wait 6
+release A
+landon bhvSssRaft 17
+until grounded == 1 60
+expect grounded == 1
+stop
+expect bhvSssBell:4:action == 0
+until bhvSssBell:4:action == 1 150
+expect bhvSssBell:3:action == 0
+expect bhvSssDome:count == 1
+echo the slide and back
+tp 0 2260 -1000 180
+wait 5
+aim 0 -1500
+until area == 2 200
+stop
+wait 60
+echo off its edge
+tp -1090 -8000 5800 0
+until area == 1 200
+wait 60
+expect area == 1
+# the harness counts them the other way round now
+expect bhvSssBell:0:action == 1
+expect bhvSssBell:1:action == 0

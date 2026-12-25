@@ -1,0 +1,22 @@
+# From the pile with the third red coin towards the wall: he fell behind the pile, through the row, and a backflip put him on top of it.
+boot tbt 5
+wait 40
+god on
+tp 5232 1221 -1660 105.1
+wait 12
+dir 105.1
+wait 110
+stop
+wait 40
+expect x < 5560
+hold Z
+wait 6
+press A 20
+wait 3
+release Z
+wait 60
+until grounded == 1 60
+aim 4000 -1800
+wait 100
+stop
+expect x < 4700

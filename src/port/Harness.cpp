@@ -7,6 +7,7 @@
 #include <ship/window/Window.h>
 #include <SDL2/SDL.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -14,6 +15,7 @@
 #include <deque>
 #include <fstream>
 #include <map>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -87,10 +89,13 @@ struct TimedButton {
 };
 std::vector<TimedButton> sTimed;
 int sStickX = 0, sStickY = 0;
-enum class Aim { None, Yaw, Point } sAim = Aim::None;
+enum class Aim { None, Yaw, Point, Object, Land, Swim } sAim = Aim::None;
 float sAimMag = 1.0f;
 s16 sAimYaw = 0;
 float sAimX = 0, sAimZ = 0;
+float sAimY = 0; // Swim
+std::string sAimWho;
+int sAimIndex = 0;
 
 // Camera
 bool sCamOn = false;
@@ -100,6 +105,45 @@ Vec3f sCamPos, sCamFocus;
 std::string sShotPath;
 int sShotStage = 0;
 std::vector<uint16_t> sShotPixels;
+
+// Sound, filled in by the audio thread
+std::mutex sAudioMutex;
+struct {
+    int maxNotes, dropped, loops;
+    u8* lastPc;
+    u8 lastSeq;
+} sHeard;
+bool sRecording = false;
+std::string sRecordPath;
+std::vector<s16> sRecorded;
+
+void WriteRecording() {
+    std::lock_guard<std::mutex> lock(sAudioMutex);
+    if (!sRecording) {
+        return;
+    }
+    sRecording = false;
+    FILE* out = fopen(sRecordPath.c_str(), "wb");
+    if (out == nullptr) {
+        printf("RECORD failed to open %s\n", sRecordPath.c_str());
+        return;
+    }
+    const uint32_t bytes = (uint32_t)(sRecorded.size() * sizeof(s16));
+    const uint32_t riff = bytes + 36, format = 16, rate = 32000, byteRate = rate * 4;
+    const uint16_t pcm = 1, channels = 2, align = 4, bits = 16;
+    const std::pair<const void*, size_t> parts[] = {
+        { "RIFF", 4 },     { &riff, 4 },     { "WAVEfmt ", 8 }, { &format, 4 }, { &pcm, 2 },  { &channels, 2 },
+        { &rate, 4 },      { &byteRate, 4 }, { &align, 2 },     { &bits, 2 },   { "data", 4 }, { &bytes, 4 },
+        { sRecorded.data(), bytes },
+    };
+    for (const auto& part : parts) {
+        fwrite(part.first, 1, part.second, out);
+    }
+    fclose(out);
+    printf("RECORD %s %.1f s\n", sRecordPath.c_str(), sRecorded.size() / 64000.0);
+    fflush(stdout);
+    sRecorded.clear();
+}
 
 // Tracing
 int sTraceEvery = 0;
@@ -164,8 +208,13 @@ int LevelByName(const std::string& name) {
     return (int)strtol(name.c_str(), nullptr, 0);
 }
 
+/** Without `boot`, the game starts at the title screen as always, and a file picked there counts as well. */
+bool Started() {
+    return sInLevel || sBootLevel == 0;
+}
+
 bool Playing() {
-    return sInLevel && gCurrentArea != nullptr && gMarioState != nullptr && gMarioState->marioObj != nullptr &&
+    return Started() && gCurrentArea != nullptr && gMarioState != nullptr && gMarioState->marioObj != nullptr &&
            gMarioState->action != ACT_UNINITIALIZED;
 }
 
@@ -245,7 +294,9 @@ void Teleport(float x, float y, float z) {
         gMarioCurrentRoom = m->floor->room;
         set_mario_action(m, y > m->floorHeight + 100 ? ACT_FREEFALL : ACT_IDLE, 0);
     }
-    reset_camera(m->area->camera);
+    if (m->area != nullptr && m->area->camera != nullptr) {
+        reset_camera(m->area->camera);
+    }
 }
 
 bool Compare(float value, const std::string& op, float target) {
@@ -270,7 +321,9 @@ bool Value(const std::string& name, float* out) {
     else if (name == "z") *out = m->pos[2];
     else if (name == "vy") *out = m->vel[1];
     else if (name == "fvel") *out = m->forwardVel;
+    else if (name == "yaw") *out = m->faceAngle[1] * 180.0f / 32768.0f;
     else if (name == "floory") *out = m->floorHeight;
+    else if (name == "ceil") *out = m->ceilHeight;
     else if (name == "hp") *out = (float)(m->health >> 8);
     else if (name == "coins") *out = m->numCoins;
     else if (name == "stars") *out = m->numStars;
@@ -282,10 +335,40 @@ bool Value(const std::string& name, float* out) {
     else if (name == "grounded") *out = Grounded();
     else if (name == "action") *out = (float)(m->action & 0x1FF);
     else if (name == "redcoins") *out = gRedCoinsCollected;
+    else if (name == "music") *out = gSequencePlayers[0].enabled ? gSequencePlayers[0].seqId : 0;
+    else if (name == "loops") *out = sHeard.loops;
+    else if (name == "dropped") *out = sHeard.dropped;
+    else if (name == "camx") *out = gLakituState.pos[0];
+    else if (name == "camy") *out = gLakituState.pos[1];
+    else if (name == "camz") *out = gLakituState.pos[2];
+    else if (name == "cammode") *out = gCamera != nullptr ? gCamera->mode : 0;
+    else if (name.size() == 5 && name.compare(0, 4, "star") == 0 && name[4] >= '0' && name[4] <= '6') { // star0..star6: is it collected?
+        const u32 stars =
+            gCurrCourseNum > 0 ? save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) : 0;
+        *out = (float)((stars >> (name[4] - '0')) & 1);
+    }
     else if (name == "coursestars") {
         const u32 stars =
             gCurrCourseNum > 0 ? save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) : 0;
         *out = (float)__builtin_popcount(stars & 0x7F);
+    } else if (name.find(':') != std::string::npos) {
+        // <behavior>:<index>:<x|y|z|dist|action|timer> of an object, <behavior>:count
+        const size_t a = name.find(':'), b = name.find(':', a + 1);
+        const std::string who = name.substr(0, a), what = name.substr((b == std::string::npos ? a : b) + 1);
+        if (what == "count") {
+            int n = 0;
+            while (FindObject(who, n) != nullptr) n++;
+            *out = (float)n;
+            return true;
+        }
+        Object* o = FindObject(who, atoi(name.c_str() + a + 1));
+        if (what == "x") *out = o != nullptr ? o->oPosX : NAN;
+        else if (what == "y") *out = o != nullptr ? o->oPosY : NAN;
+        else if (what == "z") *out = o != nullptr ? o->oPosZ : NAN;
+        else if (what == "dist") *out = o != nullptr ? o->oDistanceToMario : NAN;
+        else if (what == "action") *out = o != nullptr ? (float)o->oAction : NAN;
+        else if (what == "timer") *out = o != nullptr ? (float)o->oTimer : NAN;
+        else return false;
     } else return false;
     return true;
 }
@@ -303,6 +386,7 @@ bool Run(const Command& c) {
         for (size_t i = 1; i < c.args.size(); i++) text += c.args[i] + " ";
         Out("ECHO %s\n", text.c_str());
     } else if (op == "exit") {
+        WriteRecording();
         Out("HARNESS done frames=%d failures=%d\n", sFrame, sFailures);
         fflush(stdout);
         _exit(sFailures > 0 ? 3 : 0);
@@ -339,6 +423,9 @@ bool Run(const Command& c) {
         if (c.args.size() > 4) {
             m->faceAngle[1] = DegToYaw(F(c, 4));
         }
+    } else if (op == "hp") {
+        // hp <0-8>: wedges of health; with 0 he dies as soon as he stands
+        m->health = (s16)(I(c, 1, 8) * 0x100 + (I(c, 1, 8) > 0 ? 0x80 : 0xFF));
     } else if (op == "face") {
         m->faceAngle[1] = DegToYaw(F(c, 1));
     } else if (op == "tpobj") {
@@ -348,6 +435,14 @@ bool Run(const Command& c) {
             Fail(c, "no object %s #%d", S(c, 1).c_str(), I(c, 2, 0));
         } else {
             Teleport(o->oPosX + F(c, 3), o->oPosY + F(c, 4), o->oPosZ + F(c, 5));
+        }
+    } else if (op == "objaction") {
+        // objaction <behavior> <index> <action>
+        Object* o = FindObject(S(c, 1), I(c, 2, 0));
+        if (o == nullptr) {
+            Fail(c, "no object %s #%d", S(c, 1).c_str(), I(c, 2, 0));
+        } else {
+            o->oAction = I(c, 3, 0);
         }
     } else if (op == "vel") {
         m->forwardVel = F(c, 1);
@@ -375,6 +470,17 @@ bool Run(const Command& c) {
         sAimX = F(c, 1);
         sAimZ = F(c, 2);
         sAimMag = F(c, 3, 1.0f);
+    } else if (op == "aimobj") {
+        // aimobj <behavior> [index] [magnitude]: keep running towards an object
+        sAim = Aim::Object;
+        sAimWho = S(c, 1);
+        sAimIndex = I(c, 2, 0);
+        sAimMag = F(c, 3, 1.0f);
+    } else if (op == "landon") {
+        // landon <behavior> [index]: steer like someone who wants to come down on an object, braking in time
+        sAim = Aim::Land;
+        sAimWho = S(c, 1);
+        sAimIndex = I(c, 2, 0);
     } else if (op == "stop") {
         sAim = Aim::None;
         sStickX = sStickY = 0;
@@ -399,6 +505,27 @@ bool Run(const Command& c) {
             return true;
         }
         return false;
+    } else if (op == "swim") {
+        // swim <x> <z> [y] [radius] [timeout]: the same in water, with strokes. Swimming takes the stick as it is, not relative to the camera.
+        sAim = Aim::Swim;
+        sAimX = F(c, 1);
+        sAimZ = F(c, 2);
+        sAimY = F(c, 3, m->waterLevel - 80.0f);
+        sAimMag = 1.0f;
+        const float dx = m->pos[0] - sAimX, dz = m->pos[2] - sAimZ;
+        const bool there = sqrtf(dx * dx + dz * dz) < F(c, 4, 120.0f);
+        if (there || sBlockFrames > I(c, 5, 300)) {
+            sAim = Aim::None;
+            sStickX = sStickY = 0;
+            if (!there) {
+                Fail(c, "swim (%.0f,%.0f) timed out at (%.0f,%.0f,%.0f)", sAimX, sAimZ, m->pos[0], m->pos[1], m->pos[2]);
+            }
+            return true;
+        }
+        if (sBlockFrames % 17 == 0 && (m->action & ACT_GROUP_MASK) == ACT_GROUP_SUBMERGED) {
+            sTimed.push_back({ A_BUTTON, 3 });
+        }
+        return false;
     } else if (op == "press") {
         // press <button> [frames]: doesn't block
         auto it = kButtons.find(S(c, 1));
@@ -421,6 +548,28 @@ bool Run(const Command& c) {
             const float dx = m->pos[0] - F(c, 2), dy = m->pos[1] - F(c, 3), dz = m->pos[2] - F(c, 4);
             ok = sqrtf(dx * dx + dy * dy + dz * dz) < F(c, 5, 100);
             timeout = I(c, 6, 300);
+        } else if (S(c, 1) == "obj") {
+            // until obj <behavior> <index> near <x> <y> <z> <radius> [timeout] | ... yaw <degrees> <tolerance> [timeout]
+            // until obj <behavior> <index> exists|gone [timeout]
+            // With `any` as the index every object of that behavior is looked at: which one has which index depends on what ran before
+            const bool any = S(c, 3) == "any";
+            const std::string what = S(c, 4);
+            if (what == "exists" || what == "gone") {
+                ok = (FindObject(S(c, 2), any ? 0 : I(c, 3, 0)) != nullptr) == (what == "exists");
+            } else {
+                for (int i = any ? 0 : I(c, 3, 0); !ok; i++) {
+                    Object* o = FindObject(S(c, 2), i);
+                    if (o == nullptr) break;
+                    if (what == "near") {
+                        const float dx = o->oPosX - F(c, 5), dy = o->oPosY - F(c, 6), dz = o->oPosZ - F(c, 7);
+                        ok = sqrtf(dx * dx + dy * dy + dz * dz) < F(c, 8, 100);
+                    } else {
+                        ok = fabsf(remainderf(o->oFaceAngleYaw * 360.0f / 65536.0f - F(c, 5), 360.0f)) < F(c, 6, 3);
+                    }
+                    if (!any) break;
+                }
+            }
+            timeout = I(c, what == "near" ? 9 : what == "yaw" ? 7 : 5, 300);
         } else {
             float value = 0;
             if (!Value(S(c, 1), &value)) {
@@ -507,8 +656,18 @@ bool Run(const Command& c) {
         for (int i = 0; i < gMaxSimultaneousNotes; i++) {
             notes += gNotes[i].enabled;
         }
-        Out("MUSIC playing=%d seq=0x%02X tempo=%d notes=%d\n", gSequencePlayers[0].enabled, gSequencePlayers[0].seqId,
-            gSequencePlayers[0].tempo / 48, notes);
+        std::lock_guard<std::mutex> lock(sAudioMutex);
+        Out("MUSIC playing=%d seq=0x%02X tempo=%d notes=%d max=%d dropped=%d loops=%d\n", gSequencePlayers[0].enabled,
+            gSequencePlayers[0].seqId, gSequencePlayers[0].tempo / 48, notes, sHeard.maxNotes, sHeard.dropped,
+            sHeard.loops);
+        sHeard.maxNotes = sHeard.dropped = sHeard.loops = 0;
+    } else if (op == "record") {
+        WriteRecording();
+        if (S(c, 1) != "off") {
+            std::lock_guard<std::mutex> lock(sAudioMutex);
+            sRecordPath = S(c, 1, "sound.wav");
+            sRecording = true;
+        }
     } else if (op == "surfaces") {
         Out("SURFACES static=%d nodes=%d\n", gNumStaticSurfaces, gNumStaticSurfaceNodes);
     } else {
@@ -530,7 +689,7 @@ void Tick() {
     int guard = 0;
     while (!sCommands.empty() && guard++ < 1000) {
         if (!Playing()) {
-            if (sInLevel && sBlockFrames > 0) {
+            if (Started() && sBlockFrames > 0) {
                 sBlockFrames++;
             }
             const std::string& op = sCommands.front().args[0];
@@ -542,7 +701,7 @@ void Tick() {
                 return;
             }
             if (op != "wait" && op != "shot" && op != "echo" && op != "fast" && op != "exit" && op != "press" &&
-                op != "stick" && op != "cam" && op != "actselect" && op != "hud") {
+                op != "stick" && op != "stop" && op != "cam" && op != "actselect" && op != "hud" && op != "record") {
                 return;
             }
             if (!sInLevel && sBootLevel != 0) {
@@ -606,6 +765,10 @@ void Harness_Init() {
         }
         if (command.args.empty()) {
             continue;
+        }
+        if ((command.args[0] == "boot" || command.args[0] == "warp") && LevelByName(S(command, 1)) <= 0) {
+            fprintf(stderr, "SM64_HARNESS: line %d: there is no level \"%s\"\n", line, S(command, 1).c_str());
+            _exit(2);
         }
         if (command.args[0] == "boot") {
             sBootLevel = LevelByName(S(command, 1));
@@ -679,6 +842,46 @@ void Harness_PostRender() {
     Out("SHOT %s %ux%u\n", sShotPath.c_str(), width, height);
 }
 
+void Harness_Audio(const s16* samples, size_t count) {
+    if (!sActive) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(sAudioMutex);
+    if (sRecording) {
+        sRecorded.insert(sRecorded.end(), samples, samples + count);
+    }
+    int notes = 0;
+    for (int i = 0; i < gMaxSimultaneousNotes; i++) {
+        notes += gNotes[i].enabled;
+    }
+    sHeard.maxNotes = max(sHeard.maxNotes, notes);
+    const SequencePlayer& music = gSequencePlayers[SEQ_PLAYER_LEVEL];
+    if (!music.enabled) {
+        sHeard.lastPc = nullptr;
+        return;
+    }
+    // A sequence that runs backwards has jumped to its loop point.
+    if (sHeard.lastPc != nullptr && music.seqId == sHeard.lastSeq && music.scriptState.pc < sHeard.lastPc) {
+        sHeard.loops++;
+    }
+    sHeard.lastPc = music.scriptState.pc;
+    sHeard.lastSeq = music.seqId;
+    if (music.muted) { // the pause menu silences notes on purpose
+        return;
+    }
+    for (SequenceChannel* channel : music.channels) {
+        if (channel == &gSequenceChannelNone || !channel->enabled) {
+            continue;
+        }
+        for (const SequenceChannelLayer* layer : channel->layers) {
+            // Should be sounding, but has no voice: it never got one or a sound effect took it.
+            if (layer != nullptr && layer->enabled && !layer->stopSomething && layer->note == nullptr && layer->delay > 1) {
+                sHeard.dropped++;
+            }
+        }
+    }
+}
+
 extern "C" s32 Harness_IsActive(void) {
     return sActive;
 }
@@ -714,15 +917,43 @@ extern "C" void Harness_ApplyPad(void* data) {
         it = --it->frames <= 0 ? sTimed.erase(it) : it + 1;
     }
     float x = (float)sStickX, y = (float)sStickY;
-    if (sAim != Aim::None && Playing() && gMarioState->area != nullptr) {
+    if (sAim != Aim::None && Playing() && gMarioState->area != nullptr && gMarioState->area->camera != nullptr) {
         s16 yaw = sAimYaw;
-        if (sAim == Aim::Point) {
+        float mag = sAimMag;
+        if (sAim == Aim::Land) {
+            mag = 0.0f;
+            if (Object* o = FindObject(sAimWho, sAimIndex); o != nullptr) {
+                // Speeds are measured: something may carry Mario, and not every object has its speed in oVel.
+                static float lastX, lastZ;
+                const float x = o->oPosX - gMarioState->pos[0], z = o->oPosZ - gMarioState->pos[2];
+                float dx = x - lastX, dz = z - lastZ;
+                if (dx * dx + dz * dz > 100.0f * 100.0f) {
+                    dx = dz = 0.0f; // another object
+                }
+                lastX = x;
+                lastZ = z;
+                const float vx = x / 12.0f + dx, vz = z / 12.0f + dz;
+                mag = fminf(1.0f, sqrtf(vx * vx + vz * vz) / 8.0f);
+                yaw = atan2s(vz, vx);
+            }
+        } else if (sAim == Aim::Object) {
+            if (Object* o = FindObject(sAimWho, sAimIndex); o != nullptr) {
+                sAimX = o->oPosX;
+                sAimZ = o->oPosZ;
+            }
+        }
+        if (sAim == Aim::Point || sAim == Aim::Object || sAim == Aim::Swim) {
             yaw = atan2s(sAimZ - gMarioState->pos[2], sAimX - gMarioState->pos[0]);
         }
         // Inverse of update_mario_joystick_inputs.
         const s16 relative = yaw - gMarioState->area->camera->yaw;
-        x = sins(relative) * 80.0f * sAimMag;
-        y = -coss(relative) * 80.0f * sAimMag;
+        x = sins(relative) * 80.0f * mag;
+        y = -coss(relative) * 80.0f * mag;
+        if (sAim == Aim::Swim && (gMarioState->action & ACT_GROUP_MASK) == ACT_GROUP_SUBMERGED) {
+            const s16 turn = yaw - gMarioState->faceAngle[1] - gMarioState->angleVel[1] * 8;
+            x = std::clamp(-turn / 200.0f, -80.0f, 80.0f);
+            y = std::clamp((gMarioState->pos[1] - sAimY) * 0.5f, -70.0f, 70.0f);
+        }
     }
     pad->button = buttons;
     pad->stick_x = (s8)x;

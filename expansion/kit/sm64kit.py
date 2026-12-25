@@ -45,6 +45,7 @@ LAYERS = {
     "alpha": ("LAYER_ALPHA", "G_RM_AA_ZB_TEX_EDGE"),
     "transparent": ("LAYER_TRANSPARENT", "G_RM_AA_ZB_XLU_SURF"),
     "transparent_decal": ("LAYER_TRANSPARENT_DECAL", "G_RM_AA_ZB_XLU_DECAL"),
+    "transparent_late": ("LAYER_TRANSPARENT_DECAL", "G_RM_AA_ZB_XLU_SURF"),
 }
 
 
@@ -319,14 +320,17 @@ class Model(Group):
 
 
 class Level:
-    def __init__(self, name):
-        self.name = name
+    def __init__(self, name, folder=None, source=None):
+        """name: prefix of all symbols and files. folder: output folder under levels/, source: folder of the build script
+        under expansion/levels/; both are the name unless given (new rooms for a level that exists)."""
+        self.name, self.folder, self.source = name, folder or name, source or name
         self.materials, self.textures = {}, {}
         self.areas, self.models = {}, {}
         self.sun_dir, self.sun_color = norm((0.45, 1.0, 0.6)), (0.62, 0.60, 0.55)
         self.ambient, self.ground = (0.52, 0.54, 0.60), (0.40, 0.38, 0.36)
         self.ao, self.ao_dist, self.shadow = 0.55, 900, 0.45
         self.max_edge = 700
+        self.ceiling_inset = 0                                  # units by which ceilings end before the floor above them (see README)
         self.fog_def = None
         self.skyboxes = {}
         self.raw_c = []
@@ -348,11 +352,13 @@ class Level:
         return name
 
     def material(self, name, tex=None, tile=512, surface="SURFACE_DEFAULT", layer="opaque", tint=(1, 1, 1), shade=True,
-                 alpha=1.0, fit=False, clamp=False, mirror=False, scroll=None, two_sided=False, collide=True, envmap=False,
+                 alpha=1.0, fit=False, clamp=False, mirror=False, scroll=None, step=0, two_sided=False, collide=True, envmap=False,
                  force=None, fog=True, rot=0, foliage=False):
         """tex: texture name, image or vanilla(...); None is plain colour. tile: units covered by one repeat, or (u, v).
-        layer: opaque, alpha (cut-out), transparent, decal, transparent_decal. shade=False: glows, ignoring light.
-        fit: faces carry 0..1 UVs of the whole image. scroll: (u, v) repeats per second. envmap: shiny metal.
+        layer: opaque, alpha (cut-out), transparent, decal, transparent_decal, transparent_late (drawn after the decals: a waterfall in
+        front of shadows and pools of light, which would otherwise shine through it). shade=False: glows, ignoring light.
+        fit: faces carry 0..1 UVs of the whole image. scroll: (u, v) repeats per second, in jumps of `step` repeats if given:
+        a row of four bulbs with step=0.25 becomes a running light. envmap: shiny metal.
         foliage: lit from above whichever way it faces. rot: turns the texture, in degrees. collide=False: no collision. force: parameter of surfaces that take one (wind, quicksand, flowing water)."""
         if tex is not None and not isinstance(tex, str):
             tex = self.texture(name, tex)
@@ -362,7 +368,7 @@ class Level:
             raise ValueError(f"material {name}: layer {layer}")
         tile = tile if isinstance(tile, (tuple, list)) else (tile, tile)
         self.materials[name] = dict(tex=tex, tile=tuple(tile), surface=surface, layer=layer, tint=tuple(tint), shade=shade,
-                                    alpha=alpha, fit=fit, clamp=clamp, mirror=mirror, scroll=scroll, two_sided=two_sided,
+                                    alpha=alpha, fit=fit, clamp=clamp, mirror=mirror, scroll=scroll, step=step, two_sided=two_sided,
                                     collide=collide, envmap=envmap, force=force, fog=fog, rot=rot, foliage=foliage)
         return name
 

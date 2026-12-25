@@ -1,0 +1,247 @@
+boot wmh 2
+fast on
+wait 20
+expect y > 900
+expect coursestars == 0
+echo == down the road, over the bridge
+goto 470 5200 70 150
+goto 340 4900 70 150
+goto 480 4500 70 150
+goto 690 4100 70 150
+goto 700 3500 70 150
+goto 700 2600 70 150
+goto 700 2050 70 150
+goto 520 1800 70 150
+echo == up the hill
+goto 560 1620 50 150
+goto 467 1349 70 150
+goto 188 1383 70 150
+goto -141 1386 70 150
+goto -467 1349 70 150
+goto -786 1272 70 150
+goto -1094 1157 70 150
+expect y > 550
+goto -1350 1038 70 150
+goto -1909 609 70 150
+goto -2338 50 70 150
+goto -2568 -466 70 150
+goto -2531 -854 70 150
+goto -2570 -1300 70 150
+goto -2531 -1746 70 150
+goto -2399 -2221 70 150
+goto -2226 -2585 70 150
+expect y > 890
+goto -1601 -2643 70 150
+goto -1199 -3012 70 150
+goto -715 -3264 70 150
+goto -291 -3370 70 150
+goto -0 -3340 70 150
+goto 354 -3309 70 150
+goto 698 -3217 70 150
+goto 1081 -3030 70 150
+goto 1365 -2816 70 150
+goto 1608 -2556 70 150
+expect y > 1230
+goto 1386 -2100 70 150
+goto 1545 -1714 70 150
+goto 1600 -1300 70 150
+goto 1576 -1022 70 150
+goto 1463 -853 70 150
+goto 1325 -535 70 150
+goto 1082 -218 70 150
+goto 765 25 70 150
+goto 396 178 70 150
+goto 107 226 70 150
+goto -96 -204 70 150
+goto 0 -280 40 150
+expect y > 1550
+echo == into the mill
+stop
+aim 0 -700
+until area == 2 150
+stop
+wait 40
+echo == stairs
+goto 330 1150 70 150
+goto 613 1020 70 150
+goto 841 841 70 150
+goto 1031 595 70 150
+goto 1149 308 70 150
+goto 1190 0 70 150
+goto 1149 -308 70 150
+goto 1031 -595 70 150
+goto 841 -841 70 150
+goto 560 -970 70 150
+goto 0 -1120 70 150
+goto -473 -1015 70 150
+expect y > 890
+goto -683 -975 70 150
+goto -884 -796 70 150
+goto -1031 -595 70 150
+goto -1111 -426 40 150
+stop
+wait 5
+expect y > 1190
+echo == over the wheels
+aim -908 243
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 22
+expect y > 1380
+goto -640 170 45 150
+aim -330 90
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 6
+expect y > 1560
+goto -276 329 90 150
+goto -75 423 90 150
+goto 147 404 90 150
+goto 276 329 90 150
+expect y > 1560
+aim 695 435
+press A 8
+wait 4
+until grounded == 1 90
+stop
+wait 45
+goto 800 390 60 150
+expect y > 1740
+aim 1130 0
+wait 3
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 20
+expect y > 1880
+goto 1113 -196 70 150
+goto 979 -565 70 150
+goto 565 -979 70 150
+goto 98 -1126 70 150
+goto -207 -1172 70 150
+goto -503 -1079 70 150
+goto -765 -912 70 150
+goto -975 -683 70 150
+goto -1118 -407 70 150
+goto -1189 -42 70 150
+expect y > 2470
+echo == hoists
+goto -1027 163 50 150
+stop
+until WmhHoist:0:y > 2700 400
+until WmhHoist:0:y < 2500 400
+aim -807 608
+wait 5
+press A 6
+wait 4
+until grounded == 1 90
+stop
+wait 8
+expect y > 2440
+until y > 2790 300
+aim -434 851
+press A 6
+wait 4
+until grounded == 1 90
+stop
+wait 8
+expect y > 2600
+goto -480 830 40 90 .4
+stop
+until y > 2945 300
+aim 111 1054
+wait 6
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 6
+expect y > 2950
+goto 465 997 50 150
+goto 778 778 50 150
+goto 1034 376 50 150
+goto 1100 0 50 150
+aim 1500 0
+until area == 1 200
+stop
+wait 40
+expect y > 2730
+goto 580 -1145 40 150
+goto 509 -982 40 150
+goto 424 -876 40 150
+goto 425 -800 30 150
+stop
+wait 5
+goto 430 -765 12 90 .4
+stop
+face 0
+wait 5
+echo == gallery to the near board
+until WmhSailBoard:1:y < 2720 1000
+until WmhSailBoard:1:y > 2900 300
+aim 445 -200
+wait 5
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 5
+expect y > 2700
+echo == down to the far board
+until WmhSailBoard:0:y > 2700 500
+goto 150 -200 40 30
+until WmhSailBoard:0:y > 2900 500
+aim 1000 -200
+wait 7
+press A 20
+wait 4
+until grounded == 1 90
+stop
+wait 5
+expect y > 2900
+echo == over the top, down to the next near one
+until WmhSailBoard:0:y > 4262 500
+expect y > 3980
+aim 540 -200 .7
+until grounded == 0 60
+aim 420 -200
+until grounded == 1 90
+stop
+wait 5
+expect y > 2900
+echo == down to the last one
+until WmhSailBoard:2:y > 2900 900
+aim 1000 -200
+wait 7
+press A 20
+wait 4
+until grounded == 1 90
+stop
+wait 20
+expect y > 2900
+wait 120
+expect bhvStar:count >= 1
+echo == up again and over to the nest
+until WmhSailBoard:2:y > 4262 500
+aim 0 -1300
+wait 6
+press A 20
+wait 4
+until grounded == 1 90
+stop
+wait 5
+expect y > 3500
+goto 0 -1200 40 60
+expect coursestars == 0
+aim 0 -1300
+press A 16
+wait 4
+until grounded == 1 90
+stop
+wait 1
+until coursestars == 1 60

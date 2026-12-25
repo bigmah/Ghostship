@@ -1,6 +1,8 @@
 #include <libultra/types.h>
 
 #include "sm64.h"
+#include "level_table.h"
+#include "game/area.h"
 #include "game/debug.h"
 #include "game/level_update.h"
 #include "game/mario.h"
@@ -502,6 +504,11 @@ struct Surface *find_floor_from_list(struct SurfaceNode *surfaceNode, s32 x, s32
         if (y - (height + -78.0f) < 0.0f) {
             continue;
         }
+        // The list is sorted by each triangle's first vertex only, so a steep slope can come before a platform
+        // that stands higher at this point: Windmill Hollow looks at all of them and keeps the highest.
+        if (floor != NULL && height <= *pheight) {
+            continue;
+        }
 
         *pheight = height;
         if (interpolate) {
@@ -511,14 +518,17 @@ struct Surface *find_floor_from_list(struct SurfaceNode *surfaceNode, s32 x, s32
             s.normal.y = ny;
             s.normal.z = nz;
             s.originOffset = oo;
-            return &s;
+            floor = &s;
+        } else {
+            floor = surf;
         }
-        floor = surf;
-        break;
+        //! (Surface Cucking) Everywhere else the first floor counts, as it always did, even if it isn't the highest: the
+        //  original levels and the other added courses were built and tested with that.
+        if (gCurrLevelNum != LEVEL_WMH) {
+            break;
+        }
     }
 
-    //! (Surface Cucking) Since only the first floor is returned and not the highest,
-    //  higher floors can be "cucked" by lower floors.
     return floor;
 }
 

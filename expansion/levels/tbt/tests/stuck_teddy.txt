@@ -1,0 +1,11 @@
+# Off the pillow towards the bear: there was a crack that he never got out of.
+boot tbt 1
+wait 40
+tp -5632 2212 -1803 109.2
+wait 15
+dir 109.2
+wait 60
+stop
+wait 40
+expect grounded == 1
+goto -4400 -900 80 200

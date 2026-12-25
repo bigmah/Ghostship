@@ -1,0 +1,26 @@
+# 100th coin on the comet: its star appears at the dock, where the comet stops
+fast on
+boot slo 3
+wait 50
+expect star6 == 0
+tp 2200 1370 -3920 0
+wait 12
+coins 99
+goto 2695 -4668 60 260
+stop
+until coins >= 100 900
+wait 100
+state
+until obj bhvSpawnedStarNoLevelExit 0 near 2350 1599 -4070 60 5
+until obj bhvSloComet 0 near 2694 1344 -4667 60 1900
+wait 20
+wait 2
+goto 2350 -4070 110 260
+stop
+wait 25
+aim 2350 -4070 0.5
+press A 22
+until star6 == 1 60
+state
+expect star6 == 1
+exit

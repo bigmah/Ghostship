@@ -1,0 +1,96 @@
+# Dying of low health in each course, main and second area, brings Mario back in front of its painting.
+boot LEVEL_CASTLE 1
+fast on
+wait 30
+# TBT
+warp 39 1 0x0A 1
+wait 130
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+expect level == 39
+hp 0
+until level == 6 600
+wait 200
+expect level == 6
+expect area == 4
+expect room == 2
+state
+# WMH
+warp 40 1 0x0A 1
+wait 130
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+expect level == 40
+hp 0
+until level == 6 600
+wait 200
+expect level == 6
+expect area == 4
+expect room == 3
+state
+# SSS
+warp 41 1 0x0A 1
+wait 130
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+expect level == 41
+hp 0
+until level == 6 600
+wait 200
+expect level == 6
+expect area == 4
+expect room == 4
+state
+# MNC
+warp 42 1 0x0A 1
+wait 130
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+expect level == 42
+hp 0
+until level == 6 600
+wait 200
+expect level == 6
+expect area == 6
+expect room == 1
+state

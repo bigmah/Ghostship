@@ -1,0 +1,15 @@
+# meteors fall on the star chart while it is being drawn
+fast on
+boot slo 5
+wait 90
+tp -2650 370 4590 0
+wait 12
+wait 200
+expect obj bhvSloMeteorMark 0 gone
+goto -2980 5162 50 260
+stop
+until obj bhvSloMeteorMark 0 exists 300
+fast off
+wait 2
+fast on
+exit

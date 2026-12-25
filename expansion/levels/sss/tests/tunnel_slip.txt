@@ -1,0 +1,24 @@
+# a missed hop in the Swiss roll: the fudge burns, but its roof is no trap. With the stick held towards a ledge Mario gets there; on the first one a heart
+boot sss 3
+wait 60
+tp -4560 -200 5480 107
+aim -4190 5190
+until hp < 8 60
+until grounded == 1 200
+stop
+wait 5
+expect hp < 7
+expect y > -170
+expect y < -150
+goto -4162 5166 60 60
+stop
+until hp > 6 400
+expect hp > 6
+tp -4640 -200 6200 280
+aim -5000 6180
+until hp < 5 90
+until grounded == 1 200
+stop
+wait 5
+expect y > -170
+expect y < -150

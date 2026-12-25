@@ -1,0 +1,137 @@
+boot wmh 1
+fast on
+wait 20
+echo == loft
+stop
+tp 4950 1160 -900 180
+wait 12
+goto 4950 -1700 70 150
+goto 4910 -2050 70 150
+goto 4905 -2500 70 150
+goto 4300 -2560 70 150
+expect y > 1190
+goto 3700 -2437 70 150
+goto 2900 -2214 70 150
+goto 2100 -1988 70 150
+goto 1650 -1880 70 150
+expect y > 1230
+echo == flume
+stop
+tp 4600 1210 -2500 180
+wait 12
+goto 4600 -2900 50 150
+goto 4630 -3500 50 150
+goto 4600 -4500 60 150
+goto 4400 -5350 60 150
+goto 4270 -6050 60 150
+goto 4270 -6500 70 150
+expect y > 1280
+goto 4600 -6860 70 150
+goto 5330 -6860 70 150
+goto 6000 -6860 70 150
+goto 6420 -6880 70 150
+expect y > 1280
+echo == barn
+stop
+tp 3480 240 3600 90
+wait 12
+aim 3970 3600
+wait 5
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 20
+expect y > 420
+aim 3970 3280
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 45
+expect y > 625
+aim 4250 3300
+wait 3
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 30
+expect y > 630
+aim 4470 3220
+wait 4
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 30
+expect y > 930
+goto 4480 3150 60 150
+stop
+aim 4900 3150
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 30
+expect y > 1150
+goto 5250 3000 25 150
+expect y > 1455
+goto 5250 2300 70 150
+goto 5250 1900 70 150
+expect y > 1470
+echo == silo
+stop
+tp 6660 320 2850 180
+wait 12
+aim 6681 2470
+wait 6
+press A 12
+wait 13
+stop
+stick 0 80
+wait 165
+stick -80 0
+wait 10
+stop
+wait 2
+press A 10
+wait 8
+aim 6300 2250
+until grounded == 1 60
+stop
+expect y > 1900
+wait 1
+echo == bridge roof
+stop
+tp 1290 300 1710 0
+wait 12
+aim 1290 2060
+wait 5
+press A 12
+wait 13
+stop
+stick 0 80
+wait 80
+stop
+wait 5
+stick -80 0
+wait 15
+stop
+wait 2
+press A 10
+wait 3
+aim 800 2350
+wait 50
+stop
+wait 20
+expect y > 680
+goto 700 2900 70 150
+expect y > 900
+echo == dock
+stop
+tp -3000 300 5000 180
+wait 12
+goto -3000 4700 70 150
+goto -3000 4250 70 150
+expect y > 50

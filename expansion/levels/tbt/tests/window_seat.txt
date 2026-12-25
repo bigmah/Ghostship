@@ -1,0 +1,44 @@
+# Window seat, cushions, window sill with its 1-up. The way there is star 2's.
+boot tbt
+wait 60
+tp -2850 1240 -5800 180
+wait 10
+aim -2850 -6150
+wait 3
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -2850 -6150
+wait 4
+stop
+until action < 16 200
+aim -2300 -6230
+wait 3
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -2300 -6230
+wait 4
+stop
+until action < 16 200
+expect floory > 1440
+aim -2000 -6640
+wait 2
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -2000 -6640
+wait 4
+stop
+until action < 16 200
+expect floory > 1600
+goto -900 -6640 50 250
+goto -650 -6640 40 60
+wait 10
+expect lives == 5

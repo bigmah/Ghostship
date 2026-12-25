@@ -1,0 +1,16 @@
+# The artists' alley behind the big top, from the camp to the grove: lamps, crates and trestle leave a way, ten coins lie in it.
+boot mnc 2
+wait 60
+god on
+fast on
+tp -5480 240 1050 180
+until grounded == 1 60
+goto -5560 420 80 200
+goto -5560 -150 80 200
+goto -5620 -1000 80 200
+goto -5620 -1700 80 200
+shot alley.png
+goto -5540 -2500 80 200
+goto -5400 -3300 100 200
+goto -4700 -3600 120 300
+expect coins > 2

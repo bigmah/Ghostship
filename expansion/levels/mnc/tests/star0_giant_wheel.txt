@@ -1,0 +1,34 @@
+# Star 1: step aboard a gondola from the stage, ride up the east side (coins on the way), jump to the plank, round the balcony
+# to the star. Everything by real input.
+boot mnc
+wait 100
+god on
+tp -200 300 -3860 180
+wait 95
+aim -80 -4250
+until z < -4060 40
+wait 8
+stop
+wait 30
+expect y > 270
+shot wheel_aboard.png
+fast on
+until y > 2650 900
+fast off
+shot wheel_top.png
+expect coins >= 2
+aim 1700 -4180
+until x > 1140 60
+press A 12
+wait 32
+stop
+wait 40
+expect y > 2690
+shot wheel_plank.png
+goto 2100 -4000 100
+goto 2450 -3620 100
+aim 2700 -3600
+until star0 == 1 60
+stop
+expect star0 == 1
+shot wheel_star.png

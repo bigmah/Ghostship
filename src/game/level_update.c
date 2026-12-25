@@ -27,6 +27,7 @@
 #include "segment_symbols.h"
 #endif
 #include "level_table.h"
+#include "levels/castle_inside/wing.h"
 #include "course_table.h"
 #include "rumble_init.h"
 
@@ -452,8 +453,10 @@ void init_mario_after_warp(void) {
             play_music(SEQ_PLAYER_LEVEL, SEQUENCE_ARGS(4, SEQ_LEVEL_SLIDE), 0);
         }
 
-        if (sWarpDest.levelNum == LEVEL_CASTLE && sWarpDest.areaIdx == 1
-            && ( ROM_JP ? sWarpDest.nodeId == 31 : (sWarpDest.nodeId == 31 || sWarpDest.nodeId == 32))
+        if (sWarpDest.levelNum == LEVEL_CASTLE
+            && ((sWarpDest.areaIdx == 1
+                 && (ROM_JP ? sWarpDest.nodeId == 31 : (sWarpDest.nodeId == 31 || sWarpDest.nodeId == 32)))
+                || (sWarpDest.areaIdx >= 4 && sWarpDest.nodeId >= 31 && sWarpDest.nodeId <= 33))
         ) {
             play_sound(SOUND_MENU_MARIO_CASTLE_WARP, gGlobalSoundSource);
         }
@@ -1037,10 +1040,14 @@ s32 play_mode_paused(void) {
         if (gDebugLevelSelect) {
             fade_into_special_warp(-9, 1);
         } else {
+            s32 area = 1;
+            s32 node = 0x1F;
+
+            castle_wing_exit_course(gCurrLevelNum, &area, &node); // the added courses return to their own room
             CALL_EVENT(ExitLevel, gMenuOptSelectIndex);
             initiate_warp(game_value(GAME_VALUE_EXIT_COURSE_LEVEL, LEVEL_CASTLE),
-                          game_value(GAME_VALUE_EXIT_COURSE_AREA, 1),
-                          game_value(GAME_VALUE_EXIT_COURSE_NODE, 0x1F), 0);
+                          game_value(GAME_VALUE_EXIT_COURSE_AREA, area),
+                          game_value(GAME_VALUE_EXIT_COURSE_NODE, node), 0);
             fade_into_special_warp(0, 0);
             gSavedCourseNum = COURSE_NONE;
         }

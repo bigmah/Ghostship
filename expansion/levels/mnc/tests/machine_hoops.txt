@@ -1,0 +1,41 @@
+# Through both hoops: five coins fly out of each, both together give a 1-up.
+boot mnc
+wait 100
+warp mnc 2 10
+wait 60
+expect lives == 4
+tp -250 20 330 270
+wait 20
+aim -1200 330
+wait 5
+press A 14
+wait 16
+shot hoop.png
+wait 10
+stop
+wait 10
+tp 250 20 330 90
+wait 20
+aim 1200 330
+wait 5
+press A 14
+wait 26
+stop
+wait 5
+echo == the 1-up hangs in the second hoop
+tp 1000 20 330 270
+wait 10
+aim 0 330
+wait 4
+press A 14
+wait 26
+stop
+expect lives == 5
+echo == and the coins lie on the ground
+goto 700 330 60
+goto 850 450 60
+goto 850 200 60
+goto 550 250 60
+goto 550 430 60
+stop
+expect coins >= 1

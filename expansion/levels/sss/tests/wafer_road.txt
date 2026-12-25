@@ -1,0 +1,30 @@
+# start - path to the right - first ramp - balcony - first tier
+boot sss 1
+wait 60
+fast on
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+goto 80 5200 150 300
+goto -120 4200 150 300
+goto 100 3100 150 300
+goto 1100 2700 150 300
+goto 2300 1700 150 300
+goto 1220 441 150 300
+goto 1922 -10 150 300
+goto 2508 -672 150 300
+goto 2944 -600 150 300
+stop
+wait 15
+expect y > 398
+expect y < 422
+goto 2687 -989 150 300
+goto 2990 -2300 150 300
+goto 2561 -2751 150 300
+stop
+wait 15
+expect y > 808
+expect y < 832

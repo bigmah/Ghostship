@@ -1,0 +1,84 @@
+# Over the bricks onto the rim, into the water, out again.
+boot tbt
+wait 60
+tp 3250 10 -4250 180
+stop
+wait 25
+aim 3250 -4750
+wait 5
+press A 20
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 3250 -4750
+wait 4
+stop
+until action < 16 200
+expect floory > 170
+aim 3300 -5040
+wait 2
+press A 20
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 3300 -5040
+wait 4
+stop
+until action < 16 200
+expect floory > 350
+goto 3330 -5060 30 250
+stop
+wait 25
+aim 2800 -5040
+wait 11
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 2800 -5040
+wait 4
+stop
+until action < 16 200
+expect floory > 700
+aim 2834 -5350
+wait 2
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 2834 -5350
+wait 4
+stop
+until action < 16 200
+expect floory > 1040
+aim 2700 -5700
+wait 30
+stop
+wait 60
+expect y < 960
+press A 5
+wait 20
+press A 5
+wait 20
+expect hp == 8
+# out: at the surface, stick back and A, over the rim
+tp 2600 940 -5600 0
+wait 30
+stick 0 -70
+wait 4
+press A 3
+wait 12
+press A 3
+wait 12
+press A 3
+wait 12
+press A 3
+wait 30
+stop
+until grounded == 1 100
+expect z > -5200
+expect floory < 100

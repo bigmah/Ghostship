@@ -1,0 +1,42 @@
+# On foot along the coaster: station, lift hill, the broken end with its 1-up; then tunnel, over the midway, above the caravans.
+boot mnc
+wait 100
+god on
+fast on
+tp 4500 620 -100 180
+wait 10
+goto 4751 -291 90 300
+goto 4752 -1089 90 300
+goto 4744 -1855 90 300
+goto 4701 -2591 90 300
+goto 4582 -3294 90 300
+goto 4369 -3980 90 300
+goto 4061 -4658 90 300
+goto 3618 -5293 90 300
+goto 3023 -5824 90 300
+goto 2335 -6219 90 300
+goto 1565 -6333 90 300
+goto 1470 -6348 60
+stop
+wait 60
+expect y > 2100
+echo == tunnel and midway
+tp 4753 640 900 0
+wait 10
+goto 4991 1415 90 300
+goto 5549 1980 90 300
+goto 5741 2725 90 300
+goto 5192 3283 90 300
+goto 4419 3448 90 300
+goto 3641 3292 90 300
+goto 2938 2917 90 300
+goto 2220 2601 90 300
+goto 1459 2418 90 300
+goto 671 2348 90 300
+goto -128 2336 90 300
+goto -927 2366 90 300
+goto -1720 2430 90 300
+goto -2503 2545 90 300
+goto -3289 2659 90 300
+goto -4083 2729 90 300
+expect y > 600

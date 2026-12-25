@@ -1,0 +1,164 @@
+boot wmh 1
+fast on
+wait 20
+echo == start-foot, back
+stop
+tp 520 300 1800 0
+wait 12
+wait 10
+goto 700 2050 90 150
+goto 700 2600 90 150
+goto 700 3500 90 150
+goto 690 4100 90 150
+goto 480 4500 90 150
+goto 340 4900 90 150
+goto 470 5200 90 150
+goto 480 5560 90 150
+stop
+expect y > 880
+echo == ramp0, back
+stop
+tp -1094 610 1157 0
+wait 12
+wait 10
+goto -786 1272 90 150
+goto -467 1349 90 150
+goto -141 1386 90 150
+goto 188 1383 90 150
+goto 520 1700 90 150
+stop
+echo == ramp1, back
+stop
+tp -2226 950 -2585 0
+wait 12
+wait 10
+goto -2399 -2221 90 150
+goto -2531 -1746 90 150
+goto -2570 -1300 90 150
+goto -2531 -854 90 150
+goto -2568 -466 90 150
+goto -2338 50 90 150
+goto -1909 609 90 150
+goto -1350 1038 90 150
+goto -895 1160 90 150
+stop
+echo == ramp2, back
+stop
+tp 1608 1290 -2556 0
+wait 12
+wait 10
+goto 1365 -2816 90 150
+goto 1081 -3030 90 150
+goto 698 -3217 90 150
+goto 354 -3309 90 150
+goto -0 -3340 90 150
+goto -291 -3370 90 150
+goto -715 -3264 90 150
+goto -1199 -3012 90 150
+goto -1601 -2643 90 150
+goto -1820 -2350 90 150
+stop
+echo == ramp3, back
+stop
+tp -96 1610 -204 0
+wait 12
+wait 10
+goto 107 226 90 150
+goto 396 178 90 150
+goto 765 25 90 150
+goto 1082 -218 90 150
+goto 1325 -535 90 150
+goto 1463 -853 90 150
+goto 1576 -1022 90 150
+goto 1600 -1300 90 150
+goto 1545 -1714 90 150
+goto 1386 -2100 90 150
+goto 1240 -2270 90 150
+stop
+echo == west, back
+stop
+tp -5150 300 330 0
+wait 12
+wait 10
+goto -4400 330 90 150
+goto -3600 330 90 150
+goto -3250 50 90 150
+goto -2700 850 90 150
+goto -1500 1700 90 150
+goto -300 1960 90 150
+goto 520 1800 90 150
+stop
+echo == patch south, back
+stop
+tp 400 940 5700 0
+wait 12
+wait 10
+goto -800 5480 90 150
+goto -2300 5250 90 150
+goto -4000 5300 90 150
+goto -5200 5150 90 150
+goto -5650 4650 90 150
+goto -5650 3975 90 150
+goto -5650 3250 90 150
+goto -5500 2700 90 150
+goto -5300 2100 90 150
+goto -5300 1500 90 150
+goto -5150 900 90 150
+stop
+echo == maze, back
+stop
+tp -3410 250 -2850 0
+wait 12
+wait 10
+goto -3370 -2250 90 150
+goto -3420 -1300 90 150
+goto -3330 -150 90 150
+stop
+echo == north, back
+stop
+tp 5000 300 -120 0
+wait 12
+wait 10
+goto 4200 -120 90 150
+goto 3300 -120 90 150
+goto 3300 -800 90 150
+goto 3380 -1900 90 150
+goto 3250 -3200 90 150
+goto 2500 -4250 90 150
+goto 1200 -4950 90 150
+goto -200 -5080 90 150
+goto -1400 -4960 90 150
+goto -2130 -4280 90 150
+goto -2480 -3600 90 150
+goto -2750 -3080 90 150
+goto -3010 -2640 90 150
+goto -3370 -2250 90 150
+stop
+echo == yard, back
+stop
+tp 620 970 5700 0
+wait 12
+wait 10
+goto 1600 5520 90 150
+goto 2700 5000 90 150
+goto 3450 4400 90 150
+goto 3640 3700 90 150
+goto 3560 2950 90 150
+goto 3800 2350 90 150
+goto 4500 1940 90 150
+goto 5300 1620 90 150
+goto 5560 900 90 150
+goto 5480 60 90 150
+goto 5000 -120 90 150
+stop
+expect y > 180
+echo == east, back
+stop
+tp 3400 300 -120 0
+wait 12
+wait 10
+goto 3050 80 90 150
+goto 2500 700 90 150
+goto 1500 1560 90 150
+goto 620 1880 90 150
+stop

@@ -1,0 +1,40 @@
+# Act 6 from the painting on: bricks, Jack, moon. The wait before the jump on the lid lets the moon come round (344 to 368 are good). No tp.
+boot tbt 6
+wait 40
+until grounded == 1 300
+wait 70
+goto -3300 5650 60 300
+goto -3700 5300 40 300
+stop
+wait 20
+wait 20
+aim -3978 4903
+wait 2
+press A 20
+wait 9
+until grounded == 1 60
+stop
+wait 10
+expect floory == 170
+aim -4259 4591
+wait 3
+press A 20
+wait 9
+until grounded == 1 60
+stop
+wait 10
+expect floory == 340
+goto -4259 4591 40 60
+stop
+wait 356
+aim -3880 4250
+wait 5
+press A 25
+wait 9
+until grounded == 1 60
+stop
+until vy > 100 200
+wait 45
+aim -4180 4060
+until coursestars == 1 120
+expect coursestars == 1

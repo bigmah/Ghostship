@@ -1,0 +1,34 @@
+# In the big top the stands are solid steps: hop up from row to row, a 1-up waits on the best seat.
+boot mnc
+wait 60
+expect lives == 4
+warp mnc 2 10
+wait 60
+tp -1560 20 0 270
+wait 10
+aim -2400 0
+wait 4
+press A 8
+wait 24
+press A 8
+wait 24
+press A 8
+wait 24
+press A 8
+wait 24
+press A 8
+wait 24
+wait 20
+shot stands.png
+expect y > 450
+expect x < -2200
+goto -2330 0 40 90
+stop
+until lives == 5 90
+expect lives == 5
+aim 0 0
+wait 90
+stop
+wait 40
+expect y < 20
+expect x > -1500

@@ -1,0 +1,37 @@
+# The cannon doesn't turn further than its rest, 38 degrees to each side: no shot at the bookcase, whichever way he holds the stick.
+boot tbt 2
+wait 60
+tp 640 20 200 180
+wait 20
+aim 625 0
+wait 9
+stop
+wait 5
+press B 4
+wait 40
+press A 4
+wait 60
+press A 4
+wait 60
+press A 4
+wait 220
+press A 4
+wait 40
+press A 4
+wait 40
+until action < 16 100
+tp 750 700 440 180
+wait 160
+stick 70 0
+wait 70
+stick 0 -70
+wait 14
+stop
+wait 10
+press A 5
+wait 25
+until grounded == 1 200
+expect y < 2900
+expect x < 5400
+expect coursestars == 0
+state

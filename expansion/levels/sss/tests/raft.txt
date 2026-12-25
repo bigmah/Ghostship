@@ -1,0 +1,31 @@
+# a cookie raft: carries Mario along, goes soft and cracks after 2 seconds, breaks after 4 and burns his feet, and a new one comes
+boot sss 3
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+tp -4860 230 -1360 270
+wait 10
+until bhvSssRaft:17:z > -1720 200
+aimobj bhvSssRaft 17
+until x < -4900 20
+hold A
+wait 8
+release A
+landon bhvSssRaft 17
+until grounded == 1 60
+stop
+expect y < 30
+expect bhvSssRaft:17:action == 0
+until bhvSssRaft:17:action == 1 90
+expect z > -1100
+expect hp == 8
+until bhvSssRaft:17:action == 2 90
+until hp < 8 30
+expect hp < 8
+tp 0 600 6550 0
+until bhvSssRaft:17:action == 0 1300
+expect bhvSssRaft:17:action == 0

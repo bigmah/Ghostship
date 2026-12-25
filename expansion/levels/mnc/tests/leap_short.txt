@@ -1,0 +1,32 @@
+# The leap from the wheel to the plank with hardly any run-up. The parasol must not cut it off.
+boot mnc
+wait 60
+tp 0 200 -2900 180
+wait 20
+goto 0 -3850 40
+stop
+wait 312
+aim 0 -4250
+until z < -4070 40
+wait 6
+stop
+wait 10
+fast on
+wait 640
+aim -9000 -4250
+wait 9
+stop
+wait 21
+expect y > 2550
+expect y < 2800
+aim 9000 -4000
+wait 8
+press A 14
+wait 60
+stop
+until grounded == 1 100
+wait 5
+expect y > 2690
+expect y < 2760
+expect x > 1430
+expect hp == 8

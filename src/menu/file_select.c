@@ -2694,6 +2694,16 @@ void print_save_file_scores(s8 fileIndex) {
     // Print castle secret stars score
     print_score_file_castle_secret_stars(fileIndex, STAR_SCORE_X, 23 + 12 * 16);
 
+    // More than one page of courses: say so where the secret stars have no coin score
+    if (SCORE_PAGE_COUNT > 1) {
+        #define C(x) ASCII_TO_DIALOG(x)
+        static unsigned char textMore[] = { C('R'), DIALOG_CHAR_SPACE, 0x9F, DIALOG_CHAR_SPACE, C('M'), C('O'), C('R'), C('E'), DIALOG_CHAR_TERMINATOR };
+        static unsigned char textBack[] = { C('L'), DIALOG_CHAR_SPACE, 0x9F, DIALOG_CHAR_SPACE, C('B'), C('A'), C('C'), C('K'), DIALOG_CHAR_TERMINATOR };
+        #undef C
+
+        print_menu_generic_string(MYSCORE_X + 10, 23 + 12 * 16, sScoreFilePage < SCORE_PAGE_COUNT - 1 ? textMore : textBack);
+    }
+
     // Print current coin score mode
     if (sScoreFileCoinScoreMode == 0) {
         print_menu_generic_string(MYSCORE_X, 24, textMyScore);

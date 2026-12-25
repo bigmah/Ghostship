@@ -8,6 +8,7 @@
 #include "camera.h"
 #include "envfx_snow.h"
 #include "level_geo.h"
+#include "port/Harness.h"
 
 /**
  * Geo function that generates a displaylist for environment effects such as
@@ -75,10 +76,14 @@ Gfx *geo_skybox_main(s32 callContext, struct GraphNode *node, UNUSED Mat4 *mtx) 
             (struct GraphNodePerspective *) camNode->fnNode.node.parent;
 
         s8 bg = backgroundNode->background;
+        Vec3f pos, focus;
+        s16 roll = 0;
+
+        vec3f_copy(pos, gLakituState.pos);
+        vec3f_copy(focus, gLakituState.focus);
+        Harness_OverrideCamera(pos, focus, &roll);
         CALL_CANCELLABLE_EVENT(SkyboxRender, &bg) {
-            gfx = create_skybox_facing_camera(0, bg, camFrustum->fov, gLakituState.pos[0],
-                                gLakituState.pos[1], gLakituState.pos[2], gLakituState.focus[0],
-                                gLakituState.focus[1], gLakituState.focus[2]);
+            gfx = create_skybox_facing_camera(0, bg, camFrustum->fov, pos[0], pos[1], pos[2], focus[0], focus[1], focus[2]);
         }
     }
 

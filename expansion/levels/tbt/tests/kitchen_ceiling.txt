@@ -1,0 +1,18 @@
+# A side flip from the kitchen's counter: no floor of the bathroom to hold on to through the ceiling.
+boot tbt 1
+wait 40
+warp tbt 2 0x0E
+wait 30
+tp -1894 235 -885 153.3
+wait 12
+dir 153.3
+wait 14
+dir -26.7
+wait 2
+press A 18
+wait 30
+stop
+wait 30
+press A 3
+wait 40
+expect y < 400

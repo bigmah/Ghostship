@@ -1,0 +1,87 @@
+# poles
+fast on
+boot slo
+wait 90
+god on
+tp 5370 -1080 1299 0
+wait 12
+aim 5195 1602 1
+wait 8
+press A 15
+until grounded == 0 20
+wait 14
+stop
+state
+stick 0 80
+wait 230
+stop
+state
+wait 2
+aim 5045 1862 1
+wait 3
+stop
+wait 2
+press A 20
+wait 3
+aim 5045 1862 1
+wait 60
+stop
+wait 10
+state
+expect floory >= 140
+expect floory <= 550
+tp 1560 -1080 -5300 0
+wait 12
+aim 1210 -5300 1
+wait 8
+press A 15
+until grounded == 0 20
+wait 14
+stop
+state
+stick 0 80
+wait 230
+stop
+state
+wait 2
+aim 910 -5300 1
+wait 3
+stop
+wait 2
+press A 20
+wait 3
+aim 910 -5300 1
+wait 60
+stop
+wait 10
+state
+expect floory >= 290
+expect floory <= 700
+tp -3810 -1080 4001 0
+wait 12
+aim -3985 3698 1
+wait 8
+press A 15
+until grounded == 0 20
+wait 14
+stop
+state
+stick 0 80
+wait 230
+stop
+state
+wait 2
+aim -4135 3438 1
+wait 3
+stop
+wait 2
+press A 20
+wait 3
+aim -4135 3438 1
+wait 60
+stop
+wait 10
+state
+expect floory >= 440
+expect floory <= 850
+exit

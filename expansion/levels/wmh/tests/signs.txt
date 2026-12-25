@@ -1,0 +1,154 @@
+boot wmh 1
+wait 10
+echo == dialog 192
+stop
+tp 191 930 5356 194
+wait 12
+wait 12
+press B 2
+until action == 264 30
+expect action == 264
+wait 30
+press A 2
+wait 24
+press A 2
+wait 24
+press A 2
+wait 24
+until action != 264 10
+expect action != 264
+echo == dialog 193
+stop
+tp 782 302 1699 163
+wait 12
+wait 12
+press B 2
+until action == 264 30
+expect action == 264
+wait 30
+press A 2
+wait 24
+press A 2
+wait 24
+until action != 264 10
+expect action != 264
+echo == dialog 194
+stop
+tp 430 1620 -200 180
+wait 12
+wait 12
+press B 2
+until action == 264 30
+expect action == 264
+wait 30
+press A 2
+wait 24
+press A 2
+wait 24
+until action != 264 10
+expect action != 264
+echo == dialog 195
+stop
+tp -3049 264 -2820 185
+wait 12
+wait 12
+press B 2
+until action == 264 30
+expect action == 264
+wait 30
+press A 2
+wait 24
+press A 2
+wait 24
+until action != 264 10
+expect action != 264
+echo == dialog 196
+stop
+tp -3438 273 744 250
+wait 12
+wait 12
+press B 2
+until action == 264 30
+expect action == 264
+wait 30
+press A 2
+wait 24
+press A 2
+wait 24
+until action != 264 10
+expect action != 264
+echo == dialog 197
+stop
+tp 5045 295 173 210
+wait 12
+wait 12
+press B 2
+until action == 264 30
+expect action == 264
+wait 30
+press A 2
+wait 24
+press A 2
+wait 24
+until action != 264 10
+expect action != 264
+echo == dialog 198
+stop
+tp 5440 1536 2210 180
+wait 12
+wait 12
+press B 2
+until action == 264 30
+expect action == 264
+wait 30
+press A 2
+wait 24
+press A 2
+wait 24
+until action != 264 10
+expect action != 264
+echo == dialog 198
+stop
+tp 150 387 -5170 180
+wait 12
+wait 12
+press B 2
+until action == 264 30
+expect action == 264
+wait 30
+press A 2
+wait 24
+press A 2
+wait 24
+until action != 264 10
+expect action != 264
+echo == dialog 200
+stop
+tp -2617 453 5238 190
+wait 12
+wait 12
+press B 2
+until action == 264 30
+expect action == 264
+wait 30
+press A 2
+wait 24
+press A 2
+wait 24
+until action != 264 10
+expect action != 264
+echo == dialog 203
+stop
+tp 666 2800 -884 238
+wait 12
+wait 12
+press B 2
+until action == 264 30
+expect action == 264
+wait 30
+press A 2
+wait 24
+press A 2
+wait 24
+until action != 264 10
+expect action != 264

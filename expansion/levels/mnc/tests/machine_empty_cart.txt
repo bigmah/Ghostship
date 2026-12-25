@@ -1,0 +1,35 @@
+# Hop off at the foot of the lift hill: the empty cart goes on alone, knocks over whoever stands on the rails, and is back at the station
+# once nobody looks.
+boot mnc
+wait 100
+tp 4300 640 290 90
+wait 10
+aim 4735 290
+wait 8
+press A 10
+until x > 4700 40
+stop
+until z < -900 300
+aim 6000 -1000
+wait 3
+press A 10
+wait 30
+stop
+expect hp == 8
+echo == on the rails in front of it
+tp 4640 1480 -2990 0
+wait 40
+shot cart_empty.png
+until hp < 8 200
+expect hp < 8
+tp -300 200 3000 0
+wait 200
+tp 4400 640 250 90
+wait 5
+expect near 4400 605 250 60
+aim 4735 290
+wait 8
+press A 10
+until x > 4700 40
+stop
+expect y > 680

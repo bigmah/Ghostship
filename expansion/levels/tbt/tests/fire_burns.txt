@@ -1,0 +1,17 @@
+# The parlour's fire is real: who walks into it burns. It must not reach out of the fireplace.
+boot tbt
+wait 40
+warp tbt 2 0x0E
+wait 40
+tp 1500 5 -900 180
+wait 30
+expect hp == 8
+goto 1500 -1120 30 60
+stop
+wait 20
+expect hp == 8
+aim 1500 -1500
+wait 30
+stop
+wait 60
+expect hp < 8

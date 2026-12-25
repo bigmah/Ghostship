@@ -1,0 +1,72 @@
+boot wmh 3
+fast on
+wait 20
+expect y > 900
+expect coursestars == 0
+echo == down the road, over the bridge
+goto 470 5200 70 150
+goto 340 4900 70 150
+goto 480 4500 70 150
+goto 690 4100 70 150
+goto 700 3500 70 150
+goto 700 2600 70 150
+goto 700 2050 70 150
+goto 520 1800 70 150
+echo == west
+goto -300 1960 70 150
+goto -1500 1700 70 150
+goto -2700 850 70 150
+goto -3250 50 70 150
+goto -3420 -1300 70 150
+goto -3370 -2250 70 150
+goto -3410 -2750 70 150
+stop
+wait 12
+goto -3410 -3310 70 150
+goto -3410 -3890 70 150
+goto -3410 -4470 70 150
+goto -3990 -4470 70 150
+goto -3990 -5050 70 150
+goto -3990 -5630 70 150
+goto -4570 -5630 70 150
+goto -4570 -6210 70 150
+goto -5150 -6210 70 150
+goto -5150 -5630 70 150
+goto -5730 -5630 70 150
+goto -5730 -6210 70 150
+goto -6310 -6210 70 150
+goto -6310 -5630 70 150
+goto -6310 -5050 70 150
+goto -5730 -5050 70 150
+goto -5730 -4470 70 150
+goto -6310 -4470 70 150
+goto -6310 -3890 70 150
+goto -5730 -3890 70 150
+goto -5150 -3890 70 150
+goto -5150 -3310 70 150
+goto -5730 -3310 70 150
+echo == the switch
+expect WmhMazeGate:0:action == 0
+goto -6310 -3310 60 150
+stop
+until WmhMazeGate:0:action == 2 120
+goto -5730 -3310 70 150
+goto -5150 -3310 70 150
+goto -5150 -3890 70 150
+goto -5730 -3890 70 150
+goto -6310 -3890 70 150
+goto -6310 -4470 70 150
+goto -5730 -4470 70 150
+goto -5730 -5050 70 150
+expect WmhMazeGate:0:action == 2
+goto -5150 -5050 70 150
+until WmhMazeGate:0:action == 4 20
+goto -4860 -4700 60 150
+expect coursestars == 0
+aim -4860 -4760
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 1
+until coursestars == 1 60

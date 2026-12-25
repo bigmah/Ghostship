@@ -1,0 +1,73 @@
+# beyond the outer net the sun pulls Mario back
+fast on
+boot slo
+wait 60
+expect hp == 8
+tp 0 520 -5820 180
+wait 12
+dir 180 1
+until z < -6200 60
+press A 25
+until z < -7000 90
+until grounded == 1 300
+stop
+wait 30
+state
+expect floory > -1200
+expect floory < -900
+expect hp >= 5
+tp 2702 -600 7424 20
+wait 12
+until grounded == 1 200
+wait 20
+state
+expect floory > -1200
+expect hp >= 5
+tp 1900 -800 0 0
+wait 12
+until grounded == 1 100
+wait 20
+expect floory > -1200
+tp 801 -600 2990 15
+wait 12
+until grounded == 1 100
+wait 10
+expect floory > -1200
+tp 736 -1000 2748 15
+wait 12
+dir 15 1
+wait 60
+stop
+wait 15
+state
+expect floory > -1120
+expect floory < -900
+tp -805 -600 -3006 195
+wait 12
+until grounded == 1 100
+wait 10
+expect floory > -1200
+tp -741 -1000 -2764 195
+wait 12
+dir 195 1
+wait 60
+stop
+wait 15
+state
+expect floory > -1120
+expect floory < -900
+tp 461 -600 659 35
+wait 12
+until grounded == 1 100
+wait 10
+expect floory > -1200
+tp 602 -1000 860 35
+wait 12
+dir 215 1
+wait 60
+stop
+wait 15
+state
+expect floory > -1120
+expect floory < -900
+exit

@@ -1,0 +1,26 @@
+# Star 2: hop on the train while it halts, ride under the bed and up the bridge without touching the stick; the star
+# appears for passengers only. Jump from the wagon to the window seat.
+boot tbt 2
+wait 40
+tp 700 240 3050 0
+wait 200
+goto 540 3480 40 120
+stop
+until x < -4000 400
+until x > -2620 700
+aim 0 -4400
+wait 3
+until x > -2620 100
+dir 180
+wait 7
+press A 20
+wait 9
+until grounded == 1 80
+stop
+expect floory == 1000
+goto -1660 -5700 40 200
+aim -1500 -5850
+wait 3
+press A 20
+until coursestars == 1 60
+expect coursestars == 1

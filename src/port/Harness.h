@@ -23,4 +23,6 @@ void Harness_Init();
 // TRUE when this frame's display list doesn't have to be drawn.
 bool Harness_SkipRender();
 void Harness_PostRender();
+// Called by the audio thread with each buffer, before the master volume (interleaved stereo, 32 kHz).
+void Harness_Audio(const s16* samples, size_t count);
 #endif

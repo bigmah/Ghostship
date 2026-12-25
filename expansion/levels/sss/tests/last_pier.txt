@@ -1,0 +1,43 @@
+# who misses the star gets off behind the Swiss roll: one more hop past it, then from the last cookie onto the wafer pier and up to the lawn
+boot sss 3
+wait 60
+tp -4146 -140 5290 87
+wait 10
+until bhvSssRaft:5:z > 5250 300
+aimobj bhvSssRaft 5
+wait 6
+hold A
+wait 8
+release A
+landon bhvSssRaft 5
+until grounded == 1 60
+expect y < -250
+stop
+wait 16
+echo one more hop, past the star
+aimobj bhvSssRaft 4
+wait 9
+hold A
+wait 12
+release A
+landon bhvSssRaft 4
+until grounded == 1 60
+expect grounded == 1
+expect hp == 8
+stop
+until z > 6590 200
+aim -3850 6780
+wait 6
+hold A
+wait 14
+release A
+until grounded == 1 60
+expect y > -230
+stop
+wait 15
+expect y > -230
+goto -3307 6612 60 90
+stop
+wait 5
+expect y > -20
+expect hp == 8

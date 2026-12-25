@@ -1,0 +1,42 @@
+# views: the heart on arrival, over the ramp to Mario behind it, over the pistons
+fast on
+boot slo 2
+wait 60
+god on
+tp -330 3030 330 0
+wait 12
+aim 0 0 1
+until area == 2 200
+stop
+until grounded == 1 200
+wait 5
+state
+expect camy > 1500
+wait 2
+until camy < 500 160
+wait 40
+state
+expect camz > -400
+expect camy < 400
+wait 2
+tp -29 1080 1640 0
+wait 12
+wait 60
+state
+expect camy > 1350
+expect y > 780
+wait 2
+warp slo 1 10
+wait 20
+tp 3653 -1060 821 90
+wait 12
+goto 4000 450 60 260
+goto 4250 250 40 200
+stop
+wait 70
+state
+expect camy > -500
+fast off
+wait 2
+fast on
+exit

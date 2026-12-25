@@ -2,6 +2,7 @@
 
 #define INCLUDED_FROM_CAMERA_C
 
+#include "cc_objects.h"
 #include "prevent_bss_reordering.h"
 #include "game/game_values.h"
 #include "sm64.h"
@@ -899,6 +900,36 @@ s16 find_in_bounds_yaw_wdw_bob_thi(Vec3f pos, Vec3f origin, s16 yaw) {
 }
 
 /**
+ * Places and machines can ask for a wider view: farther away (units) and more from above (angle). An object of an added
+ * course calls camera_set_zone_view() in every frame in which it wants that; the camera glides there and back again.
+ * Counts for the radial and 8 direction cameras, not for the close, fixed and free ones.
+ */
+static f32 sZoneViewDist = 0.0f, sZoneViewPitch = 0.0f;
+static f32 sZoneViewWantedDist, sZoneViewWantedPitch;
+static u32 sZoneViewTime = 0, sZoneViewUpdated = 0;
+
+void camera_set_zone_view(f32 dist, s16 pitch) {
+    sZoneViewWantedDist = dist;
+    sZoneViewWantedPitch = pitch;
+    sZoneViewTime = gGlobalTimer;
+}
+
+static void add_zone_view(f32 *dist, s16 *pitch) {
+    if (sZoneViewUpdated != gGlobalTimer) {
+        s32 wanted = gGlobalTimer - sZoneViewTime <= 1;
+
+        if (gGlobalTimer - sZoneViewUpdated > 30) { // another area or a cutscene in between
+            sZoneViewDist = sZoneViewPitch = 0.0f;
+        }
+        sZoneViewUpdated = gGlobalTimer;
+        sZoneViewDist += ((wanted ? sZoneViewWantedDist : 0.0f) - sZoneViewDist) * 0.06f;
+        sZoneViewPitch += ((wanted ? sZoneViewWantedPitch : 0.0f) - sZoneViewPitch) * 0.06f;
+    }
+    *dist += sZoneViewDist;
+    *pitch += (s16) sZoneViewPitch;
+}
+
+/**
  * Rotates the camera around the area's center point.
  */
 s32 update_radial_camera(struct Camera *c, Vec3f focus, Vec3f pos) {
@@ -914,6 +945,7 @@ s32 update_radial_camera(struct Camera *c, Vec3f focus, Vec3f pos) {
     f32 baseDist = 1000.f;
 
     sAreaYaw = camYaw - sModeOffsetYaw;
+    add_zone_view(&baseDist, &pitch);
     calc_y_to_curr_floor(&posY, 1.f, 200.f, &focusY, 0.9f, 200.f);
     focus_on_mario(focus, pos, posY + yOff, focusY + yOff, sLakituDist + baseDist, pitch, camYaw);
     camYaw = find_in_bounds_yaw_wdw_bob_thi(pos, focus, camYaw);
@@ -936,6 +968,7 @@ s32 update_8_directions_camera(struct Camera *c, Vec3f focus, Vec3f pos) {
     f32 baseDist = 1000.f;
 
     sAreaYaw = camYaw;
+    add_zone_view(&baseDist, &pitch);
     calc_y_to_curr_floor(&posY, 1.f, 200.f, &focusY, 0.9f, 200.f);
     focus_on_mario(focus, pos, posY + yOff, focusY + yOff, sLakituDist + baseDist, pitch, camYaw);
     pan_ahead_of_player(c, FALSE);
@@ -1355,6 +1388,7 @@ s32 update_outward_radial_camera(struct Camera *c, Vec3f focus, Vec3f pos) {
     f32 focusY;
 
     sAreaYaw = camYaw - sModeOffsetYaw - DEGREES(180);
+    add_zone_view(&baseDist, &pitch);
     calc_y_to_curr_floor(&posY, 1.f, 200.f, &focusY, 0.9f, 200.f);
     focus_on_mario(focus, pos, posY + yOff, focusY + yOff, sLakituDist + baseDist, pitch, camYaw);
 
@@ -1612,6 +1646,8 @@ s32 update_fixed_camera(struct Camera *c, Vec3f focus, UNUSED Vec3f pos) {
             heightOffset = 0.f;
             break;
 
+        case (LEVEL_CASTLE << 4) + 4: // the hideaways of the Forgotten Wing
+        case (LEVEL_CASTLE << 4) + 6:
         case AREA_BBH:
             scaleToMario = 0.f;
             heightOffset = 0.f;
@@ -3183,6 +3219,88 @@ void manual_cam_modes(struct Camera *c) {
     }
 }
 
+/* A shot held by an object of an added course, see cc_camera_hold() in cc_objects.h. */
+static struct {
+    Vec3f pos, focus;
+    s16 frames; // the shot ends when no object asks for it any more
+    s16 blend;  // frames it takes to glide there and back, 0: cut
+    f32 weight;
+} sCcShot;
+
+void cc_camera_hold(f32 x, f32 y, f32 z, f32 focusX, f32 focusY, f32 focusZ, s16 blend) {
+    vec3f_set(sCcShot.pos, x, y, z);
+    vec3f_set(sCcShot.focus, focusX, focusY, focusZ);
+    sCcShot.blend = blend;
+    sCcShot.frames = 2;
+}
+
+/* Moves the camera towards the shot, just before Lakitu follows it. The mode's own camera goes on underneath. */
+static s32 cc_apply_camera_shot(struct Camera *c) {
+    f32 step = sCcShot.blend > 0 ? 1.0f / sCcShot.blend : 1.0f;
+    f32 t;
+    s32 i;
+
+    if (c->cutscene != 0 || c->mode == CAMERA_MODE_C_UP || c->mode == CAMERA_MODE_INSIDE_CANNON
+        || (gCameraMovementFlags & CAM_MOVE_INIT_CAMERA) || (sStatusFlags & CAM_FLAG_FRAME_AFTER_CAM_INIT)) {
+        sCcShot.weight = 0.0f;
+        sCcShot.frames = 0;
+        return FALSE;
+    }
+    if (sCcShot.frames > 0) {
+        sCcShot.frames--;
+        sCcShot.weight = MIN(sCcShot.weight + step, 1.0f);
+    } else {
+        sCcShot.weight = MAX(sCcShot.weight - step, 0.0f);
+    }
+    if (sCcShot.weight <= 0.0f) {
+        return FALSE;
+    }
+    if (sCcShot.blend == 0) { // Lakitu is there at once
+        gLakituState.posHSpeed = gLakituState.posVSpeed = 1.0f;
+        gLakituState.focHSpeed = gLakituState.focVSpeed = 1.0f;
+    }
+    t = sCcShot.weight * sCcShot.weight * (3.0f - 2.0f * sCcShot.weight);
+    for (i = 0; i < 3; i++) {
+        c->pos[i] += (sCcShot.pos[i] - c->pos[i]) * t;
+        c->focus[i] += (sCcShot.focus[i] - c->focus[i]) * t;
+    }
+    c->nextYaw = c->yaw = calculate_yaw(c->focus, c->pos);
+    return TRUE;
+}
+
+static Vec3f sHeldCameraPos;
+static Vec3f sHeldCameraFocus;
+static f32 sHeldCameraSpeed;
+static u8 sHeldCameraFrames = 0;
+
+/**
+ * Lets an object of an added course place the camera, e.g. behind a vehicle or in front of a machine. It has to ask again
+ * every frame; afterwards Lakitu flies back to Mario by himself. Cutscenes, C-up and the cannon win over it.
+ * speed: how much of the way Lakitu covers in a frame, 0.05 (lazy) to 1 (at once).
+ */
+void hold_camera(Vec3f pos, Vec3f focus, f32 speed) {
+    vec3f_copy(sHeldCameraPos, pos);
+    vec3f_copy(sHeldCameraFocus, focus);
+    sHeldCameraSpeed = speed;
+    sHeldCameraFrames = 2;
+}
+
+static void update_held_camera(struct Camera *c) {
+    if (sHeldCameraFrames == 0) {
+        return;
+    }
+    sHeldCameraFrames--;
+    if (c->cutscene != 0 || c->mode == CAMERA_MODE_C_UP || c->mode == CAMERA_MODE_INSIDE_CANNON) {
+        return;
+    }
+    vec3f_copy(c->pos, sHeldCameraPos);
+    vec3f_copy(c->focus, sHeldCameraFocus);
+    c->nextYaw = calculate_yaw(c->focus, c->pos);
+    c->yaw = c->nextYaw;
+    gLakituState.posHSpeed = gLakituState.posVSpeed = sHeldCameraSpeed;
+    gLakituState.focHSpeed = gLakituState.focVSpeed = sHeldCameraSpeed;
+}
+
 /**
  * The main camera update function.
  * Gets controller input, checks for cutscenes, handles mode changes, and moves the camera
@@ -3366,6 +3484,7 @@ void update_camera(struct Camera *c) {
             }
         }
     }
+    update_held_camera(c);
     // Start any Mario-related cutscenes
     start_cutscene(c, get_cutscene_from_mario_status(c));
     stub_camera_2(c);
@@ -3406,7 +3525,24 @@ void update_camera(struct Camera *c) {
         }
     }
 
-    update_lakitu(c);
+    {
+        Vec3f ownPos, ownFocus;
+        s16 ownYaw = c->yaw;
+        s16 ownNextYaw = c->nextYaw;
+
+        vec3f_copy(ownPos, c->pos);
+        vec3f_copy(ownFocus, c->focus);
+        if (cc_apply_camera_shot(c)) {
+            update_lakitu(c);
+            // the camera of the mode continues from where it would be without the shot; Mario's stick follows the shot (c->yaw)
+            vec3f_copy(gLakituState.goalPos, ownPos);
+            vec3f_copy(gLakituState.goalFocus, ownFocus);
+            gLakituState.yaw = ownYaw;
+            gLakituState.nextYaw = ownNextYaw;
+        } else {
+            update_lakitu(c);
+        }
+    }
 
     gLakituState.lastFrameAction = sMarioCamState->action;
     CALL_EVENT(CameraUpdate, c);
@@ -6100,6 +6236,38 @@ BAD_RETURN(s32) cam_castle_close_mode(struct Camera *c) {
 }
 
 /**
+ * Two hideaways of the Forgotten Wing are too small for the camera to follow Mario: behind the nursery's
+ * mouse holes (area 4) and behind the barrels in the cellar (area 6).
+ */
+BAD_RETURN(s32) cam_castle_wing_nursery_den(struct Camera *c) {
+    set_camera_mode_fixed(c, 3825, 290, 45); // y is the height above the floor
+}
+
+/**
+ * On the way out of a hideaway the camera waits in front of the hole: behind its wall it couldn't follow Mario.
+ */
+static void leave_wing_den(struct Camera *c, f32 x, f32 y, f32 z) {
+    if (c->mode == CAMERA_MODE_FIXED) {
+        set_camera_mode_close_cam(&c->mode);
+        vec3f_set(gLakituState.goalPos, x, y, z);
+        vec3f_copy(c->pos, gLakituState.goalPos);
+        sStatusFlags &= ~CAM_FLAG_SMOOTH_MOVEMENT;
+    }
+}
+
+BAD_RETURN(s32) cam_castle_wing_leave_nursery_den(struct Camera *c) {
+    leave_wing_den(c, 2480.f, 690.f, sMarioCamState->pos[2] < 850.f ? 430.f : 1270.f);
+}
+
+BAD_RETURN(s32) cam_castle_wing_cellar_den(struct Camera *c) {
+    set_camera_mode_fixed(c, -1655, 330, 245);
+}
+
+BAD_RETURN(s32) cam_castle_wing_leave_cellar_den(struct Camera *c) {
+    leave_wing_den(c, -850.f, 310.f, -10.f);
+}
+
+/**
  * Functions the same as cam_castle_close_mode, but sets doorStatus so that the camera will enter
  * fixed-mode when Mario leaves the room.
  */
@@ -6501,6 +6669,13 @@ struct CameraTrigger sCamCastle[] = {
     { 1, cam_castle_basement_look_downstairs, -1027, -587, -718, 318, 486, 577, 0 },
     { 1, cam_castle_lobby_entrance, -1023, 376, 1830, 300, 400, 300, 0 },
     { 3, cam_castle_hmc_start_pool_cutscene, 2485, -1689, -2659, 600, 50, 600, 0 },
+    { 4, cam_castle_wing_nursery_den, 3640, 640, 850, 218, 215, 860, 0 },
+    { 4, cam_castle_wing_leave_nursery_den, 3110, 580, 96, 108, 160, 110, 0 },
+    { 4, cam_castle_wing_leave_nursery_den, 3110, 580, 1604, 108, 160, 110, 0 },
+    { 4, cam_castle_close_mode, 2900, 540, 96, 100, 115, 120, 0 },
+    { 4, cam_castle_close_mode, 2900, 540, 1604, 100, 115, 120, 0 },
+    { 6, cam_castle_wing_cellar_den, -1452, 200, 480, 248, 250, 280, 0 },
+    { 6, cam_castle_wing_leave_cellar_den, -1000, 150, 470, 95, 160, 140, 0 },
     NULL_TRIGGER
 };
 
@@ -6837,6 +7012,9 @@ s16 camera_course_processing(struct Camera *c) {
                         set_camera_mode_boss_fight(c);
                     } else if (sMarioGeometry.currFloorType == SURFACE_CAMERA_8_DIR) {
                         transition_to_camera_mode(c, CAMERA_MODE_8_DIRECTIONS, 60);
+                    } else if ((c->defMode == CAMERA_MODE_RADIAL && c->mode == CAMERA_MODE_OUTWARD_RADIAL)
+                               || (c->defMode == CAMERA_MODE_OUTWARD_RADIAL && c->mode == CAMERA_MODE_RADIAL)) {
+                        transition_to_camera_mode(c, c->defMode, 30); // swings round Mario
                     } else if (c->defMode == CAMERA_MODE_RADIAL && c->mode != CAMERA_MODE_CLOSE) {
                         set_camera_mode_radial(c, 60);
                     } else {
@@ -8504,6 +8682,58 @@ BAD_RETURN(s32) cutscene_star_spawn_end(struct Camera *c) {
     sStatusFlags |= CAM_FLAG_SMOOTH_MOVEMENT;
     gCutsceneTimer = CUTSCENE_STOP;
     c->cutscene = 0;
+}
+
+/* Added levels: a shot directed by an object, see cc_watch() in cc_objects.h. */
+static Vec3f sCcWatchPos;
+static Vec3f sCcWatchFocus;
+static s16 sCcWatchFrames;
+static u8 sCcWatchGlide;
+
+s32 cc_watch(f32 x, f32 y, f32 z, f32 focusX, f32 focusY, f32 focusZ, s32 glide) {
+    vec3f_set(sCcWatchPos, x, y, z);
+    vec3f_set(sCcWatchFocus, focusX, focusY, focusZ);
+    sCcWatchGlide = glide;
+    sCcWatchFrames = 2;
+    if (gCamera->cutscene == 0 && sObjectCutscene == 0) {
+        start_object_cutscene(CUTSCENE_CC_WATCH, gCurrentObject);
+    }
+    return gCamera->cutscene == CUTSCENE_CC_WATCH;
+}
+
+/* Added levels: how deep Mario dives before the camera follows, see cc_dive_camera() in cc_objects.h. */
+static f32 sCcDiveDepth = 800.f;
+
+void cc_dive_camera(f32 depth) {
+    sCcDiveDepth = depth;
+}
+
+/** Read by Mario once a frame; whoever wants another depth has to say so again. */
+f32 cc_dive_depth(void) {
+    f32 depth = sCcDiveDepth;
+
+    sCcDiveDepth = 800.f;
+    return depth;
+}
+
+BAD_RETURN(s32) cutscene_cc_watch(struct Camera *c) {
+    cutscene_event(cutscene_star_spawn_store_info, c, 0, 0);
+    if (sCcWatchFrames > 0) {
+        sCcWatchFrames--;
+        vec3f_copy(c->pos, sCcWatchPos);
+        vec3f_copy(c->focus, sCcWatchFocus);
+        update_camera_yaw(c);
+    } else {
+        retrieve_info_star(c);
+        if (sCcWatchGlide) {
+            transition_next_state(c, 15);
+        }
+        gCutsceneTimer = CUTSCENE_STOP;
+        c->cutscene = 0;
+    }
+    if (sCcWatchGlide) {
+        sStatusFlags |= CAM_FLAG_SMOOTH_MOVEMENT;
+    }
 }
 
 BAD_RETURN(s32) cutscene_exit_waterfall_warp(struct Camera *c) {
@@ -10720,6 +10950,8 @@ struct Cutscene sCutsceneEnterCannon[] = {
 /**
  * Cutscene that plays when a star spawns from ie a box or after a boss fight.
  */
+struct Cutscene sCutsceneCcWatch[] = { { cutscene_cc_watch, CUTSCENE_LOOP } };
+
 struct Cutscene sCutsceneStarSpawn[] = {
     { cutscene_star_spawn, CUTSCENE_LOOP },
     { cutscene_star_spawn_back, 15 },
@@ -11409,6 +11641,7 @@ void play_cutscene(struct Camera *c) {
         break;
 
     switch (c->cutscene) {
+        CUTSCENE(CUTSCENE_CC_WATCH, sCutsceneCcWatch)
         CUTSCENE(CUTSCENE_STAR_SPAWN, sCutsceneStarSpawn)
         CUTSCENE(CUTSCENE_RED_COIN_STAR_SPAWN, sCutsceneRedCoinStarSpawn)
         CUTSCENE(CUTSCENE_ENDING, sCutsceneEnding)

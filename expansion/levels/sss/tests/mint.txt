@@ -1,0 +1,50 @@
+# over the missing slice on the two turning peppermint discs, which carry Mario round
+boot sss 2
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+tp 960 1580 -800 270
+wait 20
+landon bhvSssMint 0
+wait 6
+until x < 740 60
+hold A
+wait 12
+release A
+until grounded == 1 60
+wait 8
+stop
+wait 10
+expect y > 1500
+expect z < -580
+wait 40
+expect y > 1500
+expect x > 270
+wait 60
+expect y > 1500
+expect x > 350
+landon bhvSssMint 1
+wait 5
+hold A
+wait 12
+release A
+until grounded == 1 60
+wait 8
+stop
+wait 10
+expect x < 0
+expect y > 1500
+aim -960 -800
+wait 7
+hold A
+wait 12
+release A
+until grounded == 1 60
+stop
+wait 10
+expect y > 1535
+expect x < -800

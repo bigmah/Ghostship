@@ -1,0 +1,123 @@
+# every sign can be read (action 264 = reading a sign)
+boot sss 2
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+tp 369 520 6368 200
+wait 25
+press B
+wait 30
+expect action == 264
+press A
+wait 45
+press A
+wait 45
+tp 736 60 1069 198
+wait 25
+press B
+wait 30
+expect action == 264
+press A
+wait 45
+press A
+wait 45
+tp 215 2880 -1435 180
+wait 25
+press B
+wait 30
+expect action == 264
+press A
+wait 45
+press A
+wait 45
+tp -3460 164 388 240
+wait 25
+press B
+wait 30
+expect action == 264
+press A
+wait 45
+press A
+wait 45
+press A
+wait 45
+tp 3330 122 1445 180
+wait 25
+press B
+wait 30
+expect action == 264
+press A
+wait 45
+press A
+wait 45
+tp -2386 193 -5318 320
+wait 25
+press B
+wait 30
+expect action == 264
+press A
+wait 45
+press A
+wait 45
+tp 360 2280 -1009 180
+wait 25
+press B
+wait 30
+expect action == 264
+press A
+wait 45
+tp -1347 53 4758 180
+wait 25
+press B
+wait 30
+expect action == 264
+press A
+wait 45
+press A
+wait 45
+tp 4729 245 -4786 294
+wait 25
+press B
+wait 30
+expect action == 264
+press A
+wait 45
+press A
+wait 45
+tp 1970 66 -5673 350
+wait 25
+press B
+wait 30
+expect action == 264
+press A
+wait 45
+tp -4986 230 -1812 260
+wait 25
+press B
+wait 30
+expect action == 264
+press A
+wait 45
+press A
+wait 45
+press A
+wait 45
+tp 0 2260 -1000 180
+wait 5
+aim 0 -1500
+until area == 2 200
+stop
+wait 60
+tp -1090 6559 6785 100
+wait 25
+press B
+wait 30
+expect action == 264
+press A
+wait 45
+press A
+wait 45

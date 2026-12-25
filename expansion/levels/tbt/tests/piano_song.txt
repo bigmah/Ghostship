@@ -1,0 +1,48 @@
+# Piano: the star song, hopped 1 1 5 5 6 6 5, gives a 1-up over the keys.
+boot tbt
+wait 40
+tp 3850 400 515 0
+wait 25
+press A 2
+wait 8
+until grounded == 1 60
+wait 12
+press A 2
+wait 8
+until grounded == 1 60
+wait 12
+goto 3850 1235 30 200 0.5
+stop
+wait 12
+press A 2
+wait 8
+until grounded == 1 60
+wait 12
+press A 2
+wait 8
+until grounded == 1 60
+wait 12
+goto 3850 1425 30 200 0.5
+stop
+wait 12
+press A 2
+wait 8
+until grounded == 1 60
+wait 12
+press A 2
+wait 8
+until grounded == 1 60
+wait 12
+goto 3850 1315 30 200 0.5
+stop
+wait 12
+press A 2
+wait 8
+until grounded == 1 60
+wait 12
+wait 40
+aim 3950 1370
+wait 3
+press A 20
+wait 30
+expect lives == 5

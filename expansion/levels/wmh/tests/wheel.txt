@@ -1,0 +1,18 @@
+boot wmh 1
+fast on
+wait 20
+tp 4575 -78 -1050 180
+wait 5
+echo == the river carries him to where the boards come up, and one lifts him out
+until z > -820 300
+until grounded == 1 500
+until y > 1130 500
+aim 5200 -900
+wait 1
+press A 8
+wait 22
+stop
+wait 40
+expect y > 1140
+goto 4950 -1700 70 150
+expect y > 1140

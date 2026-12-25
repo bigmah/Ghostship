@@ -1,0 +1,113 @@
+# Star 1: up the numbers 1 to 9 of the block castle by real jumps; the star waits between the pillars on top.
+boot tbt 1
+wait 60
+tp -874 20 900 180
+wait 5
+aim -874 460
+wait 3
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -874 460
+wait 4
+stop
+until action < 16 200
+expect floory > 250
+aim -1250 450
+wait 2
+press A 20
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -1250 450
+wait 4
+stop
+until action < 16 200
+expect floory > 500
+goto -1250 660 30 250 0.5
+stop
+wait 25
+aim -1250 -550
+wait 23
+press A 24
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -1250 -550
+wait 4
+stop
+until action < 16 200
+expect floory > 500
+goto -1250 -720 40 250
+stop
+wait 25
+aim -1250 -1174
+wait 1
+press A 14
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -1250 -1174
+wait 4
+stop
+until action < 16 200
+expect floory > 760
+aim -1250 -1550
+wait 1
+press A 14
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -1250 -1550
+wait 4
+stop
+until action < 16 200
+expect floory > 1010
+goto -300 -1500 60 250
+aim 250 -1450
+wait 6
+press A 20
+wait 9
+until grounded == 1 120
+stop
+wait 6
+expect floory > 1260
+goto 260 -1600 30 250
+stop
+wait 25
+aim 260 -700
+wait 18
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 260 -700
+wait 4
+stop
+until action < 16 200
+expect floory > 1500
+aim 365 -400
+wait 3
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 365 -400
+wait 4
+stop
+until action < 16 200
+expect floory > 1760
+aim -170 -430
+wait 2
+press A 25
+until coursestars == 1 120
+expect coursestars == 1
+expect y > 1900

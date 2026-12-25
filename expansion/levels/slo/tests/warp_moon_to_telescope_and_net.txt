@@ -1,0 +1,37 @@
+# fading warp: big crater on the moon back to the telescope
+fast on
+boot slo
+wait 90
+tp -3984 1150 -2300 0
+wait 12
+state
+god on
+goto -4073 -2504 60 260
+stop
+wait 10
+goto -4208 -2811 45 200 0.45
+stop
+wait 110
+state
+expect z > 5500
+expect y < 1000
+wait 2
+boot slo
+wait 90
+expect hp == 8
+tp -2456 20 -345 0
+wait 12
+dir 262 1
+wait 13
+press A 25
+until floory < -500 120
+until grounded == 1 150
+stop
+wait 30
+state
+expect floory > -1100
+expect hp >= 5
+fast off
+wait 2
+fast on
+exit

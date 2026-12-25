@@ -1801,6 +1801,7 @@ void GameEngine::HandleAudioThread() {
         s16 audio_buffer[SAMPLES_PER_FRAME];
         for (int i = 0; i < NUM_AUDIO_CHANNELS; i++) {
             create_next_audio_buffer(audio_buffer + i * (num_audio_samples * 2), num_audio_samples);
+            Harness_Audio(audio_buffer + i * (num_audio_samples * 2), num_audio_samples * 2);
         }
 
         float master_vol = CVarGetInteger("gSettings.Volume.Master", 100) / 100.0f;

@@ -1,0 +1,20 @@
+# toothed ring: rides Mario round, the steps lead to the hub
+fast on
+boot slo 2
+wait 90
+until obj bhvSloGearRing 0 yaw 60 0.1 900
+tp 1871 170 -330 0
+wait 12
+wait 5
+expect floory >= 149
+expect floory <= 151
+until near 1785 150 650 40 400
+until near 1221 150 1455 40 400
+until near 330 150 1871 40 400
+state
+expect floory >= 149
+expect floory <= 151
+fast off
+wait 2
+fast on
+exit

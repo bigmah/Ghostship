@@ -1,0 +1,50 @@
+# wheel: gears, both ramps, spokes, poles
+fast on
+boot slo
+wait 90
+god on
+tp 1561 -1080 4803 0
+wait 12
+wait 2
+goto 2897 4137 90 260
+goto 3562 2989 90 260
+state
+goto 4221 1879 90 260
+goto 4657 1161 90 260
+state
+wait 2
+goto 4487 0 90 260
+goto 4032 -1080 90 260
+goto 3343 -1930 90 260
+goto 2508 -2508 90 260
+goto 1736 -2778 90 260
+wait 2
+goto 1323 -2837 90 260
+goto 1094 -2577 90 260
+state
+expect floory >= -5
+expect floory <= 5
+wait 2
+tp -4657 -1080 1161 0
+wait 12
+goto -4487 -0 90 260
+goto -4032 -1080 90 260
+goto -3343 -1930 90 260
+goto -2508 -2508 90 260
+goto -1736 -2778 90 260
+wait 2
+goto -1269 -2850 90 260
+goto -1094 -2577 90 260
+state
+expect floory >= -5
+expect floory <= 5
+tp 3291 -1080 -1900 0
+wait 12
+goto 2165 -1250 90 260
+goto 554 -320 90 260
+state
+wait 2
+goto 0 -620 90 260
+state
+expect floory <= -1095
+exit

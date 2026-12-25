@@ -1,0 +1,83 @@
+# low gravity on the planets, normal gravity on the brass
+fast on
+boot slo
+wait 90
+tp 3949 740 -2280 300
+wait 25
+dir 300 1
+wait 22
+press A 25
+wait 6
+until vy <= 2 60
+expect y > 1130
+until grounded == 1 120
+stop
+wait 20
+expect hp == 8
+tp -813 20 -2836 106
+wait 25
+dir 106 1
+wait 22
+press A 25
+wait 6
+until vy <= 2 60
+expect y < 360
+expect y > 250
+until grounded == 1 120
+stop
+wait 20
+echo long jump
+tp 3949 740 -2280 300
+wait 25
+dir 300 1
+wait 22
+hold Z
+wait 2
+press A 5
+wait 5
+release Z
+until grounded == 1 160
+stop
+wait 10
+state
+expect x < 2304
+echo dive
+tp 3949 740 -2280 300
+wait 25
+dir 300 1
+wait 22
+press A 25
+wait 12
+press B 2
+until grounded == 1 160
+stop
+wait 40
+state
+expect x < 2910
+echo ground pound
+tp 3949 740 -2280 300
+wait 25
+dir 300 1
+wait 22
+press A 25
+wait 10
+stop
+press Z 3
+until vy <= -45 40
+until grounded == 1 60
+wait 20
+expect hp == 8
+echo falls
+tp 4235 1900 -2445 0
+until grounded == 1 200
+wait 40
+state
+expect hp == 8
+tp -813 20 -2836 0
+wait 20
+tp 2811 760 4014 0
+until grounded == 1 200
+wait 40
+state
+expect hp == 6
+exit

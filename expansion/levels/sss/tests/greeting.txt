@@ -1,0 +1,39 @@
+# the welcome is said once a visit, not again when Mario comes back from the slide without a star. While a text is open he can't walk.
+boot bob 1
+wait 30
+warp sss 1 0x0A
+wait 80
+expect level == 41
+dir 180
+wait 30
+stop
+expect z > 6480
+press A
+wait 30
+press A
+wait 60
+dir 180
+wait 20
+stop
+expect z < 6480
+echo down the slide and out at the bottom
+wait 20
+tp 0 2260 -1000 180
+wait 20
+dir 180
+until area == 2 200
+stop
+wait 60
+tp -6340 -6100 700 186
+wait 20
+aim -6328 -348
+until area == 1 200
+stop
+until near 440 275 -658 250 200
+until grounded == 1 100
+wait 60
+expect z < -400
+aim 640 300
+wait 45
+stop
+expect z > -400

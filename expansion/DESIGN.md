@@ -45,9 +45,9 @@ New areas of LEVEL_CASTLE, entered through warp doors cut into blank walls (`cas
   - *Royal kitchen* (room 4): checkered tiles, a copper hood over a glowing stove, hanging pans, a table with an absurdly tall cake. **Sweet, Sweet
     Summit**. Door asks for 10 stars.
 - **Area 5, the Observatory**, from the second-floor hall (wall U1): round room under a dome with a slit open to the stars, brass telescope with a
-  platform to climb, a star map in the floor, bookshelves, a small turning model of the planets. **Starlight Orrery**.
+  platform to climb, a star map in the floor, bookshelves, a small turning model of the planets. **Starlight Orrery**. Door asks for 35 stars.
 - **Area 6, the Old Cellar**, from the basement (wall B1): vaulted brick, barrels, a carousel horse under a cloth, a faded poster wall, a single
-  swinging lamp, a ticket booth. **Midnight Carnival**.
+  swinging lamp, a ticket booth. **Midnight Carnival**. Door asks for 15 stars.
 - Every room has a Toad or a sign that hints at the course, a small secret (hidden 1-up, coins behind something), and at least 1200 units of clear floor
   in front of the painting, because that's where the camera flies when Mario is thrown out.
 - "Exit course" from a new course returns to the room with its painting.

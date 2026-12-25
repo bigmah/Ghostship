@@ -16,6 +16,7 @@
 #include "paintings.h"
 #include "save_file.h"
 #include "segment2.h"
+#include "levels/castle_inside/wing.h"
 
 /**
  * @file paintings.c
@@ -184,6 +185,7 @@ struct Painting **sPaintingGroups[] = {
     sHmcPaintings,
     sInsideCastlePaintings,
     sTtmPaintings,
+    sWingPaintings, // levels/castle_inside/wing.c
 };
 
 s16 gPaintingUpdateCounter = 1;
@@ -1275,7 +1277,7 @@ Gfx *geo_painting_update(s32 callContext, UNUSED struct GraphNode *node, UNUSED 
 
         // Store Mario's floor and position
         find_floor(gMarioObject->oPosX, gMarioObject->oPosY, gMarioObject->oPosZ, &surface);
-        gPaintingMarioFloorType = surface->type;
+        gPaintingMarioFloorType = surface != NULL ? surface->type : SURFACE_DEFAULT; // no floor while he falls out of the world
         gPaintingMarioXPos = gMarioObject->oPosX;
         gPaintingMarioYPos = gMarioObject->oPosY;
         gPaintingMarioZPos = gMarioObject->oPosZ;

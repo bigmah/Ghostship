@@ -1,0 +1,96 @@
+# star 6: through the door on the third tier, down the whole slide, the star in the ring of coins
+boot sss 6
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+tp 0 2260 -1000 180
+wait 20
+aim 0 -1500
+until area == 2 200
+stop
+expect area == 2
+wait 60
+press A
+wait 30
+press A
+wait 30
+fast on
+goto 566 6385 620 200 1
+goto 2322 5870 620 200 1
+goto 3831 4801 620 200 1
+goto 4593 3135 620 200 1
+goto 5108 1353 620 200 1
+goto 5569 -444 620 200 1
+goto 5831 -2277 620 200 1
+goto 5168 -3983 620 200 1
+goto 3798 -5203 620 200 1
+goto 1979 -5519 620 200 1
+goto 138 -5358 620 200 1
+goto -1687 -5041 620 200 1
+goto -3510 -4755 620 200 1
+goto -5098 -3808 620 200 1
+goto -6058 -2257 620 200 1
+goto -6182 -417 620 200 1
+goto -5447 1271 620 200 1
+goto -4154 2588 620 200 1
+goto -2445 3240 620 200 1
+goto -631 2868 620 200 1
+goto 1095 2222 620 200 1
+goto 2365 930 620 200 1
+goto 2386 -888 620 200 1
+goto 1183 -2257 620 200 1
+goto -627 -2471 620 200 1
+goto -2116 -1419 620 200 1
+goto -2518 357 620 200 1
+goto -1633 1944 620 200 1
+goto 82 2533 620 200 1
+goto 1750 1829 620 200 1
+goto 2522 193 620 200 1
+goto 2006 -1540 620 200 1
+goto 461 -2472 620 200 1
+goto -1316 -2158 620 200 1
+goto -2431 -702 620 200 1
+goto -3330 918 620 200 1
+goto -4792 1966 620 200 1
+goto -6344 1198 620 200 1
+goto -6430 -607 620 200 1
+goto -5652 -2287 620 200 1
+goto -4367 -3597 620 200 1
+goto -2710 -4432 620 200 1
+goto -1126 -5397 620 200 1
+goto 623 -6014 620 200 1
+goto 2451 -5987 620 200 1
+goto 4070 -5102 620 200 1
+goto 5039 -3547 620 200 1
+goto 5369 -1729 620 200 1
+goto 5105 107 620 200 1
+goto 4916 1953 620 200 1
+goto 4482 3758 620 200 1
+goto 3521 5310 620 200 1
+goto 1896 6182 620 200 1
+goto 68 6149 620 200 1
+goto -1720 5652 620 200 1
+goto -3485 5095 620 200 1
+goto -4869 3875 620 200 1
+goto -5851 2318 620 200 1
+goto -5960 1709 620 200 1
+stop
+until grounded == 1 200
+fast off
+expect y > -6130
+expect y < -6000
+goto -6000 1100 100 200 0.6
+stop
+wait 20
+goto -6152 636 60 200 0.4
+stop
+wait 14
+hold A
+wait 12
+release A
+until coursestars == 1 60
+expect coursestars == 1

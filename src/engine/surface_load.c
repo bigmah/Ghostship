@@ -14,6 +14,7 @@
 #include "game/mario.h"
 #include "game/object_list_processor.h"
 #include "surface_load.h"
+#include "levels/castle_inside/wing.h"
 #include "game/game_init.h"
 
 s32 unused8038BE90;
@@ -591,21 +592,11 @@ u32 get_area_terrain_size(s16 *data) {
 
 
 /**
- * Process the level file, loading in vertices, surfaces, some objects, and environmental
- * boxes (water, gas, JRB fog).
+ * Reads one stream of level data: vertices, surfaces, some objects, and environmental boxes (water, gas, JRB fog).
  */
-void load_area_terrain(s16 index, s16 *data, s8 *surfaceRooms, s16 *macroObjects) {
+static void load_terrain_stream(s16 index, s16 *data, s8 *surfaceRooms) {
     s16 terrainLoadType;
     s16 *vertexData;
-    UNUSED u8 filler[4];
-
-    // Initialize the data for this.
-    gEnvironmentRegions = NULL;
-    unused8038BE90 = 0;
-    gSurfaceNodesAllocated = 0;
-    gSurfacesAllocated = 0;
-
-    clear_static_surfaces();
 
     // A while loop iterating through each section of the level data. Sections of data
     // are prefixed by a terrain "type." This type is reused for surfaces as the surface
@@ -630,6 +621,28 @@ void load_area_terrain(s16 index, s16 *data, s8 *surfaceRooms, s16 *macroObjects
             load_static_surfaces(&data, vertexData, terrainLoadType, &surfaceRooms);
             continue;
         }
+    }
+}
+
+/**
+ * Process the level file, plus the floors behind the doors that were added to the castle's own walls.
+ */
+void load_area_terrain(s16 index, s16 *data, s8 *surfaceRooms, s16 *macroObjects) {
+    UNUSED u8 filler[4];
+    s8 *extraRooms = NULL;
+    s16 *extra = castle_doorways_get_terrain(index, &extraRooms);
+
+    // Initialize the data for this.
+    gEnvironmentRegions = NULL;
+    unused8038BE90 = 0;
+    gSurfaceNodesAllocated = 0;
+    gSurfacesAllocated = 0;
+
+    clear_static_surfaces();
+
+    load_terrain_stream(index, data, surfaceRooms);
+    if (extra != NULL) {
+        load_terrain_stream(index, extra, extraRooms);
     }
 
     if (macroObjects != NULL && *macroObjects != -1) {

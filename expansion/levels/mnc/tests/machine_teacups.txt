@@ -1,0 +1,22 @@
+# Into a turning cup: it spins faster and faster and throws Mario up through the crown of coins.
+boot mnc
+wait 100
+god on
+tp 2450 220 -2850 0
+wait 166
+aim 2450 -2500
+wait 8
+press A 6
+wait 12
+stop
+wait 50
+expect y > 240
+shot teacup.png
+until y > 800 90
+wait 5
+shot teacup_flight.png
+aim 2450 -2150
+wait 60
+stop
+until grounded == 1 200
+expect coins >= 1

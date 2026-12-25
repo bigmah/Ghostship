@@ -1,0 +1,126 @@
+# red coins round the rings, by jumping from piece to piece
+fast on
+boot slo
+wait 60
+god on
+tp 2690 294 -2553 0
+wait 12
+goto 2778 -2116 80 260
+goto 2958 -1708 80 260
+goto 3221 -1347 80 260
+goto 3556 -1053 80 260
+goto 3615 -1013 45 260
+aim 4726 -679 1
+until near 3864 297 -938 60 110
+press A 22
+wait 8
+until near 4726 535 -679 260 100
+dir -107 1
+until grounded == 1 100
+stop
+wait 14
+state
+goto 5150 -722 80 260
+goto 5555 -853 80 260
+goto 5923 -1066 80 260
+goto 5952 -1087 45 260
+aim 6649 -2053 1
+until near 6128 550 -1330 60 110
+press A 22
+wait 8
+until near 6649 824 -2053 260 100
+dir -36 1
+until grounded == 1 100
+stop
+wait 14
+state
+goto 6755 -2593 80 260
+goto 6712 -3144 80 260
+goto 6720 -3109 45 260
+aim 6157 -4167 1
+until near 6569 756 -3391 60 110
+press A 22
+wait 8
+until near 6157 901 -4167 260 100
+dir 28 1
+until grounded == 1 100
+stop
+wait 14
+state
+stop
+wait 12
+goto 6182 -4142 35 260
+goto 5639 -4545 80 260
+goto 5207 -4709 80 260
+goto 5207 -4709 45 260
+aim 4016 -4650 1
+until near 5007 694 -4699 60 110
+press A 22
+wait 8
+until near 4016 703 -4650 260 100
+dir 93 1
+until grounded == 1 100
+stop
+wait 14
+state
+stop
+wait 12
+goto 3950 -4625 35 260
+goto 3450 -4334 80 260
+goto 3139 -4027 80 260
+goto 2900 -3660 80 260
+state
+wait 2
+stop
+wait 20
+goto 3086 -4008 60 260
+stop
+wait 20
+goto 3244 -4259 45 260
+aim 4043 -3996 1
+until near 3434 457 -4197 60 110
+press A 22
+wait 8
+until near 4043 666 -3996 260 100
+dir -108 1
+until grounded == 1 100
+stop
+wait 14
+state
+goto 4485 -4129 80 260
+goto 4847 -4141 80 260
+goto 5200 -4060 80 260
+state
+goto 5549 -3873 80 260
+goto 5834 -3597 80 260
+stop
+wait 20
+goto 5736 -3710 45 260
+aim 6161 -2670 1
+until near 5823 689 -3497 60 110
+press A 22
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+goto 6083 -2329 80 260
+goto 5973 -2053 80 260
+goto 5808 -1807 80 260
+wait 10
+state
+expect redcoins == 8
+wait 2
+until action != 0 5
+wait 200
+state
+tp 4570 1240 -2625 0
+wait 12
+wait 10
+expect star3 == 0
+aim 4720 -2725 0.6
+wait 6
+press A 20
+until star3 == 1 60
+expect star3 == 1
+exit

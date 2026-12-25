@@ -1,0 +1,42 @@
+# from the sauce road onto the two scoops on their cones
+boot sss 1
+wait 60
+fast on
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+stop
+tp 6011 900 1516 40
+wait 20
+stop
+wait 15
+aim 6490 2107
+wait 6
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 780
+stop
+tp 6311 1000 424 110
+wait 20
+stop
+wait 15
+aim 6743 -275
+wait 6
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 780

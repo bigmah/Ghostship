@@ -1,0 +1,21 @@
+boot wmh 1
+fast on
+wait 20
+echo == gusts on the Old Stone
+tp -480 2450 -5780 0
+until grounded == 1 60
+wait 5
+expect x < -475
+until x > -400 250
+wait 20
+expect y > 2300
+echo == gusts across the hanging bridge
+tp 2900 1200 -2214 90
+until grounded == 1 60
+aim 2900 -2214 .3
+wait 230
+stop
+echo == he can stand against them
+expect y > 1000
+echo == whoever does nothing is blown off
+until y < 900 400

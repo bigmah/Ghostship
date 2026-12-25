@@ -1,0 +1,30 @@
+# hub to crown with a launch star, only when star 1 is there
+fast on
+boot slo 6
+wait 60
+expect hp == 8
+expect obj bhvSloLaunchStar 4 gone
+star 0
+warp slo 1 11
+wait 40
+expect obj bhvSloLaunchStar 4 exists
+state
+expect floory >= 799
+expect floory <= 801
+goto -221 1251 60 260
+aim -476 1178 0.8
+until vy > 40 80
+stop
+until grounded == 1 150
+wait 30
+state
+expect floory >= 3009
+expect floory <= 3011
+expect hp == 8
+wait 2
+aim 0 0 1
+until area == 2 100
+stop
+wait 20
+expect area == 2
+exit

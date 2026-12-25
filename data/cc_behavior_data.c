@@ -43,3 +43,10 @@ const BehaviorScript bhvCcStarMarker[] = {
     BEGIN(OBJ_LIST_DEFAULT),
     BREAK(),
 };
+
+const BehaviorScript bhvCcGravityZone[] = {
+    BEGIN(OBJ_LIST_DEFAULT),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_cc_gravity_zone_loop),
+    END_LOOP(),
+};

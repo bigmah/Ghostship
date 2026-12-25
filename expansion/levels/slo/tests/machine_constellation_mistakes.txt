@@ -1,0 +1,34 @@
+# chart: mistakes wipe it
+fast on
+boot slo 4
+wait 90
+tp -2881 370 4990 0
+wait 12
+goto -2980 5162 50 260
+stop
+wait 10
+until obj bhvSloLightLine 0 near -2980 356 5161 60 5
+goto -2566 5386 90 260
+goto -2208 5080 50 260
+stop
+wait 20
+expect obj bhvSloLightLine 0 gone
+wait 2
+goto -2650 4590 60 260
+goto -2047 4321 50 260
+stop
+wait 10
+goto -3296 4453 50 260
+stop
+wait 10
+goto -2687 4238 50 260
+expect obj bhvSloLightLine 1 exists
+state
+goto -2650 4590 60 260
+wait 20
+expect obj bhvSloLightLine 0 gone
+expect star4 == 0
+fast off
+wait 2
+fast on
+exit

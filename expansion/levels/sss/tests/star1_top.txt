@@ -1,0 +1,62 @@
+# star 1: third tier - two sugar cubes - top of the cake - the star over the rosette
+boot sss 1
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+stop
+tp 171 2260 -1082 0
+wait 20
+goto -421 -1144 150 300
+goto -976 -1324 150 300
+goto -1212 -1600 150 300
+stop
+wait 15
+aim -993 -1816
+wait 2
+hold A
+wait 12
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 2411
+expect y < 2435
+aim -795 -1532
+wait 2
+hold A
+wait 12
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 2615
+expect y < 2639
+aim -504 -1814
+wait 2
+hold A
+wait 12
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 2808
+expect y < 2832
+expect bhvStar:count == 2
+goto -330 -2070 60 100
+aim 0 -1710
+wait 11
+hold A
+wait 10
+release A
+until coursestars == 1 60
+expect coursestars == 1

@@ -1,0 +1,133 @@
+boot wmh 1
+fast on
+wait 20
+echo == reds: shelf, race, under both bridges, pond, stepping stone, rock in the pool, ridge of the covered bridge
+echo == shelf
+stop
+tp 4600 1300 -6850 90
+wait 12
+goto 5000 -6850 70 150
+goto 5330 -6850 60 150
+goto 5700 -6850 70 150
+wait 5
+expect coins >= 2
+echo == race
+stop
+tp 4580 -60 -300 180
+wait 12
+aim 4580 -700
+press A 2
+wait 14
+stick 0 60
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+stop
+expect coins >= 4
+echo == under covered bridge
+stop
+tp 1300 20 3150 -90
+wait 12
+wait 20
+aim 700 3150
+press A 3
+wait 14
+press A 3
+wait 14
+press A 3
+wait 14
+press A 3
+wait 14
+until coins >= 6 60
+stop
+echo == under west bridge
+stop
+tp -5100 20 4281 -90
+wait 12
+wait 20
+aim -5650 4281
+press A 3
+wait 14
+press A 3
+wait 14
+press A 3
+wait 14
+until coins >= 8 90
+stop
+echo == pond
+stop
+tp -3900 20 4000 -30
+wait 12
+wait 20
+aim -4020 4180
+press A 2
+wait 10
+stick 0 70
+press A 2
+wait 14
+press A 2
+wait 14
+stop
+expect coins >= 10
+echo == stones
+stop
+tp 2000 20 1900 30
+wait 12
+aim 2330 2360
+wait 3
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 10
+aim 2330 2360
+wait 6
+stop
+expect coins >= 12
+echo == rock, from the shore under the flume
+stop
+tp 3950 300 -5150 140
+wait 12
+goto 4290 -5430 50 150
+goto 4420 -5570 40 150
+aim 4810 -5830
+press A 4
+wait 14
+until grounded == 1 60
+stop
+wait 5
+expect y > 100
+goto 4810 -5830 60 150
+stop
+wait 3
+expect coins >= 14
+echo == ridge
+stop
+tp 700 1000 2600 0
+wait 12
+goto 700 2950 70 150
+stop
+wait 5
+expect coins >= 16
+echo == star 4 on the island
+stop
+tp -3000 20 4200 -20
+wait 12
+expect redcoins == 8
+wait 60
+aim -3250 3700
+press A 2
+wait 14
+press A 2
+wait 14
+expect coursestars == 0
+press A 2
+wait 14
+press A 2
+wait 14
+until coursestars == 1 90

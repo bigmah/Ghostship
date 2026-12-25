@@ -1,0 +1,19 @@
+# star 3: ride the comet and jump off at the violet world
+fast on
+boot slo 3
+wait 90
+expect star2 == 0
+tp 2200 1370 -3920 0
+wait 12
+goto 2695 -4668 60 260
+stop
+wait 50
+wait 2
+until obj bhvSloComet 0 near -6573 2299 -7315 90 900
+wait 2
+aim -6300 -6300 1
+wait 7
+press A 25
+until star2 == 1 60
+expect star2 == 1
+exit
