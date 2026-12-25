@@ -60,8 +60,10 @@ stop
 until grounded == 1 110
 wait 14
 state
-expect floory >= 1025
-expect floory <= 1035
+until grounded == 1 200
+wait 20
+expect floory >= 349
+expect floory <= 356
 wait 2
 tp -1450 10 2511 0
 wait 12

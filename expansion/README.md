@@ -68,6 +68,9 @@ L.export()
     `step=0.25` it jumps by quarter repeats, which turns a painted row of four bulbs into a running light.
 - `sun(direction, color, ambient, ground, ao, ao_dist, shadow, max_edge)`: light baked into the vertices. Lower `max_edge` (default 700) gives
   finer shadows and more triangles; `area.add(..., max_edge=300)` does it for one part.
+- The game takes the first floor in a list sorted by the height of each triangle's first corner, not the highest floor. A big sloping triangle that
+  passes under another floor can hide it, and Mario sinks in. The exporter turns the corners so that this happens as little as possible, and says
+  how many spots are left: split the lower floor there, so that a ring of it ends at the height of the upper one.
 - `level.ceiling_inset = 4` lets the collision of all ceilings end 4 units before their outline. Without it a slab has spots beside its edge where
   rounding leaves the ceiling but not the floor, and Mario now and then bumps into thin air when he jumps off (default 0: off).
 - `fog(color, start, end)`: 0..1000, very non-linear: 980 starts around 4300 units when far is 20000. `area.fog = False` switches it off.

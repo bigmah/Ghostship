@@ -1,0 +1,74 @@
+# act 2
+fast on
+boot slo 2
+wait 110
+goto 0 6000 60 300
+goto -627 6100 40 200
+stop
+wait 100
+state
+wait 2
+goto -4361 -3326 90 260
+goto -4289 -3631 90 260
+goto -5061 -1711 240 260
+stop
+wait 24
+goto -5061 -1711 35 200 0.35
+stop
+wait 32
+aim -5552 -731 1
+until near -5123 1000 -1586 70 110
+press A 22
+wait 8
+until near -5552 1280 -731 260 100
+dir 153 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1040
+expect floory <= 1215
+wait 22
+goto -5579 -773 50 100 0.5
+stop
+wait 12
+aim -4998 131 1
+until near -5482 1120 -622 130 110
+press A 22
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1260
+expect floory <= 1425
+wait 22
+goto -4975 87 50 100 0.5
+stop
+wait 12
+aim -5497 1069 1
+until near -5059 1330 246 130 110
+press A 22
+wait 8
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1470
+expect floory <= 1635
+wait 2
+wait 22
+goto -5558 1002 50 100 0.5
+stop
+wait 12
+aim -4824 1804 1
+until near -5409 1540 1164 130 60
+press A 24
+wait 12
+until grounded == 1 100
+stop
+wait 24
+aim -4824 1804 0.4
+until star1 == 1 100
+expect star1 == 1
+exit

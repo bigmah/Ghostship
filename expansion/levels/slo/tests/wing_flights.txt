@@ -1,0 +1,51 @@
+# with wings on: high up and past the sun from every launch star, still flying after 300 frames
+fast on
+boot slo 5
+wait 60
+echo wheel 0
+cap wing 3000
+tp 1077 -1080 4318 0
+wait 12
+aim 1149 4609 0.8
+until vy > 40 80
+stick 0 0
+until action == 153 60
+expect y > 1800
+wait 300
+state
+expect action == 153
+expect y > 1000
+expect hp == 8
+boot slo 5
+wait 60
+echo wheel 1
+cap wing 3000
+tp 1719 -1080 -4050 0
+wait 12
+aim 1836 -4326 0.8
+until vy > 40 80
+stick 0 0
+until action == 153 60
+expect y > 1800
+wait 300
+state
+expect action == 153
+expect y > 1000
+expect hp == 8
+boot slo 5
+wait 60
+echo wheel 2
+cap wing 3000
+tp -2466 -1080 -3522 0
+wait 12
+aim -2638 -3768 0.8
+until vy > 40 80
+stick 0 0
+until action == 153 60
+expect y > 1800
+wait 300
+state
+expect action == 153
+expect y > 1000
+expect hp == 8
+exit

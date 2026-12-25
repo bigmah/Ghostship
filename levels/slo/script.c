@@ -94,7 +94,7 @@ const LevelScript level_slo_entry[] = {
     AREA(/*index*/ 1, slo_area_1_geo),
         JUMP_LINK(slo_area_1_objects),
         OBJECT(/*model*/ MODEL_NONE, /*pos*/ 0, 1800, 6560, /*angle*/ 0, 180, 0, /*behParam*/ 0x000A0000, /*beh*/ bhvSpinAirborneWarp),
-        OBJECT(/*model*/ MODEL_NONE, /*pos*/ 0, 1500, -1200, /*angle*/ 0, 180, 0, /*behParam*/ 0x000B0000, /*beh*/ bhvAirborneWarp),
+        OBJECT(/*model*/ MODEL_NONE, /*pos*/ 217, 1500, 1231, /*angle*/ 0, 266, 0, /*behParam*/ 0x000B0000, /*beh*/ bhvAirborneWarp),
         OBJECT(/*model*/ MODEL_NONE, /*pos*/ 2310, 1750, -4000, /*angle*/ 0, 150, 0, /*behParam*/ 0x00230000, /*beh*/ bhvAirborneWarp),
         WARP_NODE(/*id*/ 0x0A, /*destLevel*/ LEVEL_SLO, /*destArea*/ 0x01, /*destNode*/ 0x0A, /*flags*/ WARP_NO_CHECKPOINT),
         WARP_NODE(/*id*/ 0x0B, /*destLevel*/ LEVEL_SLO, /*destArea*/ 0x01, /*destNode*/ 0x0B, /*flags*/ WARP_NO_CHECKPOINT),

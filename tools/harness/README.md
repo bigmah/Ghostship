@@ -30,7 +30,7 @@ Yaw is in degrees: 0 faces +z, 90 faces +x, 180 faces -z.
 | `until <value> <op> <n> [timeout]` | Wait until true. Values: x y z vy fvel yaw (degrees, -180..180) floory ceil hp coins stars lives level area act room grounded action redcoins coursestars star0 ... star6 (1 = collected, star6 is for 100 coins) camx camy camz cammode (the game's camera), and music (id of the level's music) loops dropped, see `music` |
 | `until near <x> <y> <z> <radius> [timeout]` | |
 | `until <behavior>:<index>:<x\|y\|z\|dist\|action\|timer> <op> <n>`, `<behavior>:count` | The same for an object, counted as in `tpobj`: `until WmhLift:0:y > 900`, `expect bhvGoomba:count == 3` |
-| `until obj <behavior> <index> near <x> <y> <z> <radius> [timeout]`, `... yaw <degrees> <tolerance> [timeout]` | Wait for a moving object; `... exists [timeout]` and `... gone [timeout]` wait until there is (no) such object. Works with `expect` too |
+| `until obj <behavior> <index> near <x> <y> <z> <radius> [timeout]`, `... yaw <degrees> <tolerance> [timeout]` | Wait for a moving object; `... exists [timeout]` and `... gone [timeout]` wait until there is (no) such object. Works with `expect` too. `any` as the index looks at all of them |
 | `expect ...` | Like `until`, checked right now; prints PASS or FAIL |
 | `cam <ex ey ez> <fx fy fz>` / `cam off` | Place the camera |
 | `shot <name.png>` | Screenshot |

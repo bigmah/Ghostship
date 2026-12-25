@@ -1,0 +1,71 @@
+# act 5
+fast on
+boot slo 5
+wait 90
+goto -300 6000 80 200
+goto -897 5655 90 260
+state
+wait 2
+goto -1368 5369 90 260
+goto -1924 5031 90 260
+stop
+wait 20
+goto -2150 4780 90 260
+goto -2650 4680 90 260
+state
+wait 2
+goto -2980 5162 60 260
+stop
+wait 6
+state
+wait 2
+stop
+wait 24
+aim -2047 4321 1
+goto -2047 4321 60 260
+stop
+wait 6
+state
+wait 2
+stop
+wait 24
+aim -3296 4453 1
+goto -3296 4453 60 260
+stop
+wait 6
+state
+wait 2
+stop
+wait 24
+aim -2208 5080 1
+until near -2762 350 4761 90 90
+press A 12
+wait 6
+until grounded == 1 60
+goto -2208 5080 60 260
+stop
+wait 6
+state
+wait 2
+stop
+wait 24
+aim -2719 3934 1
+until near -2338 350 4789 90 90
+press A 25
+wait 6
+until grounded == 1 60
+goto -2719 3934 60 260
+stop
+wait 6
+state
+wait 2
+wait 100
+state
+wait 2
+goto -2650 4590 60 200
+stop
+wait 10
+press A 20
+until star4 == 1 60
+expect star4 == 1
+exit

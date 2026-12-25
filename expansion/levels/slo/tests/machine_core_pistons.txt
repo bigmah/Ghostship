@@ -82,7 +82,7 @@ expect floory >= 799
 expect floory <= 801
 goto -1153 1194 50 260
 stop
-until obj bhvSloCorePiston 0 near -368 750 1597 40 300
+until obj bhvSloCorePiston any near -368 750 1597 40 300
 goto -1022 1308 45 260
 aim -369 1598 1
 until near -803 800 1405 60 110

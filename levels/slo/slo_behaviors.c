@@ -73,4 +73,6 @@ SLO_THING(bhvSloHalo, OBJ_LIST_DEFAULT, 30000, slo_no_init, slo_no_init); // mov
 SLO_THING(bhvSloTurner, OBJ_LIST_DEFAULT, 30000, slo_no_init, bhv_slo_turner_loop);
 SLO_THING(bhvSloLaunchStar, OBJ_LIST_DEFAULT, 20000, bhv_slo_launch_star_init, bhv_slo_launch_star_loop);
 SLO_THING(bhvSloLaunchTop, OBJ_LIST_DEFAULT, 20000, slo_no_init, slo_no_init); // moved by the launch star
+SLO_THING(bhvSloAir, OBJ_LIST_DEFAULT, 30000, slo_no_init, bhv_slo_air_loop);
+SLO_THING(bhvSloPuff, OBJ_LIST_UNIMPORTANT, 9000, slo_no_init, bhv_slo_puff_loop);
 SLO_THING(bhvSloWorld, OBJ_LIST_DEFAULT, 20000, slo_no_init, bhv_slo_world_loop);

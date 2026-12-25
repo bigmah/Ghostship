@@ -10,6 +10,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from floor_order import first_corners
 from mesh import TAU, cross, dot, length, norm, polygon_normal, triangulate, lerp
 from sm64kit import LAYERS, GBI_FORMATS, REPO, SCALE, to_blender, Area, Model
 
@@ -320,47 +321,6 @@ def upright(tri, exact):
     return [t for t in ([a, cut, m], [cut, b, m]) if len(set(t)) == 3]
 
 
-def settle_order(tris):
-    """The game sorts floors (and ceilings) by the height of their FIRST corner and takes the first one that fits, so a flat board
-    over a big slope can be missed. Turns the triangles (lists of three points) until the upper floor comes first wherever two
-    overlap. -> number of pairs that stay wrong, mostly because they run through each other."""
-    left = 0
-    for sign in (1, -1):
-        info, grid = {}, defaultdict(list)
-        for i, (a, b, c) in enumerate(tris):
-            n = cross(sub(b, a), sub(c, a))
-            if n[1] * sign <= 0.01 * length(n):
-                continue
-            info[i] = [a, n, 0]
-            for gx in range(min(a[0], b[0], c[0]) // 512, max(a[0], b[0], c[0]) // 512 + 1):
-                for gz in range(min(a[2], b[2], c[2]) // 512, max(a[2], b[2], c[2]) // 512 + 1):
-                    grid[(gx, gz)].append(i)
-        pairs = set()
-        for i in info:
-            t = tris[i]
-            mid = tuple(sum(p[k] for p in t) / 3 for k in range(3))
-            for q in [mid] + [lerp(p, mid, .06) for p in t] + [lerp(lerp(p, r, .5), mid, .06) for p, r in zip(t, t[1:] + t[:1])]:
-                hits = []
-                for j in grid[(int(q[0] // 512), int(q[2] // 512))]:
-                    if all((v[2] - u[2]) * (q[0] - u[0]) * sign - (v[0] - u[0]) * (q[2] - u[2]) * sign >= 0 for u, v in zip(tris[j], tris[j][1:] + tris[j][:1])):
-                        o, n, _ = info[j]
-                        hits.append((sign * (o[1] - (n[0] * (q[0] - o[0]) + n[2] * (q[2] - o[2])) / n[1]), j))
-                pairs |= {(a, b) for ha, a in hits for hb, b in hits if ha > hb + 2 and info[a][1][1] * sign > .5 * length(info[a][1])}
-        key = lambda i: sign * tris[i][info[i][2]][1]
-        best = lambda i, f: f(range(3), key=lambda k: sign * tris[i][k][1])
-        for _ in range(6):
-            wrong = [(a, b) for a, b in pairs if key(a) <= key(b)]
-            for a, b in wrong:
-                if key(a) <= key(b):
-                    info[b][2] = best(b, min)
-                if key(a) <= key(b):
-                    info[a][2] = best(a, max)
-        left += sum(key(a) <= key(b) for a, b in pairs)
-        for i, (_, _, k) in info.items():
-            tris[i][:] = tris[i][k:] + tris[i][:k]
-    return left
-
-
 class Writer:
     def __init__(self, level):
         self.level, self.out, self.used_tex, self.scrolls = level, [], [], []
@@ -508,14 +468,15 @@ class Writer:
         self.out.append(f"{'static ' if static else ''}const Gfx {name}[] = {{\n" + "\n".join(f"    {c}," for c in cmds) + "\n    gsSPEndDisplayList(),\n};\n")
 
     def ceiling_shift(self, group):
-        """{corner: (dx, dz)} that pulls the outline of all ceilings inwards. Where a floor and the ceiling under it end at the same
-        line, rounding leaves spots with a ceiling and no floor, and Mario bumps into thin air when he jumps off there."""
+        """{corner: (dx, dz)} that pulls the outline of all flat ceilings inwards (a steep one would turn into a wall). Where a floor and
+        the ceiling under it end at the same line, rounding leaves spots with a ceiling and no floor, and Mario bumps into thin air when
+        he jumps off there."""
         faces, count, shift = [], defaultdict(int), defaultdict(lambda: [0.0, 0.0])
         for part in group.parts:
             if part.col:
                 for f in part.mesh.faces:
                     pts = [tuple(int(round(c)) for c in p) for p in f.pts]
-                    if len(set(pts)) > 2 and polygon_normal(pts)[1] < -0.01:
+                    if len(set(pts)) > 2 and polygon_normal(pts)[1] < -0.7:
                         faces.append(pts)
                         for a, b in zip(pts, pts[1:] + pts[:1]):
                             count[frozenset((a, b))] += 1
@@ -551,7 +512,7 @@ class Writer:
                 if len(pts) < 3:
                     continue
                 n0, exact = polygon_normal(pts), polygon_normal(f.pts)
-                if inset and n0[1] < -0.01:
+                if inset and n0[1] < -0.7:
                     pts = [(int(round(p[0] + inset[p][0])), p[1], int(round(p[2] + inset[p][1]))) if p in inset else p for p in pts]
                 for idx in polygon_triangles(pts, n0):
                     tri = [pts[i] for i in idx]
@@ -567,10 +528,12 @@ class Writer:
                     if m and m["two_sided"] and part.vis and abs(n0[1]) < 0.99:
                         orders += [t[::-1] for t in orders]
                     kept += [(list(o), surface, force, part.room) for o in orders]
-        hidden = settle_order([k[0] for k in kept])
-        if hidden:
-            print(f"  {group.name}: {hidden} places where a sloping floor runs through another one and may win over it")
-        for o, surface, force, room in kept:
+        # Which corner comes first decides which of two floors above each other the game finds, see floor_order.py.
+        first, hidden = first_corners([tuple(k[0]) for k in kept])
+        if hidden > 20:
+            print(f"  {group.name}: {hidden} spots of 16x16 units where a lower floor hides a higher one (split the lower one)")
+        for (o, surface, force, room), k in zip(kept, first):
+            o = o[k:] + o[:k]
             ids = []
             for p in o:
                 if p not in index:

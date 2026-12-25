@@ -786,6 +786,28 @@ def core_glass(w=64, h=64):
     return img
 
 
+def girder(w=32, h=32):
+    """Pilaster of the round room, laid round its three sides: u 0..1/4 left side, 1/4..3/4 front, then the right side.
+    The front is a polished plate with rounded edges, a dark groove down the middle and a rivet on either side of it."""
+    x, y = grid(w, h)
+    f = np.clip((x - 0.25) / 0.5, 0, 1)
+    t = 0.60 + 0.10 * np.sin((y + f * 0.4) * TAU) + 0.20 * np.clip(1 - np.abs((y + f * 0.4) % 1 - 0.35) * 7, 0, 1)
+    t = np.where(np.minimum(f, 1 - f) < 0.14, np.where(f < 0.5, 0.97, 0.30), t)
+    t = np.where(np.abs(f - 0.5) < 0.17, 0.42, t)
+    t = np.where(np.abs(f - 0.40) < 0.05, 0.16, t)
+    t = np.where(np.abs(f - 0.62) < 0.05, 0.88, t)
+    side = 0.30 - 0.16 * np.abs(x - 0.5) + 0.05 * np.sin(y * TAU)
+    img = sheen(np.where((x < 0.25) | (x >= 0.75), side, t), w, h, 9, 0.03)
+    for py in (h * 0.25, h * 0.75):
+        img = rivet(img, w * 0.5 + 0.4, py, 1.9)
+    return img
+
+
+def sheet_rod(w=32, h=32):
+    """The brass sheet lying on its side, for rings: v goes round the rod."""
+    return np.transpose(brass(h, w), (1, 0, 2)).copy()
+
+
 def molten(w=32, h=32):
     return tg.water(w, h, "#d84808", "#ffe468", 4)
 
@@ -802,6 +824,12 @@ def knob(size=16):
     x, y = grid(size, size)
     t = np.interp(y, [0, 0.18, 0.34, 0.52, 0.75, 1.0], [0.72, 1.0, 0.8, 0.5, 0.2, 0.32])
     return sheen(t, size, size, 3, 0.02)
+
+
+def jewel(dark, mid, light, size=16):
+    """A polished stone, lit from above."""
+    x, y = grid(size, size)
+    return ramp(y, (0, light), (0.16, "#ffffff"), (0.30, light), (0.52, mid), (0.80, dark), (1.0, mid))
 
 
 def crystal_facet(w=32, h=64):

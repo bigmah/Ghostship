@@ -79,7 +79,7 @@ expect floory >= 799
 expect floory <= 801
 goto -1153 1194 50 260
 stop
-until obj bhvSloCorePiston 0 near -368 750 1597 40 300
+until obj bhvSloCorePiston any near -368 750 1597 40 300
 goto -1022 1308 45 260
 aim -369 1598 1
 until near -803 800 1405 60 110
@@ -105,7 +105,8 @@ wait 14
 state
 expect floory >= 820
 expect floory <= 1055
-until obj bhvSloCorePiston 1 near -28 1040 1639 12 300
+until obj bhvSloCorePiston any near -28 832 1639 14 400
+until obj bhvSloCorePiston any near -28 1040 1639 12 300
 goto -29 1640 45 260
 stop
 wait 32
@@ -121,7 +122,8 @@ wait 14
 state
 expect floory >= 880
 expect floory <= 1110
-until obj bhvSloCorePiston 2 near 368 1100 1597 12 300
+until obj bhvSloCorePiston any near 368 892 1597 14 400
+until obj bhvSloCorePiston any near 368 1100 1597 12 300
 stop
 wait 32
 aim 993 1318 1
@@ -139,7 +141,10 @@ expect floory <= 1131
 goto 1234 1111 40 260
 stop
 wait 25
-goto 1466 779 40 260
+goto 1465 779 170 260
+stop
+wait 12
+goto 1465 779 25 200 0.4
 stop
 until obj bhvSloCorePendulum 0 near 1655 1214 -54 45 200
 until obj bhvSloCorePendulum 0 near 1668 1238 129 45 200

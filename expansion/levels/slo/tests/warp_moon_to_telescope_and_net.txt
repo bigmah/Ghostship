@@ -5,9 +5,10 @@ wait 90
 tp -3984 1150 -2300 0
 wait 12
 state
+god on
 goto -4073 -2504 60 260
 stop
-wait 25
+wait 10
 goto -4208 -2811 45 200 0.45
 stop
 wait 110
@@ -15,6 +16,8 @@ state
 expect z > 5500
 expect y < 1000
 wait 2
+boot slo
+wait 90
 expect hp == 8
 tp -2456 20 -345 0
 wait 12

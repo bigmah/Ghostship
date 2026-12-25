@@ -14,6 +14,8 @@ M("core_plate", tex="plate", tile=230, tint=(1.12, 1.08, 1.0))
 M("gear_hot", tex=art.gear_plate(hot=True), tile=1)
 M("gear_hot_units", tex="gear_hot", tile=560)
 M("lava", tex=art.molten(), tile=420, shade=False, scroll=(0.03, 0.05), surface="SURFACE_BURNING")
+M("girder", tex=art.girder(), tile=(160, 160))                  # u runs round a pilaster 80 wide and 40 deep
+M("pipe", tex="brass", tile=(276, 320))                         # brass once round a pipe of radius 44
 M("ember", tex="molten", tile=260, shade=False, scroll=(0.02, 0.06))
 
 b.light(0, 2050, 0, (1.0, 0.62, 0.26), 4200, 1.15)              # the heart
@@ -37,6 +39,30 @@ CORE_COGS = [(DECK_Y + 216, 40, 0), (DECK_Y + 432, 150, 1)]     # height, angle 
 CORE_LAMPS = [(d1 - 3 if i != 5 else 241, 1838, y) for i, (_, d1, y, _) in enumerate(LEDGES)]   # where one jumps off
 
 
+M("mould_base", tex="mould", tile=(180, 96))
+
+
+def rib(path, wide=40, deep=40):
+    """A flat bar along a path in the plane x = 0: its front, towards the middle of the room, and both sides."""
+    out, run = Mesh(), 0.0
+    for a, c in zip(path, path[1:]):
+        d = norm((0, c[1] - a[1], c[2] - a[2]))
+        n = (0, d[2], -d[1]) if d[1] > 0 else (0, -d[2], d[1])      # across the bar, towards the middle
+        l = length((0, c[1] - a[1], c[2] - a[2]))
+        q = lambda p, x, k: (x, p[1] + n[1] * k, p[2] + n[2] * k)
+        for (x0, k0, u0), (x1, k1, u1) in (((-wide, -deep, 0), (-wide, 0, deep)), ((-wide, 0, deep), (wide, 0, deep + 2 * wide)), ((wide, 0, deep + 2 * wide), (wide, -deep, 2 * deep + 2 * wide))):
+            f = [q(a, x0, k0), q(a, x1, k1), q(c, x1, k1), q(c, x0, k0)]
+            uv = [(u0, -run), (u1, -run), (u1, -run - l), (u0, -run - l)]
+            m = [sum(p[i] for p in f) / 4 for i in range(3)]
+            mid = [sum(v) / 4 for v in zip(q(a, 0, -deep), q(c, 0, -deep), q(a, 0, 0), q(c, 0, 0))]
+            nn = polygon_normal(f)
+            if sum(nn[i] * (m[i] - mid[i]) for i in range(3)) < 0:
+                f, uv = f[::-1], uv[::-1]
+            out.face(*f, mat="girder", uv=uv)
+        run += l
+    return out
+
+
 def core_room():
     n = 24
     prof = [(CORE_R, 0), (CORE_R, 780), (CORE_R, 1560), (CORE_R, 2340)]
@@ -54,9 +80,10 @@ def core_room():
     b.add("shaft", spin([(430, 3220), (430, 3900)], n, "ember", start=7.5).flip() + disc(0, 3900, 0, 430, n, "ember").flip(), col=False, ao=False)
     b.collision("shaft_wall", spin([(430, 3220), (430, 3900)], 12, None, start=7.5).flip())
     ribs = Mesh()
+    capital = prism([(-64, CORE_R - 84), (-64, CORE_R + 10), (64, CORE_R + 10), (64, CORE_R - 84)], 0, 96, {"top": "core_plate", "side": "mould_base", "bottom": "core_plate"}, bottom=False)
     for i in range(12):
-        ribs += (box(-40, 0, CORE_R - 60, 40, 2340, CORE_R + 10, "gold", skip=("bottom", "top", "front"))
-                 + sweep([(-36, 30), (36, 30), (36, -30), (-36, -30)], [(0, 2340, CORE_R - 30), (0, 2590, 1716), (0, 2810, 1482), (0, 3112, 890), (0, 3212, 430)], "gold", caps=False)).rot_y(30 * i + 15)
+        ribs += (rib([(0, y, CORE_R - 50) for y in (0, 780, 1560, 2340)]) + capital
+                 + rib([(0, 2340, CORE_R - 50), (0, 2590, 1696), (0, 2810, 1462), (0, 3112, 870), (0, 3212, 430)])).rot_y(30 * i + 15)
     b.add("ribs", ribs, col=False)
     b.add("cornice", spin([(CORE_R, 2240), (CORE_R - 120, 2300), (CORE_R - 120, 2360), (CORE_R, 2420)], n, ["gold", ("mould", 3, 0, 1), "gold"], start=7.5).flip(), col=False)
     b.add("skirting", spin([(CORE_R - 26, 0), (CORE_R - 26, 60), (CORE_R - 4, 84)], n, ["core_plate", "gold"], start=7.5).flip(), col=False)
@@ -135,8 +162,8 @@ def heart():
     arms = Mesh()
     for d in (60, 280, 340):
         path = [(0, 1540, CORE_R + 6), (0, 1610, 1500), (0, 1690, 1120), (0, 1716, 810), (0, 1800, 650), (0, y - 78, 560)]
-        arms += tube(path, 44, 6, "gold", caps=False).rot_y(d)
-        arms += tube([(0, 1330, CORE_R + 4), (0, 1620, 1450)], 24, 5, "gold", caps=False).rot_y(d) + torus(0, 0, 0, 58, 18, 10, 4, "gold").rot_x(80).move(0, 1690, 1120).rot_y(d)
+        arms += tube(path, 44, 6, "pipe", caps=False).rot_y(d)
+        arms += tube([(0, 1330, CORE_R + 4), (0, 1620, 1450)], 24, 5, "pipe", caps=False).rot_y(d) + torus(0, 0, 0, 58, 18, 10, 4, "gold").rot_x(80).move(0, 1690, 1120).rot_y(d)
         arms += cylinder(0, 0, 0, 96, 30, 10, "enamel").rot_x(-90).move(0, 1540, CORE_R - 8).rot_y(d)
     b.add("heart_arms", arms, col=False, max_edge=1500)
     # bridge from the last ledge to the wheel that turns round the deck
@@ -152,9 +179,9 @@ def heart():
     b.add("heart", h, col=False, ao=False)
     cage = Mesh()
     for i in range(4):
-        cage += torus(0, 0, 0, 330, 15, 20, 4, "gold").rot_x(90).rot_y(45 * i).move(0, HEART_Y, 0)
-    cage += torus(0, HEART_Y, 0, 334, 20, 20, 4, "gold")
-    cage += spin([(330, y), (330, y + 40), (270, y + 80)], 14, "gold")
+        cage += torus(0, 0, 0, 330, 17, 20, 5, "hoop_rod").rot_x(90).rot_y(45 * i).move(0, HEART_Y, 0)
+    cage += torus(0, HEART_Y, 0, 334, 22, 20, 5, "hoop_rod")
+    cage += spin([(330, y), (330, y + 40), (270, y + 80)], 14, [("mould", 1, 0, 1), ("band", 1, 0, 1)])
     b.add("cage", cage, col=False)
     top = HEART_Y + 330
     b.add("heart_cap", spin([(60, top - 50), (230, top - 30), (230, top + 10), (0, top + 10)], 14, ["core_brass", "gold", "core_plate"]), col=False)
@@ -229,6 +256,7 @@ b.obj("MODEL_SLO_CORE_PENDULUM", "bhvSloCorePendulum", P(*PENDULUM), yaw=PENDULU
 b.obj("MODEL_SLO_CORE_WHEEL", "bhvSloCoreWheel", (0, CORE_WHEEL[2], 0), note="wheel")
 for y, d, i in CORE_COGS:
     b.obj("MODEL_SLO_CORE_COG" + (f"_{i}" if i else ""), "bhvSloCoreCog", (0, y, 0), yaw=d, param=BB(i), note="cog")
+b.obj("MODEL_NONE", "bhvSloAir", (0, 0, 0), param="0x00050000", note="sparks over the pool")
 b.obj("MODEL_SLO_GLOW", "bhvSloHeartGlow", (0, HEART_Y, 0), note="heart")
 b.obj("MODEL_STAR", "bhvStar", (0, HEART_Y + 330 + 250, 0), param="0x05000000", note="star 6")
 for d in (75, 255, 315):
