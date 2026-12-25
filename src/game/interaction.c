@@ -916,6 +916,48 @@ u32 interact_warp(struct MarioState *m, UNUSED u32 interactType, struct Object *
     return FALSE;
 }
 
+/**
+ * What a door says that wants more stars than Mario has: the dialog, with the number of missing stars.
+ */
+static u32 get_star_door_dialog(s16 requiredNumStars, s16 numStars) {
+    u32 text = DIALOG_022 << 16;
+
+    switch (requiredNumStars) {
+        case 1:
+            text = DIALOG_024 << 16;
+            break;
+        case 3:
+            text = DIALOG_025 << 16;
+            break;
+        case 5: // conservatory
+            text = DIALOG_171 << 16;
+            break;
+        case 8:
+            text = DIALOG_026 << 16;
+            break;
+        case 10: // royal kitchen
+            text = DIALOG_172 << 16;
+            break;
+        case 15: // old cellar
+            text = DIALOG_240 << 16;
+            break;
+        case 30:
+            text = DIALOG_027 << 16;
+            break;
+        case 35: // observatory
+            text = DIALOG_241 << 16;
+            break;
+        case 50:
+            text = DIALOG_028 << 16;
+            break;
+        case 70:
+            text = DIALOG_029 << 16;
+            break;
+    }
+
+    return text + requiredNumStars - numStars;
+}
+
 u32 interact_warp_door(struct MarioState *m, UNUSED u32 interactType, struct Object *o) {
     u32 doorAction = 0;
     u32 saveFlags = save_file_get_flags();
@@ -923,6 +965,23 @@ u32 interact_warp_door(struct MarioState *m, UNUSED u32 interactType, struct Obj
     u32 actionArg;
 
     if (m->action == ACT_WALKING || m->action == ACT_DECELERATING) {
+        if (warpDoorId > 2) { // no key but a number of stars: the doors to the observatory and to the old cellar
+            s16 numStars = save_file_get_total_star_count(gCurrSaveFileNum - 1, COURSE_MIN - 1, COURSE_MAX - 1);
+
+            if (numStars < warpDoorId) {
+                if (!sDisplayingDoorText) {
+                    set_mario_action(m, ACT_READING_AUTOMATIC_DIALOG, get_star_door_dialog(warpDoorId, numStars));
+                }
+                sDisplayingDoorText = TRUE;
+
+                return FALSE;
+            }
+
+            if (!(saveFlags & get_door_save_file_flag(o))) {
+                doorAction = ACT_UNLOCKING_STAR_DOOR;
+            }
+        }
+
         if (warpDoorId == 1 && !(saveFlags & SAVE_FLAG_UNLOCKED_UPSTAIRS_DOOR)) {
             if (!(saveFlags & SAVE_FLAG_HAVE_KEY_2)) {
                 if (!sDisplayingDoorText) {
@@ -1010,8 +1069,16 @@ u32 get_door_save_file_flag(struct Object *door) {
             saveFileFlag = SAVE_FLAG_UNLOCKED_ROYAL_KITCHEN;
             break;
 
+        case 15:
+            saveFileFlag = SAVE_FLAG_UNLOCKED_OLD_CELLAR;
+            break;
+
         case 30:
             saveFileFlag = SAVE_FLAG_UNLOCKED_BITFS_DOOR;
+            break;
+
+        case 35:
+            saveFileFlag = SAVE_FLAG_UNLOCKED_OBSERVATORY;
             break;
 
         case 50:
@@ -1052,39 +1119,8 @@ u32 interact_door(struct MarioState *m, UNUSED u32 interactType, struct Object *
 
             return set_mario_action(m, enterDoorAction, actionArg);
         } else if (!sDisplayingDoorText) {
-            u32 text = DIALOG_022 << 16;
-
-            switch (requiredNumStars) {
-                case 1:
-                    text = DIALOG_024 << 16;
-                    break;
-                case 3:
-                    text = DIALOG_025 << 16;
-                    break;
-                case 5: // conservatory
-                    text = DIALOG_171 << 16;
-                    break;
-                case 8:
-                    text = DIALOG_026 << 16;
-                    break;
-                case 10: // royal kitchen
-                    text = DIALOG_172 << 16;
-                    break;
-                case 30:
-                    text = DIALOG_027 << 16;
-                    break;
-                case 50:
-                    text = DIALOG_028 << 16;
-                    break;
-                case 70:
-                    text = DIALOG_029 << 16;
-                    break;
-            }
-
-            text += requiredNumStars - numStars;
-
             sDisplayingDoorText = TRUE;
-            return set_mario_action(m, ACT_READING_AUTOMATIC_DIALOG, text);
+            return set_mario_action(m, ACT_READING_AUTOMATIC_DIALOG, get_star_door_dialog(requiredNumStars, numStars));
         }
     } else if (m->action == ACT_IDLE && sDisplayingDoorText == TRUE && requiredNumStars == 70) {
         m->interactObj = o;

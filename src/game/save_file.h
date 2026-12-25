@@ -145,14 +145,19 @@ extern_s s8 gLevelToCourseNumTable[];
 #define SAVE_FLAG_UNLOCKED_50_STAR_DOOR  /* 0x00100000 */ (1 << 20)
 #define SAVE_FLAG_UNLOCKED_CONSERVATORY  /* 0x00200000 */ (1 << 21)
 #define SAVE_FLAG_UNLOCKED_ROYAL_KITCHEN /* 0x00400000 */ (1 << 22)
+#define SAVE_FLAG_UNLOCKED_OLD_CELLAR    /* 0x00800000 */ (1 << 23)
 #define SAVE_FLAG_COLLECTED_TOAD_STAR_1  /* 0x01000000 */ (1 << 24)
 #define SAVE_FLAG_COLLECTED_TOAD_STAR_2  /* 0x02000000 */ (1 << 25)
 #define SAVE_FLAG_COLLECTED_TOAD_STAR_3  /* 0x04000000 */ (1 << 26)
 #define SAVE_FLAG_COLLECTED_MIPS_STAR_1  /* 0x08000000 */ (1 << 27)
 #define SAVE_FLAG_COLLECTED_MIPS_STAR_2  /* 0x10000000 */ (1 << 28)
+#define SAVE_FLAG_UNLOCKED_OBSERVATORY   /* 0x80000000 */ (1u << 31)
 
 #define SAVE_FLAG_TO_STAR_FLAG(cmd) (((cmd) >> 24) & 0x7F)
 #define STAR_FLAG_TO_SAVE_FLAG(cmd) ((cmd) << 24)
+
+// Every star of the game: seven in each main course and the castle's 15 secret stars
+#define TOTAL_STAR_COUNT (COURSE_STAGES_COUNT * 7 + 15)
 
 // Variable for setting a warp checkpoint.
 
