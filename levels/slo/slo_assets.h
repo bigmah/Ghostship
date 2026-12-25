@@ -5,6 +5,13 @@
 
 extern const GeoLayout slo_area_1_geo[];
 extern const GeoLayout slo_area_2_geo[];
+extern const GeoLayout slo_sun_awake_geo[];
+extern const GeoLayout slo_sun_blink_geo[];
+extern const GeoLayout slo_sun_laugh_geo[];
+extern const GeoLayout slo_sun_gasp_geo[];
+extern const GeoLayout slo_hoop_0_geo[];
+extern const GeoLayout slo_hoop_1_geo[];
+extern const GeoLayout slo_rose_geo[];
 extern const GeoLayout slo_halo_geo[];
 extern const GeoLayout slo_gear_ring_geo[];
 extern const Collision slo_gear_ring_collision[];
@@ -33,6 +40,9 @@ extern const GeoLayout slo_moonlet_geo[];
 extern const Collision slo_moonlet_collision[];
 extern const GeoLayout slo_helmet_geo[];
 extern const GeoLayout slo_helmet_shard_geo[];
+extern const GeoLayout slo_wall_gear_geo[];
+extern const GeoLayout slo_launch_star_geo[];
+extern const GeoLayout slo_launch_top_geo[];
 extern const GeoLayout slo_core_gear_geo[];
 extern const Collision slo_core_gear_collision[];
 extern const GeoLayout slo_core_piston_geo[];
@@ -46,3 +56,4 @@ extern const GeoLayout slo_core_cog_geo[];
 extern const Collision slo_core_cog_collision[];
 extern const GeoLayout slo_core_cog_1_geo[];
 extern const Collision slo_core_cog_1_collision[];
+extern const GeoLayout slo_drop_geo[];

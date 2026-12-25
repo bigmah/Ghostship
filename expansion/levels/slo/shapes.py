@@ -117,9 +117,12 @@ def ball(x, y, z, r, mat, n=6):
     return sphere(x, y, z, r, n, 4 if n > 6 else 3, mat)
 
 
-def post(x, y, z, h, mat, w=34, ball_mat=None, ball_r=34):
-    """Rail post with a golden ball."""
-    return cbox(x, y, z, w, h, w, mat, skip=("bottom",)) + sphere(x, y + h + ball_r * 0.7, z, ball_r, 4, 2, ball_mat or mat)
+def post(x, y, z, h, mat, w=30, ball_mat="knob", ball_r=30):
+    """Rail post with a shaded brass ball."""
+    knob = sphere(0, 0, 0, ball_r, 6, 4, ball_mat)
+    for f in knob.faces:                                        # the picture runs from the top to the bottom of the ball
+        f.uv = [(0.5, 0.5 + p[1] / ball_r / 2.1) for p in f.pts]
+    return cbox(x, y, z, w, h, w, mat, skip=("bottom",)) + knob.move(x, y + h + ball_r * 0.7, z)
 
 
 def stair_flight(p0, p1, width, n, tread, riser, side, runner=None, runner_w=0.5, thick=90):

@@ -36,50 +36,80 @@ def rivet(img, x, y, r=1.6, color="#ffe9a0"):
 
 
 # -- metal and wood ----------------------------------------------------------------------------------------------
-def brass(w=32, h=32, color="#c8923a", seed=0):
-    """Polished sheet: soft clouds of reflection and fine horizontal brushing."""
-    soft = fbm(w, h, 2, 3, seed)
-    brush = noise(w, h, 4, seed + 3, cells_y=h)
-    t = np.clip(0.15 + 0.62 * soft + 0.22 * brush, 0, 1)
-    c = rgb(color)
-    return ramp(t, tuple(c * 0.62), tuple(c * 0.92), tuple(np.clip(c * 1.18 + 0.05, 0, 1)), tuple(np.clip(c * 1.3 + 0.16, 0, 1)))
+def sheen(t, w, h, seed=0, dirt=0.05):
+    """Colours of polished brass for a reflection value 0..1: hard edges between dark and light make it metal, not wood."""
+    t = np.clip(t + dirt * (noise(w, h, 8, seed + 40) - 0.5) * 2, 0, 1)
+    return ramp(t, (0.0, "#3c1e0c"), (0.16, "#6e3e12"), (0.34, "#b0741e"), (0.52, "#d8982c"), (0.70, "#f0bc48"), (0.84, "#ffe28c"), (1.0, "#fffbe0"))
 
 
-def brass_plate(w=32, h=32, color="#c08a36", seed=4):
-    img = edge(shade(brass(w, h, color, seed), 0.97), 1, 1.35, 0.5)
-    for x, y in ((4, 4), (w - 4, 4), (4, h - 4), (w - 4, h - 4)):
-        img = rivet(img, x, y, 1.5)
+def brass(w=32, h=32, seed=0):
+    """Polished sheet: upright reflections of a dark room with one bright window. u goes round a pillar."""
+    x, y = grid(w, h)
+    x = (x + 0.02 * np.sin(y * TAU + seed)) % 1
+    t = 0.50 + 0.14 * np.sin(x * TAU + 0.6)
+    band = lambda c, r, soft=0.035: np.clip((r - np.abs((x - c + 0.5) % 1 - 0.5)) / soft + 0.5, 0, 1)
+    for c, r, v in ((0.30, 0.10, 0.86), (0.315, 0.035, 1.0), (0.47, 0.055, 0.14), (0.58, 0.05, 0.68), (0.80, 0.09, 0.30), (0.93, 0.03, 0.80)):
+        t = t * (1 - band(c, r)) + v * band(c, r)
+    return sheen(t, w, h, seed)
+
+
+def brass_plate(w=32, h=32, seed=4):
+    """Rolled sheet for flat tops: a broad soft gleam across, framed and riveted."""
+    x, y = grid(w, h)
+    d = (x + y * 0.55) % 1
+    t = 0.56 + 0.16 * np.sin(d * TAU) + 0.26 * np.clip(1 - np.abs(d - 0.32) * 9, 0, 1)
+    img = edge(sheen(t, w, h, seed, 0.03), 1, 1.35, 0.5)
+    for px, py in ((4, 4), (w - 4, 4), (4, h - 4), (w - 4, h - 4)):
+        img = rivet(img, px, py, 1.5)
     return img
 
 
+def shine_map(size=32):
+    """What a golden thing mirrors (envmap): glowing sky above, a bright horizon, the dark floor, a window of light."""
+    x, y = grid(size, size)
+    u, v = x * 2 - 1, y * 2 - 1
+    t = np.where(v < 0.12, 0.56 + 0.30 * (v + 1) ** 1.6, 0.16 + 0.42 * np.clip(v, 0, 1) ** 1.3)
+    t = np.where(np.abs(v - 0.05) < 0.10, 0.90, t)
+    spot = np.clip(1.35 - np.hypot((u + 0.34) / 0.26, (v + 0.46) / 0.20), 0, 1)
+    t = t * (1 - spot) + spot
+    t = np.maximum(t, 0.62 * np.clip(1 - np.abs(u - 0.62) * 7, 0, 1) * (v > 0.1))
+    return sheen(t, size, size, 2, 0.0)
+
+
 def moulding(w=16, h=32):
-    """Round mouldings seen from the side: v is height."""
+    """Round mouldings seen from the side: v is height. Each roll has a highlight line and a dark foot."""
     y = (np.arange(h) + 0.5) / h
     bands = [(0.0, 0.14), (0.14, 0.24), (0.24, 0.76), (0.76, 0.86), (0.86, 1.0)]
     t = np.zeros(h)
     for a, b in bands:
         m = (y >= a) & (y < b)
         q = (y[m] - a) / (b - a)
-        t[m] = 0.22 + 0.78 * np.sin(np.clip(q * 0.92 + 0.08, 0, 1) * math.pi) ** 0.8 * (1.05 - 0.35 * q)
-    n = noise(w, h, 4, 5)
-    return ramp(np.clip(t[:, None] + 0.08 * (n - 0.5), 0, 1), "#4a2c0c", "#94641e", "#d29c3c", "#ffe696")
+        t[m] = np.interp(q, [0, 0.12, 0.26, 0.36, 0.44, 0.62, 0.80, 0.88, 1.0], [0.34, 0.62, 0.92, 1.0, 0.72, 0.52, 0.22, 0.30, 0.10])
+    return sheen(t[:, None] * np.ones((1, w)), w, h, 5, 0.03)
 
 
-def gear_plate(w=64, h=64):
-    """Bronze floor of the great wheel: a framed plate with a slot and rivets."""
-    img = shade(brass(w, h, "#98683a", 11), 0.92)
-    img = draw(img, mask_rect(w, h, 0.04, 0.04, 0.96, 0.96, 0.05) - mask_rect(w, h, 0.075, 0.075, 0.925, 0.925, 0.04), "#5a3818", 0.8)
-    img = draw(img, mask_rect(w, h, 0.085, 0.085, 0.93, 0.93, 0.04) - mask_rect(w, h, 0.11, 0.11, 0.93, 0.93, 0.04), "#e0b070", 0.6)
+def gear_plate(w=64, h=64, hot=False):
+    """Floor of the great wheel: cool gunmetal in a brass frame, with slots and rivets. hot: gold, and fire in the slots."""
+    x, y = grid(w, h)
+    d = (x + y * 0.5) % 1
+    t = 0.42 + 0.2 * np.sin(d * TAU) + 0.22 * np.clip(1 - np.abs(d - 0.3) * 8, 0, 1) + 0.12 * (fbm(w, h, 8, 3, 11) - 0.5)
+    img = ramp(np.clip(t, 0, 1), "#c07c20", "#e8a838", "#ffcf60", "#fff0b0") if hot else ramp(np.clip(t, 0, 1), "#5a6076", "#8088a0", "#aab2c6", "#d8def0")
+    frame = mask_rect(w, h, 0.0, 0.0, 1.0, 1.0, 0.0) - mask_rect(w, h, 0.075, 0.075, 0.925, 0.925, 0.05)
+    img = draw(img, frame, "#5c4a9c" if hot else brass_plate(w, h, 6))
+    img = draw(img, mask_rect(w, h, 0.075, 0.075, 0.925, 0.925, 0.05) - mask_rect(w, h, 0.10, 0.10, 0.925, 0.925, 0.04), "#2a2434", 0.85)
     for x0, x1 in ((0.2, 0.44), (0.56, 0.8)):
-        img = draw(img, mask_rect(w, h, x0 - 0.02, 0.28, x1 + 0.02, 0.76, 0.12), "#e2b068", 0.55)
-        img = draw(img, mask_rect(w, h, x0, 0.27, x1, 0.73, 0.11), "#3c2616")
-        img = draw(img, mask_rect(w, h, x0 + 0.02, 0.32, x1, 0.73, 0.1), "#241626")
-    for x, y in ((9, 9), (55, 9), (9, 55), (55, 55), (32, 9), (32, 55)):
-        img = rivet(img, x, y, 1.7, "#f0c880")
+        img = draw(img, mask_rect(w, h, x0 - 0.025, 0.27, x1 + 0.025, 0.77, 0.12), "#fff0b0" if hot else "#eec060")
+        img = draw(img, mask_rect(w, h, x0 - 0.01, 0.28, x1 + 0.01, 0.755, 0.115), "#6a3c12")
+        slot = mask_rect(w, h, x0, 0.29, x1, 0.74, 0.11)
+        img = draw(img, slot, ramp(np.clip(np.abs(x - (x0 + x1) / 2) * 9 + 0.25 * fbm(w, h, 6, 3, 3), 0, 1), "#fff0a0", "#ffb030", "#ff7010", "#c03008") if hot else "#141022")
+        if not hot:
+            img = draw(img, mask_rect(w, h, x0 + 0.03, 0.56, x1 - 0.03, 0.72, 0.08), "#3a2a5c", 0.8)
+    for px, py in ((9, 9), (55, 9), (9, 55), (55, 55), (32, 9), (32, 55)):
+        img = rivet(img, px, py, 1.7, "#ffe28c")
     return edge(img, 1, 1.15, 0.6)
 
 
-def walnut(w=64, h=64, color="#6e4124", n=4, seed=2):
+def walnut(w=64, h=64, color="#6a2c22", n=4, seed=2):
     """Polished parquet boards with a thin brass line."""
     img = tg.planks(w, h, color, n, seed=seed, gap=0.6, nails=False)
     sheen = 0.86 + 0.3 * fbm(w, h, 2, 2, seed + 7)
@@ -88,8 +118,8 @@ def walnut(w=64, h=64, color="#6e4124", n=4, seed=2):
 
 def panel_side(w=64, h=64):
     """Walnut wainscot in a brass frame, for skirts and walls."""
-    img = walnut(w, h, "#5c3520", 2, 5)
-    img = draw(img, mask_rect(w, h, 0.12, 0.2, 0.88, 0.8, 0.02), shade(walnut(w, h, "#7a4a28", 2, 8), 1.05))
+    img = walnut(w, h, "#54201c", 2, 5)
+    img = draw(img, mask_rect(w, h, 0.12, 0.2, 0.88, 0.8, 0.02), shade(walnut(w, h, "#742f24", 2, 8), 1.05))
     inner = mask_rect(w, h, 0.09, 0.17, 0.91, 0.83, 0.03) - mask_rect(w, h, 0.13, 0.215, 0.87, 0.785, 0.02)
     img = draw(img, inner, "#d8a244")
     img = draw(img, np.roll(inner, (1, 1), (0, 1)) * (1 - inner), "#2a1408", 0.7)
@@ -123,7 +153,7 @@ def enamel(w=32, h=32, color=NAVY, seed=1):
     return ramp(t, tuple(c * 0.72), tuple(c * 1.0), tuple(np.clip(c * 1.35 + 0.03, 0, 1)))
 
 
-def dial(w=64, h=64, base=NAVY, frame="#7a4a28"):
+def dial(w=64, h=64, base=NAVY, frame="#6e3024"):
     """One panel of the promenade: walnut frame, brass line, blue enamel with a compass star."""
     img = walnut(w, h, frame, 4, 3)
     img = draw(img, mask_rect(w, h, 0.075, 0.075, 0.925, 0.925, 0.16), "#2a1810", 0.7)
@@ -239,7 +269,7 @@ def truss(w=64, h=32):
 
 def walkway(w=64, h=64):
     """Deck of the arms and ramps: cross boards between brass hems. u goes across."""
-    img = tg.planks(w, h, "#7a4a2a", 4, seed=9, gap=0.55, nails=False)
+    img = tg.planks(w, h, "#74342a", 4, seed=9, gap=0.55, nails=False)
     x, _ = grid(w, h)
     e = np.minimum(x, 1 - x)
     q = np.clip(e / 0.13, 0, 1)
@@ -517,34 +547,71 @@ def sun_gold(w=32, h=32):
     return ramp(np.clip(0.2 + 0.8 * fbm(w, h, 3, 4, 7), 0, 1), "#f08a14", "#ffb428", "#ffd850", "#fff2a0")
 
 
-def sun_face(size=128):
-    """Friendly brass face: cheeks, nose, a smile, and the tall black eyes that stars have in this world."""
+RIM = "#ea8210"                                                # colour of the sun's face at its edge
+
+
+def sun_face(size=127, mood="awake"):
+    """Friendly brass face: cheeks, nose, a smile, and the tall black eyes that stars have in this world.
+    mood: awake, blink, laugh or gasp."""
     k = 4
     n = size * k
     x, y = grid(n, n)
     x, y = x * 2 - 1, y * 2 - 1
     r = np.hypot(x, y)
-    img = ramp(np.clip(r, 0, 1), (0, "#fff0a0"), (0.45, "#ffd550"), (0.8, "#fbac26"), (1.0, "#ea8210"))
+    img = ramp(np.clip(r, 0, 1), (0, "#fff0a0"), (0.45, "#ffd550"), (0.8, "#fbac26"), (0.97, RIM), (1.0, RIM))
     el = lambda cx, cy, rx, ry: np.hypot((x - cx) / rx, (y - cy) / ry)
     soft = lambda d, a, b: np.clip((b - d) / (b - a), 0, 1)
+    brow_y = {"awake": -0.32, "blink": -0.30, "laugh": -0.36, "gasp": -0.42}[mood]
     for s in (-1, 1):
-        img = draw(img, soft(el(0.52 * s, 0.24, 0.27, 0.22), 0.2, 1.0), "#ff7a3c", 0.75)       # cheeks
+        img = draw(img, soft(el(0.52 * s, 0.24, 0.27, 0.22), 0.2, 1.0), "#ff7a3c", 0.9 if mood == "laugh" else 0.75)       # cheeks
         img = draw(img, soft(el(0.50 * s, 0.17, 0.13, 0.08), 0.1, 1.0), "#ffd8a0", 0.5)
-        img = draw(img, soft(el(0.25 * s, -0.16, 0.135, 0.27), 0.93, 1.0), "#a04c0c", 0.55)    # socket
-        img = draw(img, soft(el(0.25 * s, -0.16, 0.105, 0.24), 0.96, 1.0), "#140a14")          # eye
-        img = draw(img, soft(el(0.225 * s + 0.012, -0.27, 0.042, 0.075), 0.9, 1.0), "#ffffff")
-        img = draw(img, soft(el(0.27 * s, -0.03, 0.05, 0.035), 0.6, 1.0), "#5a4a80", 0.7)
-        brow = np.abs(el(0.27 * s, -0.32, 0.23, 0.2) - 1.0)
-        img = draw(img, soft(brow, 0.09, 0.16) * (y < -0.42), "#c8640c", 0.9)
+        if mood in ("awake", "gasp"):
+            ry = 0.24 if mood == "awake" else 0.27
+            img = draw(img, soft(el(0.25 * s, -0.16, 0.135, ry + 0.03), 0.93, 1.0), "#a04c0c", 0.55)    # socket
+            img = draw(img, soft(el(0.25 * s, -0.16, 0.105, ry), 0.96, 1.0), "#140a14")          # eye
+            img = draw(img, soft(el(0.225 * s + 0.012, -0.27, 0.042, 0.075), 0.9, 1.0), "#ffffff")
+            img = draw(img, soft(el(0.27 * s, -0.06, 0.05, 0.035), 0.6, 1.0), "#5a4a80", 0.7)
+        elif mood == "blink":                                   # lids with lashes below
+            img = draw(img, soft(el(0.25 * s, -0.16, 0.14, 0.26), 0.9, 1.0), "#f2a838", 0.9)
+            arc = np.abs(el(0.25 * s, -0.19, 0.125, 0.12) - 1.0)
+            img = draw(img, soft(arc, 0.12, 0.24) * (y > -0.17), "#3a1408")
+        else:                                                   # laughing: two arches
+            arc = np.abs(el(0.25 * s, -0.06, 0.135, 0.17) - 1.0)
+            img = draw(img, soft(arc, 0.14, 0.24) * (y < -0.06), "#2a0c08")
+        brow = np.abs(el(0.27 * s, brow_y, 0.23, 0.2) - 1.0)
+        img = draw(img, soft(brow, 0.09, 0.16) * (y < brow_y - 0.10), "#c8640c", 0.9)
     img = draw(img, soft(el(0.0, 0.12, 0.12, 0.10), 0.7, 1.05), "#e88018", 0.8)                 # nose
     img = draw(img, soft(el(-0.01, 0.095, 0.095, 0.075), 0.3, 1.0), "#ffe890")
-    mouth = np.abs(el(0.0, 0.18, 0.36, 0.34) - 1.0)
-    inside = (el(0.0, 0.18, 0.36, 0.34) < 1.0) & (y > 0.36)
-    lip = (np.abs(y - 0.355) < 0.012) & (np.abs(x) < 0.31)
-    img = draw(img, soft(np.where(y > 0.30, mouth, 9), 0.08, 0.16), "#a8480c", 0.9)
-    img = draw(img, inside * 1.0, "#7a1420")
-    img = draw(img, inside * soft(el(0.0, 0.56, 0.2, 0.12), 0.8, 1.05), "#f06858")
-    img = draw(img, lip * 1.0, "#a8480c")
+    if mood == "gasp":
+        img = draw(img, soft(el(0.0, 0.50, 0.17, 0.21), 0.94, 1.04), "#a8480c")
+        img = draw(img, soft(el(0.0, 0.50, 0.135, 0.175), 0.94, 1.02), "#7a1420")
+        img = draw(img, soft(el(0.0, 0.62, 0.09, 0.07), 0.7, 1.05), "#f06858")
+    else:
+        w, d, top = (0.42, 0.42, 0.33) if mood == "laugh" else (0.36, 0.34, 0.355)
+        mouth = np.abs(el(0.0, 0.18, w, d) - 1.0)
+        inside = (el(0.0, 0.18, w, d) < 1.0) & (y > top)
+        half = w * math.sqrt(max(0.0, 1 - ((top - 0.18) / d) ** 2))
+        img = draw(img, soft(np.where(y > 0.30, mouth, 9), 0.08, 0.16), "#a8480c", 0.9)
+        img = draw(img, inside * 1.0, "#7a1420")
+        if mood == "laugh":
+            img = draw(img, inside * (y < top + 0.07) * (np.abs(x) < half - 0.03) * 1.0, "#fff8e8")
+        img = draw(img, inside * soft(el(0.0, 0.18 + d * 1.1, w * 0.56, d * 0.36), 0.8, 1.05), "#f06858")
+        img = draw(img, (np.abs(y - top) < 0.012) * (np.abs(x) < half) * 1.0, "#a8480c")
+    return img.reshape(size, k, size, k, 3).mean((1, 3)).astype(np.float32)
+
+
+def sun_back(size=127):
+    """The far side: tongues of flame that curl round a slow whirl, the colour of the face at the rim."""
+    k = 3
+    n = size * k
+    x, y = grid(n, n)
+    x, y = x * 2 - 1, y * 2 - 1
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    twist = a + 2.6 * (1 - np.clip(r, 0, 1)) + 0.25 * np.sin(r * 14)
+    f = 0.5 + 0.5 * np.cos(twist * 7)
+    img = ramp(np.clip(0.16 + 0.62 * f + 0.4 * (0.5 - r), 0, 1), "#c4500a", "#ea8210", "#ffb428", "#ffe070")
+    img = mix(img, solid(n, n, "#fff0a0"), np.clip(1 - r / 0.16, 0, 1))
+    img = mix(img, solid(n, n, RIM), np.clip((r - 0.74) / 0.24, 0, 1))
     return img.reshape(size, k, size, k, 3).mean((1, 3)).astype(np.float32)
 
 
@@ -592,7 +659,7 @@ def lamp(w=32, h=32):
 
 
 # -- star chart --------------------------------------------------------------------------------------------------
-def chart(size=128):
+def chart(size=127):
     """Glass map of the sky: rings, spokes and faint figures. The seven switches of the constellation lie on top."""
     k = 3
     n = size * k
@@ -620,25 +687,55 @@ def chart(size=128):
 
 
 def quarters(img):
-    """Splits a square picture into its top left, top right, bottom left and bottom right."""
-    s = img.shape[0] // 2
-    return img[:s, :s], img[:s, s:], img[s:, :s], img[s:, s:]
+    """Splits a square picture of 127 pixels into its top left, top right, bottom left and bottom right. They share the
+    middle row and column, so that no seam shows (use QUV for the texture coordinates)."""
+    assert img.shape[0] == 127
+    return img[:64, :64], img[:64, 63:], img[63:, :64], img[63:, 63:]
+
+
+def quv(t):
+    """0..1 across a quarter -> 0..1 of its texture, from pixel centre to pixel centre."""
+    return (0.5 + 63 * min(1.0, max(0.0, t))) / 64
 
 
 # -- the core (area 2) -------------------------------------------------------------------------------------------
-def core_wall(w=64, h=64):
-    """Brass ribs with an amber window in between."""
-    img = shade(brass(w, h, "#a8702c", 6), 0.9)
+def core_wall(w=64, h=64, window=False):
+    """Plum enamel in a brass frame, with a pale clockwork drawn on it, or with an amber window."""
     x, y = grid(w, h)
-    g = np.clip(1.15 - np.hypot((x - 0.5) * 1.5, (y - 0.5) * 1.1), 0, 1)
-    img = draw(img, mask_rect(w, h, 0.2, 0.09, 0.8, 0.91, 0.18), "#4a2408")
-    img = draw(img, mask_rect(w, h, 0.235, 0.125, 0.765, 0.875, 0.15), ramp(g, "#7a2408", "#d85c10", "#ffa828", "#ffe080"))
-    for yy in (0.375, 0.625):
-        img = draw(img, (np.abs(y - yy) < 0.022) * (np.abs(x - 0.5) < 0.27), "#5a2e0c")
-    for px in (5, 59):
+    img = ramp(np.clip(0.15 + 0.55 * (1 - y) + 0.5 * (fbm(w, h, 2, 3, 6) - 0.5), 0, 1), "#160f34", "#241a52", "#33267a")
+    if window:
+        g = np.clip(1.15 - np.hypot((x - 0.5) * 1.5, (y - 0.5) * 1.1), 0, 1)
+        img = draw(img, mask_rect(w, h, 0.2, 0.09, 0.8, 0.91, 0.18), "#e0a03c")
+        img = draw(img, mask_rect(w, h, 0.225, 0.11, 0.775, 0.89, 0.16), "#5a3010")
+        img = draw(img, mask_rect(w, h, 0.25, 0.135, 0.75, 0.865, 0.14), ramp(g, "#5a1c10", "#a8481c", "#d88a30", "#f0b858"))
+        for yy in (0.375, 0.625):
+            img = draw(img, (np.abs(y - yy) < 0.02) * (np.abs(x - 0.5) < 0.25), "#5a3010")
+    else:
+        r, a = np.hypot((x - 0.5) * 0.64, y - 0.5), np.arctan2(x - 0.5, y - 0.5)
+        teeth = 0.235 + 0.018 * np.clip(np.cos(a * 14) * 3, -1, 1)
+        img = draw(img, np.clip(1 - np.abs(r - teeth) * 60, 0, 1), "#7a68c8", 0.75)
+        img = draw(img, np.clip(1 - np.abs(r - 0.10) * 70, 0, 1), "#7a68c8", 0.6)
+        img = draw(img, (np.abs((a / TAU * 6 + 0.5) % 1 - 0.5) * r < 0.004) * (r > 0.1) * (r < 0.22) * 1.0, "#7a68c8", 0.6)
+        for px, py, q in ((0.2, 0.14, 0.05), (0.8, 0.14, 0.05), (0.2, 0.86, 0.05), (0.8, 0.86, 0.05)):
+            img = draw(img, star_mask(w, h, px, py, q, 0.4, 4), "#e8c060")
+    e = np.minimum(x, 1 - x)
+    img = draw(img, (e < 0.075) * 1.0, sheen(np.interp(e / 0.075, [0, 0.25, 0.45, 0.8, 1], [0.35, 0.95, 0.7, 0.45, 0.12]), w, h, 3))
+    v = np.minimum(y, 1 - y)
+    img = draw(img, (v < 0.045) * 1.0, sheen(np.interp(v / 0.045, [0, 0.5, 1], [0.3, 0.85, 0.15]), w, h, 4))
+    for px in (3, 61):
         for py in (6, 32, 58):
-            img = rivet(img, px, py, 1.8)
-    return edge(img, 1, 1.2, 0.6)
+            img = rivet(img, px, py, 1.6, "#ffe28c")
+    return img
+
+
+def core_dome(w=64, h=64):
+    """Inside of the sun's shell: tongues of light that climb to the crown's shaft. v up."""
+    x, y = grid(w, h)
+    wob = 0.12 * np.sin(y * 7) + 0.05 * np.sin(y * 15 + 1)
+    f = 0.5 + 0.5 * np.cos((x + wob) * TAU)
+    f2 = 0.5 + 0.5 * np.cos((x * 2 - wob * 1.6 + 0.25) * TAU)
+    t = np.clip(0.62 * f + 0.25 * f2 + 0.55 * (0.5 - y), 0, 1)
+    return ramp(t, "#4a1440", "#8a2438", "#d0501c", "#f59a28", "#ffe078")
 
 
 def net(size=32):
@@ -657,13 +754,13 @@ def net(size=32):
 
 
 def core_glass(w=64, h=64):
-    """Only the panes of core_wall, to lay glowing over it."""
+    """Only the panes of the window in core_wall, to lay glowing over it."""
     img = np.zeros((h, w, 4), np.float32)
     x, y = grid(w, h)
-    pane = mask_rect(w, h, 0.25, 0.14, 0.75, 0.86, 0.14) > 0.5
-    pane &= (np.abs(y - 0.375) > 0.035) & (np.abs(y - 0.625) > 0.035)
+    pane = mask_rect(w, h, 0.26, 0.145, 0.74, 0.855, 0.13) > 0.5
+    pane &= (np.abs(y - 0.375) > 0.03) & (np.abs(y - 0.625) > 0.03)
     g = np.clip(1.12 - np.hypot((x - 0.5) * 1.5, (y - 0.5) * 1.05), 0, 1)
-    img[..., :3] = ramp(g, "#8a2c08", "#e06a14", "#ffb038", "#ffe890")
+    img[..., :3] = ramp(g, "#6a2010", "#b0501c", "#d88a30", "#f4c468")
     img[..., 3] = pane
     return img
 
@@ -672,18 +769,156 @@ def molten(w=32, h=32):
     return tg.water(w, h, "#d84808", "#ffe468", 4)
 
 
-def gear_face(size=64):
-    """Alpha picture of a cog, for gears far away and on walls."""
-    x, y = grid(size * 4, size * 4)
-    x, y = x * 2 - 1, y * 2 - 1
-    r, a = np.hypot(x, y), np.arctan2(x, y)
-    teeth = 0.88 + 0.1 * np.clip(np.cos(a * 12) * 3, -1, 1)
-    solidm = (r < teeth) & ~((r > 0.34) & (r < 0.64) & (np.abs((a / TAU * 6) % 1 - 0.5) < 0.34)) & (r > 0.12)
-    lit = 0.72 + 0.35 * fbm(size * 4, size * 4, 3, 3, 2) + 0.12 * ((r > 0.66) & (r < 0.72)) - 0.2 * ((r > 0.74) & (r < 0.77))
-    big = np.dstack([np.clip(rgb("#c8923a") * lit[..., None], 0, 1), solidm * 1.0])
-    img = big.reshape(size, 4, size, 4, 4).mean((1, 3))
+# -- small things ------------------------------------------------------------------------------------------------
+def bulb(size=16):
+    """Glass ball of a lamp: white in the middle, amber at the edge."""
+    x, y = grid(size, size)
+    return ramp(np.clip(np.hypot(x - 0.5, y - 0.5) * 2, 0, 1), "#ffffff", "#fff4c0", "#ffd870", "#f0a030")
+
+
+def knob(size=16):
+    """Brass ball on a post, lit from above."""
+    x, y = grid(size, size)
+    t = np.interp(y, [0, 0.18, 0.34, 0.52, 0.75, 1.0], [0.72, 1.0, 0.8, 0.5, 0.2, 0.32])
+    return sheen(t, size, size, 3, 0.02)
+
+
+def crystal_facet(w=32, h=64):
+    """Ice, v up: pale tip, deep foot, one sharp glint."""
+    x, y = grid(w, h)
+    img = ramp(np.clip(y + 0.10 * (x - 0.5), 0, 1), (0, "#ffffff"), (0.22, "#dcf8ff"), (0.6, "#a4dcff"), (1.0, "#5c9cec"))
+    glint = np.clip(1 - np.abs(((x + y * 0.55) % 1) - 0.42) * 14, 0, 1) + 0.6 * np.clip(1 - np.abs(((x + y * 0.55) % 1) - 0.58) * 24, 0, 1)
+    return np.clip(mix(img, solid(w, h, "#ffffff"), np.clip(glint, 0, 1) * 0.8), 0, 1)
+
+
+def rocket_hull(w=64, h=64):
+    """Skin of the toy rocket: v up, red and white checks between riveted rings. u goes round twice."""
+    x, y = grid(w, h)
+    img = solid(w, h, "#f6efe0") * (0.80 + 0.26 * np.sin(np.clip((x * 2 % 1), 0, 1) * math.pi))[..., None]
+    check = (y > 0.10) & (y < 0.30)
+    red = ((x * 8).astype(int) + (y > 0.20)) % 2 == 0
+    img = np.where((check & red)[..., None], rgb("#d02830") * (0.8 + 0.3 * np.sin((x * 2 % 1) * math.pi))[..., None], img)
+    img = draw(img, (y < 0.055) * 1.0, "#c02430")
+    img = draw(img, (y > 0.90) * 1.0, "#c02430")
+    for yy in (0.08, 0.32, 0.62, 0.885):
+        img = draw(img, (np.abs(y - yy) < 0.012) * 1.0, "#6a5c70")
+    img = draw(img, (np.abs((x * 2) % 1 - 0.5) < 0.012) * (y > 0.33) * (y < 0.88), "#a89cac", 0.8)
+    for i in range(8):
+        img = rivet(img, 4 + 8 * i, int(0.355 * h), 1.0, "#d8d0dc")
+        img = rivet(img, 4 + 8 * i, int(0.86 * h), 1.0, "#d8d0dc")
+    return np.clip(img, 0, 1).astype(np.float32)
+
+
+def fin(w=32, h=32):
+    x, y = grid(w, h)
+    img = ramp(np.clip(0.3 + 0.6 * (1 - y) + 0.15 * np.sin(x * 9), 0, 1), "#7a1420", "#c8242c", "#f0564a")
+    for i in range(3):
+        img = rivet(img, 6 + 10 * i, h - 5, 1.2, "#ffd0b0")
+    return img
+
+
+def cactus_skin(w=32, h=32):
+    """Ribs with a light back and tufts of thorns."""
+    x, y = grid(w, h)
+    r = (x * 2) % 1
+    img = ramp(np.interp(r, [0, 0.12, 0.5, 0.88, 1], [0.0, 0.35, 1.0, 0.35, 0.0]) * 0.86 + 0.10 * noise(w, h, 8, 3), "#0e4434", "#2c8a4c", "#6cc860", "#a8e078")
+    for i in range(2):
+        for j in range(2):
+            px, py = 8 + 16 * i, 6 + 16 * j + 8 * i
+            for dx, dy in ((0, 0), (-1, -1), (1, -1), (-2, 1), (2, 1)):
+                img[(py + dy) % h, (px + dx) % w] = rgb("#fff4c8") if (dx, dy) != (0, 0) else rgb("#f0c060")
+    return img
+
+
+def stem_skin(w=32, h=32):
+    x, y = grid(w, h)
+    t = 0.6 + 0.24 * np.sin(x * TAU * 4) * (0.5 + 0.5 * noise(w, h, 8, 2)) + 0.14 * (1 - y)
+    return ramp(np.clip(t, 0, 1), "#c0a07c", "#efe0bc", "#fffaea")
+
+
+def cheese(w=64, h=64):
+    """Golden cheese with holes that have a lit edge and a dark inside (tiles)."""
+    img = ramp(fbm(w, h, 4, 3, 4), "#e8a828", "#ffc83c", "#ffe884")
+    for cx, cy, r in ((0.24, 0.3, 0.15), (0.72, 0.2, 0.08), (0.66, 0.68, 0.18), (0.2, 0.78, 0.09), (0.92, 0.46, 0.06), (0.42, 0.55, 0.05)):
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                img = draw(img, mask_circle(w, h, cx + dx + 0.012, cy + dy + 0.02, r * 1.1), "#fff4b0")
+                img = draw(img, mask_circle(w, h, cx + dx, cy + dy, r), "#a8640c")
+                img = draw(img, mask_circle(w, h, cx + dx + r * 0.10, cy + dy + r * 0.22, r * 0.8), "#d08c1c")
+    return img
+
+
+def rose(w=32, h=64):
+    """The rose, cut out: it always turns to whoever looks at it."""
+    k = 4
+    W, H = w * k, h * k
+    x, y = grid(W, H)
+    img = np.zeros((H, W, 4), np.float32)
+    u, v = (x - 0.5) * 32, (1 - y) * 64                          # in pixels, v from the ground
+    bend = 1.6 * np.sin(v * 0.10)
+    lay = lambda m, c: img.__setitem__(Ellipsis, np.where((m > 0.5)[..., None], np.dstack([np.broadcast_to(c, (H, W, 3)) if np.ndim(c) == 1 else c, np.ones((H, W))]), img))
+    lay((np.abs(u - bend) < 1.5) & (v < 40), rgb("#1c6a34"))
+    lay((np.abs(u - bend + 0.5) < 0.6) & (v < 40), rgb("#58b050"))
+    for s, y0, tilt in ((1, 14, 0.5), (-1, 21, 0.62), (1, 29, 0.55)):   # leaves
+        a, b = (u * s - 7.0), (v - y0 - 3.2 - (u * s) * tilt)
+        d = np.hypot(a / 6.8, b / 3.4)
+        lay((d < 1) & (u * s > 0.6), rgb("#17582c"))
+        lay((d < 0.8) & (u * s > 0.6), ramp(np.clip(0.5 + b / 6, 0, 1), "#2c8a3c", "#7ccc5c"))
+    for s in (-1, 1):                                            # sepals
+        lay(np.hypot((u - s * 4 - bend) / 5, (v - 40) / 2.4) < 1, rgb("#2c7a38"))
+    for cx, cy, rx, ry, c0, c1 in ((0, 49, 11.5, 11, "#6a0820", "#a8102c"), (-5.6, 47.5, 7.2, 8.5, "#a01028", "#e03048"), (5.6, 47.5, 7.2, 8.5, "#901028", "#d42840"),
+                                   (0, 45.5, 7.8, 7.0, "#c01c34", "#ff5a64"), (-2.6, 53, 6.4, 5.0, "#a01028", "#f04458"), (3.2, 53.6, 5.6, 4.4, "#80081c", "#d02c40")):
+        d = np.hypot((u - cx - bend * 0.4) / rx, (v - cy) / ry)
+        lay(d < 1, rgb(c0) * 0.55)
+        lay(d < 0.9, ramp(np.clip(0.45 + (v - cy) / (2 * ry) + 0.12, 0, 1), c0, c1))
+    sw = np.hypot(u - 0.2, (v - 53) * 1.3)
+    lay((np.abs(sw - 2.6) < 0.55) & (v > 51), rgb("#ff9a98"))
+    lay(sw < 1.0, rgb("#5a0418"))
+    small = img.reshape(h, k, w, k, 4)
+    al = small[..., 3].mean((1, 3))
+    col = (small[..., :3] * small[..., 3:]).sum((1, 3)) / np.maximum(small[..., 3:].sum((1, 3)), 1e-3)
+    return np.dstack([np.where((al > 0.02)[..., None], col, rgb("#6a0820")), (al > 0.45) * 1.0]).astype(np.float32)
+
+
+def moon_phase(k, w=64, h=64):
+    """Panel of a chime box: blue enamel in brass, the moon as a crescent, half or full (k = 0, 1, 2)."""
+    img = brass_plate(w, h, 8)
+    img = draw(img, mask_rect(w, h, 0.11, 0.11, 0.89, 0.89, 0.10), "#3c1e0c")
+    img = draw(img, mask_rect(w, h, 0.135, 0.135, 0.875, 0.875, 0.09), enamel(w, h, "#1c2c74", 3))
+    for px, py in ((0.24, 0.26), (0.77, 0.3), (0.25, 0.76), (0.74, 0.77)):
+        img = draw(img, star_mask(w, h, px, py, 0.055, 0.4, 4), "#ffe48a")
+    x, y = grid(w, h)
+    u, v = (x - 0.5) / 0.27, (y - 0.5) / 0.27
+    disc_ = np.clip((1 - np.hypot(u, v)) * 9, 0, 1)
+    img = draw(img, disc_, "#2c3c8c")
+    edge_ = np.sqrt(np.clip(1 - v * v, 0, 1)) * (0.52, 0.0, -1.0)[k]
+    img = draw(img, disc_ * np.clip((u - edge_) * 9 + 0.5, 0, 1), ramp(fbm(w, h, 5, 3, 7), "#e0c878", "#fff2c0", "#ffffff"))
+    return img
+
+
+def chevron(size=32, back="#b0202c", arrow="#ffd860"):
+    """Arrow inlay that points up the picture, cut out."""
+    img = np.zeros((size, size, 4), np.float32)
+    v = lambda dy, t: [(0.08, 0.62 + dy), (0.5, 0.16 + dy), (0.92, 0.62 + dy), (0.92, 0.62 + dy + t), (0.5, 0.16 + dy + t), (0.08, 0.62 + dy + t)]
+    img = draw(img, mask_poly(size, size, v(-0.04, 0.38)), "#5a3410")
+    img = draw(img, mask_poly(size, size, v(0.01, 0.28)), arrow)
+    img = draw(img, mask_poly(size, size, v(0.17, 0.10)), "#fff4c0")
     img[..., 3] = (img[..., 3] > 0.5) * 1.0
-    return img.astype(np.float32)
+    return img
+
+
+def launch_star(size=64):
+    """Floor plate of a launch star: rings that glow, a five-pointed star."""
+    x, y = grid(size, size)
+    r = np.hypot(x * 2 - 1, y * 2 - 1)
+    img = np.zeros((size, size, 4), np.float32)
+    img[..., :3] = ramp(np.clip(r, 0, 1), "#3050d0", "#2438a0", "#141c5c")
+    img[..., :3] = draw(img[..., :3], np.clip(1 - np.abs(r - 0.90) * 16, 0, 1), "#ffe080")
+    img[..., :3] = draw(img[..., :3], np.clip(1 - np.abs(r - 0.74) * 26, 0, 1), "#78b8ff")
+    img[..., :3] = draw(img[..., :3], star_mask(size, size, 0.5, 0.5, 0.34, 0.46, 5), "#b87818")
+    img[..., :3] = draw(img[..., :3], star_mask(size, size, 0.5, 0.5, 0.295, 0.46, 5), "#fff0a0")
+    img[..., 3] = (r < 0.97) * 1.0
+    return img
 
 
 # -- sky ---------------------------------------------------------------------------------------------------------
@@ -727,11 +962,12 @@ def sky(n=504):
 
 if __name__ == "__main__":
     out = pathlib.Path(sys.argv[1])
-    face, map_ = sun_face(), chart()
     tg.sheet(out, [brass(), brass_plate(), moulding(), gear_plate(), walnut(), panel_side(), dial(), star_field(), numeral("VIII")[..., :3],
                    rail(), truss(), carpet(), marble_checker(), ivory(), window(), copper(), moss(), moss_side(), sand(), strata(), snow(), ice(),
                    crystal(), ice_side(), moondust(), moon_rock(), gas(), ring_top("#8a6a50", "#d8b888", "#f8e8c0"), rock(), mushroom(), sun_gold(),
-                   core_wall(), molten(), gear_face()], 2, 8)
-    tg.write_png(out.with_name("face.png"), face, 4)
-    tg.write_png(out.with_name("chart.png"), map_, 4)
-    tg.write_png(out.with_name("sky.png"), sky(), 2)
+                   core_wall(), gear_plate(hot=True), core_wall(window=True), core_dome(), molten(), shine_map(), bulb(), knob(), crystal_facet(), rocket_hull(), fin(),
+                   cactus_skin(), stem_skin(), cheese(), rose(), moon_phase(0), moon_phase(1), moon_phase(2), chevron(), launch_star()], 2, 10)
+    for m in ("awake", "blink", "laugh", "gasp"):
+        tg.write_png(out.with_name(f"face_{m}.png"), sun_face(mood=m), 3)
+    tg.write_png(out.with_name("sun_back.png"), sun_back(), 3)
+    tg.write_png(out.with_name("chart.png"), chart(), 3)

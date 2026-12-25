@@ -67,3 +67,9 @@ SLO_THING(bhvSloMoonGoomba, OBJ_LIST_DEFAULT, 9000, slo_no_init, bhv_slo_moon_go
 SLO_THING(bhvSloPendulumRod, OBJ_LIST_DEFAULT, 9000, slo_no_init, slo_no_init); // moved by the pendulum
 SLO_THING(bhvSloHeartGlow, OBJ_LIST_DEFAULT, 9000, slo_no_init, bhv_slo_heart_glow_loop);
 SLO_THING(bhvSloEmber, OBJ_LIST_UNIMPORTANT, 20000, slo_no_init, bhv_slo_ember_loop);
+SLO_THING(bhvSloHeartDrop, OBJ_LIST_DEFAULT, 9000, slo_no_init, bhv_slo_heart_drop_loop);
+SLO_THING(bhvSloSun, OBJ_LIST_DEFAULT, 30000, slo_no_init, bhv_slo_sun_loop);
+SLO_THING(bhvSloTurner, OBJ_LIST_DEFAULT, 30000, slo_no_init, bhv_slo_turner_loop);
+SLO_THING(bhvSloLaunchStar, OBJ_LIST_DEFAULT, 20000, bhv_slo_launch_star_init, bhv_slo_launch_star_loop);
+SLO_THING(bhvSloLaunchTop, OBJ_LIST_DEFAULT, 20000, slo_no_init, slo_no_init); // moved by the launch star
+SLO_THING(bhvSloWorld, OBJ_LIST_DEFAULT, 20000, slo_no_init, bhv_slo_world_loop);

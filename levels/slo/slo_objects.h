@@ -29,7 +29,17 @@
 #define MODEL_SLO_SPINDRIFT       0x37 // the vanilla ids of these two collide with the Pokey's
 #define MODEL_SLO_BULLY           0x38
 #define MODEL_SLO_CORE_COG_1      0x39
+#define MODEL_SLO_SUN             0x3A // its head, looking friendly
 #define MODEL_SLO_HELMET_SHARD    0x3B
+#define MODEL_SLO_SUN_BLINK       0x3C
+#define MODEL_SLO_SUN_LAUGH       0x3D
+#define MODEL_SLO_SUN_GASP        0x3E
+#define MODEL_SLO_HOOP_0          0x3F
+#define MODEL_SLO_HOOP_1          0x40
+#define MODEL_SLO_WALL_GEAR       0x41
+#define MODEL_SLO_LAUNCH_STAR     0x42
+#define MODEL_SLO_LAUNCH_TOP      0x43
+#define MODEL_SLO_DROP            0x44
 
 // area 1
 extern const BehaviorScript bhvSloGearRing[];
@@ -47,6 +57,11 @@ extern const BehaviorScript bhvSloMeteor[];
 extern const BehaviorScript bhvSloMeteorMark[];
 extern const BehaviorScript bhvSloMoonGoomba[];
 extern const BehaviorScript bhvSloEmber[];
+extern const BehaviorScript bhvSloSun[];
+extern const BehaviorScript bhvSloTurner[]; // both areas
+extern const BehaviorScript bhvSloLaunchStar[];
+extern const BehaviorScript bhvSloLaunchTop[];
+extern const BehaviorScript bhvSloWorld[];
 // area 2
 extern const BehaviorScript bhvSloCoreGear[];
 extern const BehaviorScript bhvSloCorePiston[];
@@ -55,6 +70,7 @@ extern const BehaviorScript bhvSloPendulumRod[];
 extern const BehaviorScript bhvSloCoreWheel[];
 extern const BehaviorScript bhvSloCoreCog[];
 extern const BehaviorScript bhvSloHeartGlow[];
+extern const BehaviorScript bhvSloHeartDrop[];
 
 extern void bhv_slo_gear_ring_loop(void);
 extern void bhv_slo_gear_steps_loop(void);
@@ -82,5 +98,11 @@ extern void bhv_slo_core_wheel_loop(void);
 extern void bhv_slo_core_cog_init(void);
 extern void bhv_slo_core_cog_loop(void);
 extern void bhv_slo_heart_glow_loop(void);
+extern void bhv_slo_heart_drop_loop(void);
+extern void bhv_slo_sun_loop(void);
+extern void bhv_slo_turner_loop(void);
+extern void bhv_slo_launch_star_init(void);
+extern void bhv_slo_launch_star_loop(void);
+extern void bhv_slo_world_loop(void);
 
 #endif
