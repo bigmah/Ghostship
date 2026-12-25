@@ -110,7 +110,7 @@ foe("HEAVE_HO", "bhvHeaveHo", 5000, 1350, "ACT_2 | ACT_3 | ACT_6")
 foe("CHUCKYA", "bhvChuckya", 900, -5350, "ACT_3 | ACT_6")  # lookout.c keeps him away from the cliff
 # moles in the pumpkin patch, whenever nobody fights there
 MOLES = "ACT_1 | ACT_2 | ACT_3 | ACT_4 | ACT_6"
-for x, z in ((-5500, -250), (-4900, 150), (-5650, 500), (-5050, 850), (-4500, 450), (-5300, 200)):
+for x, z in MOLE_HOLES:
     foe("DL_MONTY_MOLE_HOLE", "bhvMontyMoleHole", x, z, MOLES, y=P.PATCH_Y + 9)  # above the vines
 for byte in (0, 1):
     foe("MONTY_MOLE", "bhvMontyMole", -5150, 330, MOLES if byte == 0 else "ACT_4 | ACT_6", y=P.PATCH_Y, byte=byte)

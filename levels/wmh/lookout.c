@@ -136,10 +136,14 @@ static const struct {
     // the west road along the patch: big pumpkins on the valley side
     { -3520, 100, 40, -2750, 430, 560, BESIDE, -560, 780, 440 },
     { -3790, 100, -2350, -3040, 430, 40, BESIDE, -80, 940, 470 },
+    // between the maze and the hill: behind Mario when he goes north, not in the corn
+    { -3300, 100, -4860, -1300, 430, -2350, BESIDE, -330, 890, 480 },
     // the plank bridge: the valley's camera would fly through the water wheel; from here the wheel is in the picture
     { 3480, 180, -420, 5060, 480, 300, BESIDE, 520, 790, 420 },
     // the yard between barn and river: the barn on the valley side
     { 3270, 150, 1200, 5680, 430, 4620, BESIDE, -190, -960, 740 },
+    // the balloon's landing stage: the dome of the silo on the outer side
+    { 4950, 1440, 1330, 5560, 1760, 2300, BESIDE, 540, 830, 440 },
     // the stubble field with its bales
     { 1700, 150, 2700, 3270, 560, 4450, OUTWARD, 0, 860, 720 },
     // under the Old Stone

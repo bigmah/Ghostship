@@ -522,6 +522,11 @@ for deg, r_, ty in ((-28, 2560, 560), (-128, 2020, 900), (118, 1500, 1240), (38,
     x, z = P.polar(deg, r_)
     lamp(x, z, deg + 90, y=ty)
 
+# == earth thrown up round the moles' holes (populate.py)
+MOLE_HOLES = [(-5500, -250), (-4900, 150), (-5650, 500), (-5050, 850), (-4500, 450), (-5300, 200)]
+for k, (x, z) in enumerate(MOLE_HOLES):
+    look += lathe([(136, -6), (110, 19), (88, 23), (66, 4)], 11, "soil").rot_y(k * 40).warp(lambda p: (p[0], p[1] * (1 + .35 * math.sin(p[0] * .05 + k)) if p[1] > 5 else p[1], p[2])).move(x, P.PATCH_Y, z)
+
 # == the orchard gone wild, on the hill's side of the north road
 ORCHARD = [(-860, -4520), (-150, -4470), (560, -4440), (-1230, -4260), (260, -4760), (1010, -4640)]
 for x, z in ORCHARD:
