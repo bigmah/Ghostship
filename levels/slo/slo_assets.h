@@ -46,5 +46,3 @@ extern const GeoLayout slo_core_cog_geo[];
 extern const Collision slo_core_cog_collision[];
 extern const GeoLayout slo_core_cog_1_geo[];
 extern const Collision slo_core_cog_1_collision[];
-extern const GeoLayout slo_core_cog_2_geo[];
-extern const Collision slo_core_cog_2_collision[];

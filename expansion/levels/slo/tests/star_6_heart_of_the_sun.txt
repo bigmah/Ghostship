@@ -1,0 +1,55 @@
+# star 6: deck > lower cog > upper cog > cap of the heart > star
+fast on
+boot slo 6
+wait 90
+warp slo 2 10
+wait 20
+tp 202 2000 554 0
+wait 12
+expect star6 == 0
+until obj bhvSloCoreCog 1 yaw -27 1 1000
+aim -135 543 1
+wait 7
+press A 22
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+expect floory >= 2195
+expect floory <= 2197
+wait 2
+goto -77 551 45 260
+stop
+until obj bhvSloCoreCog 0 yaw 96 1 1000
+aim 530 74 1
+wait 5
+press A 25
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+expect floory >= 2411
+expect floory <= 2413
+wait 2
+wait 10
+aim 0 0 1
+wait 3
+press A 25
+wait 10
+until grounded == 1 90
+stop
+wait 5
+state
+expect floory >= 2609
+expect floory <= 2612
+wait 2
+wait 25
+aim 0 0 0.5
+wait 10
+press A 20
+until star6 == 1 60
+expect star6 == 1
+expect hp == 8
+exit

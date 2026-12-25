@@ -150,9 +150,9 @@ def small_machines():
     m.light(0, 2600, 6000, (0.32, 0.36, 0.60), 15500, 0.9, shadow=False)
     R = 262
     moonlet = boulder(R, R * 1.1, 4, "moon_rock", "moon")
-    moonlet += spin([(R * 0.62, -20), (R * 0.46, 30), (R * 0.36, 30), (R * 0.2, 4)], 8, "moon") + disc(0, 4, 0, R * 0.2, 8, "crater_flat")
+    m.collision("hull", moonlet.remove(lambda n, c: n[1] < -0.45))    # the crater's rim is too low to stumble over
+    moonlet += spin([(R * 0.62, -4), (R * 0.46, 15), (R * 0.36, 15), (R * 0.2, 3)], 8, "moon") + disc(0, 3, 0, R * 0.2, 8, "crater_flat")
     m.add("look", moonlet, col=False)
-    m.collision("hull", moonlet.remove(lambda n, c: n[1] < -0.45))
     # astronaut helmets for the Goombas on the moon (they are drawn at 1.5 times this size)
     M("visor", tint=(0.75, 0.92, 1.0), layer="transparent", alpha=0.38, collide=False)
     M("shine", tint=(1, 1, 1), layer="transparent", alpha=0.75, shade=False, collide=False)
@@ -206,7 +206,7 @@ for lx, lz, y in ((-420, 640, 250), (560, 420, 260), (120, -880, 160)):
     a.obj("MODEL_GOOMBA", "bhvGoomba", on(MOSS, lx, lz, y + 20), yaw=60, note="moss")
 a.obj("MODEL_PIRANHA_PLANT", "bhvPiranhaPlant", on(MOSS, 640, -560, 185), yaw=240, note="moss")
 for lx, lz in ((-520, 480), (620, 500), (-500, -500)):
-    a.obj("MODEL_NONE", "bhvSloMoonGoomba", on(MOON, lx, lz, 1150), yaw=60, note="moon")
+    a.obj("MODEL_SLO_HELMET", "bhvSloMoonGoomba", on(MOON, lx, lz, 1150), yaw=60, note="moon")
 for lx, lz in ((-880, 180), (560, 780)):
     a.obj("MODEL_SLO_SPINDRIFT", "bhvSpindrift", on(ICE, lx, lz, 420), yaw=0, note="ice")
 a.obj("MODEL_NONE", "bhvPokey", on(DESERT, 330, -230, 520), yaw=0, note="desert")
@@ -259,6 +259,8 @@ sign(228, (330, 800, 5270), 0)
 p = on(MOSS, 330, -880, 150); sign(229, p, face(p, on(MOSS, 0, -930, 0)))
 p = (lambda c: (c[0] + P(166, 840)[0], c[1], c[2] + P(166, 840)[2]))(centre(CHART)); sign(230, p, face(p, centre(CHART)))
 p = (lambda c: (c[0] - 170, c[1], c[2] - 95))(centre(DOCK)); sign(231, p, 61, acts="ACT_3 | ACT_4 | ACT_5 | ACT_6"); sign(239, p, 61, acts="ACT_1 | ACT_2")
+p = P(236, 4460, 1000)
+sign(238, (p[0], 1004, p[2]), 60)
 p = on(RINGED, -190, -800, 700); sign(232, p, 300)
 p = P(13, 2560); sign(233, p, face(p, P(4, 3300)))
 p = on(MOON, 250, -1120, 1000); sign(234, p, face(p, P(238, 3700)))

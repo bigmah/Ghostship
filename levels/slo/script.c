@@ -79,7 +79,6 @@ const LevelScript level_slo_entry[] = {
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SLO_PENDULUM_ROD,   slo_pendulum_rod_geo),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SLO_CORE_COG,       slo_core_cog_geo),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SLO_CORE_COG_1,     slo_core_cog_1_geo),
-    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SLO_CORE_COG_2,     slo_core_cog_2_geo),
 
     AREA(/*index*/ 1, slo_area_1_geo),
         JUMP_LINK(slo_area_1_objects),

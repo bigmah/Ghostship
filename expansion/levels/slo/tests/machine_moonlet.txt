@@ -1,0 +1,20 @@
+# a moonlet tires and recovers
+fast on
+boot slo 2
+wait 90
+tp -4938 1410 131 0
+wait 12
+until floory < 1380 60
+wait 30
+expect floory >= 1280
+expect floory <= 1370
+wait 2
+wait 230
+state
+expect floory >= 980
+expect floory <= 1100
+wait 2
+tp -4098 -900 131 0
+wait 12
+until obj bhvSloMoonlet 1 near -4998 1350 130 45 300
+exit

@@ -331,6 +331,13 @@ def net():
     ropes = Mesh()
     for i in range(18):
         ropes += tube([(3105, -200, 0), (3120, -960, 0)], 11, 4, "cream", caps=False).rot_y(20 * i + 5)
+    # and one round the outside, for those who fall off the planets, the little moons and the rings
+    m = 40
+    a.add("outer_net", spin([(WHEEL_R1 - 20, WHEEL_Y - 30), (6200, WHEEL_Y - 46), (OUTER_NET_R, WHEEL_Y + 40)][::-1], m, "net", start=-4.5), max_edge=1200, ao=False)
+    outer = torus(0, WHEEL_Y + 40, 0, OUTER_NET_R, 24, m, 4, "brass").rot_y(-4.5)
+    for i in range(20):
+        outer += tube([(0, WHEEL_Y - 150, WHEEL_R1 - 60), (0, WHEEL_Y + 40, OUTER_NET_R)], 15, 4, "brass_dark", caps=False).rot_y(18 * i)
+    a.add("outer_net_hoop", outer, col=False, max_edge=3000)
     a.add("net_ropes", ropes + torus(0, NET[0][1], 0, NET[0][0], 16, n, 4, "cream").rot_y(5), col=False, max_edge=3000)
 
 
@@ -639,7 +646,7 @@ def boulder(R, thick, seed, mat, top=None, squash=0.55):
 
 
 def rocks():
-    looks = {"moss-ringed": ("rock", "moss"), "ringed-dock": ("rock", "ring_flat"), "ice-moon": ("ice_rock", "snow"), "moon-crescent": ("moon_rock", "moon")}
+    looks = {"moss-ringed": ("rock", "moss"), "ringed-dock": ("rock", "ring_flat"), "ice-moon": ("ice_rock", "snow"), "moon-mobile": ("moon_rock", "moon")}
     seed = 1
     for name, ts in ROCKS.items():
         if name == "moon-crescent":                             # these float: objects

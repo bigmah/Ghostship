@@ -303,15 +303,15 @@ void bhv_slo_moonlet_loop(void) {
 
     o->oSloPhase += 1.0f;
     if (mario_stands_here()) {
-        if (o->oSloCount < 45) {
+        if (o->oSloCount < 70) {
             o->oSloCount++;
         } else if (o->oSloSpeed > -MOONLET_DEEP) {
-            if (o->oSloCount == 45) { // the first sign that it gives way
+            if (o->oSloCount == 70) { // the first sign that it gives way
                 o->oSloCount++;
                 cur_obj_play_sound_2(SOUND_GENERAL_BOAT_ROCK);
                 spawn_mist_particles_variable(8, -60, 20.0f);
             }
-            o->oSloSpeed -= 2.2f;
+            o->oSloSpeed -= 1.8f;
         }
     } else {
         o->oSloCount = 0;
@@ -913,17 +913,35 @@ void bhv_slo_core_wheel_loop(void) {
     }
 }
 
-/** Three cogs on long arms circle the heart, each at its own pace. BB 0-2 from the lowest up. */
+/** Two pairs of cogs on long arms circle the heart, against each other. BB 0 the lower, 1 the upper one. */
 void bhv_slo_core_cog_init(void) {
-    static const Collision *const sCogs[] = { slo_core_cog_collision, slo_core_cog_1_collision, slo_core_cog_2_collision };
+    static const Collision *const sCogs[] = { slo_core_cog_collision, slo_core_cog_1_collision };
 
-    o->collisionData = (void *) sCogs[o->oBehParams2ndByte % 3];
+    o->collisionData = (void *) sCogs[o->oBehParams2ndByte % 2];
 }
 
 void bhv_slo_core_cog_loop(void) {
-    static const s16 sTurns[] = { 0x50, -0x68, 0x58 };
+    static const s16 sTurns[] = { 0x58, -0x60 };
 
-    machine_move(o->oHomeX, o->oHomeY, o->oHomeZ, 0, o->oFaceAngleYaw + sTurns[o->oBehParams2ndByte % 3], 0);
+    machine_move(o->oHomeX, o->oHomeY, o->oHomeZ, 0, o->oFaceAngleYaw + sTurns[o->oBehParams2ndByte % 2], 0);
+}
+
+/**
+ * The camera of this room looks outwards from the middle. Up here the heart itself would be in its way,
+ * so on the deck and the cogs it circles round the heart instead.
+ */
+static void heart_camera(void) {
+    f32 r = mario_distance_xz(o->oPosX, o->oPosZ);
+    f32 y = gMarioState->pos[1];
+
+    if (y < 1750.0f || r > 1130.0f) {
+        gCamera->defMode = CAMERA_MODE_OUTWARD_RADIAL;
+    } else {
+        camera_set_zone_view(0.0f, DEG(13));
+        if (r < 740.0f && gMarioState->floorHeight > 1970.0f) {
+            gCamera->defMode = CAMERA_MODE_RADIAL;
+        }
+    }
 }
 
 /** The heart of the sun beats. */
@@ -939,5 +957,6 @@ void bhv_slo_heart_glow_loop(void) {
     if ((t == 0 || t == 14) && o->oDistanceToMario < 1600.0f) {
         cur_obj_play_sound_2(SOUND_GENERAL_QUIET_POUND2);
     }
-    cur_obj_scale(5.4f + 1.3f * beat);
+    cur_obj_scale(9.0f + 2.0f * beat);
+    heart_camera();
 }

@@ -1,0 +1,195 @@
+# star 1: up the sun rays to the crown
+fast on
+boot slo 1
+wait 90
+expect star1 == 0
+tp -1160 820 377 0
+wait 12
+aim -708 906 1
+until near -983 800 688 70 110
+press A 22
+wait 8
+until near -708 1112 906 260 100
+dir -128 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 967
+expect floory <= 977
+goto -798 856 45 260
+aim -119 1134 1
+until near -649 972 962 70 110
+press A 22
+wait 8
+until near -119 1284 1134 260 100
+dir -108 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1139
+expect floory <= 1149
+goto -223 1149 45 260
+aim 500 1025 1
+until near -40 1144 1159 70 110
+press A 22
+wait 8
+until near 500 1456 1025 260 100
+dir -76 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1311
+expect floory <= 1321
+goto 419 1092 45 260
+aim 967 604 1
+until near 580 1316 1005 70 110
+press A 22
+wait 8
+until near 967 1628 604 260 100
+dir -44 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1483
+expect floory <= 1493
+goto 934 704 45 260
+aim 1140 0 1
+until near 1024 1488 545 70 110
+press A 22
+wait 8
+until near 1140 1800 0 260 100
+dir -12 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1655
+expect floory <= 1665
+goto 1166 102 45 260
+aim 967 -604 1
+until near 1157 1660 -81 70 110
+press A 22
+wait 8
+until near 967 1972 -604 260 100
+dir 20 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1827
+expect floory <= 1837
+goto 1042 -531 45 260
+aim 500 -1025 1
+until near 938 1832 -682 70 110
+press A 22
+wait 8
+until near 500 2144 -1025 260 100
+dir 52 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1999
+expect floory <= 2009
+goto 603 -1003 45 260
+aim -119 -1134 1
+until near 435 2004 -1076 70 110
+press A 22
+wait 8
+until near -119 2316 -1134 260 100
+dir 84 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 2171
+expect floory <= 2181
+goto -20 -1170 45 260
+aim -702 -898 1
+until near -201 2176 -1142 70 110
+press A 22
+wait 8
+until near -702 2488 -898 260 100
+dir 116 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 2343
+expect floory <= 2353
+goto -637 -981 45 260
+aim -1071 -390 1
+until near -776 2348 -862 70 110
+press A 22
+wait 8
+until near -1071 2660 -390 260 100
+dir 148 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 2515
+expect floory <= 2525
+goto -1060 -494 45 260
+aim -1115 237 1
+until near -1115 2520 -320 70 110
+press A 22
+wait 8
+until near -1115 2832 237 260 100
+dir 180 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 2687
+expect floory <= 2697
+goto -1161 143 45 260
+aim -820 792 1
+until near -1115 2692 320 70 110
+press A 22
+wait 8
+until near -820 3004 792 260 100
+dir -148 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 2859
+expect floory <= 2869
+goto -849 820 50 260
+aim -338 326 1
+until near -691 2864 667 70 110
+press A 22
+wait 8
+until near -338 3150 326 260 100
+dir -46 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 3005
+expect floory <= 3015
+wait 2
+goto -221 369 60 260
+goto -119 413 60 260
+goto -8 430 60 260
+goto 104 417 60 260
+goto 208 376 60 260
+goto 299 309 60 260
+goto 369 221 60 260
+goto 413 119 60 260
+goto 430 8 60 260
+goto 417 -104 60 260
+goto 376 -208 60 260
+goto 309 -299 60 260
+goto 221 -369 60 260
+goto 119 -413 60 260
+goto 0 -410 60 60 0.5
+press A 20
+until star1 == 1 60
+expect star1 == 1
+exit

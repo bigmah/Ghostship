@@ -1,0 +1,55 @@
+# meteors: a mark on the floor, then a hit for two wedges; who keeps running is safe
+fast on
+boot slo 3
+wait 90
+tp 2740 20 -240 0
+wait 12
+expect hp == 8
+until hp < 8 700
+wait 20
+state
+expect hp == 6
+wait 2
+wait 60
+tp 1768 20 -2107 0
+wait 12
+goto 1380 -2390 160 260
+goto 944 -2594 160 260
+goto 479 -2718 160 260
+goto 0 -2760 160 260
+goto -479 -2718 160 260
+goto -944 -2594 160 260
+goto -1380 -2390 160 260
+goto -1774 -2114 160 260
+goto -2114 -1774 160 260
+goto -2390 -1380 160 260
+goto -2594 -944 160 260
+goto -2718 -479 160 260
+goto -2760 -0 160 260
+goto -2718 479 160 260
+goto -2594 944 160 260
+goto -2390 1380 160 260
+goto -2114 1774 160 260
+goto -1774 2114 160 260
+goto -1380 2390 160 260
+goto -944 2594 160 260
+goto -479 2718 160 260
+goto 0 2760 160 260
+goto 479 2718 160 260
+goto 944 2594 160 260
+goto 1380 2390 160 260
+goto 1774 2114 160 260
+goto 2114 1774 160 260
+goto 2390 1380 160 260
+goto 2594 944 160 260
+goto 2718 479 160 260
+goto 2760 0 160 260
+goto 2718 -479 160 260
+goto 2594 -944 160 260
+goto 2390 -1380 160 260
+goto 2114 -1774 160 260
+goto 1774 -2114 160 260
+goto 1380 -2390 160 260
+state
+expect hp >= 6
+exit

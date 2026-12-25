@@ -1,0 +1,31 @@
+# comet: leaves with Mario, returns without him; the far net leads back to the dock
+fast on
+boot slo 3
+wait 90
+tp 2200 1370 -3920 0
+wait 12
+goto 2695 -4668 60 260
+stop
+until obj bhvSloComet 0 near -6573 2299 -7315 90 900
+dir 15 1
+until floory < 1500 60
+stop
+until grounded == 1 200
+stop
+wait 20
+state
+expect floory >= 960
+expect floory <= 1125
+wait 2
+until obj bhvSloComet 0 near 2694 1344 -4667 60 700
+wait 40
+goto -6550 -6550 60 300
+stop
+wait 130
+state
+expect floory >= 1345
+expect floory <= 1355
+wait 2
+expect x > 1950
+expect z < -3670
+exit

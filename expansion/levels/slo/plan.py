@@ -26,6 +26,7 @@ MAST_Y = 3700                          # hub of the mobile, above the crown
 
 # -- the great wheel ---------------------------------------------------------------------------------------------
 WHEEL_Y, WHEEL_R0, WHEEL_R1, WHEEL_TEETH, WHEEL_N = -1100, 4450, 5650, 5950, 40   # a fall from the dial costs nothing (less than 1150)
+OUTER_NET_R = 6750                     # a net sticks out from the wheel that far
 DEATH_Y = -4300
 RAMPS = [(75, 4800, 155, 3130), (285, 4800, 205, 3130)]        # from (angle, r) on the wheel up to (angle, r) on the dial
 
@@ -48,7 +49,8 @@ ROCKS = {                                                       # stepping stone
     "moss-ringed": [(84.5, 5000, 300, 340)],
     "ringed-dock": [(134.5, 4900, 1290, 260)],
     "ice-moon": [(202, 5230, 530, 300), (215.8, 5230, 765, 300)],
-    "moon-crescent": [(262.5, 5600, 1140, 270), (271.5, 5000, 1320, 250), (281, 5600, 1500, 250)],
+    "moon-mobile": [(231, 4400, 1235, 205)],
+    "moon-crescent": [(262.5, 5600, 1140, 270), (271.5, 5000, 1350, 250), (281, 5600, 1560, 250)],
 }
 CRESCENT = dict(a=290.5, r=5150, R=260, y=1680)
 B612 = dict(c=(6541, 240, 5118), R=420)                        # the tiny planet with the rose

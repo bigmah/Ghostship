@@ -1,0 +1,18 @@
+# the hand of the great clock pushes and carries
+fast on
+boot slo 2
+wait 90
+until obj bhvSloClockHand 0 yaw 350 1 2000
+tp -469 110 2659 0
+wait 12
+state
+expect floory >= 70
+expect floory <= 80
+until near -2290 74 1431 160 280
+state
+expect floory >= 70
+expect floory <= 80
+fast off
+wait 2
+fast on
+exit

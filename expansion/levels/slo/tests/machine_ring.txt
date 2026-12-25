@@ -1,0 +1,12 @@
+# toothed ring: rides Mario round, the steps lead to the hub
+fast on
+boot slo 2
+wait 90
+tp 1871 170 -330 0
+wait 12
+wait 230
+state
+fast off
+wait 2
+fast on
+exit

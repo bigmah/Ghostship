@@ -1,73 +1,10 @@
-# deck > cogs > heart cap, exit funnel
+# out of the sun by the brass funnel
 fast on
 boot slo
 wait 90
 god on
 warp slo 2 10
 wait 20
-tp -601 2000 219 0
-wait 12
-goto -153 570 45 260
-aim 370 440 1
-until near -46 1980 543 60 110
-press A 22
-wait 8
-until near 370 2290 440 260 100
-dir -76 1
-until grounded == 1 100
-stop
-wait 14
-state
-state
-expect floory >= 2149
-expect floory <= 2151
-goto 338 465 45 260
-aim 566 -100 1
-until near 387 2150 345 60 110
-press A 22
-wait 8
-until near 566 2450 -100 260 100
-dir -22 1
-until grounded == 1 100
-stop
-wait 14
-state
-expect floory >= 2309
-expect floory <= 2311
-goto 572 -60 45 260
-aim 192 -526 1
-until near 490 2310 -161 60 110
-press A 22
-wait 8
-until near 192 2600 -526 260 100
-dir 39 1
-until grounded == 1 100
-stop
-wait 14
-state
-expect floory >= 2459
-expect floory <= 2461
-goto 205 -564 45 260
-aim 0 0 1
-until near 168 2460 -460 60 110
-press A 22
-wait 8
-until near 0 2750 0 260 100
-dir 160 1
-until grounded == 1 100
-stop
-wait 14
-state
-expect floory >= 2609
-expect floory <= 2611
-wait 2
-aim 1200 1200 1
-until floory < 100 100
-until grounded == 1 100
-stop
-wait 30
-state
-wait 2
 goto 462 1269 90 260
 wait 2
 aim 0 1500 1

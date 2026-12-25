@@ -26,7 +26,7 @@ PENDULUM_LENGTH = 1180                                          # down to the to
 CORE_NET = (27, 128, 770)                                       # from, to, height: under the pendulum, ends beside the last piston
 HEART_Y, DECK_Y = 2270, 1980
 CORE_WHEEL = (820, 1085, 1822)                                  # r0, r1, height
-CORE_COGS = [(DECK_Y + 165, 40, 0), (DECK_Y + 325, 150, 1), (DECK_Y + 480, 280, 2)]  # height, angle at the start, which
+CORE_COGS = [(DECK_Y + 216, 40, 0), (DECK_Y + 432, 150, 1)]     # height, angle at the start, which; Mario fits between them
 
 
 def core_room():
@@ -101,7 +101,7 @@ def heart():
     y = DECK_Y
     # bridge from the last ledge to the wheel that turns round the deck
     r1 = CORE_WHEEL[1] + 14
-    b.add("heart_bridge", road([P(227, lerp(1380, r1, i / 2), lerp(1690, CORE_WHEEL[2] - 8, i / 2)) for i in range(3)], 300, {"top": "arm", "side": "core_brass", "bottom": "core_brass"}, thick=60))
+    b.add("heart_bridge", road([P(227, lerp(1380, r1, i / 2), lerp(1690, CORE_WHEEL[2] - 8, i / 2)) for i in range(3)], 340, {"top": "arm", "side": "core_brass", "bottom": "core_brass", "wall": "core_brass"}, thick=60, walls=74, wall_thick=34))
     b.add("heart_deck", spin([(300, y - 90), (690, y - 60), (730, y - 50), (730, y), (650, y), (250, y)], 24,
                              ["core_brass", "core_brass", ("mould", 1, 0, 1), ("plate", 1, 0, 0.5), ("dial", 1, 0, 1)]))
     h = sphere(0, HEART_Y, 0, 300, 14, 8, "ember")
@@ -119,7 +119,7 @@ def heart():
     q = quad((-200, top + 12, 200), (200, top + 12, 200), (200, top + 12, -200), (-200, top + 12, -200), "rose")
     q.faces[0].uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
     b.add("cap_rose", q, col=False, ao=False)
-    # collars on the column that carry the three cogs
+    # collars on the column that carry the cogs
     for yy, _, _ in CORE_COGS:
         b.add("collar", torus(0, yy - 30, 0, 318, 24, 16, 5, "enamel"), col=False)
 
@@ -165,16 +165,16 @@ def core_models():
             q = [P(d, r0, -50), P(d, r1, -50), P(d, r1, 0), P(d, r0, 0)]
             ends.face(*(q if fl else q[::-1]), mat="core_brass")
     m.add("ends", ends)
-    # cogs on long arms (origin: the axis; the cog stands at +z)
-    for i, r in enumerate((560, 540, 520)):
+    # pairs of cogs on long arms (origin: the axis; the cogs stand at +z and -z)
+    for i, (r, R) in enumerate(((560, 182), (530, 172))):
         m = lamp_(L.model("core_cog" + (f"_{i}" if i else ""), cull=900))
-        R = 180 - 8 * i
-        cog = spin([(70, -64), (R, -60), (R, 0), (0, 0)], 10, ["core_brass", ("mould", 1, 0, 1), "plate"]).move(0, 0, r)
-        m.add("cog", cog)
+        cog = spin([(70, -52), (R, -50), (R, 0), (0, 0)], 10, ["core_brass", ("mould", 1, 0, 1), "plate"]).move(0, 0, r)
         teeth = Mesh()
         for k in range(10):
-            teeth += prism([(-30, R * 0.93), (-18, R + 34), (18, R + 34), (30, R * 0.93)], -54, -4, "core_brass").rot_y(36 * k + 18)
-        m.add("teeth", teeth.move(0, 0, r) + tube([(0, -34, 318), (0, -34, r - R + 20)], 24, 6, "core_brass", caps=False), col=False)
+            teeth += prism([(-30, R * 0.93), (-18, R + 34), (18, R + 34), (30, R * 0.93)], -46, -4, "core_brass").rot_y(36 * k + 18)
+        teeth = teeth.move(0, 0, r) + tube([(0, -28, 318), (0, -28, r - R + 20)], 22, 6, "core_brass", caps=False)
+        m.add("cogs", cog + cog.rot_y(180))
+        m.add("teeth", teeth + teeth.rot_y(180), col=False)
 
 
 core_room(); core_ledges(); heart(); clockwork(); core_models()
@@ -188,7 +188,7 @@ for y, d, i in CORE_COGS:
     b.obj("MODEL_SLO_CORE_COG" + (f"_{i}" if i else ""), "bhvSloCoreCog", (0, y, 0), yaw=d, param=BB(i), note="cog")
 b.obj("MODEL_SLO_GLOW", "bhvSloHeartGlow", (0, HEART_Y, 0), note="heart")
 b.obj("MODEL_STAR", "bhvStar", (0, HEART_Y + 330 + 250, 0), param="0x05000000", note="star 6")
-for d in (75, 200, 310):
+for d in (75, 255, 315):
     b.obj("MODEL_SLO_BULLY", "bhvSmallBully", P(d, 1150, 20), yaw=d + 90, note="bully")
 b.obj("MODEL_AMP", "bhvCirclingAmp", P(52, 1500, 1200), param=BB(0), note="ledge")
 b.obj("MODEL_HEART", "bhvRecoveryHeart", P(240, 1700, 440 + 90), note="heart")

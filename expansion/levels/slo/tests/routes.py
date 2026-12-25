@@ -102,12 +102,12 @@ c=centre(ICE); (f,R),(g,R2)=rk("ice-moon",0),rk("ice-moon",1); m=centre(MOON)
 w.go(edge(640,c,f,0),50); w('stop','wait 32'); w.jump(edge(985,c,f,300),f,r=125); w.shot('c').floor(525,535)
 w.go(edge(-150,f,g,0),60); w.jump(edge(230,f,g,530),g); w.shot('d').floor(760,770)
 w.go(edge(-150,g,m,0),60); w.jump(edge(230,g,m,765),edge(1090,m,g,1000)); w.shot('e').floor(990,1060)
-w.go(on(MOON,520,-350)); w.go(on(MOON,0,-60)); w('state').shot('f')
+w.go(on(MOON,200,-600)); w.go(on(MOON,0,-60)); w('state').shot('f')
 ks=[rk("moon-crescent",i) for i in range(3)]; w.go(on(MOON,-700,140)); w.go(on(MOON,-1000,230)); 
-w.go(edge(1050,m,ks[0][0],0),60); w.jump(edge(1190,m,ks[0][0],1000),ks[0][0]); w.shot('g').floor(1139,1175)
+w.go(edge(1050,m,ks[0][0],0),60); w.jump(edge(1190,m,ks[0][0],1000),ks[0][0]); w.shot('g').floor(1040,1215)
 for i in (0,1):
-    p,q=ks[i][0],ks[i+1][0]; w.go(edge(-110,p,q,0),45); w('stop','wait 32'); w.jump(edge(150,p,q,p[1]),q,r=120); w.floor(q[1]-2,q[1]+35)
-w.shot('h'); q=ks[2][0]; e=centre(CRESCENT); stand(w,(q[0],'here',q[2]),e,24); w.shot('i').floor(1675,1685)
+    p,q=ks[i][0],ks[i+1][0]; b=edge(-50,p,q,0); w('wait 22',f'goto {b[0]:.0f} {b[2]:.0f} 50 100 0.5','stop','wait 12'); w.jump(edge(130,p,q,p[1]-20),q,r=130,brake=False); w.floor(q[1]-90,q[1]+75)
+w.shot('h'); q=ks[2][0]; e=centre(CRESCENT); b=edge(-90,q,e,0); w('wait 22',f'goto {b[0]:.0f} {b[2]:.0f} 50 100 0.5','stop','wait 12'); w.jump(edge(130,q,e,q[1]-20),e,r=130,brake=False); w.shot('i').floor(1675,1685)
 save('ice_moon_crescent', w)
 
 # ---- ice_chute
@@ -152,8 +152,17 @@ for name,q,side,top in (('moss',MOSS,1,290),('ice',ICE,-1,440),('desert',DESERT,
     t=on(q,side*(q["R"]-150),0,0); w(f'aim {t[0]:.0f} {t[2]:.0f} 1','wait 3','stop','wait 2','press A 20','wait 3',f'aim {t[0]:.0f} {t[2]:.0f} 1','wait 60','stop','wait 10','state').floor(q["y"]-10,q["y"]+400)
 save('poles', w)
 
-# ---- core_climb_1
-w=W('crown > into the sun > climb > heart'); w('boot slo','wait 90','god on')
+# ---- inside the sun: the climb in three parts. Pistons move between 170 below and 40 above their rest height
+D=1980
+PENDULUM=(94,1655,2392)                       # hook; length 1180, swings 20 degrees each way
+def pend(deg):
+    x,_,z=P(*PENDULUM[:2]); s=math.radians(deg); a=math.radians(PENDULUM[0])
+    return (x+1180*math.sin(s)*math.cos(a), PENDULUM[2]-1180*math.cos(s), z-1180*math.sin(s)*math.sin(a))
+def pend_at(deg,r=45): q=pend(deg); return f'until obj bhvSloCorePendulum 0 near {q[0]:.0f} {q[1]:.0f} {q[2]:.0f} {r} 200'
+aim=lambda a,r=0,z=None: f'aim {P(a,r)[0]:.0f} {P(a,r)[2]:.0f} 1' if z is None else f'aim {a:.0f} {z:.0f} 1'
+LAND=('wait 10','until grounded == 1 90','stop','wait 5','state')
+
+w=W('sun, part 1: crown > into the sun > gear > pistons'); w('boot slo','wait 90','god on')
 w.tp((-330,CROWN_Y+20,330)); w('aim 0 0 1','until area == 2 200','stop','until grounded == 1 200','wait 20','state').shot('a'); w('expect area == 2')
 R=1660; F=dict(brake=False)
 hop(w,P(120,1650,0),P(143,1660,160),340,hold=20,**F); w.floor(159,161)
@@ -161,33 +170,33 @@ hop(w,P(141,1640,160),P(160,1660,230),90,r=110,**F); w.floor(229,231).shot('b')
 hop(w,P(184,R,230),P(219,R,440),250); w.floor(439,441)
 hop(w,P(232,R,440),P(273,1500,620),260); w.floor(619,650).shot('c')
 hop(w,P(264,1500,620),P(306,1640,800),420); w.floor(799,801)
-hop(w,P(322,R,800),P(347,1640,900),240,hold=12); w.floor(899,901).shot('d')
-hop(w,P(345,1640,900),P(359,1640,1000),110,r=90,hold=8,**F); w.floor(999,1001)
-save('core_climb_1', w)
+hop(w,P(322,R,800),P(347,1640,900),240,hold=12); w.floor(720,945).shot('d')
+hop(w,P(345,1640,900),P(359,1640,1000),110,r=90,hold=8,**F); w.floor(820,1045)
+save('machine_core_pistons', w)
 
-# ---- core_climb_2
-w=W('piston > catwalk > heart'); w('boot slo','wait 90','god on')
-R=1660; F=dict(brake=False)
-w('warp slo 2 10','wait 20'); w.tp(P(356,1640,1020))
-hop(w,P(357,1640,1000),P(12,1640,1060),60,hold=6); w.floor(1059,1061)
-hop(w,P(10,1640,1060),P(38,1650,1130),170); w.floor(1129,1131).shot('e')
-w.go(P(66,1690)); 
-for a in (78,90,102,114): w.go(P(a,1690),60)
-w.go(P(124,1650)); w('state').floor(1329,1331).shot('f')
+w=W('sun, part 2: pendulum > gear > wheel round the heart > deck'); w('boot slo','wait 90','god on','warp slo 2 10','wait 20')
+w.tp(P(50,R,1150)); w.go(P(62,R),40); w('stop',pend_at(-3),pend_at(-12))
+hop(w,P(62,R,1130),pend(-19),150,hold=14); w.floor(1200,1290).shot('a')
+w(pend_at(12,50),aim(122,R),'wait 4','press A 14',*LAND).floor(1329,1331)
+w.go(P(124,1650))
 hop(w,P(136,1650,1330),P(179,1490,1510),300); w.floor(1509,1540)
-hop(w,P(170,1490,1510),P(214,1600,1690),430); w.floor(1689,1691).shot('g')
-w.go(P(227,1600)); w.go(P(227,1200)); w.go(P(227,560)); w('state').floor(1979,1981).shot('h')
-w('stop')
-save('core_climb_2', w)
+hop(w,P(170,1490,1510),P(214,1600,1690),430); w.floor(1689,1691).shot('b')
+w.go(P(227,1600)); w.go(P(227,1400),60); w('stop','wait 20'); w.go(P(227,1130),40)
+q=P(227,960); w('aim 0 0 1',f'until near {q[0]:.0f} 1822 {q[2]:.0f} 60 60','stop','wait 12','state').floor(1820,1824).shot('c')
+w('aim 0 0 1','wait 6','press A 16',*LAND).floor(D-1,D+1).shot('d')
+save('machine_core_pendulum_wheel', w)
 
-# ---- warp_out_of_the_sun
-w=W('deck > cogs > heart cap, exit funnel'); w('boot slo','wait 90','god on','warp slo 2 10','wait 20'); D=1980; F=dict(brake=False)
-w.tp(P(290,640,D+20)); hop(w,P(345,590,D),P(40,575,D+170),110); w('state').floor(D+169,D+171)
-hop(w,P(36,575,D+170),P(100,575,D+330),130,hold=22); w.floor(D+329,D+331)
-hop(w,P(96,575,D+330),P(160,560,D+480),130,hold=22); w.floor(D+479,D+481)
-hop(w,P(160,600,D+480),(0,2610,0),110,hold=22); w.floor(2609,2611).shot('i')
-w('aim 1200 1200 1','until floory < 100 100','until grounded == 1 100','stop','wait 30','state').shot('j')
-w.go(P(20,1350)); w.shot('k'); w(f'aim {P(0,1500)[0]:.0f} {P(0,1500)[2]:.0f} 1','until area == 1 120','stop','wait 60','state').shot('l'); w('expect area == 1').floor(799,801)
+w=W('star 6: deck > lower cog > upper cog > cap of the heart > star'); w('boot slo 6','wait 90','warp slo 2 10','wait 20')
+COG=lambda i,yaw: f'until obj bhvSloCoreCog {i} yaw {yaw} 1 1000'      # 0 = the upper pair, 1 = the lower one
+w.tp(P(20,590,D+20)); w('expect star6 == 0')
+w(COG(1,-27),aim(-14,560),'wait 7','press A 22',*LAND).floor(D+215,D+217).shot('a')
+w.go(P(-8,556),45); w('stop',COG(0,96),aim(82,535),'wait 5','press A 25',*LAND).floor(D+431,D+433).shot('b')
+w('wait 10','aim 0 0 1','wait 3','press A 25',*LAND).floor(2609,2612).shot('c')
+w('wait 25','aim 0 0 0.5','wait 10','press A 20','until star6 == 1 60','expect star6 == 1','expect hp == 8')
+save('star_6_heart_of_the_sun', w)
+
+w=W('out of the sun by the brass funnel'); w('boot slo','wait 90','god on','warp slo 2 10','wait 20')
+w.go(P(20,1350)); w.shot('k'); w(aim(0,1500),'until area == 1 120','stop','wait 60','state').shot('l'); w('expect area == 1').floor(799,801)
 save('warp_out_of_the_sun', w)
 
 # ---- blue_coins
@@ -206,8 +215,9 @@ w.tp(ringp(155,2050)); along(155,205,2050); hop(w,ringp(207,2050),ringp(240,2050
 hop(w,ringp(341,2050),ringp(15,2050),320); w('stop','wait 12'); w.go(ringp(14,2050),35); along(20,46,2050); hop(w,ringp(46,2050),ringp(80,2050),200); w('stop','wait 12'); w.go(ringp(82,2050),35); along(86,123,2050)
 w('state').shot('a')
 w('stop','wait 20'); w.go(ringp(112,2080),60); w('stop','wait 20'); hop(w,ringp(104,2130),ringp(88,1440),200); along(84,40,1425); w('state'); along(40,8,1425); w('stop','wait 20'); hop(w,ringp(14,1425),ringp(328,1450),230,brake=False);  along(326,290,1425)
-w('wait 10','objects bhvRedCoin','state','expect coins == 19').shot('b')
-save('red_coins', w)
+w('wait 10','state','expect redcoins == 8').shot('b')
+c=centre(RINGED); w('until action != 0 5','wait 200','state'); w.tp((c[0]-150,1240,c[2]+100)); w('wait 10','expect star4 == 0',f'aim {c[0]:.0f} {c[2]:.0f} 0.6','wait 6','press A 20','until star4 == 1 60','expect star4 == 1')
+save('star_4_red_coins', w)
 
 # ---- secret_planet
 w=W('B-612'); w('boot slo','wait 60','god on')
@@ -270,3 +280,130 @@ m=on(RINGED,0,-560,0)
 w('echo falls',f'tp {m[0]:.0f} 1900 {m[2]:.0f} 0','until grounded == 1 200','wait 40','state','expect hp == 8')
 p=P(35,4900,760); w(f'tp {N[0]:.0f} {N[1]:.0f} {N[2]:.0f} 0','wait 20',f'tp {p[0]:.0f} {p[1]:.0f} {p[2]:.0f} 0','until grounded == 1 200','wait 40','state','expect hp == 6')
 save('low_gravity', w)
+
+# ---- star_1
+w=W('star 1: up the sun rays to the crown'); w('boot slo 1','wait 90','expect star1 == 0')
+a0,y0=RAYS[0]; w.tp(P(a0-34,1220,HUB_Y+20))
+w.jump(P(a0-17,1200,HUB_Y),P(a0,1150,y0),r=70); w.floor(y0-5,y0+5)
+for i in range(11):
+    (a,y),(b,y2)=RAYS[i],RAYS[i+1]
+    w.go(P(a-5,1170),45); w.jump(P(a+4,1160,y),P(b,1140,y2),r=70); w.floor(y2-5,y2+5)
+a,y=RAYS[11]; w.go(P(a,1180),50); w.jump(P(a,960,y),P(a,470,CROWN_Y),r=70); w.floor(CROWN_Y-5,CROWN_Y+5); w.shot('s')
+for d in range(int(a)+15,int(a)+361,15):
+    w.go(P(d,430),60)
+    if abs((d-180+180)%360-180)<20: break
+w('goto 0 -410 60 60 0.5','press A 20','until star1 == 1 60','expect star1 == 1')
+save('star_1_crown', w)
+
+# ---- star_2
+w=W('star 2: over the sinking moonlets to the crescent moon'); w('boot slo 2','wait 90','expect star2 == 0')
+m=centre(MOON); ks=[rk("moon-crescent",i) for i in range(3)]; w.tp(on(MOON,-700,140,1130)); w.go(on(MOON,-1000,230))
+w.go(edge(1050,m,ks[0][0],0),60); w.jump(edge(1190,m,ks[0][0],1000),ks[0][0]); w.floor(ks[0][0][1]-100,ks[0][0][1]+75)
+for i in (0,1):
+    p,q=ks[i][0],ks[i+1][0]; b=edge(-50,p,q,0); w('wait 22',f'goto {b[0]:.0f} {b[2]:.0f} 50 100 0.5','stop','wait 12'); w.jump(edge(130,p,q,p[1]-20),q,r=130,brake=False); w.floor(q[1]-90,q[1]+75)
+w.shot('h'); q=ks[2][0]; e=centre(CRESCENT); b=edge(-90,q,e,0); w('wait 22',f'goto {b[0]:.0f} {b[2]:.0f} 50 100 0.5','stop','wait 12'); g=edge(130,q,e,q[1]-20); w(f'aim {e[0]:.0f} {e[2]:.0f} 1',f'until near {g[0]:.0f} {g[1]:.0f} {g[2]:.0f} 130 60','press A 24','wait 12','until grounded == 1 100','stop','wait 24',f'goto {e[0]:.0f} {e[2]:.0f} 40 100 0.4','stop','wait 5','press A 20','until star2 == 1 60','expect star2 == 1')
+save('star_2_crescent', w)
+
+# ---- star_3
+f=FAR["c"]; s3=min(range(0,16000,100),key=lambda s: math.dist(comet_point(s)[::2],f[::2])); q=comet_point(s3-120)
+w=W('star 3: ride the comet and jump off at the violet world'); w('boot slo 3','wait 90','expect star3 == 0')
+d=centre(DOCK); k=comet_point(0)
+w.tp((d[0]-150,1370,d[2]+150)); w.go(k,60); w('stop','wait 50').shot('a')
+w(f'until obj bhvSloComet 0 near {q[0]:.0f} {q[1]:.0f} {q[2]:.0f} 90 900').shot('b'); w(f'aim {f[0]} {f[2]} 1','wait 7','press A 25','until star3 == 1 60','expect star3 == 1')
+save('star_3_comet', w)
+
+# ---- star_5: the lines are jumped over
+def star5(act,name,order):
+    w=W(f'star 5 in act {act}: draw the constellation'); w(f'boot slo {act}','wait 90','god on' if act>4 else 'wait 1','expect star5 == 0')
+    c=centre(CHART); pads=[(c[0]+p[0],c[1],c[2]+p[2]) for p in PADS]; lines=[]
+    def cross(a,b,p,q):
+        rx,rz=b[0]-a[0],b[2]-a[2]; sx,sz=q[0]-p[0],q[2]-p[2]; d=rx*sz-rz*sx
+        return ((p[0]-a[0])*sz-(p[2]-a[2])*sx)/d
+    o=pads[order[0]]; w.tp((o[0]*.8+c[0]*.2+90,370,o[2]*.8+c[2]*.2)); w('wait 10')
+    for n,k in enumerate(order):
+        if n:
+            a,b=pads[order[n-1]],pads[k]; l=math.dist(a,b)
+            w('stop','wait 24',f'aim {b[0]:.0f} {b[2]:.0f} 1')
+            ts=[t for t in sorted(cross(a,b,*ln) for ln in lines if a not in ln) if 0.05<t<0.95]
+            if ts: e=edge(max(40,ts[0]*l-160),a,b,350); w(f'until near {e[0]:.0f} 350 {e[2]:.0f} 90 90',f'press A {12 if len(ts)<2 else 25}','wait 6','until grounded == 1 60')
+            lines.append((a,b))
+        w.go(pads[k],60); w('stop','wait 6').shot('p%d'%n)
+    w('wait 100','state').shot('q'); w(f'goto {c[0]:.0f} {c[2]:.0f} 60 200','stop','wait 10','press A 20','until star5 == 1 60','expect star5 == 1')
+    save(name, w)
+star5(4,'star_5_constellation',[0,2,4,1,3])
+
+# ---- constellation_mistakes: a neighbour or a line that is walked through wipes everything
+w=W('chart: mistakes wipe it'); w('boot slo 4','wait 90')
+c=centre(CHART); pads=[(c[0]+p[0],c[1],c[2]+p[2]) for p in PADS]
+w.tp((pads[0][0]*.7+c[0]*.3,370,pads[0][2]*.7+c[2]*.3)); w.go(pads[0],50); w('stop','wait 10','until obj bhvSloLightLine 0 near %d 356 %d 60 5'%(pads[0][0],pads[0][2]))
+w.go((c[0]+P(6,800)[0],0,c[2]+P(6,800)[2])); w.go(pads[1],50); w('stop','wait 20','objects LightLine').shot('neighbour')
+w.go(c,60); w.go(pads[2],50); w('stop','wait 10'); w.go(pads[4],50); w('stop','wait 10')
+w.go((pads[2][0]*.5+pads[4][0]*.5+P(330+72*3,150)[0],0,pads[2][2]*.5+pads[4][2]*.5+P(330+72*3,150)[2]),50); w('objects LightLine'); w.go(c,60); w('wait 20','objects LightLine').shot('smudged')
+save('machine_constellation_mistakes', w)
+
+# ---- star_7
+w=W('100 coins'); w('boot slo 2','wait 90','expect star7 == 0'); p=P(15,2750); w.tp((p[0],20,p[2])); w('coins 99')
+u=min((q for q in placed('bhvYellowCoin') if abs(q[1])<80),key=lambda q: math.hypot(q[0]-p[0],q[2]-p[2])); w.go((u[0],0,u[2]),30); w('wait 10','state','expect coins >= 100')
+w('wait 120','state').shot('a'); w('objects bhvSpawnedStar','goto %d %d 40 100 0.6'%(u[0],u[2]),'press A 22','until star7 == 1 90','expect star7 == 1')
+save('star_7_hundred_coins', w)
+
+# ---- mobile. Yaw 200 at the start, 42 angle units a frame; the worlds are 120 degrees apart
+MOB=lambda i,deg,r=150: "until obj bhvSloMobileWorld %d near %d 1550 %d %d 1400"%(i,P(deg,3700)[0],P(deg,3700)[2],r)
+w=W('mobile: from the floating rock at the moon onto a small world, off at the lookout with the 1-up'); w('boot slo 4','wait 90','expect lives == 4')
+q=rk("moon-mobile",0)[0]; w.tp(on(MOON,150,-500,1230),50); w.go(edge(560,q,centre(MOON),0),45); w('stop','wait 32'); w.jump(edge(340,q,centre(MOON),1100),q,r=150); w.floor(1230,1260).shot('a')
+def leap(w,a,b,near=300):
+    back=math.degrees(math.atan2(a[0]-b[0],a[-1]-b[-1]))
+    return w(f'aim {b[0]:.0f} {b[-1]:.0f} 1','wait 5','press A 25','wait 10',f'until near {b[0]:.0f} {b[1]+100:.0f} {b[-1]:.0f} {near} 60',f'dir {back:.0f} 1','until grounded == 1 60','stop','wait 10','state')
+w(MOB(0,223,100)); leap(w,q,P(232,3700,1550)).floor(1480,1600).shot('b')
+l=centre(LOOKOUT); w(MOB(0,24)); leap(w,P(26,3700),(l[0],1350,l[2])).floor(1345,1355).shot('c')
+w(f'goto {l[0]:.0f} {l[2]:.0f} 40 80','stop','wait 20','expect lives == 5')
+save('machine_mobile', w)
+
+# ---- ring and steps
+w=W('toothed ring: rides Mario round, the steps lead to the hub'); w('boot slo 2','wait 90')
+w.tp(P(100,1900,170)); w('wait 230','state').shot('a')
+save('machine_ring', w)
+
+# the steps turn with the ring: from the ring up to the hub, one hop in every rest at 0 degrees
+w=W('steps on the toothed ring: a stair to the hub'); w('boot slo 2','wait 90')
+REST='until obj bhvSloGearRing 0 yaw 0 0.1 900'; AWAY='until obj bhvSloGearRing 0 yaw 180 158 300'   # more than 22 degrees off
+w(AWAY); w.tp(P(-48,1830,170)); w(REST,'wait 3')
+hop(w,P(-42,1830,150),P(-20,1835,330),190,hold=14); w.floor(329,331)
+for d,y in ((0,500),(20,660)):
+    w(AWAY,REST,'wait 3',aim(d,1835),'wait 5','press A 16','wait 14','stop',*LAND).floor(y-1,y+1)
+w(AWAY,REST,'wait 3',aim(20,1300),'wait 2','press A 16',*LAND).floor(799,801).shot('a')
+save('machine_steps', w)
+
+# ---- clock hand: carries Mario round, about 47 degrees in 8 seconds
+w=W('the hand of the great clock pushes and carries'); w('boot slo 2','wait 90')
+w('until obj bhvSloClockHand 0 yaw 350 1 2000'); w.tp(P(350,2700,110)); w('state').floor(70,80)
+q=P(302,2700); w(f'until near {q[0]:.0f} 74 {q[2]:.0f} 160 280','state').floor(70,80).shot('a')
+save('machine_clock_hand', w)
+
+# ---- moonlets sink under Mario and come up again
+w=W('a moonlet tires and recovers'); w('boot slo 2','wait 90')
+q=rk("moon-crescent",1)[0]; w.tp((q[0]+60,q[1]+60,q[2])); w('until floory < %d 60'%(q[1]+30),'wait 30').floor(q[1]-70,q[1]+20).shot('a')
+w('wait 230','state').floor(q[1]-370,q[1]-250).shot('b')
+w.tp((q[0]+900,-900,q[2])); w('until obj bhvSloMoonlet 1 near %d %d %d 45 300'%q)
+save('machine_moonlet', w)
+
+# ---- meteors on the dial, act 3
+w=W('meteors: a mark on the floor, then a hit for two wedges; who keeps running is safe'); w('boot slo 3','wait 90')
+w.tp(P(95,2750,20)); w('expect hp == 8','until hp < 8 700','wait 20','state','expect hp == 6').shot('a')
+w('wait 60'); w.tp(P(140,2750,20))
+for d in range(150,520,10): w.go(P(d%360,2760),160)
+w('state','expect hp >= 6')
+save('machine_meteors', w)
+
+# ---- comet: nobody on board -> it comes back to the dock; and it does not stop in acts 1 and 2
+w=W('comet: leaves with Mario, returns without him; the far net leads back to the dock'); w('boot slo 3','wait 90')
+d=centre(DOCK); k=comet_point(0); q=comet_point(s3-120); f=FAR["c"]; n=FAR_NET["c"]
+w.tp((d[0]-150,1370,d[2]+150)); w.go(k,60); w('stop',f'until obj bhvSloComet 0 near {q[0]:.0f} {q[1]:.0f} {q[2]:.0f} 90 900')
+w(f'dir {math.degrees(math.atan2(f[0]-q[0],f[2]-q[2])):.0f} 1','until floory < 1500 60','stop','until grounded == 1 200','stop','wait 20','state').floor(960,1125).shot('a')
+w('until obj bhvSloComet 0 near %d %d %d 60 700'%k,'wait 40')
+w(f'goto {n[0]} {n[2]} 60 300','stop','wait 130','state').floor(1345,1355).shot('b'); w(f'expect x > {d[0]-400:.0f}',f'expect z < {d[2]+400:.0f}')
+save('warp_far_net_to_dock', w)
+w=W('comet: races past the dock in act 1, the sign says so'); w('boot slo 1','wait 90')
+w.tp((d[0]-150,1370,d[2]+150)); w('until obj bhvSloComet 0 near %d %d %d 80 2000'%k,'wait 30').shot('a'); w('objects bhvSloComet','state')
+q=comet_point(1500); w('until obj bhvSloComet 0 near %d %d %d 200 30'%q)
+save('machine_comet_act_1', w)

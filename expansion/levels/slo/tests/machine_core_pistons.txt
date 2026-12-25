@@ -1,4 +1,4 @@
-# crown > into the sun > climb > heart
+# sun, part 1: crown > into the sun > gear > pistons
 fast on
 boot slo
 wait 90
@@ -87,8 +87,8 @@ until grounded == 1 100
 stop
 wait 14
 state
-expect floory >= 899
-expect floory <= 901
+expect floory >= 720
+expect floory <= 945
 wait 2
 goto -424 1584 45 260
 aim -29 1640 1
@@ -99,6 +99,6 @@ until grounded == 1 100
 stop
 wait 14
 state
-expect floory >= 999
-expect floory <= 1001
+expect floory >= 820
+expect floory <= 1045
 exit

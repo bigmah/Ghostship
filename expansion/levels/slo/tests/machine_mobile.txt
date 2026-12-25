@@ -1,0 +1,56 @@
+# mobile: from the floating rock at the moon onto a small world, off at the lookout with the 1-up
+fast on
+boot slo 4
+wait 90
+expect lives == 4
+tp -4232 1230 -2270 50
+wait 12
+goto -3977 -2712 45 260
+stop
+wait 32
+aim -3419 -2769 1
+until near -3758 1100 -2735 150 110
+press A 22
+wait 8
+until near -3419 1375 -2769 260 100
+dir -84 1
+until grounded == 1 100
+stop
+wait 14
+state
+expect floory >= 1230
+expect floory <= 1260
+wait 2
+until obj bhvSloMobileWorld 0 near -2523 1550 -2706 100 1400
+aim -2916 -2278 1
+wait 5
+press A 25
+wait 10
+until near -2916 1650 -2278 300 60
+dir -134 1
+until grounded == 1 60
+stop
+wait 10
+state
+expect floory >= 1480
+expect floory <= 1600
+wait 2
+until obj bhvSloMobileWorld 0 near 1504 1550 3380 150 1400
+aim 2350 4070 1
+wait 5
+press A 25
+wait 10
+until near 2350 1450 4070 300 60
+dir -136 1
+until grounded == 1 60
+stop
+wait 10
+state
+expect floory >= 1345
+expect floory <= 1355
+wait 2
+goto 2350 4070 40 80
+stop
+wait 20
+expect lives == 5
+exit
