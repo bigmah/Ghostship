@@ -1,0 +1,68 @@
+boot wmh 2
+wait 20
+tp 430 2750 -760 0
+wait 5
+echo == gallery to the near board
+until WmhSailBoard:2:y < 2720 1000
+until WmhSailBoard:2:y > 2900 300
+aim 445 -200
+wait 5
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 5
+expect y > 2700
+echo == down to the far board
+until WmhSailBoard:3:y > 2700 500
+goto 150 -200 40 30
+until WmhSailBoard:3:y > 2900 500
+aim 1000 -200
+wait 7
+press A 20
+wait 4
+until grounded == 1 90
+stop
+wait 5
+expect y > 2900
+echo == over the top, down to the next near one
+until WmhSailBoard:3:y > 4262 500
+expect y > 3980
+aim 540 -200 .7
+until grounded == 0 60
+aim 420 -200
+until grounded == 1 90
+stop
+wait 5
+expect y > 2900
+echo == down to the last one
+until WmhSailBoard:1:y > 2900 900
+aim 1000 -200
+wait 7
+press A 20
+wait 4
+until grounded == 1 90
+stop
+wait 20
+expect y > 2900
+wait 120
+expect bhvStar:count >= 1
+echo == up again and over to the nest
+until WmhSailBoard:1:y > 4262 500
+aim 0 -1300
+wait 6
+press A 20
+wait 4
+until grounded == 1 90
+stop
+wait 5
+expect y > 3500
+goto 0 -1200 40 60
+expect coursestars == 0
+aim 0 -1300
+press A 16
+wait 4
+until grounded == 1 90
+stop
+wait 1
+until coursestars == 1 60

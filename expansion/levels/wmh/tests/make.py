@@ -15,8 +15,8 @@ class W:
     def __call__(s,*x): s.l+=x; return s
     def leg(s,name,x,y,z,yaw=0): s.l+=[f"echo == {name}","stop",f"tp {x:.0f} {y:.0f} {z:.0f} {yaw}","wait 12"]; return s
     def go(s,x,z,r=70,t=150): s.l.append(f"goto {x:.0f} {z:.0f} {r} {t}"); s.at=(x,z); return s
-    def pol(s,cx,cz,r,*deg,**k):
-        for d in deg: s.go(cx+r*math.sin(math.radians(d)), cz+r*math.cos(math.radians(d)),**k)
+    def pol(s,cx,cz,R,*deg,**k):
+        for d in deg: s.go(cx+R*math.sin(math.radians(d)), cz+R*math.cos(math.radians(d)),**k)
         return s
     def jump(s,x,z,hold=12,run=0,settle=8,n=1,stop=True):
         s.l.append(f"aim {x:.0f} {z:.0f}")
@@ -60,13 +60,8 @@ w.leg("bridge roof",1290,300,1710,0)("aim 1290 2060","wait 5","press A 12","wait
 w.leg("dock",-3000,300,5000,180).go(-3000,4700).go(-3000,4250).y(50)
 w.write("high_places.txt")
 
-# == the maze: to the heart, to the switch, out by the back door; the hollow log
+# == the maze's back door; the hollow log
 w = W(*W1)
-w.leg("maze",-3410,200,-2750,180)
-for c in ((5,5),(5,4),(5,3),(4,3),(4,2),(4,1),(3,1),(3,0),(2,0),(2,1),(1,1),(1,0),(0,0),(0,1),(0,2),(1,2),(2,2)): w.go(*C(*c),r=60)
-w.y(180).go(*C(1,2),r=60)
-for c in ((1,3),(0,3),(0,4),(1,4),(2,4),(2,5),(1,5),(0,5)): w.go(*C(*c),r=60)
-w.y(180)
 w.leg("maze exit",*(lambda q:(q[0],200,q[1]))(C(3,0))).go(*C(4,0)).go(*C(5,0)).go(-2700,-6200).go(-1500,-5700).y(200)
 w.leg("log",-4330,280,6160,250).go(-4571,6070).go(-4900,5950).go(-5229,5830).go(-5450,5750).y(200)
 w.write("maze.txt")
@@ -88,7 +83,8 @@ w.leg("pond",-3900,20,4000,-30)("wait 20","aim -4020 4180","press A 2","wait 10"
 w.leg("stones",2000,20,1900,30).jump(2330,2360,run=3,settle=10)("aim 2330 2360","wait 6","stop","expect coins >= 12")
 w.leg("rock, from the shore under the flume",3950,300,-5150,140).go(4180,-5480,r=50).jump(4560,-5950,settle=5).y(130).go(4560,-5950,r=50)("stop","wait 5","expect coins >= 14")
 w.leg("ridge",700,1000,2600,0).go(700,2950)("stop","wait 5","expect coins >= 16")
-w.write("red_coins.txt")
+w.leg("star 4 on the island",-3000,20,4200,-20)("expect redcoins == 8","wait 60","aim -3250 3700","press A 2","wait 14","press A 2","wait 14","expect coursestars == 0","press A 2","wait 14","press A 2","wait 14","until coursestars == 1 90")
+w.write("star4_red_coins.txt")
 w = W(*W1)
 w.leg("blue",2480,330,3420,180)("press A 4","wait 12","press Z 5","wait 40")
 w("echo == six blue coins, five each").go(2720,3640,r=50).go(2900,3950,r=50).go(2760,4350,r=50)("until coins >= 15 30","stop")
@@ -117,18 +113,67 @@ for m in re.finditer(r"\(MODEL_WOODEN_SIGNPOST, (-?\d+), (-?\d+), (-?\d+), \d+, 
     w("until action != 264 10")
 w.write("signs.txt")
 
-# == up through the windmill and out onto the gallery (the machines stand still)
-w = W("boot wmh 1", "fast on", "tp 0 1570 -300 180", "wait 10", "aim 0 -700", "until area == 2 150", "stop", "wait 40")
-w.leg("stairs1",0,0,1043).go(330,1150).pol(0,0,1190,31,45,60,75,90,105,120,135).pol(0,0,1120,150,180,205).y(890)
-w.leg("stairs2",*at(905,200,1150)).pol(0,0,1190,215,228,240).go(*P(249,1190),r=40)("stop","wait 5").y(1190).jump(*P(285,940)).y(1380)
-w.leg("mid->great",*at(1400,285,1000)).jump(*P(300,430),run=5).y(1560)
-w.leg("great->pinion",*at(1580,300,430)).pol(0,0,430,0,40)("stop","wait 5").jump(*P(58,880)).y(1740)
-w.leg("pinion->landing2",*at(1760,52,850)).jump(*P(90,1100),run=4).y(1880)
-w.leg("stairs3",*at(1900,92,1150)).pol(0,0,1130,100,120,150,175).pol(0,0,1190,190,205,220,235,250,270).y(2470)
-w.leg("landing3->hoist",*at(2490,262,1050)).go(*P(284,1040),r=60)("stop","wait 6").jump(*P(307,1010),run=6,settle=12).y(2630)
-w.leg("hoist->hoist",*at(2660,303,1050)).go(*P(311,1000),r=60).jump(*P(335,950),settle=12).y(2790)
-w.leg("hoist->gallery",*at(2820,331,970)).go(*P(339,940),r=60).jump(*P(3,1000),settle=12).y(2950)
-w.leg("beam",*at(2970,45,900)).go(*P(45,500)).go(*P(45,150),r=40).y(2900)
-w.leg("gallery",*at(2970,5,960)).pol(0,0,1100,25,45,70)("aim 1500 0","until area == 1 200","stop","wait 40").y(2730)
-w("echo == and back in by the door of the gallery", "aim 300 -1300", "until area == 2 200", "stop", "wait 40", "expect y > 2900")
-w.write("windmill_inside.txt")
+# == star 1: up through the works, out at the top, round to the west side of the gallery. No teleport after the door.
+P0 = lambda deg, r: P(deg, r)
+def climb(w):
+    """From the floor of the mill (area 2, at the door) to the gallery inside, y 2960."""
+    w("echo == stairs").go(330,1150).pol(0,0,1190,31,45,60,75,90,105,120,135).pol(0,0,1120,150,180,205).y(890)
+    w.pol(0,0,1190,215,228,240).go(*P(249,1190),r=40)("stop","wait 5").y(1190)
+    w("echo == over the wheels").jump(*P(285,940),settle=22).y(1380).go(-640,170,r=45).jump(-330,90,settle=6).y(1560)
+    w.pol(0,0,430,320,350,20,40,r=90).y(1560).jump(*P(58,820),hold=8,settle=45).go(*P(64,890),r=60).y(1740).jump(*P(90,1130),run=3,settle=20).y(1880)
+    w.pol(0,0,1130,100,120,150,175).pol(0,0,1190,190,205,220,235,250,268).y(2470)
+    w("echo == hoists").go(*P(279,1040),r=50)("stop","until WmhHoist:0:y > 2700 400","until WmhHoist:0:y < 2500 400")
+    w.jump(*P(307,1010),run=5,hold=6,settle=8).y(2440)("until y > 2790 300").jump(*P(333,955),hold=6,settle=8).y(2600)("goto -480 830 40 90 .4","stop","until y > 2945 300")
+    w.jump(*P(6,1060),run=6,hold=12,settle=6).y(2950)
+    return w
+
+
+DOOR = ("tp 0 1570 -300 180", "wait 10", "aim 0 -700", "until area == 2 150", "stop", "wait 40")
+w = climb(W("boot wmh 1", "fast on", *DOOR))
+w.pol(0,0,1100,25,45,70,90,r=50)("aim 1500 0","until area == 1 200","stop","wait 40").y(2730)
+w("echo == round the gallery to the star").pol(*M,690,105,130,150,180,205,230,250,r=60)("expect coursestars == 0").jump(-690,-1300,settle=1)("until coursestars == 1 90")
+w.write("star1_gallery.txt")
+
+# == star 2: the ride on the sails, all four bells, up to the weathercock. Boards 0-3 are arms 3, 2, 1, 0; their y is that of the pin,
+# 240 above the board
+w = W("boot wmh 2", "wait 20", "tp 430 2750 -760 0", "wait 5")
+w("echo == gallery to the near board", "until WmhSailBoard:2:y < 2720 1000", "until WmhSailBoard:2:y > 2900 300").jump(445,-200,run=5,settle=5).y(2700)
+w("echo == down to the far board", "until WmhSailBoard:3:y > 2700 500").go(150,-200,r=40,t=30)("until WmhSailBoard:3:y > 2900 500").jump(1000,-200,run=7,hold=20,settle=5).y(2900)
+w("echo == over the top, down to the next near one", "until WmhSailBoard:3:y > 4262 500", "expect y > 3980", "aim 540 -200 .7", "until grounded == 0 60", "aim 420 -200", "until grounded == 1 90", "stop", "wait 5").y(2900)
+w("echo == down to the last one", "until WmhSailBoard:1:y > 2900 900").jump(1000,-200,run=7,hold=20,settle=20).y(2900)
+w("wait 120", "expect bhvStar:count >= 1")
+w("echo == up again and over to the nest", "until WmhSailBoard:1:y > 4262 500").jump(0,-1300,run=6,hold=20,settle=5).y(3500).go(0,-1200,r=40,t=60)
+w("expect coursestars == 0").jump(0,-1300,run=0,hold=16,settle=1)("until coursestars == 1 60")
+w.write("star2_sails.txt")
+
+# == star 3: through the maze to the switch, then to the gate before it closes
+A_ = ((5,5),(5,4),(5,3),(4,3),(4,2),(4,1),(3,1),(3,0),(2,0),(2,1),(1,1),(1,0),(0,0),(0,1),(0,2),(1,2))   # entrance to the gate
+B_ = ((1,3),(0,3),(0,4),(1,4),(2,4),(2,5),(1,5))                                                         # gate to the switch
+w = W("boot wmh 3", "fast on", "wait 20")
+w.leg("into the maze",-3410,200,-2750,180)
+for c in A_ + B_: w.go(*C(*c),r=70)
+w("echo == the switch", "expect WmhMazeGate:0:action == 0").go(*C(0,5),r=60)("stop", "until WmhMazeGate:0:action == 2 120")
+for c in B_[::-1] + ((1,2),): w.go(*C(*c),r=70)
+w("expect WmhMazeGate:0:action == 2").go(*C(2,2),r=70)("until WmhMazeGate:0:action == 4 20")
+w.go(-4860,-4700,r=60)("expect coursestars == 0").jump(-4860,-4760,settle=1)("until coursestars == 1 60")
+w.write("star3_maze.txt")
+
+# the gate shuts again for whoever is too slow
+w = W("boot wmh 3", "fast on", "wait 20").leg("too slow",*(lambda q:(q[0],200,q[1]))(C(1,5)),-90).go(*C(0,5),r=60)
+w("stop", "until WmhMazeGate:0:action == 2 120").go(*C(1,5),r=60)("stop", "until WmhMazeGate:0:action == 0 700", "wait 30").go(*C(0,5),r=60)("stop", "until WmhMazeGate:0:action == 2 120")
+w.write("maze_gate.txt")
+
+# == star 5: the pumpkin bursts, three jumps on the Wiggler's head
+w = W("boot wmh 5", "fast on", "wait 20", "tp -3500 230 330 270", "wait 10", "expect WmhPumpkin:0:action == 0", "aim -5150 330", "until WmhPumpkin:0:action == 1 60")
+w("stop", "until WmhPumpkin:0:action == 3 250", "wait 60", "press A 2", "wait 40", "press A 2", "wait 40", "press A 2", "until WmhPumpkin:0:action == 4 90", "wait 70")
+PAGES = [q for _ in range(5) for q in ("press A 2", "wait 26")]
+for k, d in enumerate((820, 540, 540)):  # the first time he has to run after it, then it comes by itself
+    w(f"echo == hit {k + 1}", "aimobj WigglerHead" if k == 0 else "stop", *([f"until WigglerHead:0:dist > {d + 20} 300"] if k else []), f"until WigglerHead:0:dist < {d} 600", "press A 9", "until vy < 0 40",
+      "until WigglerHead:0:action == 3 60", "aim -5150 330", "wait 30", "stop", "wait 45", *PAGES, "until grounded == 1 60")
+w("echo == the star", "until bhvStar:count >= 4 400", "wait 150", "aim -5150 330", "until near -5150 210 330 260 400", "stop", "expect WmhPumpkin:0:action == 5", "expect WigglerHead:count == 0", "expect coursestars == 0").jump(-5150,330,run=2,hold=14,settle=1)("until coursestars == 1 90")
+w.write("star5_wiggler.txt")
+
+# == star 6: by balloon to the Old Stone
+w = W("boot wmh 6", "wait 20", "tp 5250 1480 2000 180", "wait 20", "expect WmhBalloon:0:action == 0").go(5250,1540,r=40)
+w("stop", "echo == the flight", "until WmhBalloon:0:action == 2 120", "until WmhBalloon:0:action == 3 900", "wait 30", "expect y > 2300", "expect coursestars == 0").go(-330,-5870,r=60).jump(-380,-5980,run=0,settle=1)("until coursestars == 1 90")
+w.write("star6_balloon.txt")

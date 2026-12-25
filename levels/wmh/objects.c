@@ -584,10 +584,10 @@ static const struct {
     f32 speed; // angle units a frame; neighbours turn against each other, by the ratio of their teeth
     s32 upright;
 } sGears[] = {
-    { wmh_gear_mid_collision, 1500, -96.0f * 22 / 14, FALSE },
-    { wmh_gear_great_collision, 1800, 96.0f, FALSE },
-    { wmh_gear_pinion_collision, 1500, -96.0f * 22 / 9, FALSE },
-    { wmh_runner_stone_collision, 1500, 96.0f * 2, FALSE },
+    { wmh_gear_mid_collision, 1500, -72.0f * 22 / 14, FALSE },
+    { wmh_gear_great_collision, 1800, 72.0f, FALSE },
+    { wmh_gear_pinion_collision, 1500, -72.0f * 22 / 9, FALSE },
+    { wmh_runner_stone_collision, 1500, 72.0f * 2, FALSE },
     { wmh_brake_wheel_collision, 1800, SAIL_SPEED, TRUE },
 };
 

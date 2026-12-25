@@ -113,3 +113,20 @@ goto 700 2950 70 150
 stop
 wait 5
 expect coins >= 16
+echo == star 4 on the island
+stop
+tp -3000 20 4200 -20
+wait 12
+expect redcoins == 8
+wait 60
+aim -3250 3700
+press A 2
+wait 14
+press A 2
+wait 14
+expect coursestars == 0
+press A 2
+wait 14
+press A 2
+wait 14
+until coursestars == 1 90

@@ -119,3 +119,16 @@ wait 24
 press A 2
 wait 24
 until action != 264 10
+echo == dialog 203
+stop
+tp 695 2830 -865 238
+wait 12
+wait 12
+press B 2
+until action == 264 30
+wait 30
+press A 2
+wait 24
+press A 2
+wait 24
+until action != 264 10

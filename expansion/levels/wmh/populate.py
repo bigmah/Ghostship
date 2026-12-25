@@ -120,7 +120,7 @@ for x, z in ((-4200, -500), (-4230, -850), (-4380, -700), (-3950, -470), (-4060,
 # -- area 2
 for deg, r_ in ((112, 960), (170, 820), (262, 1050)):
     foe("SCUTTLEBUG", "bhvScuttlebug", *pol(deg, r_)[::2], y=20, area=b)
-for deg, r_, y in ((160, 700, 2700), (30, 600, 3300)):
+for deg, r_, y in ((60, 900, 1300), (330, 900, 1100)):  # low down: nobody is pushed off the hoists
     foe("SWOOP", "bhvSwoop", *pol(deg, r_)[::2], y=y, area=b)
 ring_coins(b, 0, 180 + 60, 0, 300)
 path_coins(b, [pol(t, 1190, lerp(0, 900, (t - 34) / 94)) for t in (50, 70, 90, 112)], 5)

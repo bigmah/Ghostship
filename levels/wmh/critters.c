@@ -439,7 +439,7 @@ void bhv_wmh_pumpkin_loop(void) {
             break;
 
         case PUMPKIN_SHAKE:
-            cc_camera_hold(o->oPosX - 1050.0f, o->oPosY + 480.0f, o->oPosZ + 900.0f, o->oPosX, o->oPosY + 190.0f, o->oPosZ, 0);
+            cc_camera_hold(o->oPosX - 200.0f, o->oPosY + 430.0f, o->oPosZ + 1350.0f, o->oPosX, o->oPosY + 190.0f, o->oPosZ, 0);
             pumpkin_wobble(0.4f + o->oTimer / 45.0f);
             if (o->oTimer % 12 == 4) {
                 play_sound(SOUND_OBJ_MAD_PIANO_CHOMPING, gGlobalSoundSource);
@@ -466,7 +466,7 @@ void bhv_wmh_pumpkin_loop(void) {
             w->oWigglerTargetYaw = atan2s(dz, dx);
             w->oWigglerTimeUntilRandomTurn = 2;
             if (o->oTimer < 55) {
-                cc_camera_hold(o->oPosX - 1050.0f, o->oPosY + 480.0f, o->oPosZ + 900.0f, o->oPosX - 120.0f, o->oPosY + 170.0f, o->oPosZ + 100.0f, 0);
+                cc_camera_hold(o->oPosX - 200.0f, o->oPosY + 430.0f, o->oPosZ + 1350.0f, o->oPosX - 120.0f, o->oPosY + 170.0f, o->oPosZ + 100.0f, 0);
             } else if (o->oTimer > 58 && !(gMarioState->action & ACT_FLAG_AIR)) {
                 o->oAction = PUMPKIN_TALK;
             }

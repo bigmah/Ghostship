@@ -6,10 +6,7 @@ aim 0 -700
 until area == 2 150
 stop
 wait 40
-echo == stairs1
-stop
-tp 0 0 1043 0
-wait 12
+echo == stairs
 goto 330 1150 70 150
 goto 613 1020 70 150
 goto 841 841 70 150
@@ -23,10 +20,6 @@ goto 560 -970 70 150
 goto 0 -1120 70 150
 goto -473 -1015 70 150
 expect y > 890
-echo == stairs2
-stop
-tp -393 905 -1081 0
-wait 12
 goto -683 -975 70 150
 goto -884 -796 70 150
 goto -1031 -595 70 150
@@ -34,56 +27,43 @@ goto -1111 -426 40 150
 stop
 wait 5
 expect y > 1190
+echo == over the wheels
 aim -908 243
 press A 12
 wait 4
 until grounded == 1 90
 stop
-wait 8
+wait 22
 expect y > 1380
-echo == mid->great
-stop
-tp -966 1400 259 0
-wait 12
-aim -372 215
-wait 5
+goto -640 170 45 150
+aim -330 90
 press A 12
 wait 4
 until grounded == 1 90
 stop
-wait 8
+wait 6
 expect y > 1560
-echo == great->pinion
-stop
-tp -372 1580 215 0
-wait 12
-goto 0 430 70 150
-goto 276 329 70 150
-stop
-wait 5
-aim 746 466
-press A 12
+goto -276 329 90 150
+goto -75 423 90 150
+goto 147 404 90 150
+goto 276 329 90 150
+expect y > 1560
+aim 695 435
+press A 8
 wait 4
 until grounded == 1 90
 stop
-wait 8
+wait 45
+goto 800 390 60 150
 expect y > 1740
-echo == pinion->landing2
-stop
-tp 670 1760 523 0
-wait 12
-aim 1100 0
-wait 4
+aim 1130 0
+wait 3
 press A 12
 wait 4
 until grounded == 1 90
 stop
-wait 8
+wait 20
 expect y > 1880
-echo == stairs3
-stop
-tp 1149 1900 -40 0
-wait 12
 goto 1113 -196 70 150
 goto 979 -565 70 150
 goto 565 -979 70 150
@@ -93,69 +73,62 @@ goto -503 -1079 70 150
 goto -765 -912 70 150
 goto -975 -683 70 150
 goto -1118 -407 70 150
-goto -1190 -0 70 150
+goto -1189 -42 70 150
 expect y > 2470
-echo == landing3->hoist
+echo == hoists
+goto -1027 163 50 150
 stop
-tp -1040 2490 -146 0
-wait 12
-goto -1009 252 60 150
-stop
-wait 6
+until WmhHoist:0:y > 2700 400
+until WmhHoist:0:y < 2500 400
 aim -807 608
+wait 5
+press A 6
+wait 4
+until grounded == 1 90
+stop
+wait 8
+expect y > 2440
+until y > 2790 300
+aim -434 851
+press A 6
+wait 4
+until grounded == 1 90
+stop
+wait 8
+expect y > 2600
+goto -480 830 40 90 .4
+stop
+until y > 2945 300
+aim 111 1054
 wait 6
 press A 12
 wait 4
 until grounded == 1 90
 stop
-wait 12
-expect y > 2630
-echo == hoist->hoist
-stop
-tp -881 2660 572 0
-wait 12
-goto -755 656 60 150
-aim -401 861
-press A 12
-wait 4
-until grounded == 1 90
-stop
-wait 12
-expect y > 2790
-echo == hoist->gallery
-stop
-tp -470 2820 848 0
-wait 12
-goto -337 878 60 150
-aim 52 999
-press A 12
-wait 4
-until grounded == 1 90
-stop
-wait 12
+wait 6
 expect y > 2950
-echo == beam
-stop
-tp 636 2970 636 0
-wait 12
-goto 354 354 70 150
-goto 106 106 40 150
-expect y > 2900
-echo == gallery
-stop
-tp 84 2970 956 0
-wait 12
-goto 465 997 70 150
-goto 778 778 70 150
-goto 1034 376 70 150
+goto 465 997 50 150
+goto 778 778 50 150
+goto 1034 376 50 150
+goto 1100 0 50 150
 aim 1500 0
 until area == 1 200
 stop
 wait 40
 expect y > 2730
-echo == and back in by the door of the gallery
-aim 300 -1300
-until area == 2 200
+echo == round the gallery to the star
+goto 666 -1479 60 150
+goto 529 -1744 60 150
+goto 345 -1898 60 150
+goto 0 -1990 60 150
+goto -292 -1925 60 150
+goto -529 -1744 60 150
+goto -648 -1536 60 150
+expect coursestars == 0
+aim -690 -1300
+press A 12
+wait 4
+until grounded == 1 90
 stop
-wait 40
-expect y > 2900
+wait 1
+until coursestars == 1 90
