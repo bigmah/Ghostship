@@ -65,3 +65,20 @@ wait 20
 press A 5
 wait 20
 expect hp == 8
+# out: at the surface, stick back and A, over the rim
+tp 2600 940 -5600 0
+wait 30
+stick 0 -70
+wait 4
+press A 3
+wait 12
+press A 3
+wait 12
+press A 3
+wait 12
+press A 3
+wait 30
+stop
+until grounded == 1 100
+expect z > -5200
+expect floory < 100

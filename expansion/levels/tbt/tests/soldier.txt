@@ -13,6 +13,12 @@ aim -500 1880
 wait 5
 press A 14
 wait 20
-aim 700 1880
-wait 60
+# the coins fly anywhere: a round over the place
+goto 900 1880 60 90
+goto 1100 2050 60 90
+goto 1230 1640 60 90
+goto 1100 1450 60 90
+goto 800 1600 60 90
+goto 600 2000 60 90
+stop
 expect coins > 0

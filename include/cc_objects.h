@@ -24,6 +24,11 @@ extern void cc_camera_hold(f32 x, f32 y, f32 z, f32 focusX, f32 focusY, f32 focu
 // glide: fly there and back; otherwise cut. Returns TRUE while the shot is on (another cutscene may be in the way).
 extern s32 cc_watch(f32 x, f32 y, f32 z, f32 focusX, f32 focusY, f32 focusZ, s32 glide);
 
+// The camera follows Mario under water from this depth on (and comes up again at half of it), for small tanks: the game waits for 800.
+// Call it every frame.
+extern void cc_dive_camera(f32 depth);
+extern f32 cc_dive_depth(void);
+
 // Plays a short sequence on the jingle player, transposed by semitones: notes of a toy piano, whistles, music boxes.
 // The music plays on. Gives way to jingles (star, puzzle). seqId may have SEQ_VARIATION set.
 extern void cc_play_note(u8 seqId, s32 semitones);

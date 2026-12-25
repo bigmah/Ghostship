@@ -27,7 +27,7 @@ wait 4
 stop
 until action < 16 200
 expect floory > 500
-goto -1250 680 30 250
+goto -1250 660 30 250 0.5
 stop
 wait 25
 aim -1250 -550

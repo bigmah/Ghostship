@@ -10,6 +10,7 @@ wait 9
 until grounded == 1 60
 stop
 wait 30
-goto -5215 1480 40 60
-goto -5230 1560 40 60
+goto -5195 1240 25 90 0.5
+goto -5195 1330 25 90 0.5
+wait 10
 expect coins > 0

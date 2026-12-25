@@ -1,0 +1,10 @@
+# The 1-up hidden behind the chest of drawers. (The one on the window sill is in window_seat.)
+boot tbt
+wait 40
+tp 3450 30 -3180 90
+wait 10
+goto 4600 -3180 60 200
+goto 6500 -3300 60 300
+goto 6500 -6200 60 300
+goto 6360 -6200 40 100
+expect lives == 5

@@ -13,6 +13,7 @@ WIN = (-3400, -400, 1700, 4900)      # window: x0, x1, y0, y1
 DOOR = (-3650, -1750, 3750)          # door: x0, x1, height
 CASTLE = (0, -300)                   # axis of the block castle, middle of the rug
 RUG_R = 2500
+SKIRTING = ((0, [(-W, W)]), (90, [(-W, W)]), (270, [(-W, W)]), (180, [(-W, -DOOR[1] - 260), (-DOOR[0] + 260, W)]))   # turn of the wall, spans
 
 
 # -- the room itself ----------------------------------------------------------------------------------------------
@@ -46,7 +47,7 @@ def shell(L, a):
     a.add("ceiling", ceil, max_edge=2300, ao=False)
 
     trim = Mesh()
-    for turn, spans in ((0, [(-W, W)]), (90, [(-W, W)]), (270, [(-W, W)]), (180, [(-W, -DOOR[1] - 260), (-DOOR[0] + 260, W)])):
+    for turn, spans in SKIRTING:
         for x0, x1 in spans:
             n = max(1, round((x1 - x0) / 1650))
             for i in range(n):
@@ -75,6 +76,14 @@ def shell(L, a):
     col += quad((x0, y0, -W), (x0, y0, -W - 260), (x0, y1, -W - 260), (x0, y1, -W)) + quad((x1, y0, -W - 260), (x1, y0, -W), (x1, y1, -W), (x1, y1, -W - 260))
     col += flat(-7000, 7000, low, H).rot_y(90) + flat(-7000, 7000, low, H).rot_y(180) + flat(-7000, 7000, low, H).rot_y(270)
     a.collision("walls_col", col)
+    # the skirting board stands out by 60: solid too, with a slope on top that nobody can stand on
+    c = Mesh()
+    for turn, spans in SKIRTING:
+        for x0, x1 in spans:
+            e = [(x0, -W + 62), (x1, -W + 62)]
+            c += quad((e[0][0], low, e[0][1]), (e[1][0], low, e[1][1]), (e[1][0], 235, e[1][1]), (e[0][0], 235, e[0][1])).rot_y(turn)
+            c += quad((x0, 235, -W + 62), (x1, 235, -W + 62), (x1, 335, -W - 5), (x0, 335, -W - 5)).rot_y(turn)
+    a.collision("skirting_col", c, "SURFACE_VERY_SLIPPERY")
 
 
 def window(L, a):
@@ -136,22 +145,31 @@ def doorway(L, a):
     knob = sphere(0, 0, 0, 95, 10, 6, "brass").move(x1 - x0 - 170, h * 0.46, -140) + cylinder(0, 0, 0, 40, 100, 8, "brass").rot_x(90).move(x1 - x0 - 170, h * 0.46, -130)
     out += (leaf + knob).rot_y(17).move(x0 + 10, 0, z - 60)
     a.add("door", out, col=False, max_edge=1300)
-    hall = quad((x1 + 900, 0, z + 500), (x0 - 900, 0, z + 500), (x0 - 900, 4400, z + 500), (x1 + 900, 4400, z + 500), "hall")
-    hall += quad((x0 - 900, 0, z), (x0 - 900, 0, z + 500), (x1 + 900, 0, z + 500), (x1 + 900, 0, z), "hall_deep").flip()
-    hall += quad((x0, 0, z), (x0, 0, z + 500), (x0, h, z + 500), (x0, h, z), "hall_deep").flip()
-    hall += quad((x1, 0, z + 500), (x1, 0, z), (x1, h, z), (x1, h, z + 500), "hall_deep").flip()
+    # the hall outside: lit from below, darker towards the ceiling; its light falls through the gap on the boards
+    glow = lambda p: lerp((1.0, 0.92, 0.66), (0.72, 0.45, 0.16), min(1, p[1] / 3600) ** 0.7)
+    hall = Mesh()
+    for y0, y1 in ((0, 700), (700, 1900), (1900, 4400)):
+        hall += quad((x1 + 900, y0, z + 700), (x0 - 900, y0, z + 700), (x0 - 900, y1, z + 700), (x1 + 900, y1, z + 700), "hall")
+        hall += quad((x0, y0, z), (x0, y0, z + 700), (x0, y1, z + 700), (x0, y1, z), "hall").flip()
+        hall += quad((x1, y0, z + 700), (x1, y0, z), (x1, y1, z), (x1, y1, z + 700), "hall").flip()
+    hall = hall.paint(col=glow)
+    hall += quad((x0 - 900, 0, z + 700), (x1 + 900, 0, z + 700), (x1 + 900, 0, z), (x0 - 900, 0, z), "hall_floor")
+    hall += box(x0 - 900, 0, z + 660, x1 + 900, 230, z + 690, "trim", skip=("front", "bottom", "left", "right"))
     a.add("hall", hall, col=False, max_edge=9000, ao=False)
     ang = math.radians(17)
     ex, ez = x0 + 10 + (x1 - x0) * math.cos(ang), z - 60 - (x1 - x0) * math.sin(ang)
-    c = quad((ex, -30, ez), (x0, -30, z - 60), (x0, h, z - 60), (ex, h, ez)) + quad((ex + 30, -30, z), (ex + 30, -30, ez), (ex + 30, h, ez), (ex + 30, h, z)).flip()
-    c += quad((x1 + 30, -30, z), (ex, -30, ez), (ex, h, ez), (x1 + 30, h, z)).flip()
+    fan = Mesh().face((ex + 5, 1.6, ez + 10), (x1 - 5, 1.6, z - 5), (x1 + 1750, 1.6, z - 560), (ex + 1500, 1.6, ez - 760), mat="light_fan", uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    a.add("light_fan", fan, col=False, max_edge=9000, ao=False)
+    # The leaf, and a wall from its free edge to the frame: nobody gets behind it, where the camera can't follow
+    c = quad((ex, -30, ez), (x0, -30, z - 60), (x0, h, z - 60), (ex, h, ez))
+    c += quad((ex + 10, -30, z), (ex + 10, -30, ez), (ex + 10, h, ez), (ex + 10, h, z))
     a.collision("door_col", c)
 
 
 def rug(L, a):
     cx, cz = CASTLE
     out, y = Mesh(), 14
-    rings = [(RUG_R, "rug_cream"), (RUG_R - 160, "rug_dark"), (RUG_R - 700, "rug_light"), (RUG_R - 880, "rug_dark"), (1650, "rug_dark"), (0, None)]
+    rings = [(RUG_R, "rug_cream"), (RUG_R - 160, "rug_dark"), (RUG_R - 700, "rug_light"), (RUG_R - 880, "rug_dark"), (0, None)]
     n = 36
     out += lathe([(RUG_R + 40, 0), (RUG_R, y)], n, "rug_cream", cx, cz)
     for (r1, m), (r0, _) in zip(rings, rings[1:]):
@@ -164,7 +182,8 @@ def rug(L, a):
         p = lambda r, k, yy: (cx + r * s + k * c, yy, cz + r * c - k * s)
         out.face(p(RUG_R + 120, d, 3), p(RUG_R + 120, -d, 3), p(RUG_R + 20, -d, 9), p(RUG_R + 20, d, 9), mat="rug_cream")
     a.add("rug", out, col=False, max_edge=800)
-    a.collision("rug_col", cylinder(cx, 0, cz, RUG_R, y, 24, None, bottom=False), "SURFACE_NOISE_DEFAULT")
+    # no side: a wall 15 high keeps the foes from coming back up
+    a.collision("rug_col", disc(cx, y, cz, RUG_R, 24, None), "SURFACE_NOISE_DEFAULT")
 
 
 # -- train --------------------------------------------------------------------------------------------------------
@@ -225,6 +244,7 @@ STATION_X = 650      # middle of the platform; its edge is at z 3300, 20 from th
 # -- bed ----------------------------------------------------------------------------------------------------------
 BED = (-W, -3300, -2900, 2300)   # x0, x1, z0, z1
 BED_TOP = 1550
+TEDDY = ((-5450, BED_TOP + 330, -2330), 28)     # place, yaw
 
 
 def quilt_height(x, z):
@@ -291,38 +311,81 @@ def bed(L, a):
             n = polygon_normal(pts)
             q.face(*pts, mat=f"quilt_{'grip_' if n[1] < 0.88 else ''}{pattern[j // 2][i // 2]}", uv=[(x - x0, -z - 1900) for x, z in p], smooth=True)
     # hem at the pillow and at the foot board, and the side that hangs down
+    hem, strip = Mesh(), Mesh()
     for i in range(nx):
         p = [(xs[i], zs[0]), (xs[i + 1], zs[0])]
-        q.face((p[1][0], quilt_height(*p[1]), zs[0]), (p[0][0], quilt_height(*p[0]), zs[0]), (p[0][0], BED_TOP - 10, zs[0] - 60), (p[1][0], BED_TOP - 10, zs[0] - 60), mat="quilt_hem", smooth=True)
+        hem.face((p[1][0], quilt_height(*p[1]), zs[0]), (p[0][0], quilt_height(*p[0]), zs[0]), (p[0][0], BED_TOP - 10, zs[0] - 60), (p[1][0], BED_TOP - 10, zs[0] - 60), mat="quilt_hem", smooth=True)
+        # solid, it reaches level to the pillow: no trench to get caught in
+        ha, hb, ze = quilt_height(*p[0]), quilt_height(*p[1]), zs[0] - 120
+        strip.face((p[0][0], ha, zs[0]), (p[1][0], hb, zs[0]), (p[1][0], hb, ze), (p[0][0], ha, ze))
+        strip.face((p[1][0], BED_TOP - 10, ze), (p[0][0], BED_TOP - 10, ze), (p[0][0], ha, ze), (p[1][0], hb, ze))
         q.face((xs[i], 1480, z1 + 2), (xs[i + 1], 1480, z1 + 2), (xs[i + 1], quilt_height(xs[i + 1], z1), z1 - 1), (xs[i], quilt_height(xs[i], z1), z1 - 1), mat="quilt_hem", smooth=True)
     side_, m = Mesh(), 28
     zz = [-1960] + [-1900 + 150 * j for j in range(m + 1)]
     for z_a, z_b in zip(zz, zz[1:]):
-        def col_(z):
+        def col_(z):    # (length of cloth from the edge of the bed, point)
             wave = math.sin(z / 95.0)
+            top = quilt_height(x1, max(z, -1900))
             hem = 760 + 55 * math.sin(z / 260.0)
-            return [(x1, quilt_height(x1, max(z, -1900)), z), (x1 + 58 + 8 * wave, 1380, z), (x1 + 60 + 26 * wave, 1080, z), (x1 + 52 + 38 * wave, hem, z)]
+            pts = [(x1, top, z), (x1 + 58 + 8 * wave, top - 130, z), (x1 + 60 + 18 * wave, top - 300, z), (x1 + 56 + 30 * wave, hem + 120, z), (x1 + 52 + 38 * wave, hem, z)]
+            return [(d, p) for d, p in zip((0, 130, 300, top - hem - 120, top - hem), pts)]
         A, B = col_(z_a), col_(z_b)
-        for k in range(3):
-            side_.face(A[k + 1], B[k + 1], B[k], A[k], mat=f"quilt_{(int((z_a + 1900) // 600) * 3 + 6 + k) % 8}" if k < 2 else "quilt_hem", smooth=True,
-                       uv=[(z_a, A[k + 1][1]), (z_b, B[k + 1][1]), (z_b, B[k][1]), (z_a, A[k][1])])
+        for k in range(4):
+            row = max(0, int((z_a + 1900) // 600))
+            kind = f"quilt_{pattern[row][5]}" if k < 2 else f"quilt_{(row * 3 + 6) % 8}" if k == 2 else "quilt_hem"
+            side_.face(A[k + 1][1], B[k + 1][1], B[k][1], A[k][1], mat=kind, smooth=True,
+                       uv=[(3300 + d, -z - 1900) for d, z in ((A[k + 1][0], z_a), (B[k + 1][0], z_b), (B[k][0], z_b), (A[k][0], z_a))])
     for f_ in side_.faces:  # counter-clockwise seen from +x
         f_.pts.reverse(); f_.uv.reverse()
-    q += side_
     a.add("quilt", q, max_edge=900)
+    a.add("quilt_side", side_, col=False, max_edge=900)
+    # the folds are only for the eye: between two of them he slid on the spot for ever. What he touches is a rounded edge and a flat side
+    c = Mesh()
+    for z_a, z_b in zip(zz, zz[1:]):
+        ta, tb = (quilt_height(x1, max(z, -1900)) for z in (z_a, z_b))
+        c.face((x1, ta, z_a), (x1, tb, z_b), (x1 + 66, tb - 130, z_b), (x1 + 66, ta - 130, z_a))
+        c.face((x1 + 66, ta - 130, z_a), (x1 + 66, tb - 130, z_b), (x1 + 66, 760, z_b), (x1 + 66, 760, z_a))
+    if polygon_normal(c.faces[1].pts)[0] < 0:
+        c = c.flip()
+    a.collision("quilt_side_col", c, "SURFACE_NOISE_DEFAULT")
+    a.add("quilt_end", hem, col=False, max_edge=900)
+    a.collision("quilt_end_col", strip, "SURFACE_NOISE_DEFAULT")
     a.add("quilt_inside", side_.flip().paint(mat="cloth_red"), col=False, max_edge=900)
 
-    # the way up: a corner of the quilt that slid down to the floor
+    # the way up: a corner of the quilt that slid down to the floor. The patches are measured along the cloth, not from above
     r = Mesh()
-    rx = [-3300, -3100, -2900, -2770, -2640, -2500]
-    rz = [2560 - 148 * i for i in range(25)]
-    for j in range(len(rz) - 1):
-        for i in range(len(rx) - 1):
-            p = [(rx[i], rz[j]), (rx[i + 1], rz[j]), (rx[i + 1], rz[j + 1]), (rx[i], rz[j + 1])]
-            pts = [(x, ramp_height(x, z), z) for x, z in p]
-            if max(y for _, y, _ in pts) < 1:
-                continue
-            r.face(*pts, mat=f"quilt_grip_{(int((2560 - rz[j]) // 592) * 3 + (0 if i < 2 else 5)) % 8}", smooth=True, uv=[(x + 3300, -z) for x, z in p])
+    rx = [-3300 + 25 * i for i in range(33)]
+    rz = [2560 - 150 * i for i in range(25)]
+    cloth = []       # per row: [(length of cloth, x, y)] at every 150 of length, up to the red hem, then the edge
+    for z in rz:
+        run, u = [(0.0, rx[0], ramp_height(rx[0], z))], 0.0
+        for x in rx[1:]:
+            y = ramp_height(x, z)
+            u += math.hypot(x - run[-1][1], y - run[-1][2])
+            run.append((u, x, y))
+
+        def at(u, run=run):
+            for p, q in zip(run, run[1:]):
+                if u <= q[0]:
+                    return (u, *lerp(p[1:], q[1:], (u - p[0]) / max(1e-6, q[0] - p[0])))
+            return run[-1]
+        end = u - 110
+        cloth.append(([at(150.0 * k) for k in range(int((end - 40) // 150) + 1)] + [at(end)], run[-1]))
+    kinds = [[0, 3, 6, 4], [5, 1, 2, 7], [2, 6, 4, 0], [7, 0, 1, 3], [4, 3, 5, 2], [1, 6, 0, 5], [3, 7, 2, 1]]
+    for j, (za, zb) in enumerate(zip(rz, rz[1:])):
+        (ra, ea), (rb, eb) = cloth[j], cloth[j + 1]
+        if max(p[2] for p in ra + rb) < 1:
+            continue
+        va, vb = 2560 - za, 2560 - zb
+        ia = ib = 0
+        while ia < len(ra) - 1 or ib < len(rb) - 1:     # sew the two rows together
+            step_a = ib == len(rb) - 1 or (ia < len(ra) - 1 and ra[ia + 1][0] <= rb[ib + 1][0])
+            tri = [(ra[ia], za, va), (ra[ia + 1], za, va), (rb[ib], zb, vb)] if step_a else [(ra[ia], za, va), (rb[ib + 1], zb, vb), (rb[ib], zb, vb)]
+            u = sum(t[0][0] for t in tri) / 3
+            r.face(*[(p[1], p[2], z) for p, z, _ in tri], mat=f"quilt_grip_{kinds[j // 4 % 7][min(3, int(u // 600))]}", smooth=True, uv=[(p[0], v) for p, _, v in tri])
+            ia, ib = (ia + 1, ib) if step_a else (ia, ib + 1)
+        p, q = ra[-1], rb[-1]
+        r.face((p[1], p[2], za), (ea[1], ea[2], za), (eb[1], eb[2], zb), (q[1], q[2], zb), mat="quilt_hem", smooth=True, uv=[(0, va), (110, va), (110, vb), (0, vb)])
     a.add("quilt_ramp", r, max_edge=900)
     inner = Mesh()
     for za, zb in zip(rz, rz[1:]):
@@ -343,10 +406,19 @@ def bed(L, a):
         for v0, v1 in zip(vs, vs[1:]):
             p.face(pr(u1, v0), pr(u0, v0), pr(u0, v1), pr(u1, v1), mat="pillow", smooth=True)
         p.face(pr(u1, vs[-1]), pr(u0, vs[-1]), (pcx, BED_TOP + 150 + h, pcz), mat="pillow", smooth=True)
-    a.add("pillow", p, max_edge=1500)
-    bear = toys.teddy().rot_y(28).move(-5450, BED_TOP + 330, -2330)
+    a.add("pillow", p, col=False, max_edge=1500)
+    k = Mesh()
+    for i in range(nu):    # solid: the same, but upright below its widest part
+        u0, u1 = TAU * i / nu, TAU * (i + 1) / nu
+        foot = lambda u: (pr(u, 0)[0], BED_TOP - 10, pr(u, 0)[2])
+        k.face(foot(u1), foot(u0), pr(u0, 0), pr(u1, 0))
+        for v0, v1 in zip(vs[1:], vs[2:]):
+            k.face(pr(u1, v0), pr(u0, v0), pr(u0, v1), pr(u1, v1))
+        k.face(pr(u1, vs[-1]), pr(u0, vs[-1]), (pcx, BED_TOP + 150 + h, pcz))
+    a.collision("pillow_col", k, "SURFACE_NOISE_DEFAULT")
+    bear = toys.teddy().rot_y(TEDDY[1]).move(*TEDDY[0])
     a.add("teddy", bear, col=False, max_edge=1500)
-    a.collision("teddy_col", toys.teddy_col().rot_y(28).move(-5450, BED_TOP + 330, -2330))
+    a.collision("teddy_col", toys.teddy_col(345).rot_y(28).move(-5450, BED_TOP + 330, -2330) + box(-5950, BED_TOP - 10, z0 - 10, -5000, BED_TOP + 660, -2420, "fur", skip=("bottom",)))   # and nothing falls behind him
     # under the bed
     u = Mesh()
     for x, y, z, s in ((-6300, 330, 900, 260), (-6350, 420, -1500, 200), (-5900, 300, -2300, 150)):
@@ -365,6 +437,24 @@ def night_table(L, a):
         out += box(x + 650, 190 + i * 470, z - 600, x + 672, 600 + i * 470, z + 600, f"paint_{c}", skip=("left",))
         out += sphere(x + 720, 395 + i * 470, z, 70, 8, 5, "paint_yellow")
     out += lathe([(260, h), (270, h + 60), (120, h + 130), (170, h + 300), (110, h + 480), (45, h + 560), (45, h + 700)], 12, "paint_blue", x, z)
+    # milk and cookies: one of them is bitten into
+    px, pz = -5570, -3790
+    out += lathe([(120, 0), (232, 26), (226, 34), (110, 12), (0, 12)], 16, ["paint_white", "paint_teal", "paint_white", "paint_white"], px, pz, False).move(0, h, 0)
+    for i, (dx, dz, y, yaw) in enumerate(((-70, 40, 14, 20), (75, 50, 14, 80), (5, -75, 14, 140), (10, 20, 52, 200))):
+        rim_ = [(96 * math.sin(TAU * k / 14), 96 * math.cos(TAU * k / 14)) for k in range(14)]
+        if i == 3:
+            rim_[4:7] = [(60, -5), (38, -28), (50, -52)]
+        ck = prism(rim_, 0, 36, {"side": "cookie_side", "top": "cookie", "bottom": "cookie_side"})
+        for k in range(6):
+            t, r = k * 2.4, 22 + 11 * k
+            if i != 3 or not (math.sin(t) > 0.3 and math.cos(t) < 0.4):
+                ck += sphere(r * math.sin(t) * 0.95, 35, r * math.cos(t) * 0.95, 13, 5, 3, "oak_dark", 9)
+        out += ck.rot_y(yaw).move(px + dx, h + y, pz + dz)
+    mx, mz = -5480, -4700
+    out += lathe([(92, 8), (112, 250), (0, 250)], 14, ["snow", "snow"], mx, mz).move(0, h, 0)
+    a.add("milk_glass", lathe([(0, 0), (100, 0), (124, 350)], 14, "glass", mx, mz).move(0, h, 0), col=False, ao=False)
+    a.collision("milk_col", cylinder(mx, h, mz, 118, 350, 8) + cylinder(px, h, pz, 200, 30, 10, None, 170) + cylinder(px, h + 30, pz, 110, 58, 8))
+    a.add("milk_shadow", toys.shade(mx, mz, 330, y=h + 1.5) + toys.shade(px, pz, 600, y=h + 1.5) + toys.shade(x, z, 760, y=h + 1.5), max_edge=2600)
     a.add("night_table", out, col=False)
     shade_ = lathe([(560, h + 620), (330, h + 1420)], 14, "lampshade", x, z)
     shade_ += lathe([(330, h + 1420), (560, h + 620)], 14, "lampshade", x, z)
@@ -402,37 +492,52 @@ TANK = (1400, 3400, -6500, -5300)
 WATER_Y = 950
 
 
+RUIN = ((2050, 190, -5980), -24)      # sunken castle in the tank: place, yaw
+
+
+def ruin_mesh():
+    """To swim through. An object: glass while it hides Mario."""
+    out = arch(560, 420, 260, 250, 270, {"side": "paint_purple", "inner": "paint_pink", "top": "paint_purple"}, n=6)
+    for s in (-1, 1):
+        out += cylinder(s * 330, 0, 0, 120, 520, 10, "paint_purple", smooth=False, bottom=False) + cone(s * 330, 520, 0, 165, 200, 10, "paint_teal", smooth=False)
+    return out
+
+
+def rim_boxes():
+    """Rim of the tank as boxes (x0, x1, y0, y1, z0, z1) round its middle on the floor; an object like the ruin."""
+    w, d, t = (TANK[1] - TANK[0]) / 2, (TANK[3] - TANK[2]) / 2, 100
+    return [(-w, w, 990, 1050, d - t, d), (-w, w, 990, 1050, -d, t - d), (-w, t - w, 990, 1050, t - d, d - t), (w - t, w, 990, 1050, t - d, d - t)]
+
+
 def aquarium(L, a):
     x0, x1, z0, z1 = TANK
     base, rim, t = 150, 1050, 100
-    out = box(x0 - 60, 0, z0, x1 + 60, base, z1 + 60, "paint_blue", skip=("back", "bottom"))
-    out += box(x0, rim - 60, z1 - t, x1, rim, z1, "paint_blue") + box(x0, rim - 60, z0, x1, rim, z0 + t, "paint_blue")
-    out += box(x0, rim - 60, z0 + t, x0 + t, rim, z1 - t, "paint_blue") + box(x1 - t, rim - 60, z0 + t, x1, rim, z1 - t, "paint_blue")
+    out = box(x0 - 60, 0, z0, x1 + 60, base, z1 + 60, "paint_blue", skip=("back", "bottom"))      # rim and ruin are objects: rim_mesh(), ruin_mesh()
     for x in (x0, x1 - 50):
         for z in (z0, z1 - 50):
             out += box(x, base, z, x + 50, rim - 60, z + 50, "paint_blue", skip=("top", "bottom"))
     out += terrain(x0 + 20, z0 + 20, x1 - 20, z1 - 20, 6, 4, lambda x, z: base + 40 + 45 * math.sin(x / 190) * math.cos(z / 170) + 40, "gravel")
-    # a sunken castle to swim through
-    ruin = arch(560, 420, 260, 250, 270, {"side": "paint_purple", "inner": "paint_pink", "top": "paint_purple"}, n=6)
-    for s in (-1, 1):
-        ruin += cylinder(s * 330, 0, 0, 120, 520, 10, "paint_purple", smooth=False, bottom=False) + cone(s * 330, 520, 0, 165, 200, 10, "paint_teal", smooth=False)
-    out += ruin.rot_y(-24).move(2050, base + 40, -5980)
     for i in range(3):
         out += box(-60, 0, -70, 60, 120, 70, "paint_orange", skip=("bottom",)).rot_y(30 * i).move(3050 + 70 * i, base + 70, -5700 - 90 * i)
+    out += box(x0, rim - 60, -W, x1, rim, z0, "paint_blue", skip=("back",))       # ledge to the wall: no gap to fall into
+    out += box(x0 - 60, base, -W, x1 + 60, 360, z0, "paint_blue", skip=("back", "bottom"))
     a.add("aquarium", out, col=False)
     w = Mesh()
-    for x, z, k in ((1620, -5600, 1.0), (1720, -6300, 1.25), (2620, -6330, 1.3), (3180, -6200, 1.1), (2800, -5560, 0.8), (1580, -6000, 0.9)):
+    for x, z, k in ((1620, -5600, 1.0), (1610, -6330, 1.0), (2620, -6330, 1.3), (3180, -6200, 1.1), (2800, -5560, 0.8), (1580, -6000, 0.9)):
         w += cross_planes(x, base + 60, z, 260 * k, 520 * k, "weed")
     a.add("weeds", w, max_edge=900, ao=False)
-    g = quad((x0, base, z1), (x1, base, z1), (x1, rim, z1), (x0, rim, z1), "glass") + quad((x0, base, z0), (x0, base, z1), (x0, rim, z1), (x0, rim, z0), "glass")
-    g += quad((x1, base, z1), (x1, base, z0), (x1, rim, z0), (x1, rim, z1), "glass")
+    i, top = 12, rim - 60        # the panes stand a bit inside the posts
+    g = quad((x0 + 50, base, z1 - i), (x1 - 50, base, z1 - i), (x1 - 50, top, z1 - i), (x0 + 50, top, z1 - i), "glass")
+    g += quad((x0 + i, base, z0 + 50), (x0 + i, base, z1 - 50), (x0 + i, top, z1 - 50), (x0 + i, top, z0 + 50), "glass")
+    g += quad((x1 - i, base, z1 - 50), (x1 - i, base, z0 + 50), (x1 - i, top, z0 + 50), (x1 - i, top, z1 - 50), "glass")
     a.add("glass", g, ao=False, max_edge=1200)
     a.water(x0 + t, z0 + t, x1 - t, z1 - t, WATER_Y, "water")
     c = Mesh()
     walls = Mesh()
-    for bx0, bx1, bz0, bz1 in ((x0, x1, z1 - t, z1), (x0, x1, z0, z0 + t), (x0, x0 + t, z0 + t, z1 - t), (x1 - t, x1, z0 + t, z1 - t)):
+    for bx0, bx1, bz0, bz1 in ((x0, x1, z1 - t, z1), (x0, x0 + t, z0 + t, z1 - t), (x1 - t, x1, z0 + t, z1 - t)):
         walls += box(bx0, base - 40, bz0, bx1, rim, bz1, skip=("bottom",))
     a.collision("glass_col", walls, "SURFACE_NO_CAM_COLLISION")
+    a.collision("tank_back_col", box(x0 - 60, 0, -W - 10, x1 + 60, 360, z0 + 4, skip=("bottom",)) + box(x0, base - 40, -W - 10, x1, rim, z0 + t, skip=("bottom",)))     # the camera doesn't squeeze in behind the tank
     c += box(x0 - 60, 0, z0 - 100, x1 + 60, base, z1 + 60, skip=("back", "bottom"))
     c += quad((x0 + t, base + 80, z1 - t), (x1 - t, base + 80, z1 - t), (x1 - t, base + 80, z0 + t), (x0 + t, base + 80, z0 + t))
     for s in (-1, 1):
@@ -480,6 +585,16 @@ def dresser(L, a):
             col += cbox(sx, top - 40, front - 205, 270, 240, 250)
     out += toys.brick(3, 2, "blue", 180).move(4350, 0, -3496) + toys.brick(2, 2, "yellow", 180).move(4250, 180, -3496)
     col += toys.brick_col(3, 2, 180).move(4350, 0, -3496) + toys.brick_col(2, 2, 180).move(4250, 180, -3496)
+    for x, yaw, s_ in ((x0, -90, -1), (x1, 90, 1)):     # sides: a sunken panel in a teal frame; stickers, and a scribble as high as a child reaches
+        d0, d1 = -(1200 - 30) / 2, (1200 - 30) / 2
+        m = Mesh()
+        for a0, a1, b0, b1 in ((d0, d1, 40, 210), (d0, d1, h - 250, h - 80), (d0, d0 + 150, 210, h - 250), (d1 - 150, d1, 210, h - 250)):
+            m += box(a0, b0, 0, a1, b1, 26, "paint_teal", skip=("back",))
+        m += quad((d0 + 150, 210, 4), (d1 - 150, 210, 4), (d1 - 150, h - 250, 4), (d0 + 150, h - 250, 4), "paint_cream")
+        for k, (px, py, sz, tilt) in {"star": (-190, 1590, 340, 9), "rocket": (160, 1230, 370, -12), "dino": (-140, 830, 340, 6)}.items():
+            m += picture(0, 0, 0, sz, sz, "sticker_" + k).rot_z(tilt).move(px * -s_, py, 9)
+        m += picture(120 * -s_, 440, 8, 460, 420, "scribble")
+        out += m.rot_y(yaw).move(x, 0, -6000 + 15)
     a.add("dresser", out, col=False, max_edge=2600)
     a.collision("dresser_col", col)
     a.add("dresser_shadow", toys.shade((x0 + x1) / 2, -4600, 2900, 2300, 0, 2, True) + toys.shade(4350, -3440, 850, 650, 0, 2.5, True), max_edge=2600)
@@ -528,7 +643,9 @@ def bookshelf(L, a):
             out += box(max(lip2 + 60, lip + 340), ya, d - 35, W, yb - t, d + 35, "shelf_v", skip=("right", "top", "bottom"))
             col += box(max(lip2 + 60, lip + 340), ya, d - 50, W, yb - t, d + 50, skip=("right",))
     # side panels: thicker than they look, or they'd pull Mario through
-    for za, zb, front in ((z0 - 140, z0, north), (z1, z1 + 100, south)):
+    # (the northern one goes straight up from the top board's underside: its slope would be a floor above the board, and he'd sink in)
+    solid = north[:4] + [(5800, 3250), (5839, 3370), (5839, 3560)] + north[6:]
+    for za, zb, front in ((z0 - 140, z0, solid), (z1, z1 + 100, south)):
         c = prism([(x, y) for x, y in front], 0, zb - za).warp(lambda q: (q[0], q[2], q[1] + za)).flip()
         col += c
     a.add("bookshelf", out, col=False, max_edge=2600)
@@ -552,7 +669,7 @@ def bookshelf(L, a):
                 u = (z + w / 2 - za) / (zb - za)
                 if f0 is not None and f0 <= u <= f1:
                     if hmax:
-                        rcol += box(spines[lv], y, start, W, y + hmax, z, skip=("right", "bottom"))
+                        rcol += box(spines[lv], y, start, W, y + room_ + 5, z, skip=("right", "bottom", "top"))   # solid up to the next board: on top of them he'd be wedged
                         hmax = 0
                     z += w
                     start = z
@@ -564,24 +681,32 @@ def bookshelf(L, a):
                 hmax = max(hmax, h)
                 z += w
             if hmax:
-                rcol += box(spines[lv], y, start, W, y + hmax, zb, skip=("right", "bottom"))
+                rcol += box(spines[lv], y, start, W, y + room_ + 5, zb, skip=("right", "bottom", "top"))
     a.add("books", rows, col=False, max_edge=1300)
     a.collision("books_col", rcol + col)
 
     # the way up, book by book: piles at the ends of the ledges and one pulled out over the gap
     p, pc = Mesh(), Mesh()
-    def pile(x, z, y, items):
+    def pile(x, z, y, items, back=None):
+        """back: x of the spines behind it. The books reach that far, or he'd drop behind the pile and through the row."""
         nonlocal p, pc
         for w, th, d, c, yaw in items:
-            p += toys.lying_book(w, th, d, c, "left").rot_y(yaw).move(x, y, z)
-            pc += cbox(x, y, z, w, th, d, yaw=yaw)
+            if back:
+                x0 = x - w / 2
+                w = back + 12 - x0
+                p += toys.lying_book(w, th, d, c, "left").rot_y(yaw).move(x0 + w / 2, y, z)
+                pc += cbox(x0 + w / 2, y, z, w, th, d, yaw=yaw) + box(x0 + w / 2, y, z - d / 2 - 20, back + 60, y + th, z + d / 2 + 20)
+            else:
+                p += toys.lying_book(w, th, d, c, "left").rot_y(yaw).move(x, y, z)
+                pc += cbox(x, y, z, w, th, d, yaw=yaw)
             y += th
     y1, y2, y3 = LEVELS[1][0], LEVELS[2][0], LEVELS[3][0]
-    pile(5190, -1700, y1, [(560, 140, 620, "red", 4), (520, 130, 560, "yellow", -5)])                       # +270
-    pile(5080, -2420, y1, [(560, 140, 700, "blue", -3), (560, 120, 640, "green", 4), (520, 120, 600, "orange", -6), (500, 110, 560, "purple", 2)])  # +490: more would leave no headroom under the board
-    pile(5080, 960, y1, [(620, 130, 420, "teal", 8), (560, 110, 380, "pink", -4)])                           # something to climb in bay C
-    pile(5440, 1000, y2, [(560, 140, 600, "green", 5), (520, 130, 540, "red", -4)])
-    pile(5330, 1720, y2, [(560, 140, 620, "purple", -4), (540, 120, 600, "yellow", 3), (520, 120, 560, "blue", -3), (500, 100, 520, "orange", 5)])
+    pile(5190, -1700, y1, [(560, 140, 620, "red", 4), (520, 130, 560, "yellow", -5)], spines[1])                       # +270
+    pile(5080, -2420, y1, [(560, 140, 700, "blue", -3), (560, 120, 640, "green", 4), (520, 120, 600, "orange", -6), (500, 110, 560, "purple", 2)], spines[1])  # +490: more would leave no headroom under the board
+    pile(5080, 960, y1, [(620, 130, 420, "teal", 8), (560, 110, 380, "pink", -4)], spines[1])                           # something to climb in bay C
+    pile(5440, 1000, y2, [(560, 140, 600, "green", 5), (520, 130, 540, "red", -4)], spines[2])
+    pile(5330, 1720, y2, [(560, 140, 620, "purple", -4), (540, 120, 600, "yellow", 3), (520, 120, 560, "blue", -3), (500, 100, 520, "orange", 5)], spines[2])
+    pc += box(4900, y1, -2080, spines[1] + 60, y1 + 140, -2000)    # nobody squeezes in between these two
     # one more on the outer half of both piles, where the board above isn't in the way: the last step is 210 to 220
     pile(4980, -2420, y1 + 490, [(280, 100, 460, "red", 3)])
     pile(5235, 1720, y2 + 480, [(280, 100, 440, "teal", -2)])
@@ -624,6 +749,47 @@ def bookshelf(L, a):
     a.add("ruler", ru, surface="SURFACE_NOT_SLIPPERY")
 
 
+def shelf_top(L, a):
+    """What has been forgotten up there. The paper plane at the northern end is an object, see machines.py."""
+    y = LEVELS[4][0]
+    v, g, c = Mesh(), Mesh(), Mesh()
+    # snow globe with a castle in it
+    x, z, r = 6190, -2480, 290
+    v += lathe([(250, 0), (262, 30), (225, 110), (205, 118), (0, 118)], 14, ["paint_red", "paint_red", "paint_yellow", "snow"], x, z, False).move(0, y, 0)
+    v += sphere(x, y + 118, z, 200, 12, 4, "snow", 46, lo=0)
+    m = cbox(0, 0, 0, 120, 110, 90, "paint_cream", skip=("bottom",)) + cone(0, 180, 0, 44, 90, 6, "paint_red") + cylinder(0, 100, 0, 36, 82, 6, "paint_cream", bottom=False)
+    for sx in (-1, 1):
+        m += cylinder(sx * 66, 0, 38, 26, 130, 6, "paint_cream", bottom=False) + cone(sx * 66, 130, 38, 36, 66, 6, "paint_red")
+    m += picture(0, 40, 46, 40, 60, "house_dark") + picture(0, 128, 38, 34, 34, art.letter(L, "star", "yellow"))
+    for tx, tz, h in ((-130, 20, 90), (125, -30, 110), (110, 90, 70)):
+        m += cone(tx, 0, tz, h * 0.4, h, 6, "paint_green") + cone(tx, h * 0.45, tz, h * 0.3, h * 0.75, 6, "snow")
+    v += m.rot_y(-60).move(x, y + 150, z)
+    rnd = random.Random(4)
+    for _ in range(16):
+        t, u, q = rnd.uniform(0, TAU), rnd.uniform(0.15, 0.95), rnd.uniform(60, 240)
+        v += sphere(x + q * math.sin(t), y + 190 + 270 * u, z + q * math.cos(t), 9, 4, 2, "snow")
+    g += sphere(x, y + 118 + 235, z, r, 16, 10, "glass", lo=-54)
+    c += cylinder(x, y, z, 262, 118, 10, None, 235) + cylinder(x, y + 118, z, 235, 235, 10, None, 290) + cylinder(x, y + 353, z, 290, 260, 10, None, 90)
+    # a picture that leans on the wall, and the web behind it
+    f = bevel_box(0, 0, 0, 640, 520, 44, 14, "oak") + picture(0, 260, 25, 540, 420, "draw_house")
+    v += f.rot_x(-13).rot_y(-90).move(W - 150, y + 6, 420)
+    c += cbox(W - 95, y, 420, 190, 500, 660)
+    v += Mesh().face((W - 2, y + 500, 95), (W - 330, y + 500, 95), (W - 330, y, 95), (W - 2, y, 95), mat="cobweb", uv=[(0, 1), (1, 1), (1, 0), (0, 0)])
+    # one that fell over long ago
+    f = bevel_box(0, 0, 0, 420, 520, 40, 12, "paint_teal") + picture(0, 260, 23, 330, 430, "draw_boat")
+    v += f.rot_x(-90).rot_y(-65).move(5960, y + 22, 1010)
+    c += cbox(0, -10, -260, 420, 52, 520).rot_y(-65).move(5960, y, 1010)
+    # marbles that didn't roll, a domino of another set
+    for mx, mz, q, k in ((6420, -950, 62, "blue"), (6330, -860, 48, "green"), (6450, -820, 40, "red")):
+        v += sphere(mx, y + q, mz, q, 9, 6, "plastic_" + k)
+        c += cylinder(mx, y, mz, q, q * 1.8, 6)
+    a.add("shelf_top", v, col=False, max_edge=1400)
+    a.add("snow_globe_glass", g, col=False, ao=False, max_edge=1400)
+    a.collision("shelf_top_col", c)
+    s = toys.shade(x, z, 620, y=y + 2) + toys.shade(W - 170, 420, 420, 760, 0, y + 2, True) + toys.shade(6390, -880, 260, y=y + 2)
+    a.add("shelf_top_shadow", s, max_edge=2600)
+
+
 # -- marble run ---------------------------------------------------------------------------------------------------
 def marble_run(L, a):
     path = track.marble_path()
@@ -637,34 +803,70 @@ def marble_run(L, a):
         frames.append((-dz / l, dx / l))   # to the right
     colors = ["red", "yellow", "blue", "green", "orange", "purple"]
     pt = lambda i, x, y: (path[i][0] + frames[i][0] * x, path[i][1] + y, path[i][2] + frames[i][1] * x)
-    run = 0
+    # Sides of clear plastic, so that Mario and the marbles can be seen through them; +x is towards the axis, where the camera is: lower there.
+    clear, rim = Mesh(), hw + 26
+    lo, hi = 48, hh
+    dist = [0.0]
+    for p, q in zip(path, path[1:]):
+        dist.append(dist[-1] + math.dist(p, q))
     for i in range(len(path) - 1):
-        c = f"plastic_{colors[(i // 10) % 6]}"
-        A, B = i, i + 1
-        rim = hw + 26
-        sec = [(-rim, -46), (-rim, hh), (-hw, hh), (-hw, 0), (hw, 0), (hw, hh), (rim, hh), (rim, -46), (-rim, -46)]
-        for k, ((xa, ya), (xb, yb)) in enumerate(zip(sec, sec[1:])):
-            out.face(pt(A, xa, ya), pt(A, xb, yb), pt(B, xb, yb), pt(B, xa, ya), mat="plastic_cream" if k == 3 else c, smooth=True)
-        if i % 10 == 0:  # flange where two pieces plug together
-            f = [(-rim - 14, -60), (-rim - 14, hh + 12), (-hw + 2, hh + 12), (-hw + 2, 1)]
-            out += Mesh()
+        c = colors[(i // 10) % 6]
+        A, B, solid = i, i + 1, f"plastic_{c}"
+
+        def strip(into, xa, ya, xb, yb, mat, uv=None):
+            into.face(pt(A, xa, ya), pt(A, xb, yb), pt(B, xb, yb), pt(B, xa, ya), mat=mat, uv=uv, smooth=True)
+        strip(out, -hw, 0, hw, 0, "chute", [(0, -dist[A]), (2 * hw, -dist[A]), (2 * hw, -dist[B]), (0, -dist[B])])
+        strip(out, rim, -46, -rim, -46, solid)
+        for top, s in ((hi, -1), (lo, 1)):
+            def side(into, xa, ya, xb, yb, mat):       # given for the left side, mirrored for the right one
+                if s < 0:
+                    strip(into, xa, ya, xb, yb, mat)
+                else:
+                    strip(into, -xb, yb, -xa, ya, mat)
+            side(out, -rim, -46, -rim, 6, solid)
+            side(clear, -rim, 6, -rim, top - 16, f"clear_{c}")
+            side(clear, -hw, top - 16, -hw, 0, f"clear_{c}")
+            side(out, -rim - 4, top - 16, -rim - 4, top, solid)
+            side(out, -rim - 4, top, -hw + 4, top, solid)
+            side(out, -hw + 4, top, -hw + 4, top - 16, solid)
+        if i % 10 == 0:  # a collar where two pieces plug together
+            t = min(1.0, 34 / math.dist(path[A], path[B]))
+            mid = lambda x, y: lerp(pt(A, x, y), pt(B, x, y), t)
+            for x0_, x1_, y0_, y1_ in ((-rim - 14, -hw + 7, -60, hi + 12), (hw - 7, rim + 14, -60, lo + 12), (-hw, hw, -60, -44)):
+                p = [(x0_, y0_), (x0_, y1_), (x1_, y1_), (x1_, y0_)]
+                out.face(*[pt(A, *q) for q in reversed(p)], mat=solid)
+                out.face(*[mid(*q) for q in p], mat=solid)
+                for (xa, ya), (xb, yb) in zip(p, p[1:] + p[:1]):
+                    out.face(pt(A, xa, ya), pt(A, xb, yb), mid(xb, yb), mid(xa, ya), mat=solid)
         # collision: floor, inner sides that push inwards, underside
         col.face(pt(A, -hw, 0), pt(A, hw, 0), pt(B, hw, 0), pt(B, -hw, 0))
         col.face(pt(A, -hw, hh), pt(A, -hw, -40), pt(B, -hw, -40), pt(B, -hw, hh))
         col.face(pt(A, hw, -40), pt(A, hw, hh), pt(B, hw, hh), pt(B, hw, -40))
         col.face(pt(A, hw, -46), pt(A, -hw, -46), pt(B, -hw, -46), pt(B, hw, -46))
+        if min(path[A][1], path[B][1]) < 262:       # too low to walk under: closed down to the floor, or he gets wedged in
+            foot = lambda i, x: (pt(i, x, 0)[0], 0, pt(i, x, 0)[2])
+            for into, q, mat in ((out, rim, solid), (col, rim, None)):
+                into.face(foot(B, -q), foot(A, -q), pt(A, -q, -46 if mat else hh), pt(B, -q, -46 if mat else hh), mat=mat)
+                into.face(foot(A, q), foot(B, q), pt(B, q, -46 if mat else hh), pt(A, q, -46 if mat else hh), mat=mat)
+                last = path[B][1] if path[B][1] > path[A][1] else path[A][1]
+                if last >= 262:                     # and the end of it
+                    k = B if last == path[B][1] else A
+                    f = Mesh().face(foot(k, -q), foot(k, q), pt(k, q, -46), pt(k, -q, -46), mat=mat)
+                    to = (path[k][0] - path[A if k == B else B][0], 0, path[k][2] - path[A if k == B else B][2])
+                    into += f if dot(polygon_normal(f.faces[0].pts), to) > 0 else f.flip()
+    a.add("marble_run_clear", clear, col=False, max_edge=900, ao=False)
     a.add("marble_run", out, col=False, max_edge=900)
     a.collision("marble_run_col", col)
     # tower
     t = cylinder(cx, 0, cz, 260, 60, 14, "paint_white", smooth=False, bottom=False)
     for i in range(11):
-        t += cylinder(cx, 60 + i * 310, cz, 85, 310, 10, f"paint_{'red' if i % 2 else 'white'}", smooth=False, bottom=False, top=i == 10)
+        t += cylinder(cx, 60 + i * 310, cz, 34, 310, 8, f"paint_{'red' if i % 2 else 'white'}", smooth=False, bottom=False, top=i == 10)   # thin: the camera is always near it
     t += sphere(cx, 60 + 11 * 310 + 90, cz, 130, 10, 6, "paint_yellow")
-    tc = cylinder(cx, 0, cz, 100, 3560, 8, bottom=False)
+    tc = cylinder(cx, 0, cz, 50, 3560, 8, bottom=False)
     for i in range(6, len(path) - 6, 5):   # arms that carry the chute
         x, y, z = path[i]
         ang = math.degrees(math.atan2(x - cx, z - cz))
-        t += box(-32, -120, 60, 32, -48, track.M_R + 200, "paint_white", skip=("back",)).rot_y(ang).move(cx, y, cz)
+        t += box(-22, -104, 28, 22, -48, track.M_R + 200, "paint_white", skip=("back",)).rot_y(ang).move(cx, y, cz)
     a.add("marble_tower", t, col=False)
     a.collision("marble_tower_col", tc)
     # tray at the end
@@ -699,7 +901,7 @@ def piano(L, a):
     out += box(x0, 0, z0 + 90, 4270, 220, z1 - 90, "paint_red", skip=("bottom",))
     out += box(4262, 420, z0 + 120, 4272, 600, z1 - 120, "paint_cream", skip=("right",))
     for i in range(8):   # numbers over the white keys, for the songs on the sign
-        out += picture(4260, 510, z1 - 185 - i * 190, 150, 150, art.letter(L, str(i + 1), art.CYCLE[i % 6]), yaw=-90)
+        out += picture(4260, 510, z0 + 185 + i * 190, 150, 150, art.letter(L, str(i + 1), art.CYCLE[i % 6]), yaw=-90)
     a.add("piano", out, col=False)
     c = box(4270, 0, z0, x1, 650, z1, skip=("bottom",)) + box(x0, 0, z0, 4270, 390, z0 + 90, skip=("bottom",)) + box(x0, 0, z1 - 90, 4270, 390, z1, skip=("bottom",))
     c += box(x0, 0, z0 + 90, 4270, 220, z1 - 90, skip=("bottom",))
@@ -725,15 +927,30 @@ def chest(L, a):
         xa, xb = lerp(x0, x1, i / 6), lerp(x0, x1, (i + 1) / 6)
         out += quad((xb, 0, z0), (xa, 0, z0), (xa, rim, z0), (xb, rim, z0), f"paint_{art.CYCLE[i]}")
         out += picture((xa + xb) / 2, 410, z0 - 3, 380, 380, art.letter(L, ("star", "moon", "ball")[i % 3], art.CYCLE[(i + 1) % 6]), yaw=180)
-    out += box(x0, 0, z0, x1, rim, z1, "paint_white", skip=("top", "bottom", "back"))
+    out += box(x0, 0, z0, x1, rim, z1, "paint_white", skip=("top", "bottom", "back", "left", "right"))
+    for sd in (-1, 1):      # the ends in boards too, with a letter on either side of a rope handle
+        x, yaw = (x0, -90) if sd < 0 else (x1, 90)
+        end = Mesh()
+        w = z1 - z0
+        for i in range(4):
+            c_ = art.CYCLE[(i + (2 if sd < 0 else 4)) % 6]
+            end += quad((lerp(-w / 2, w / 2, i / 4), 0, 0), (lerp(-w / 2, w / 2, (i + 1) / 4), 0, 0), (lerp(-w / 2, w / 2, (i + 1) / 4), rim, 0), (lerp(-w / 2, w / 2, i / 4), rim, 0), f"paint_{c_}")
+        for k, ch in ((-1, "T"), (1, "Y")):
+            end += picture(k * 560, 410, 3, 400, 400, art.letter(L, ch, "red" if k < 0 else "blue"))
+        for k in (-1, 1):
+            end += lathe([(52, 0), (52, 30), (30, 46), (0, 46)], 10, "brass").rot_x(90).move(k * 170, 540, 0)
+        end += tube([(-170, 540, 40), (-150, 420, 92), (-80, 330, 110), (0, 305, 116), (80, 330, 110), (150, 420, 92), (170, 540, 40)], 24, 6, "cloth_cream")
+        out += end.rot_y(yaw).move(x, 0, (z0 + z1) / 2)
     out += box(x0 + t, 60, z0 + t, x1 - t, rim, z1 - t, "oak_v", skip=("top", "bottom")).flip()
     out += quad((x0 + t, 60, z1 - t), (x1 - t, 60, z1 - t), (x1 - t, 60, z0 + t), (x0 + t, 60, z0 + t), "oak")
     for q in (box(x0, 0, z0, x1, rim, z0 + t), box(x0, 0, z1 - t, x1, rim, z1), box(x0, 0, z0 + t, x0 + t, rim, z1 - t), box(x1 - t, 0, z0 + t, x1, rim, z1 - t)):
         out += Mesh([q.faces[0]]).paint(mat="shelf")
+    out += box(x0, rim - 60, z1, x1, rim, W, "shelf", skip=("front", "back"))    # ledge to the wall: no gap to fall into
     a.add("chest", out, col=False, max_edge=900)
     c = Mesh()
     for bx0, bx1, bz0, bz1 in ((x0, x1, z0, z0 + t), (x0, x1, z1 - t, z1), (x0, x0 + t, z0 + t, z1 - t), (x1 - t, x1, z0 + t, z1 - t)):
         c += box(bx0, 0, bz0, bx1, rim, bz1, skip=("bottom",))
+    c += box(x0, 0, z1 - 4, x1, rim, W + 10, skip=("bottom",))
     c += quad((x0 + t, 60, z1 - t), (x1 - t, 60, z1 - t), (x1 - t, 60, z0 + t), (x0 + t, 60, z0 + t))
     # inside: soft toys and blocks, steps to get out again
     i_, ic = Mesh(), Mesh()
@@ -751,6 +968,8 @@ def chest(L, a):
 # -- doll's house -------------------------------------------------------------------------------------------------
 HOUSE = (-6500, -4700, 4300, 6500)
 HOUSE_DOOR = (-4690, 60, 5400)
+GUTTER = (-6440, 1868)       # inner edge and height of the rain gutter on the wall's side: the roof's slope ends on it, or he slides against the wall for ever
+PIPE = (-6430, 4060)         # drainpipe up to it, a pole
 
 
 def dolls_house(L, a):
@@ -813,9 +1032,17 @@ def dolls_house(L, a):
         out += picture((x0 + x1) / 2, 2150, z, 330, 330, "house_window", yaw=n)
         for x in (x0 + 480, x1 - 480):
             out += picture(x, 520, z, 330, 400, "house_window", yaw=n) + picture(x, 1360, z, 330, 400, "house_window", yaw=n)
+    gx, gy = GUTTER
+    out += box(-W, gy - 90, z0 - o, gx, gy, W, "paint_white", skip=("left", "back")) + box(-W, gy, z0 - o, gx - 6, gy + 2, W, "paint_teal", skip=("left", "back", "bottom"))
+    px, pz = PIPE
+    out += cylinder(px, 0, pz, 34, gy + 40, 10, "paint_teal", bottom=False) + cylinder(px, gy + 30, pz, 48, 24, 10, "paint_white")
+    for y in (330, 900, 1470):
+        out += cylinder(px, y, pz, 46, 40, 10, "paint_white")
+    out += box(px - 30, gy - 80, pz, px + 30, gy - 20, z0 - o + 10, "paint_teal", skip=("front", "back"))
     a.add("dolls_house", out, col=False, max_edge=1300)
-    c = box(x0 - 60, 0, z0 - 60, x1 + 420, f, z1 + 60, skip=("bottom",)) + box(x0, 0, z0, x1, h, z1, skip=("bottom",))
-    c += prism([(x0 - o, h - 160), (x0 - o, h - 90), ((x0 + x1) / 2, top), (x1 + o, h - 90), (x1 + o, h - 160)], 0, w + 2 * o).warp(lambda q: (q[0], q[2], q[1] + z0 - o)).flip()
+    c = box(x0 - 60, 0, z0 - 60, x1 + 420, f, z1 + 60, skip=("bottom",)) + box(-W - 10, 0, z0, x1, h, W + 10, skip=("bottom",))
+    c += box(-W - 10, h - 100, z0 - o, gx, gy, W + 10, skip=("bottom",))      # the roof below ends here: of two floors the game takes the one with the higher corner
+    c += prism([(gx, h - 160), (gx, gy), ((x0 + x1) / 2, top), (x1 + o, h - 90), (x1 + o, h - 160)], 0, w + 2 * o).warp(lambda q: (q[0], q[2], q[1] + z0 - o)).flip()
     c += box(x1, 900, dz - 430, x1 + 330, 960, dz + 430, skip=("left",)) + box(x1, f + 330, dz - 210, x1 + 80, f + 370, dz + 210, skip=("left",))
     c += box(-6050, 2150, 5850, -5750, 3010, 6150, skip=("bottom",))
     # doorstep, with a slope to walk on
@@ -832,6 +1059,27 @@ def dolls_house(L, a):
 
 
 # -- castle -------------------------------------------------------------------------------------------------------
+FRONT = (1375, 250)      # south wall of the castle, only half as thick as a block: middle (from the castle's axis) and thickness
+
+
+def gate_mesh(L):
+    """The gate of the block castle, origin in the middle of its threshold. An object, because it turns to glass when it hides Mario."""
+    g = arch(1000, 620, 230, 480, 460, {"side": "paint_blue", "inner": "paint_yellow", "top": "paint_blue"}, n=8)
+    g += prism([(-560, 620), (560, 620), (0, 980)], -150, 150, {"side": "paint_red", "top": "paint_red", "bottom": "paint_red"}).warp(lambda p: (p[0], p[2], p[1])).flip()
+    star = picture(0, 750, 153, 190, 190, art.letter(L, "star", "yellow"))
+    return g + star + star.rot_y(180)
+
+
+def front_mesh(L, side):
+    """The blocks O (side -1) and Y (side 1) beside the gate, with their battlements. Objects for the same reason. Origin: middle of the block on the rug."""
+    sides, color, bricks = ((["O", "moon", "E", "star"], ["blue", "red", "blue", "green"], ("yellow", "blue")),
+                            (["Y", "moon", "F", "star"], ["green", "red", "purple", "green"], ("green", "red")))[side > 0]
+    out = toys.block(L, 500, sides, color, top="shelf", skip=("bottom",), bevel=26).scale(1, 1, FRONT[1] / 500)
+    for x, c in zip((200 * side, -130 * side), bricks):
+        out += toys.brick(1, 1, c, 140).scale(0.85, 1, 0.5).move(x, 490, 60)
+    return out
+
+
 def castle(L, a):
     """Alphabet blocks of 500. Count your way up: 1 to 9 are painted on the blocks of the route."""
     cx, cz = CASTLE
@@ -856,10 +1104,12 @@ def castle(L, a):
     line = [-1250, -750, -250, 250, 750, 1250]
     base = ("bottom",)
     # south front: T O (gate) Y S
-    put(-1250, E, 0, sides=["T", "star", "A", "ball", "star"], color=["red", "blue", "red", "green", "yellow"], skip=base + ("right", "back"))
-    put(-750, E, 0, sides=["O", "moon", "E", "star", "moon"], color=["blue", "red", "blue", "green", "red"], skip=base + ("left", "right"))
-    put(750, E, 0, sides=["Y", "moon", "F", "star", "ball"], color=["green", "red", "purple", "green", "blue"], skip=base + ("left", "right"))
-    put(1250, E, 0, sides=["S", "ball", "B", "star", "star"], color=["yellow", "purple", "blue", "green", "red"], skip=base + ("left", "back"))
+    put(-1250, E, 0, sides=["T", "star", "A", "ball", "star"], color=["red", "blue", "red", "green", "yellow"], skip=base + ("back",))
+    put(1250, E, 0, sides=["S", "ball", "B", "star", "star"], color=["yellow", "purple", "blue", "green", "red"], skip=base + ("back",))
+    # O and Y between them are objects, see front_mesh()
+    front = Mesh()
+    for s in (-1, 1):
+        front += box(cx + s * 750 - 250, 0, cz + FRONT[0] - 125, cx + s * 750 + 250, y0 + U, cz + FRONT[0] + 125)
     # west and east walls; one block is missing in the west: the first jump
     for x, s in ((-E, 1), (E, -1)):
         for z in (750, 250, -250, -750):
@@ -911,14 +1161,13 @@ def castle(L, a):
     flag = Mesh().face((fx + 14, fy + 220, fz), (fx + 330, fy + 310, fz + 30), (fx + 14, fy + 410, fz), mat="cloth_yellow")
     roof += flag.two_sided()
     # gate and corner turrets
-    g = arch(1000, 620, 460, 480, 460, {"side": "paint_blue", "inner": "paint_yellow", "top": "paint_blue"}, n=8).move(cx, y0, cz + E)
-    gable = prism([(-560, 620), (560, 620), (0, 980)], -250, 250, {"side": "paint_red", "top": "paint_red", "bottom": "paint_red"}).warp(lambda p: (p[0], p[2], p[1])).flip()
-    g += gable.move(cx, y0, cz + E) + picture(cx, y0 + 750, cz + E + 253, 190, 190, art.letter(L, "star", "yellow"))
+    g = Mesh()      # the gate itself is an object, see gate_mesh() and bhvTbtGate
     for s in (-1, 1):
-        col += box(cx + s * 370 - 130, 0, cz + E - 230, cx + s * 370 + 130, y0 + 620, cz + E + 230)
-    col += box(cx - 250, y0 + 460, cz + E - 230, cx + 250, y0 + 620, cz + E + 230)
-    gp = prism([(-560, 620), (560, 620), (0, 980)], -250, 250).warp(lambda p: (p[0], p[2], p[1])).flip()
-    col += gp.move(cx, y0, cz + E)
+        front += box(cx + s * 370 - 130, 0, cz + FRONT[0] - 115, cx + s * 370 + 130, y0 + 620, cz + FRONT[0] + 115)
+    front += box(cx - 250, y0 + 460, cz + FRONT[0] - 115, cx + 250, y0 + 620, cz + FRONT[0] + 115)
+    gp = prism([(-560, 620), (560, 620), (0, 980)], -150, 150).warp(lambda p: (p[0], p[2], p[1])).flip()
+    front += gp.move(cx, y0, cz + FRONT[0])
+    a.collision("castle_front_col", front, "SURFACE_NO_CAM_COLLISION")     # the camera looks through it, so it needn't dodge it
     for x, z, y, c1, c2 in ((-E, E, U, "white", "red"), (E, E, U, "white", "blue"), (E, -E, 2 * U, "cream", "red")):
         g += cylinder(cx + x, y0 + y, cz + z, 210, 420, 12, f"paint_{c1}", smooth=False, bottom=False, top=False)
         g += lathe([(212, y0 + y + 300), (222, y0 + y + 310), (222, y0 + y + 360), (212, y0 + y + 370)], 12, "paint_yellow", cx + x, cz + z, False)
@@ -930,23 +1179,24 @@ def castle(L, a):
     for sx in (-1, 1):
         if sx > 0:
             core += box(cx + E - 215, y0, cz - 1460, cx + E + 215, y0 + U - 35, cz + 1460, "oak_dark", skip=("bottom",))
-        core += box(cx + sx * 1000 - 460, y0, cz + E - 215, cx + sx * 1000 + 460, y0 + U - 35, cz + E + 215, "oak_dark", skip=("bottom",))
+        core += box(cx + sx * 1250 - 210, y0, cz + E - 215, cx + sx * 1250 + 210, y0 + U - 35, cz + E + 215, "oak_dark", skip=("bottom",))
     core += box(cx - 1460, y0, cz - E - 215, cx + 1460, y0 + 2 * U - 35, cz - E + 215, "oak_dark", skip=("bottom",))
     core += box(cx - E - 215, y0, cz + 515, cx - E + 215, y0 + U - 35, cz + 1460, "oak_dark", skip=("bottom",)) + box(cx - E - 215, y0, cz - 1460, cx - E + 215, y0 + U - 35, cz - 15, "oak_dark", skip=("bottom",))
     a.add("castle_core", core, col=False, max_edge=2600)
-    # battlements along the outside
-    bt = Mesh()
-    for z in (930, 570, -70, -430):
-        bt += cbox(cx - E - 190, y0 + U, cz + z, 90, 130, 170, "paint_cream", skip=("bottom",))
-    for z in (930, 570, 210, -150, -510, -870):
-        bt += cbox(cx + E + 190, y0 + U, cz + z, 90, 130, 170, "paint_cream", skip=("bottom",))
-    for x in (-950, -620, 620, 950):
-        bt += cbox(cx + x, y0 + U, cz + E + 190, 170, 130, 90, "paint_cream", skip=("bottom",))
-    for x in (-1050, -700, -350, 0, 600, 850):
-        bt += cbox(cx + x, y0 + 2 * U, cz - E - 200, 170, 130, 80, "paint_cream", skip=("bottom",))
+    # battlements along the outside: little building bricks, sunk into the blocks a bit
+    bt, btc, bts = Mesh(), Mesh(), Mesh()
+    spots = [(-E - 185, z, U, 90) for z in (930, 570, -70, -430)] + [(E + 185, z, U, 90) for z in (930, 570, 210, -150, -510, -870)]
+    spots += [(x, -E - 185, 2 * U, 0) for x in (-1050, -700, -350, 0, 600, 850)]
+    for i, (x, z, y, yaw) in enumerate(spots):
+        bt += toys.brick(1, 1, ("red", "yellow", "blue", "green")[i % 4], 140).scale(0.85, 1, 0.5).rot_y(yaw).move(cx + x, y0 + y - 10, cz + z)
+        btc += cbox(cx + x, y0 + y, cz + z, 170, 130, 100, yaw=yaw)
+        inward = (100 if x < -E else -100 if x > E else 0, 95 if z < -E else -95 if z > E else 0)
+        bts += toys.shade(cx + x + inward[0] * 0.25, cz + z + inward[1] * 0.25, 260, 190, yaw, y0 + y + 1.5, True)
     a.add("castle", vis, col=False)
     a.add("castle_tower", pil + roof + g, col=False)
-    a.add("battlements", bt)
+    a.add("battlements", bt, col=False)
+    a.add("battlements_shadow", bts, col=False, max_edge=2600)
+    a.collision("battlements_col", btc)
     c2 = Mesh()
     for sx in (-1, 1):
         for sz in (-1, 1):
@@ -966,6 +1216,11 @@ def castle(L, a):
     a.add("cannon_box_sides", sides + toys.brick(1, 1, "yellow", CANNON_TOP / 2).move(px, y0, pz - o - 102) + Mesh(), col=False)
     col += cbox(px, 0, pz - o - 102, 200, y0 + CANNON_TOP / 2, 200)
     a.collision("castle_col", col + c2)
+    # inside the walls the camera stays close, or it hangs over the gate and looks at roofs
+    cam = Mesh()
+    for q0, q1, r0, r1 in ((-1000, 1000, 500, 1250), (-1000, -500, -1000, 500), (500, 1000, -1000, 500), (-500, 500, -1000, -500)):
+        cam += quad((cx + q0, y0 + 1, cz + r1), (cx + q1, y0 + 1, cz + r1), (cx + q1, y0 + 1, cz + r0), (cx + q0, y0 + 1, cz + r0), "yard_camera")
+    a.collision("yard_camera", cam, "SURFACE_CLOSE_CAMERA")
     # guards
     s = toys.soldier("red").move(cx - 420, y0, cz + E + 560) + toys.soldier("red").move(cx + 420, y0, cz + E + 560)
     a.add("soldiers", s, col=False)
@@ -1018,7 +1273,7 @@ def clutter(L, a):
         add(m, k, x, z, yaw, y, (r * 4.2, l * 1.15), True)
     lying(95, 1300, "red", 700, 4350, 68)
     lying(95, 1200, "blue", 4050, -1150, 12)
-    lying(95, 1300, "green", -1500, -3350, 105)
+    lying(95, 1300, "green", -1040, -3230, 14)      # beside the tent, not through it
     lying(95, 1100, "orange", 2250, 3000, 150)
     lying(95, 1250, "purple", -6100, 3300, 60)
     # a cup of pencils by the shelf: the tall ones are poles
@@ -1031,14 +1286,15 @@ def clutter(L, a):
     for (nx, nz, col_, x, z, y, yaw) in ((4, 2, "red", 4200, -2150, 0, 25), (3, 2, "yellow", 4240, -2150, 170, 25), (2, 2, "blue", 4300, -2120, 340, 25),
                                          (4, 2, "green", -900, 4280, 0, -15), (2, 2, "yellow", -780, 4270, 170, -15),
                                          (2, 4, "blue", 700, -3560, 0, 40), (2, 2, "white", 1950, -3650, 0, 12),
-                                         (4, 4, "orange", 5750, 4650, 0, 0), (2, 2, "purple", 6000, 4560, 170, 0),
+                                         (4, 3, "orange", 5750, 4745, 0, 0), (2, 2, "purple", 5990, 4660, 170, 0),
                                          (2, 2, "yellow", -4259, 4591, 0, 42), (2, 2, "green", -4259, 4591, 170, 42), (2, 2, "red", -3978, 4903, 0, 42)):   # up to Jack's box
         add(toys.brick(nx, nz, col_), toys.brick_col(nx, nz), x, z, yaw, y, None if y else (nx * 270, nz * 270), True)
     # balls
-    add(toys.ball(430, "red", "yellow", 14, 8), cylinder(0, 0, 0, 330, 330, 10, r2=420) + cylinder(0, 330, 0, 420, 430, 10, r2=200), 3720, -2820, 30, 0, (1150,))
+    add(toys.ball(430, "red", "yellow", 14, 8), cylinder(0, 0, 0, 330, 330, 10, r2=420) + cylinder(0, 330, 0, 420, 430, 10, r2=200), 3700, -2690, 30, 0, (1150,))   # leaves the way behind the drawers open
     add(toys.ball(230, "blue", "blue"), cylinder(0, 0, 0, 190, 430, 8), 2300, 6150, 0, 0, (620,))
-    # stacking rings
-    add(toys.stacking_rings(), toys.stacking_rings_col(), *RINGS, 0, 0, (1550,))
+    # stacking rings: an object, glass while they hide Mario
+    c += toys.stacking_rings_col().move(RINGS[0], 0, RINGS[1])
+    s += toys.shade(*RINGS, 1550, 1550, 0, 2.2)
     # book standing like a tent
     t = toys.book_tent(900, 620, "blue")
     add(t, t, *TENT, 20, 0, (1250, 1250), True)
@@ -1068,6 +1324,7 @@ RINGS = (1050, -3250)
 TENT = (-1900, -3450)
 BASKET = (2500, 940, 1250)          # beside the spinning top, not above it: Mario would hit his head
 TOP = (2200, 0, 2200)
+BALLOON_2 = (1050, 2450, -3250)     # tied to the stacking rings: what the cannon is for
 
 
 def balloon(L, a):
@@ -1082,17 +1339,24 @@ def balloon(L, a):
     a.add("balloon", out, col=False)
     a.collision("basket_col", box(x - 200, y - 150, z - 200, x + 200, y, z + 200))
     a.collision("balloon_col", cylinder(x, y + 830, z, 200, 420, 8, None, 340) + cylinder(x, y + 1250, z, 340, 420, 8, None, 60))
+    # a second one, on the knob of the stacking rings
+    x, y, z = BALLOON_2
+    out = sphere(x, y, z, 300, 12, 8, "plastic_yellow", 370) + cone(x, y - 450, z, 48, 60, 6, "plastic_yellow")
+    out += tube([(x, y - 440, z), (x - 60, y - 800, z + 40), (x + 30, y - 1100, z - 20), (x, 1040, z)], 8, 3, "cloth_cream", caps=False)
+    a.add("balloon_2", out, col=False)
+    a.collision("balloon_2_col", cylinder(x, y - 390, z, 190, 390, 8, None, 320) + cylinder(x, y, z, 320, 390, 8, None, 50))
 
 
 def build(L):
     a = L.area(1)
-    for part in (shell, window, doorway, rug, railway, bed, night_table, bench, aquarium, dresser, bookshelf, marble_run, piano, chest, dolls_house, castle, above, clutter, balloon):
+    for part in (shell, window, doorway, rug, railway, bed, night_table, bench, aquarium, dresser, bookshelf, shelf_top, marble_run, piano, chest, dolls_house, castle, above, clutter, balloon):
         part(L, a)
     # lamps
     a.light(0, 4300, -300, (1.0, 0.80, 0.50), 12500, 0.95)
     a.light(-5950, 2150, -4250, (1.0, 0.72, 0.36), 4800, 0.95)
     a.light(-3900, 800, 5300, (1.0, 0.76, 0.45), 2300, 0.75, False)   # out of the windows of the doll's house
     a.light(-2100, 1700, 6350, (1.0, 0.82, 0.5), 3800, 0.85)
+    a.light(-500, 520, 560, (1.0, 0.72, 0.42), 1500, 0.9, False)      # the yard: here the way up begins with the red 1
     a.camera("CAMERA_MODE_FREE_ROAM", focus=(0, 0, -300), far=20000)
     a.sky("sky")
     return a

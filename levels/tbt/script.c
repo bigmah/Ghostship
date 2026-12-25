@@ -47,7 +47,7 @@ const LevelScript level_tbt_entry[] = {
 
     AREA(/*index*/ 1, tbt_area_1_geo),
         JUMP_LINK(tbt_area_1_objects),
-        OBJECT(/*model*/ MODEL_NONE, /*pos*/ -2600, 900, 5650, /*angle*/ 0, 157, 0, /*behParam*/ 0x000A0000, /*beh*/ bhvSpinAirborneWarp),
+        OBJECT(/*model*/ MODEL_NONE, /*pos*/ -2600, 2200, 5650, /*angle*/ 0, 157, 0, /*behParam*/ 0x000A0000, /*beh*/ bhvSpinAirborneWarp),
         WARP_NODE(/*id*/ 0x0A, /*destLevel*/ LEVEL_TBT, /*destArea*/ 0x01, /*destNode*/ 0x0A, /*flags*/ WARP_NO_CHECKPOINT),
         // the doll's house
         OBJECT(/*model*/ MODEL_CASTLE_WOODEN_DOOR, /*pos*/ -4660, 60, 5400, /*angle*/ 0, 90, 0, /*behParam*/ 0x000B0000, /*beh*/ bhvDoorWarp),

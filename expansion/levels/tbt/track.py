@@ -125,3 +125,26 @@ def marble_path(step=18):
     run = (y - 24) / M_SLOPE
     pts += [(x - run * i / 4, y - run * i / 4 * M_SLOPE, z) for i in range(1, 5)]
     return pts
+
+
+# -- paper plane ------------------------------------------------------------------------------------------------
+P_STEP = 60       # between two points; PLANE_STEP in machines.c
+P_LIFT = 32       # the plane's origin above what it lies on
+
+
+def plane_path(ground):
+    """From the top of the bookshelf past the window to the bed. ground(x, z): height of the quilt. It keeps to the north, far
+    from the castle's tower and from the moon, where stars lie."""
+    c = [(5980, 3500 + P_LIFT, -1700), (5300, 3500 + P_LIFT, -1700), (4200, 3440, -1950), (2800, 3180, -3000), (1200, 3230, -3950), (-600, 3340, -4350),
+         (-2300, 3150, -3950), (-3500, 2830, -2900), (-4000, 2400, -1700), (-4080, 2060, -700)]
+    c += [(-4080, ground(-4080, z) + P_LIFT + 12, z) for z in (200, 600, 900)]
+    p = spline(c, 40)
+    d = [0.0]
+    for a, b in zip(p, p[1:]):
+        d.append(d[-1] + math.dist(a, b))
+    out, k = [], 0
+    for i in range(int(d[-1] // P_STEP) + 1):
+        while k < len(p) - 2 and d[k + 1] < i * P_STEP:
+            k += 1
+        out.append(lerp(p[k], p[k + 1], (i * P_STEP - d[k]) / (d[k + 1] - d[k])))
+    return out

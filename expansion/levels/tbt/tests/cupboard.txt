@@ -1,0 +1,35 @@
+# The 1-up on the bathroom cupboard: up over the stool.
+boot tbt
+wait 40
+warp tbt 2 0x0E
+wait 30
+tp -1420 820 -640 180
+wait 20
+aim -1470 -1190
+wait 6
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -1480 -1190
+wait 4
+stop
+until action < 16 200
+expect floory > 1050
+aim -1850 -1150
+wait 5
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -1850 -1190
+wait 4
+stop
+until action < 16 200
+expect floory > 1300
+goto -1850 -1190 40 60
+press A 15
+wait 25
+expect lives == 5

@@ -9,7 +9,7 @@ from mesh import *  # noqa: F401,F403
 from mesh import Mesh, TAU, lerp
 import art
 import toys
-from machines import model_id
+from machines import PORTRAIT, model_id
 
 X, Z = 2050, 1400
 F1, F2, F3 = 0, 800, 1600        # floors
@@ -113,7 +113,34 @@ def build(L):
                     v += box(x0, y0, z0, fx - fw / 2 - 90, y0 + 44, z1, "trim", skip=(sk, "bottom")) + box(fx + fw / 2 + 90, y0, z0, x1, y0 + 44, z1, "trim", skip=(sk, "bottom"))
                 else:
                     v += box(x0, y0, z0, x1, y0 + 44, z1, "trim", skip=(sk, "bottom"))
+        # panels to Mario's shoulders under the paper, all round
+        for i, (x0, x1) in enumerate(rooms):
+            col_ = ("paint_teal", "oak", "paint_cream", "paint_cream", "oak", "paint_teal")[i + (3 if y0 else 0)]
+            gaps = {"n": (fx - fw / 2 - 90, fx + fw / 2 + 90) if (i, y0) == (2, F1) else None, "s": (-160, 160) if (i, y0) == (1, F1) else None,
+                    "w": None if i == 0 else (dz - dw / 2 - 40, dz + dw / 2 + 40), "e": None if i == 2 else (dz - dw / 2 - 40, dz + dw / 2 + 40)}
+            for side, (p, q) in {"n": (x0, x1), "s": (x0, x1), "w": (-Z, Z), "e": (-Z, Z)}.items():
+                spans = [(p, q)] if gaps[side] is None else [(p, gaps[side][0]), (gaps[side][1], q)]
+                for u0, u1 in spans:
+                    n = max(1, round((u1 - u0) / 190))
+                    m = Mesh()
+                    for k in range(n):
+                        a0, a1 = lerp(u0, u1, k / n), lerp(u0, u1, (k + 1) / n)
+                        m += quad((a0, 40, 5), (a1, 40, 5), (a1, 206, 5), (a0, 206, 5), col_) + quad((a0 + 26, 72, 7), (a1 - 26, 72, 7), (a1 - 26, 178, 7), (a0 + 26, 178, 7), "panel_shade")
+                        m += quad((a0 + 33, 78, 8), (a1 - 27, 78, 8), (a1 - 27, 171, 8), (a0 + 33, 171, 8), col_)
+                    m += box(u0, 204, 0, u1, 222, 18, "trim", skip=("back", "left", "right"))
+                    if side == "n":
+                        v += m.move(0, y0, -Z)
+                    elif side == "s":
+                        v += m.move(-(u0 + u1) / 2, 0, 0).rot_y(180).move((u0 + u1) / 2, y0, Z)
+                    elif side == "w":
+                        v += m.move(-(u0 + u1) / 2, 0, 0).rot_y(90).move(x0, y0, (u0 + u1) / 2)
+                    else:
+                        v += m.move(-(u0 + u1) / 2, 0, 0).rot_y(270).move(x1, y0, (u0 + u1) / 2)
     a.add("house_walls", v, col=False)
+    # the walls go on between a ceiling and the floor above, or Mario grabs that floor through the ceiling
+    for y0, y1 in ((C1, F2), (C2, F3)):
+        for x0, x1 in rooms:
+            c += box(x0, y0 - 5, -Z, x1, y1 + 5, Z, skip=("top", "bottom")).flip()
     a.collision("house_walls_col", c)
 
     stairs_(L, a)
@@ -194,7 +221,14 @@ def stairs_(L, a):
         y, p, q = F3 * (i + 1) / n, lerp(xa, xb, i / n), lerp(xa, xb, (i + 1) / n)
         v += quad((q, y, sz1), (p, y, sz1), (p, y, sz0), (q, y, sz0), "oak_dark")
         v += quad((p, y - F3 / n, sz1), (p, y - F3 / n, sz0), (p, y, sz0), (p, y, sz1), "oak")
-    c.face((xb, F3, sz1), (xa, 0, sz1), (xa, 0, sz0), (xb, F3, sz0))
+    # 36 degrees: on an ordinary floor he would crawl up at a quarter of his speed
+    a.collision("secret_stair_way", Mesh().face((xb, F3, sz1), (xa, 0, sz1), (xa, 0, sz0), (xb, F3, sz0)), "SURFACE_NOT_SLIPPERY")
+    # nightlights show the way up
+    for x in (950, 250, -450, -1250):
+        y = F3 * min(1, (xa - x) / (xa - xb)) + 250
+        v += box(x - 34, y, sz0, x + 34, y + 12, sz0 + 62, "brass", skip=("back",)) + cylinder(x, y + 12, sz0 + 34, 17, 40, 7, "paint_cream", bottom=False)
+        v += picture(x, y + 74, sz0 + 34, 40, 52, "house_fire")
+        a.light(x, y + 110, sz0 + 120, (1.0, 0.62, 0.3), 900, 0.8)
     end = -1500
     v += quad((end, F3, sz1), (xb, F3, sz1), (xb, F3, sz0), (end, F3, sz0), "oak_dark")
     c += quad((end, F3, sz1), (xb, F3, sz1), (xb, F3, sz0), (end, F3, sz0))
@@ -284,13 +318,24 @@ def hall(L, a):
     v += bevel_box(330, 0, -1290, 230, 90, 190, 12, "oak") + box(245, 90, -1370, 415, 430, -1215, "oak_v", skip=("top", "bottom")) + bevel_box(330, 430, -1290, 240, 210, 190, 14, "oak")
     v += picture(330, 535, -1193, 170, 170, "house_clock") + picture(330, 260, -1213, 90, 260, "house_dark") + sphere(330, 200, -1205, 34, 8, 5, "brass")
     v += prism([(-130, 640), (130, 640), (0, 715)], -90, 90, "oak").warp(lambda p: (p[0] + 330, p[2], p[1] - 1290)).flip()
-    c += cbox(330, 0, -1290, 240, 700, 190)
+    c += cbox(330, 0, -1290, 240, C1 + 10, 190, skip=("top", "bottom"))
     # coat stand with a very small hat
     v += cylinder(480, 0, 1240, 12, 380, 6, "oak_dark") + cylinder(480, 0, 1240, 70, 16, 8, "oak_dark") + cylinder(480, 372, 1240, 62, 8, 10, "cloth_blue") + cylinder(480, 380, 1240, 38, 44, 10, "cloth_blue")
     c += cylinder(480, 0, 1240, 50, 400, 6)
     for x, k in ((-420, "house"), (420, "boat")):
         v += picture(x, 430, Z - 8, 190, 190, "draw_" + k, yaw=180)
-    v += picture(-598, 1190, 900, 230, 260, "house_portrait", yaw=90) + picture(598, 1190, 500, 230, 260, "house_portrait", yaw=270)
+    # upstairs: a runner, a table with a telephone, and an ancestor who doesn't take his eyes off Mario
+    v += box(80, F2, -1250, 400, F2 + 5, 1250, {"side": "rug_cream", "top": "cloth_purple"}, skip=("bottom",)) + box(150, F2 + 5, -1190, 330, F2 + 6, 1190, "cloth_pink", skip=("bottom",))
+    p = PORTRAIT
+    x, y, z = 240, F2 + 440, Z - 26
+    v += bevel_box(x, y - p / 2 - 40, z + 13, p + 80, p + 80, 26, 10, "brass") + picture(x, y, z - 1, p, p, "house_portrait_blind", yaw=180)
+    a.obj(model_id("portrait_eyes"), "bhvTbtPortraitEyes", (x, y + p * 0.05, z - 4), 180)
+    v += cylinder(520, F2, 960, 12, 176, 6, "oak_dark", bottom=False) + lathe([(70, 0), (20, 26)], 8, "oak_dark", 520, 960, False).move(0, F2, 0) + cylinder(520, F2 + 176, 960, 74, 14, 12, "oak_dark")
+    v += bevel_box(520, F2 + 190, 960, 74, 30, 60, 10, "black") + cylinder(0, 0, 0, 20, 6, 10, "brass").rot_z(62).move(488, F2 + 210, 960)
+    v += tube([(520, F2 + 236, 915), (520, F2 + 246, 935), (520, F2 + 246, 985), (520, F2 + 236, 1005)], 10, 6, "black") + sphere(520, F2 + 232, 914, 15, 6, 4, "black") + sphere(520, F2 + 232, 1006, 15, 6, 4, "black")
+    c += cylinder(520, F2, 960, 74, 190, 8)
+    a.obj(model_id("rocking_horse"), "bhvTbtRocker", (-330, F2, 880), 60)
+    v += picture(-598, 1210, 880, 230, 260, "house_portrait", yaw=90)
     a.add("hall", v, col=False)
     a.collision("hall_col", c)
 
@@ -343,7 +388,7 @@ def parlour(L, a):
     v += bevel_box(fx, fh + 50, -Z + 55, fw + 260, 34, 130, 8, "paint_white")
     c += box(fx - fw / 2 - 130, fh, -Z, fx + fw / 2 + 130, fh + 84, -Z + 120, skip=("back",))
     v += picture(fx, fh + 210, -Z + 8, 230, 230, "house_portrait") + sphere(fx - 200, fh + 124, -Z + 60, 40, 8, 5, "paint_blue") + cone(fx + 200, fh + 84, -Z + 60, 36, 110, 8, "paint_red")
-    v += box(fx - 130, 0, -Z - 60, fx + 130, 30, -Z + 20, "oak_dark", skip=("bottom",)) + picture(fx, 120, -Z - 20, 230, 190, "house_fire")
+    a.obj(model_id("fire"), "bhvTbtFire", (fx, 0, -Z - 5))     # the fire on its log: an object, because it steps aside
     a.obj(model_id("fire_panel"), "bhvTbtFirePanel", (fx, 0, -Z - 60))
     # sofa, plant and shelf
     v += bevel_box(1000, 0, -1180, 420, 110, 230, 24, "cloth_green").move(0, 0, 0) + bevel_box(1000, 100, -1290, 420, 190, 80, 30, "cloth_green")
@@ -382,12 +427,12 @@ def kitchen(L, a):
     for i in range(3):
         z0 = -1180 + i * 330
         v += box(-X, 470, z0, -X + 230, 690, z0 + 320, "paint_blue", skip=("left",)) + box(-X + 230, 490, z0 + 20, -X + 238, 670, z0 + 300, "paint_cream", skip=("left",))
-    c += box(-X, 470, -1180, -X + 230, 690, -200, skip=("left",))
+    c += box(-X, 470, -1180, -X + 230, C1 + 10, -200, skip=("left", "top"))    # up to the ceiling: a floor less than 160 below it lets him through
     v += box(-X + 60, top, -520, -X + 280, top + 3, -330, "house_dark", skip=("bottom",)) + tube([(-X + 40, top, -425), (-X + 40, top + 120, -425), (-X + 130, top + 130, -425), (-X + 140, top + 85, -425)], 13, 6, "brass")
     # ice box, twice as high as Mario
     v += bevel_box(-1300, 0, -1230, 420, 600, 320, 26, "paint_white") + box(-1480, 330, -1072, -1120, 336, -1066, "paint_blue") + box(-1460, 380, -1070, -1440, 540, -1050, "brass") + box(-1460, 150, -1070, -1440, 290, -1050, "brass")
     v += picture(-1230, 470, -1068, 130, 130, "draw_castle")
-    c += cbox(-1300, 0, -1230, 420, 600, 320)
+    c += cbox(-1300, 0, -1230, 420, C1 + 10, 320, skip=("top", "bottom"))
     # table with a cake
     v += bevel_box(-1250, 170, 250, 520, 30, 380, 8, "paint_red")
     for x in (-1470, -1030):
@@ -488,8 +533,8 @@ def things(L, a):
     a.obj("MODEL_BOO", "bhvBoo", (-1000, F2 + 60, 700), 90)
     a.obj("MODEL_BOO", "bhvBoo", (1500, F2 + 60, 500), 180)
     a.obj("MODEL_BOO", "bhvBoo", (0, F3 + 60, -300), 0)
-    a.obj("MODEL_HAUNTED_CHAIR", "bhvHauntedChair", (-1650, 0, 760), 90)
-    a.obj("MODEL_HAUNTED_CHAIR", "bhvHauntedChair", (-1650, 0, 60), 90)
+    a.obj("MODEL_HAUNTED_CHAIR", "bhvTbtChair", (-1650, 0, 760), 90)
+    a.obj("MODEL_HAUNTED_CHAIR", "bhvTbtChair", (-1650, 0, 60), 90)
     a.obj("MODEL_1UP", "bhv1Up", (-1850, F2 + 700, -1190))
     for x in (-420, -300, -180):
         a.obj("MODEL_1UP", "bhv1Up", (x, F3 + 280, 1080))

@@ -36,7 +36,7 @@ def build(L):
     sign(a, 185, 4450, 0, 2350, -90)
     sign(a, 186, -3380, 0, 4560, 20)
     sign(a, 189, room.HOUSE_DOOR[0] + 330, 60, 5080, 90)
-    sign(a, 190, 3520, 0, 2180, -90)
+    sign(a, 190, 3500, 0, 190, -90)       # left of the lowest key
     sign(a, 191, 1640, 0, 2560, -20)
 
     # stars that lie in plain sight; the others are made by machines
@@ -52,8 +52,20 @@ def build(L):
         x, z = ((-390, 390), (0, 360), (180, 400), (400, 250))[i]
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (cx + x, 14 + 1500, cz + z))
     a.obj("MODEL_HEART", "bhvRecoveryHeart", (cx + 760, 100, cz))
-    a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (cx + CANNON[0], room.CANNON_TOP, cz + CANNON[1]), 0)
+    # The cannon looks to the window (166 degrees) and turns by 38 to each side: the balloon on the rings, the tank, the drawers, the
+    # window seat. The rest guards the stars that lie in the open: tower, bookcase and mobile would all be in its reach.
+    a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (cx + CANNON[0], room.CANNON_TOP, cz + CANNON[1]), 0, "0x36 << 16")
+    a.obj("MODEL_NONE", "bhvTbtCannonRest", (cx + CANNON[0], 0, cz + CANNON[1]), 0, "38 << 16")
     a.obj("MODEL_BOBOMB_BUDDY", "bhvBobombBuddyOpensCannon", (cx + 620, 14, cz + 300), 10, acts="ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6")
+
+    # behind the doll's house: up the drainpipe into the gutter
+    (px, pz), (gx, gy) = room.PIPE, room.GUTTER
+    a.obj("MODEL_NONE", "bhvPoleGrabbing", (px, 0, pz), 0, f"{gy // 10} << 16", note="drainpipe")
+    line(a, -6520, gy + 2, 5000)
+    a.obj("MODEL_1UP", "bhv1Up", (-6520, gy + 2, 6300))
+
+    # in the light that falls through the door
+    line(a, -1150, 0, 6060, 110)
 
     # rails, station, bench
     line(a, room.STATION_X, 224, 3050, 90)
@@ -70,6 +82,8 @@ def build(L):
     a.obj("MODEL_BLUE_COIN_SWITCH", "bhvBlueCoinSwitch", (x, q(x, z), z))
     for x, z in ((-4300, 1000), (-4400, 200), (-4300, -600), (-4700, -1300), (-5400, -1350), (-5900, -800)):
         a.obj("MODEL_BLUE_COIN", "bhvHiddenBlueCoin", (x, q(x, z), z))
+
+    ring(a, -5950, 1200, -4250)     # round the lamp on the night table, beside milk and cookies
 
     # aquarium: a ring over the ruin, a line through its gate
     ring(a, 2050, 800, -5980, True)
@@ -114,8 +128,18 @@ def build(L):
     bx, by, bz = room.BASKET
     for dx, dz in ((-110, -110), (110, -110), (-110, 110), (110, 110), (0, 0)):
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (bx + dx, by + 10, bz + dz))
-    # on the stacking rings and high on the lantern
-    a.obj("MODEL_1UP", "bhv1Up", (0, room.LANTERN[1] + 600, -300))
+    # on top of the balloon that is tied to the stacking rings: a shot with the cannon, through a ring of coins
+    bx, by, bz = room.BALLOON_2
+    a.obj("MODEL_1UP", "bhv1Up", (bx, by + 460, bz))
+    for x, y, z in ((802, 1171, -418), (845, 1723, -1116), (888, 2175, -1809), (930, 2527, -2497)):
+        a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, y - 60, z))
+    # top of the bookshelf, and five and five and five on the way of the paper plane
+    ring(a, 6000, 3500, -450)
+    path = track.plane_path(q)
+    for t in (0.27, 0.5, 0.72):
+        i = round(t * (len(path) - 1))
+        p0, p, p1 = path[i - 5], path[i], path[i + 5]
+        line(a, p[0], p[1] + 60, p[2], math.degrees(math.atan2(p1[0] - p0[0], p1[2] - p0[2])), True)
 
     foes(a)
 
@@ -133,10 +157,10 @@ def foes(a):
     foe("MODEL_KOOPA_WITH_SHELL", "bhvKoopa", (-300, 0, -3600), 90, "1 << 16")
     # castle: guards of tin, bob-ombs in the yard
     foe(model_id("soldier"), "bhvTbtSoldier", (cx + 1250, 514, cz), 0, "8 << 16")
-    foe(model_id("soldier"), "bhvTbtSoldier", (cx, 14, cz + 740), 90, "3 << 16")
+    foe(model_id("soldier"), "bhvTbtSoldier", (cx + 750, 14, cz - 150), 0, "4 << 16")     # not in the south yard: there the way up begins
     foe(model_id("soldier"), "bhvTbtSoldier", (cx - 800, 1014, cz - 1250), 90, "3 << 16", acts="ACT_1")
     foe(model_id("soldier"), "bhvTbtSoldier", (cx, 14, cz + 2180), 90, "9 << 16", acts="ACT_1 | ACT_2")
-    foe("MODEL_BLACK_BOBOMB", "bhvBobomb", (cx + 800, 14, cz - 300), 0)
+    foe("MODEL_BLACK_BOBOMB", "bhvBobomb", (cx + 150, 14, cz - 750), 0)
     foe("MODEL_BLACK_BOBOMB", "bhvBobomb", (cx - 800, 14, cz - 500), 0)
     # over the bed and in the dark below
     foe("MODEL_FLYGUY", "bhvFlyGuy", (-5400, 2700, 900), 90)
@@ -146,7 +170,10 @@ def foes(a):
     # books that fly at Mario, more of them when he is after the red coins
     for x, y, z, acts in ((5150, 1000, -900, "ALL_ACTS"), (5330, 1800, 250, "ALL_ACTS"), (5600, 2600, 900, "ALL_ACTS"), (4900, 200, 1500, "ACT_5"), (5330, 1800, -1900, "ACT_5"), (5600, 2600, -900, "ACT_5")):
         foe("MODEL_BOOKEND", "bhvFlyingBookend", (x, y, z), -90, "0", acts)
+    for i, (x, z) in enumerate(((6330, -300), (5850, 520))):    # two more on top of the shelf
+        a.obj(model_id("dust_bunny"), "bhvTbtDustBunny", (x, 3500, z), -90, f"{i + 5} << 16")
     # aquarium
     for i in range(5):
         foe("MODEL_CYAN_FISH", "bhvTbtFish", (2400, (640, 420, 780, 530, 720)[i], -5900), 0, f"{i} << 16")
     foe("MODEL_NONE", "bhvChirpChirp", (2400, 600, -5900))
+    a.obj("MODEL_NONE", "bhvTbtAirStone", (2860, 240, -6150))

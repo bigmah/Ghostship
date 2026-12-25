@@ -8701,6 +8701,21 @@ s32 cc_watch(f32 x, f32 y, f32 z, f32 focusX, f32 focusY, f32 focusZ, s32 glide)
     return gCamera->cutscene == CUTSCENE_CC_WATCH;
 }
 
+/* Added levels: how deep Mario dives before the camera follows, see cc_dive_camera() in cc_objects.h. */
+static f32 sCcDiveDepth = 800.f;
+
+void cc_dive_camera(f32 depth) {
+    sCcDiveDepth = depth;
+}
+
+/** Read by Mario once a frame; whoever wants another depth has to say so again. */
+f32 cc_dive_depth(void) {
+    f32 depth = sCcDiveDepth;
+
+    sCcDiveDepth = 800.f;
+    return depth;
+}
+
 BAD_RETURN(s32) cutscene_cc_watch(struct Camera *c) {
     cutscene_event(cutscene_star_spawn_store_info, c, 0, 0);
     if (sCcWatchFrames > 0) {

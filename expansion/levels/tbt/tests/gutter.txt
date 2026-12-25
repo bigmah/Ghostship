@@ -1,0 +1,31 @@
+# Behind the doll's house: up the drainpipe into the rain gutter, along it for coins and a 1-up. Then onto the roof from above: he slides
+# into the gutter and stands (he used to slide against the wall for ever).
+boot tbt 1
+wait 40
+tp -6430 5 3700 0
+wait 12
+aim -6430 4060
+wait 6
+press A 16
+wait 30
+dir 0
+wait 215
+stop
+dir 0
+press A 8
+wait 30
+stop
+until grounded == 1 60
+goto -6530 4500 50 120
+expect y == 1868
+goto -6530 6400 60 200
+stop
+wait 10
+expect coins == 5
+expect lives == 5
+tp -6100 2230 5000 0
+wait 90
+expect grounded == 1
+expect y == 1868
+goto -6520 4800 50 100
+expect z < 4900
