@@ -1774,6 +1774,36 @@ uint32_t GameEngine::GetInterpolationFPS() {
 
 // Audio
 
+/** Makes the next 1/30 s of sound and hands it to the player. */
+static void PlayAudioBlock() {
+    int samples_left = AudioPlayerBuffered();
+    u32 num_audio_samples = samples_left < AudioPlayerGetDesiredBuffered() ? SAMPLES_HIGH : SAMPLES_LOW;
+    const u32 stereo_frames = num_audio_samples * NUM_AUDIO_CHANNELS;
+    const u32 sample_count = stereo_frames * 2;
+
+    const float music_vol = CVarGetInteger("gSettings.Volume.MainMusic", 100) / 100.0f;
+    const float sfx_vol = CVarGetInteger("gSettings.Volume.SFX", 100) / 100.0f;
+    // Mod music (port/api/sound.h) stands in for the level music while it plays.
+    gSequencePlayers[SEQ_PLAYER_LEVEL].gameVolume = ModSound::MusicActive() ? 0.0f : music_vol;
+
+    s16 audio_buffer[SAMPLES_PER_FRAME];
+    for (int i = 0; i < NUM_AUDIO_CHANNELS; i++) {
+        create_next_audio_buffer(audio_buffer + i * (num_audio_samples * 2), num_audio_samples);
+        Harness_Audio(audio_buffer + i * (num_audio_samples * 2), num_audio_samples * 2);
+    }
+
+    float master_vol = CVarGetInteger("gSettings.Volume.Master", 100) / 100.0f;
+
+    for (u32 i = 0; i < sample_count; i++) {
+        audio_buffer[i] = static_cast<s16>(audio_buffer[i] * master_vol);
+    }
+
+    ModSound::Mix(audio_buffer, stereo_frames, master_vol * music_vol, master_vol * sfx_vol);
+    ModAudio_MixInto(audio_buffer, stereo_frames);
+
+    AudioPlayerPlayFrame(reinterpret_cast<u8*>(audio_buffer), sample_count * sizeof(*audio_buffer));
+}
+
 void GameEngine::HandleAudioThread() {
     while (audio.running) {
         {
@@ -1788,32 +1818,15 @@ void GameEngine::HandleAudioThread() {
         }
         std::unique_lock<std::mutex> Lock(audio.mutex);
 
-        int samples_left = AudioPlayerBuffered();
-        u32 num_audio_samples = samples_left < AudioPlayerGetDesiredBuffered() ? SAMPLES_HIGH : SAMPLES_LOW;
-        const u32 stereo_frames = num_audio_samples * NUM_AUDIO_CHANNELS;
-        const u32 sample_count = stereo_frames * 2;
-
-        const float music_vol = CVarGetInteger("gSettings.Volume.MainMusic", 100) / 100.0f;
-        const float sfx_vol = CVarGetInteger("gSettings.Volume.SFX", 100) / 100.0f;
-        // Mod music (port/api/sound.h) stands in for the level music while it plays.
-        gSequencePlayers[SEQ_PLAYER_LEVEL].gameVolume = ModSound::MusicActive() ? 0.0f : music_vol;
-
-        s16 audio_buffer[SAMPLES_PER_FRAME];
-        for (int i = 0; i < NUM_AUDIO_CHANNELS; i++) {
-            create_next_audio_buffer(audio_buffer + i * (num_audio_samples * 2), num_audio_samples);
-            Harness_Audio(audio_buffer + i * (num_audio_samples * 2), num_audio_samples * 2);
-        }
-
-        float master_vol = CVarGetInteger("gSettings.Volume.Master", 100) / 100.0f;
-
-        for (u32 i = 0; i < sample_count; i++) {
-            audio_buffer[i] = static_cast<s16>(audio_buffer[i] * master_vol);
-        }
-
-        ModSound::Mix(audio_buffer, stereo_frames, master_vol * music_vol, master_vol * sfx_vol);
-        ModAudio_MixInto(audio_buffer, stereo_frames);
-
-        AudioPlayerPlayFrame(reinterpret_cast<u8*>(audio_buffer), sample_count * sizeof(*audio_buffer));
+        // One block of sound per game frame. If little is in reserve, because the game has just stalled (a level or a
+        // shader was loading) or doesn't reach 30 frames per second, make more, or the sound keeps crackling.
+        const int enough = SAMPLES_HIGH * NUM_AUDIO_CHANNELS + AudioPlayerGetDesiredBuffered() / 2;
+        int buffered;
+        int blocks = 0;
+        do {
+            PlayAudioBlock();
+            buffered = AudioPlayerBuffered(); // always 0 without a sound device
+        } while (++blocks < 4 && buffered > 0 && buffered < enough);
 
         audio.processing = false;
         audio.cv_from_thread.notify_one();
