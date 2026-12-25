@@ -993,9 +993,15 @@ def doughnut(a):
     put = lambda q: q.rot_y(DOUGH_YAW).move(DOUGH[0], y, DOUGH[1])
     a.add("doughnut", put(m), max_edge=900)
     # its foot in cream; upright walls below, because the round flank would let Mario in and hold him
-    f, s = Mesh(), box(-640, -690, -238, 640, -545, 238, None)
+    def slice_(y_, xs):
+        """Prism up to y_ that nowhere sticks out of the ring."""
+        half = lambda x: math.sqrt(max(0, r * r - (math.hypot(x, y_) - R) ** 2)) - 2
+        return prism([(x, half(x)) for x in xs] + [(x, -half(x)) for x in xs[::-1]], -690, y_, None)
+    f, s = Mesh(), Mesh()
+    for y_ in (-545, -490, -440):
+        end = math.sqrt((R + r) ** 2 - y_ * y_) - 1
+        s += slice_(y_, [end * k for k in (-1, -.97, -.9, -.75, -.5, 0, .5, .75, .9, .97, 1)])
     for k in (-1, 1):
-        s += box(k * 640, -690, -150, k * 840, -462, 150, None)
         for x_, z_, r_, h_ in ((760, 0, 118, 150), (690, 175, 96, 112), (690, -175, 96, 112), (560, 245, 74, 84), (560, -245, 74, 84), (400, 262, 58, 66), (400, -262, 58, 66)):
             f += dollop(k * x_, -654, z_, r_, h_, "cream", 8, x_)
     a.add("dough_cream", put(f), col=False)
@@ -1031,7 +1037,8 @@ def ice_cream(a):
     Rd, Hd = 1080, 1000
     scoop = [(Rd * math.cos(t), g + Hd * math.sin(t)) for t in [math.radians(k) for k in (-4, 10, 24, 38, 52, 68)]]
     a.add("scoop", spun(scoop, 26, "mint_ice", 460, x, z, start=180), max_edge=520, col=False)
-    a.collision("scoop_solid", round_solid(x, z, scoop, g, 22), GRASS)
+    # the solid ball ends where the cone comes out of it: with two floors above each other Mario takes the lower one, into the cone
+    a.collision("scoop_solid", round_solid(x, z, scoop[:5] + [(532, 1060)], g, 22), GRASS)
     cone_r = lambda y: 640 - 490 * (y - 860) / 1040
     n = 18
     a.add("cone", spun([(cone_r(860), 860), (cone_r(1380), 1380), (cone_r(1900), 1900)], n, "waffle", 300, x, z, start=180) + disc(x, 1900, z, cone_r(1900), n, "ic_choc"), max_edge=600)
@@ -1055,11 +1062,18 @@ def ice_cream(a):
     pts = [pol(x, z, dome_r(max(y, g)) + 128, t, y) for t, y in st]
     a.add("sauce", road(pts, 400, {"top": "ic_choc", "side": "drip_side", "bottom": "drip_side"}, 100), max_edge=520, col=False)
     ledge = [(dome_r(max(y, g)) + 326, t, y) for t, y in st]
+    wall_r = lerp(*[p[0] for p in scoop[1:3]], (g + 205 - scoop[1][1]) / (scoop[2][1] - scoop[1][1]))
+    solid = [(wall_r, 0), (wall_r, g + 205), *scoop[2:]]
+
+    def solid_r(y):
+        """Inner edge of the road: just inside the solid ball. Any deeper and Mario walks along the road into the ice cream."""
+        r_ = next(lerp(p[0], q[0], (y - p[1]) / (q[1] - p[1])) for p, q in zip(solid, solid[1:]) if p[1] <= y <= q[1])
+        return r_ * math.cos(math.pi / 22) - 6
     run, m, s = 0.0, Mesh(), Mesh()
     for (ra, ta, ya), (rb, tb, yb) in zip(ledge, ledge[1:]):
         l = rad(tb - ta) * (ra + rb) / 2
         o = pol(0, 0, 1, (ta + tb) / 2)
-        ia, ib = dome_r(max(ya, g)) - 60, dome_r(max(yb, g)) - 60
+        ia, ib = solid_r(ya), solid_r(yb)
         s += facing([pol(x, z, ra, ta, ya), pol(x, z, rb, tb, yb), pol(x, z, ib, tb, yb), pol(x, z, ia, ta, ya)], (0, 1, 0), mat="ic_choc")
         s += facing([pol(x, z, ra, ta, g - 60), pol(x, z, rb, tb, g - 60), pol(x, z, rb, tb, yb), pol(x, z, ra, ta, ya)], o, mat="mint_ice")
         rows = [(-6, 60), (.35, 34), (.7, 34), (1, 46)]              # height between ground and road, distance from its edge
@@ -1107,7 +1121,7 @@ def ice_cream(a):
         c, s = Mesh(), Mesh()
         if lying:
             top_ = gy - 60
-            lost_cone(a, kx - 1120, gy + 40, kz + 330, r - 90)
+            lost_cone(a, kx - 1330, gy + 40, kz + 400, r - 90)
         else:
             c += spun([(90, gy - 60), (r - 50, top_)], 14, "waffle", 300, kx, kz) + spun([(r - 50, top_ - 40), (r + 6, top_ - 30), (r + 6, top_ + 40), (r - 30, top_ + 62)], 14, "waffle", 300, kx, kz)
             s += lathe([(90, gy - 60), (r - 50, top_ - 38), (r + 6, top_ - 30), (r + 6, top_ + 52)], 12, None, kx, kz)
@@ -1272,10 +1286,12 @@ def teacup(a):
             f.uv = [(u * (620 * round(TAU * 822 / 620)) / (TAU * 822), .97 if p[1] > lo + 10 else 0.02) for (u, _), p in zip(f.uv, f.pts)]
     a.add("cup", prof_uv, max_edge=520)
     a.add("cup_in", lathe(inn, n, ["gold"] + ["porcelain"] * 2 + ["milk_in"] * 3, x, z), max_edge=520)
-    a.collision("cup_foot", cylinder(x, g - 20, z, 762, 268, 20, None, top=False, bottom=False))
+    a.collision("cup_foot", cylinder(x, g - 20, z, 800, 460, 26, None, top=False, bottom=False))
     a.add("saucer", lathe([(1020, g - 60), (1034, g + 20), (980, g + 26), (470, g + 2), (0, g + 2)], n, ["porcelain", "gold", "porcelain", "porcelain"], x, z), max_edge=520)
     h = tube([(760, g + 560, 0), (950, g + 640, 0), (1080, g + 560, 0), (1090, g + 420, 0), (970, g + 290, 0), (740, g + 250, 0)], 58, 8, "porcelain", caps=False).rot_y(215)
-    a.add("cup_handle", h.move(x, 0, z))
+    a.add("cup_handle", h.move(x, 0, z), col=False)
+    a.collision("cup_handle_solid", box(770, g + 210, -58, 1130, g + 660, 58, None).rot_y(215).move(x, 0, z))        # nobody gets caught in the hole
+    a.collision("cup_core", ring_floor(x, z, [742, 812], g + 650, 0, 360, None, 360 / n))                             # nor between the two sides of the china
     a.add("milk", disc(x, MILK_Y, z, 757, 26, "milk"), col=False, ao=False)
     R, k = 748, 20
     for i in range(1, k - 1):                # water boxes are straight: slabs inside the round wall. The game has room for 20 boxes, no more
@@ -1283,13 +1299,19 @@ def teacup(a):
         hz = R * min(math.cos(t0), math.cos(t1))
         a.water(x + R * math.sin(t0), z - hz, x + R * math.sin(t1), z + hz, MILK_Y)
     # sugar cubes to climb in, a spoon, a dunked biscuit
-    m = Mesh()
-    for t, r, hgt, yaw in ((118, 1005, 1, 10), (137, 985, 2, -8), (156, 985, 3, 6)):
+    m, corners = Mesh(), []
+    for t, r, hgt, yaw in ((118, 945, 1, 10), (137, 930, 2, -8), (156, 930, 3, 6)):
         px, _, pz = pol(x, z, r, t)
+        corners.append([pol(x, z, 1062, t + k) for k in (-7.1, 7.1)])
         for j in range(hgt):
             m += bevel_box(px, g + 4 + j * 176, pz, 262, 178, 262, 18, "sugar_white", t + yaw * (1 if j % 2 else -1))
-    m += bevel_box(*pol(x, z, 1330, 142, 0)[:1], g - 8, pol(x, z, 1330, 142, 0)[2], 230, 176, 230, 18, "sugar_white", 33)
-    a.add("sugar_cubes", m)
+    for j in range(3):                       # solid as one flight of stairs that grows out of the cup: no cracks between the cubes to slip into
+        out_ = [(p[0], p[2]) for c in corners[j:] for p in c]
+        in_ = [pol(x, z, 775, t) for t in (164, (109, 128, 147)[j])]
+        a.collision(f"cube_steps{j}", prism(out_ + [(p[0], p[2]) for p in in_], g - 20 if j == 0 else g + j * 176 - 6, g + 6 + (j + 1) * 176, None))
+    a.add("sugar_cubes", m, col=False)
+    px, _, pz = pol(x, z, 1330, 142, 0)
+    a.add("sugar_cube", bevel_box(px, g - 8, pz, 230, 176, 230, 18, "sugar_white", 33))
     a.add("spoon", spoon().rot_y(-35).move(x, 0, z), col=False)
     b = prism(circle(0, 0, 240, 14), 0, 60, {"top": "biscuit", "side": "biscuit_side", "bottom": "biscuit_side"}).rot_x(4).move(x - 250, MILK_Y - 22, z - 250)
     a.add("dunked", b)
