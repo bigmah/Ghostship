@@ -336,8 +336,17 @@ def bed(L, a):
                        uv=[(3300 + d, -z - 1900) for d, z in ((A[k + 1][0], z_a), (B[k + 1][0], z_b), (B[k][0], z_b), (A[k][0], z_a))])
     for f_ in side_.faces:  # counter-clockwise seen from +x
         f_.pts.reverse(); f_.uv.reverse()
-    q += side_
     a.add("quilt", q, max_edge=900)
+    a.add("quilt_side", side_, col=False, max_edge=900)
+    # the folds are only for the eye: between two of them he slid on the spot for ever. What he touches is a rounded edge and a flat side
+    c = Mesh()
+    for z_a, z_b in zip(zz, zz[1:]):
+        ta, tb = (quilt_height(x1, max(z, -1900)) for z in (z_a, z_b))
+        c.face((x1, ta, z_a), (x1, tb, z_b), (x1 + 66, tb - 130, z_b), (x1 + 66, ta - 130, z_a))
+        c.face((x1 + 66, ta - 130, z_a), (x1 + 66, tb - 130, z_b), (x1 + 66, 760, z_b), (x1 + 66, 760, z_a))
+    if polygon_normal(c.faces[1].pts)[0] < 0:
+        c = c.flip()
+    a.collision("quilt_side_col", c, "SURFACE_NOISE_DEFAULT")
     a.add("quilt_end", hem, col=False, max_edge=900)
     a.collision("quilt_end_col", strip, "SURFACE_NOISE_DEFAULT")
     a.add("quilt_inside", side_.flip().paint(mat="cloth_red"), col=False, max_edge=900)
@@ -499,6 +508,8 @@ def aquarium(L, a):
     out += ruin.rot_y(-24).move(2050, base + 40, -5980)
     for i in range(3):
         out += box(-60, 0, -70, 60, 120, 70, "paint_orange", skip=("bottom",)).rot_y(30 * i).move(3050 + 70 * i, base + 70, -5700 - 90 * i)
+    out += box(x0, rim - 60, -W, x1, rim, z0, "paint_blue", skip=("back", "front"))       # ledge to the wall: no gap to fall into
+    out += box(x0 - 60, base, -W, x1 + 60, 360, z0, "paint_blue", skip=("back", "bottom"))
     a.add("aquarium", out, col=False)
     w = Mesh()
     for x, z, k in ((1620, -5600, 1.0), (1720, -6300, 1.25), (2620, -6330, 1.3), (3180, -6200, 1.1), (2800, -5560, 0.8), (1580, -6000, 0.9)):
@@ -513,7 +524,7 @@ def aquarium(L, a):
     for bx0, bx1, bz0, bz1 in ((x0, x1, z1 - t, z1), (x0, x0 + t, z0 + t, z1 - t), (x1 - t, x1, z0 + t, z1 - t)):
         walls += box(bx0, base - 40, bz0, bx1, rim, bz1, skip=("bottom",))
     a.collision("glass_col", walls, "SURFACE_NO_CAM_COLLISION")
-    a.collision("tank_back_col", box(x0, base - 40, z0, x1, rim, z0 + t, skip=("bottom",)))     # the camera doesn't squeeze in behind the tank
+    a.collision("tank_back_col", box(x0 - 60, 0, -W - 10, x1 + 60, 360, z0 + 4, skip=("bottom",)) + box(x0, base - 40, -W - 10, x1, rim, z0 + t, skip=("bottom",)))     # the camera doesn't squeeze in behind the tank
     c += box(x0 - 60, 0, z0 - 100, x1 + 60, base, z1 + 60, skip=("back", "bottom"))
     c += quad((x0 + t, base + 80, z1 - t), (x1 - t, base + 80, z1 - t), (x1 - t, base + 80, z0 + t), (x0 + t, base + 80, z0 + t))
     for s in (-1, 1):
@@ -619,7 +630,9 @@ def bookshelf(L, a):
             out += box(max(lip2 + 60, lip + 340), ya, d - 35, W, yb - t, d + 35, "shelf_v", skip=("right", "top", "bottom"))
             col += box(max(lip2 + 60, lip + 340), ya, d - 50, W, yb - t, d + 50, skip=("right",))
     # side panels: thicker than they look, or they'd pull Mario through
-    for za, zb, front in ((z0 - 140, z0, north), (z1, z1 + 100, south)):
+    # (the northern one goes straight up from the top board's underside: its slope would be a floor above the board, and he'd sink in)
+    solid = north[:4] + [(5800, 3250), (5839, 3370), (5839, 3560)] + north[6:]
+    for za, zb, front in ((z0 - 140, z0, solid), (z1, z1 + 100, south)):
         c = prism([(x, y) for x, y in front], 0, zb - za).warp(lambda q: (q[0], q[2], q[1] + za)).flip()
         col += c
     a.add("bookshelf", out, col=False, max_edge=2600)
@@ -919,10 +932,12 @@ def chest(L, a):
     out += quad((x0 + t, 60, z1 - t), (x1 - t, 60, z1 - t), (x1 - t, 60, z0 + t), (x0 + t, 60, z0 + t), "oak")
     for q in (box(x0, 0, z0, x1, rim, z0 + t), box(x0, 0, z1 - t, x1, rim, z1), box(x0, 0, z0 + t, x0 + t, rim, z1 - t), box(x1 - t, 0, z0 + t, x1, rim, z1 - t)):
         out += Mesh([q.faces[0]]).paint(mat="shelf")
+    out += box(x0, rim - 60, z1, x1, rim, W, "shelf", skip=("front", "back"))    # ledge to the wall: no gap to fall into
     a.add("chest", out, col=False, max_edge=900)
     c = Mesh()
     for bx0, bx1, bz0, bz1 in ((x0, x1, z0, z0 + t), (x0, x1, z1 - t, z1), (x0, x0 + t, z0 + t, z1 - t), (x1 - t, x1, z0 + t, z1 - t)):
         c += box(bx0, 0, bz0, bx1, rim, bz1, skip=("bottom",))
+    c += box(x0, 0, z1 - 4, x1, rim, W + 10, skip=("bottom",))
     c += quad((x0 + t, 60, z1 - t), (x1 - t, 60, z1 - t), (x1 - t, 60, z0 + t), (x0 + t, 60, z0 + t))
     # inside: soft toys and blocks, steps to get out again
     i_, ic = Mesh(), Mesh()
@@ -940,6 +955,8 @@ def chest(L, a):
 # -- doll's house -------------------------------------------------------------------------------------------------
 HOUSE = (-6500, -4700, 4300, 6500)
 HOUSE_DOOR = (-4690, 60, 5400)
+GUTTER = (-6440, 1868)       # inner edge and height of the rain gutter on the wall's side: the roof's slope ends on it, or he slides against the wall for ever
+PIPE = (-6430, 4060)         # drainpipe up to it, a pole
 
 
 def dolls_house(L, a):
@@ -1002,9 +1019,17 @@ def dolls_house(L, a):
         out += picture((x0 + x1) / 2, 2150, z, 330, 330, "house_window", yaw=n)
         for x in (x0 + 480, x1 - 480):
             out += picture(x, 520, z, 330, 400, "house_window", yaw=n) + picture(x, 1360, z, 330, 400, "house_window", yaw=n)
+    gx, gy = GUTTER
+    out += box(-W, gy - 90, z0 - o, gx, gy, W, "paint_white", skip=("left", "back")) + box(-W, gy, z0 - o, gx - 6, gy + 2, W, "paint_teal", skip=("left", "back", "bottom"))
+    px, pz = PIPE
+    out += cylinder(px, 0, pz, 34, gy + 40, 10, "paint_teal", bottom=False) + cylinder(px, gy + 30, pz, 48, 24, 10, "paint_white")
+    for y in (330, 900, 1470):
+        out += cylinder(px, y, pz, 46, 40, 10, "paint_white")
+    out += box(px - 30, gy - 80, pz, px + 30, gy - 20, z0 - o + 10, "paint_teal", skip=("front", "back"))
     a.add("dolls_house", out, col=False, max_edge=1300)
-    c = box(x0 - 60, 0, z0 - 60, x1 + 420, f, z1 + 60, skip=("bottom",)) + box(x0, 0, z0, x1, h, z1, skip=("bottom",))
-    c += prism([(x0 - o, h - 160), (x0 - o, h - 90), ((x0 + x1) / 2, top), (x1 + o, h - 90), (x1 + o, h - 160)], 0, w + 2 * o).warp(lambda q: (q[0], q[2], q[1] + z0 - o)).flip()
+    c = box(x0 - 60, 0, z0 - 60, x1 + 420, f, z1 + 60, skip=("bottom",)) + box(-W - 10, 0, z0, x1, h, W + 10, skip=("bottom",))
+    c += box(-W - 10, h - 100, z0 - o, gx, gy, W + 10, skip=("bottom",))      # the roof below ends here: of two floors the game takes the one with the higher corner
+    c += prism([(gx, h - 160), (gx, gy), ((x0 + x1) / 2, top), (x1 + o, h - 90), (x1 + o, h - 160)], 0, w + 2 * o).warp(lambda q: (q[0], q[2], q[1] + z0 - o)).flip()
     c += box(x1, 900, dz - 430, x1 + 330, 960, dz + 430, skip=("left",)) + box(x1, f + 330, dz - 210, x1 + 80, f + 370, dz + 210, skip=("left",))
     c += box(-6050, 2150, 5850, -5750, 3010, 6150, skip=("bottom",))
     # doorstep, with a slope to walk on

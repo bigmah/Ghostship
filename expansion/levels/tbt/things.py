@@ -58,6 +58,12 @@ def build(L):
     a.obj("MODEL_NONE", "bhvTbtCannonRest", (cx + CANNON[0], 0, cz + CANNON[1]), 0, "38 << 16")
     a.obj("MODEL_BOBOMB_BUDDY", "bhvBobombBuddyOpensCannon", (cx + 620, 14, cz + 300), 10, acts="ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6")
 
+    # behind the doll's house: up the drainpipe into the gutter
+    (px, pz), (gx, gy) = room.PIPE, room.GUTTER
+    a.obj("MODEL_NONE", "bhvPoleGrabbing", (px, 0, pz), 0, f"{gy // 10} << 16", note="drainpipe")
+    line(a, -6520, gy + 2, 5000)
+    a.obj("MODEL_1UP", "bhv1Up", (-6520, gy + 2, 6300))
+
     # in the light that falls through the door
     line(a, -1150, 0, 6060, 110)
 
