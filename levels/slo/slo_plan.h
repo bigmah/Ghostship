@@ -199,12 +199,13 @@ static const s16 sCometPath[SLO_COMET_POINTS][4] = {
     { 2923, 1370, -4573, 26 },
 };
 
-// launch stars on the great wheel: where they throw Mario
+// launch stars: where they throw Mario
 #define SLO_LAUNCH_TIME 58
 static const s16 sLaunchGoals[][3] = {
     { 850, 0, 2615 },
     { 1577, 0, -2253 },
     { -1577, 0, -2253 },
+    { -2856, 350, 4079 },
 };
 
 // planets: x, z, radius, height. The camera goes under them when Mario falls off

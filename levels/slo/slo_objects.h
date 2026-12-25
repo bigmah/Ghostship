@@ -40,6 +40,7 @@
 #define MODEL_SLO_LAUNCH_STAR     0x42
 #define MODEL_SLO_LAUNCH_TOP      0x43
 #define MODEL_SLO_DROP            0x44
+#define MODEL_SLO_HALO            0x45
 
 // area 1
 extern const BehaviorScript bhvSloGearRing[];
@@ -58,6 +59,7 @@ extern const BehaviorScript bhvSloMeteorMark[];
 extern const BehaviorScript bhvSloMoonGoomba[];
 extern const BehaviorScript bhvSloEmber[];
 extern const BehaviorScript bhvSloSun[];
+extern const BehaviorScript bhvSloHalo[];
 extern const BehaviorScript bhvSloTurner[]; // both areas
 extern const BehaviorScript bhvSloLaunchStar[];
 extern const BehaviorScript bhvSloLaunchTop[];

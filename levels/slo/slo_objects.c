@@ -864,8 +864,11 @@ void bhv_slo_sun_loop(void) {
     f32 dy = gMarioObject->oPosY - o->oPosY;
     s32 mood = SUN_AWAKE;
     s16 pitch = 0;
+    Vec3f away;
 
     if (o->oAction == 0) { // looks at the balcony when Mario arrives
+        o->prevObj = spawn_object(o, MODEL_SLO_HALO, bhvSloHalo);
+        o->prevObj->header.gfx.node.flags |= GRAPH_RENDER_BILLBOARD;
         o->oAction = 1;
         o->oFaceAngleYaw = 0;
         o->oSloBlink = 100;
@@ -896,6 +899,15 @@ void bhv_slo_sun_loop(void) {
             }
         }
     }
+    // the halo stays behind the sun, or it would lie over Mario when he stands on the crown
+    away[0] = o->oPosX - gLakituState.pos[0];
+    away[1] = o->oPosY - gLakituState.pos[1];
+    away[2] = o->oPosZ - gLakituState.pos[2];
+    vec3f_normalize(away);
+    o->prevObj->oPosX = o->oPosX + away[0] * 700.0f;
+    o->prevObj->oPosY = o->oPosY + away[1] * 700.0f;
+    o->prevObj->oPosZ = o->oPosZ + away[2] * 700.0f;
+
     if (mood != o->oSloMood) {
         o->oSloMood = mood;
         cur_obj_set_model(sFaces[mood]);
@@ -918,7 +930,8 @@ void bhv_slo_turner_loop(void) {
 }
 
 /* ------------------------------------------------------------------ *
- * 10. Launch stars on the great wheel throw Mario back up to the dial.   *
+ * 10. Launch stars on the great wheel throw Mario back up to the dial,   *
+ *     the one on the desert planet over to the chart. With wings he flies. *
  *     0x00BB0000: BB = entry of sLaunchGoals (slo_plan.h)               *
  * ------------------------------------------------------------------ */
 enum { LAUNCH_READY, LAUNCH_FLY, LAUNCH_REST };
@@ -946,12 +959,18 @@ void bhv_slo_launch_star_loop(void) {
                 m->pos[2] = o->oPosZ;
                 m->pos[1] += 20.0f;
                 m->faceAngle[1] = atan2s(dz, dx);
-                set_mario_action(m, ACT_TRIPLE_JUMP, 0);
+                o->oAction = LAUNCH_FLY;
                 play_sound(SOUND_OBJ_CANNON4, gGlobalSoundSource);
                 play_sound(SOUND_GENERAL_SHORT_STAR, gGlobalSoundSource);
                 spawn_mist_particles_variable(10, 0, 30.0f);
                 spawn_sparkles(6, 200.0f, 60.0f);
-                o->oAction = LAUNCH_FLY;
+                if (m->flags & MARIO_WING_CAP) { // off into the sky, towards the sun
+                    m->faceAngle[1] = atan2s(-o->oPosZ, -o->oPosX);
+                    mario_set_forward_vel(m, 40.0f);
+                    set_mario_action(m, ACT_FLYING_TRIPLE_JUMP, 0);
+                    break;
+                }
+                set_mario_action(m, ACT_TRIPLE_JUMP, 0);
                 o->oSloSpeed = (goal[1] - m->pos[1]) / SLO_LAUNCH_TIME + LAUNCH_GRAVITY * SLO_LAUNCH_TIME * 0.5f;
             }
             break;
@@ -963,6 +982,10 @@ void bhv_slo_launch_star_loop(void) {
                 mario_set_forward_vel(m, sqrtf(dx * dx + dz * dz) / SLO_LAUNCH_TIME);
                 m->peakHeight = m->pos[1];
                 spawn_ember(m->pos[0], m->pos[1] + 50.0f, m->pos[2], 1.1f, 20);
+                lift += 16.0f * o->oTimer;
+                top->oFaceAngleYaw += 0x1800;
+            } else if (m->action == ACT_FLYING_TRIPLE_JUMP && o->oTimer < 21) { // also without holding A
+                m->vel[1] = 88.0f - 4.0f * o->oTimer;
                 lift += 16.0f * o->oTimer;
                 top->oFaceAngleYaw += 0x1800;
             } else {

@@ -89,6 +89,7 @@ const LevelScript level_slo_entry[] = {
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SLO_LAUNCH_STAR,     slo_launch_star_geo),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SLO_LAUNCH_TOP,      slo_launch_top_geo),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SLO_DROP,            slo_drop_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_SLO_HALO,            slo_halo_geo),
 
     AREA(/*index*/ 1, slo_area_1_geo),
         JUMP_LINK(slo_area_1_objects),

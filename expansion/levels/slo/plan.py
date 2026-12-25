@@ -29,6 +29,7 @@ WHEEL_Y, WHEEL_R0, WHEEL_R1, WHEEL_TEETH, WHEEL_N = -1100, 4450, 5650, 5950, 36 
 OUTER_NET_R = 7600                     # a net sticks out from the wheel that far
 DEATH_Y = -4300
 LAUNCH = [(14, 4750, 18, 2750), (145, 4750, 145, 2750), (215, 4600, 215, 2750)]   # launch stars: from (angle, r) on the wheel to (angle, r) on the dial
+LAUNCH_MESA = (325, 4980, 350)         # and the one on the tall mesa of the desert planet throws to (angle, r, y) on the chart
 LAUNCH_TIME = 58                       # frames in the air
 WAYS_UP = [a for a, *_ in LAUNCH] + [75, 285]
 RAMPS = [(75, 4800, 155, 3130), (285, 4800, 205, 3130)]        # from (angle, r) on the wheel up to (angle, r) on the dial
@@ -125,7 +126,7 @@ def header():
     """levels/slo/slo_plan.h: what the game's code has to know of this file."""
     path, step = comet_path()
     rows = "\n".join("    { %s }," % ", ".join(str(round(v)) for v in p) for p in path)
-    goals = "\n".join("    { %s }," % ", ".join(str(round(v)) for v in P(a, r, 0)) for _, _, a, r in LAUNCH)
+    goals = "\n".join("    { %s }," % ", ".join(str(round(v)) for v in P(a, r, y)) for a, r, y in [(a, r, 0) for _, _, a, r in LAUNCH] + [LAUNCH_MESA])
     planets = "\n".join("    { %d, %d, %d, %d }," % (round(centre(q)[0]), round(centre(q)[2]), q["R"], q["y"]) for q in PLANETS.values() if q is not RINGED)
     x, _, z = centre(RINGED)                                    # with its rings, which hang lower on the side of the sun
     planets += "\n    { %d, %d, %d, %d }," % (round(x), round(z), RINGED["ring_b"][1], 260)
@@ -143,7 +144,7 @@ static const s16 sCometPath[SLO_COMET_POINTS][4] = {{
 {rows}
 }};
 
-// launch stars on the great wheel: where they throw Mario
+// launch stars: where they throw Mario
 #define SLO_LAUNCH_TIME {LAUNCH_TIME}
 static const s16 sLaunchGoals[][3] = {{
 {goals}

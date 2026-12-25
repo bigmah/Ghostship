@@ -2,11 +2,8 @@
 
 face = lambda p, t: math.degrees(math.atan2(t[0] - p[0], t[2] - p[2]))
 
-# -- halo of the sun: a billboard that belongs to the scenery ------------------------------------------------------
-halo = L.model("halo")
-halo.add("halo", picture(0, 0, 0, 5600, 5600, "halo"), col=False, ao=False, max_edge=9000)
-a.node("GEO_TRANSLATE_NODE(LAYER_TRANSPARENT, 0, %d, 0)," % SUN_Y, "GEO_OPEN_NODE(),", "    GEO_BILLBOARD(),", "    GEO_OPEN_NODE(),",
-       "        GEO_DISPLAY_LIST(LAYER_TRANSPARENT, slo_halo_transparent),", "    GEO_CLOSE_NODE(),", "GEO_CLOSE_NODE(),")
+# -- halo of the sun: a billboard that always stays behind it (bhvSloSun) --------------------------------------------
+L.model("halo", cull=4200).add("halo", picture(0, 0, 0, 6500, 6500, "halo"), col=False, ao=False, max_edge=9000)
 
 # -- models of the machines. They stand still until somebody writes their behavior ----------------------------------
 FIXTURES = {}
@@ -353,7 +350,7 @@ a.coins([on(MOON, 400 + 90 * math.sin(t), 130 + 90 * math.cos(t), 1180) for t in
 a.coin_line(P(240, 3700, 1015), P(240, 2300, 910), 5)
 for (d, r, y, R) in ROCKS["moon-crescent"]:
     a.coins([P(d, r, y + 60)])
-for mx, mz, mr, top in MESAS:
+for mx, mz, mr, top in MESAS[:2]:
     a.coins([on(DESERT, mx - 70, mz, top + 45), on(DESERT, mx + 70, mz, top + 45)])
 a.coins([on(DESERT, -140 + 75 * i, -660, 545 + 20) for i in (0, 1, 3, 4)])
 for d0 in (24, 135, 160, 224, 345):
@@ -371,10 +368,14 @@ a.obj("MODEL_BLUE_COIN_SWITCH", "bhvBlueCoinSwitch", on(ICE, -40, -60, 505), not
 for p in CHUTE[2:-2:2][:6]:
     a.obj("MODEL_BLUE_COIN", "bhvHiddenBlueCoin", (p[0], p[1] + 60, p[2]), note="blue coin")
 
-# -- a wing cap on the tall mesa, for a flight round the sun: a ring of coins in the air ----------------------------
-wx_, wz_, _, wtop = MESAS[2]
-a.obj("MODEL_EXCLAMATION_BOX", "bhvExclamationBox", on(DESERT, wx_, wz_, wtop + 300), param="0x01000000", note="wing cap")
-a.coins([P(290 + 14 * i, 2300, 1900 - 45 * i) for i in range(8)])
+# -- the prize on the mesas: ten coins and a launch star that throws Mario over to the chart. In acts 5 and 6, when most
+#    stars are found, there are wings at the foot of the mesas: up with them and off the star, round the sun along coins
+WINGS = "ACT_5 | ACT_6"
+wx_, wz_, _, wtop = MESAS[1]
+a.obj("MODEL_EXCLAMATION_BOX", "bhvExclamationBox", on(DESERT, wx_, wz_, wtop + 290), param="0x00060000", note="ten coins")
+a.obj("MODEL_EXCLAMATION_BOX", "bhvExclamationBox", on(DESERT, -120, 300, 800), param="0x01000000", acts=WINGS, note="wing cap")
+a.obj("MODEL_SLO_LAUNCH_STAR", "bhvSloLaunchStar", on(DESERT, MESAS[2][0], MESAS[2][1], MESAS[2][3]), yaw=0, param=BB(len(LAUNCH)), note="launch star")
+a.coins([P(294 + 15 * i, 2350, 1750 - 50 * i) for i in range(10)], acts=WINGS)
 
 # -- 1-ups --------------------------------------------------------------------------------------------------------
 UPS = [(TELESCOPE_TIP[0], TELESCOPE_TIP[1] + 90, TELESCOPE_TIP[2]), (B612["c"][0] + 60, B612["c"][1] + 60, B612["c"][2] - 210),

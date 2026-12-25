@@ -1,0 +1,71 @@
+# ice planet: stand on the crystals, slip between them, get away from all of them
+fast on
+boot slo
+wait 60
+god on
+tp -666 1500 -5479 0
+wait 12
+until grounded == 1 90
+wait 10
+expect near -666 860 -5479 330
+expect floory > 480
+aim -348 -5393 1
+wait 22
+stop
+until grounded == 1 300
+wait 25
+expect floory < 640
+expect grounded == 1
+tp -536 1500 -4850 0
+wait 12
+until grounded == 1 90
+wait 10
+expect near -536 740 -4850 330
+expect floory > 480
+aim -283 -5062 1
+wait 22
+stop
+until grounded == 1 300
+wait 25
+expect floory < 640
+expect grounded == 1
+tp 751 1500 -5699 0
+wait 12
+until grounded == 1 90
+wait 10
+expect near 751 780 -5699 330
+expect floory > 480
+aim 459 -5544 1
+wait 22
+stop
+until grounded == 1 300
+wait 25
+expect floory < 640
+expect grounded == 1
+tp 602 1500 -5969 0
+wait 12
+until grounded == 1 90
+wait 10
+expect near 602 530 -5969 330
+expect floory > 480
+aim 381 -5724 1
+wait 22
+stop
+until grounded == 1 300
+wait 25
+expect floory < 640
+expect grounded == 1
+tp 751 1500 -4901 0
+wait 12
+until grounded == 1 90
+wait 10
+expect near 751 660 -4901 330
+expect floory > 480
+aim 459 -5056 1
+wait 22
+stop
+until grounded == 1 300
+wait 25
+expect floory < 640
+expect grounded == 1
+exit

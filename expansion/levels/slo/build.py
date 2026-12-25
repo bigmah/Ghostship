@@ -205,7 +205,7 @@ def walkway(name, path, mat="arm", width=380, thick=70, rail=True, truss=True, e
 
 def lamp_ball(x, y, z, r):
     """Glowing glass: white where one looks straight at it, amber round the edge."""
-    g = sphere(0, 0, 0, r, 8, 6, "glass_ball")
+    g = sphere(0, 0, 0, r, 7, 5, "glass_ball")
     for f in g.faces:
         f.uv = [(0.5 + 0.32 * p[0] / r, 0.5 + 0.46 * p[1] / r) for p in f.pts]
     return g.move(x, y, z)

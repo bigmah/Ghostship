@@ -46,8 +46,8 @@ DIALOG(DIALOG_234, 5, 30,
 
 // great wheel
 DIALOG(DIALOG_235, 5, 30,
-       "THE GREAT WHEEL\nIt carries the planets,\nand those who fell off\nthem. Two brass ramps\nlead back up to the dial.\n"
-       "In a hurry? Climb the\npoles beside the moss,\nthe ice and the desert.")
+       "THE GREAT WHEEL\nIt carries the planets,\nand those who fell off.\nGolden arrows lead to a\nramp or a launch star.\n"
+       "Stand on the star, and\nup you go! Does your cap\nhave wings? Then you\nwill fly from there.")
 
 // inside the sun
 DIALOG(DIALOG_236, 5, 30,

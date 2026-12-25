@@ -427,3 +427,63 @@ w=W('meteors fall on the star chart while it is being drawn'); w('boot slo 5','w
 c=centre(CHART); q=(c[0]+PADS[0][0],c[2]+PADS[0][2])
 w.tp((c[0],370,c[2])); w('wait 200','expect obj bhvSloMeteorMark 0 gone'); w.go((q[0],0,q[1]),50); w('stop','until obj bhvSloMeteorMark 0 exists 300').shot('a')
 save('machine_meteors_on_chart', w)
+
+
+# ---- places where Mario once got stuck or lost, so that they stay repaired
+w=W('inside the sun: walk from the steps against the lowest ledge, and into its other end: nobody disappears'); w('boot slo','wait 60','god on','warp slo 2 10','wait 20')
+for r in (1500,1600,1700):          # the crack between step and ledge was here
+    w.tp(P(146,r,180),240); w(aim(158,r),'wait 45','stop','wait 5').floor(159,161); w(aim(136,r-40),f'until near {P(136,r-40)[0]:.0f} 80 {P(136,r-40)[2]:.0f} 150 60','stop')
+w.tp(P(146,1600,180),240); w(aim(158,1600),'wait 6','press A 12',*LAND).floor(229,231)
+for r in (1550,1668,1800):
+    w.tp(P(206,r,20),100); w(aim(190,r),'wait 45','stop','wait 5').floor(-5,40); w(aim(214,r-150),'wait 30','stop','wait 5','expect x < -560')
+save('stuck_ledge_ends', w)
+
+w=W('ice planet: stand on the crystals, slip between them, get away from all of them'); w('boot slo','wait 60','god on')
+for d,r,_,t in CRYSTALS:
+    p=on(ICE,*P(d,r)[::2]); w.tp((p[0],1500,p[2])); w('until grounded == 1 90','wait 10',f'expect near {p[0]:.0f} {300+t} {p[2]:.0f} 330','expect floory > 480')
+    i=on(ICE,*P(d,r-330)[::2]); w(f'aim {i[0]:.0f} {i[2]:.0f} 1','wait 22','stop','until grounded == 1 300','wait 25','expect floory < 640','expect grounded == 1')      # 300: a Spindrift may twirl him away
+save('stuck_ice_crystals', w)
+
+w=W('the pond has a bottom: Mario stays on the great wheel below it'); w('boot slo','wait 60','god on')
+w.tp((4250,WHEEL_Y+30,2300)); w('aim 4400 3000 1','until z > 2450 60','expect y < -900','until z > 2850 60','stop','expect y < -900','expect floory < -900')
+w.tp((4700,WHEEL_Y+60,3050)); w('aim 4820 2400 1','until z < 2450 90','stop','expect y < -900')
+m=centre(MOSS); w.tp((m[0],700,m[2])); w('wait 60','expect y < 290','expect y > 0','expect cammode == 8')      # and up there one still swims
+save('pond_from_below', w)
+
+w=W('launch stars: from the great wheel back up to the dial'); w('boot slo','wait 60','expect hp == 8')
+for a0,r0,a1,r1 in LAUNCH:
+    g=P(a1,r1); w.tp(P(a0+3,r0+130,WHEEL_Y+20)); w('wait 10',f'aim {P(a0,r0)[0]:.0f} {P(a0,r0)[2]:.0f} 0.8','until vy > 40 60','stop','until grounded == 1 120','wait 10','state').floor(-5,5); w(f'expect near {g[0]:.0f} 0 {g[2]:.0f} 330','expect hp == 8','wait 60')
+save('machine_launch_stars', w)
+
+# the desert planet: the box over the middle mesa, the launch star on the tall one
+bx,bz,_,by=MESAS[1]; tx,tz,_,ty=MESAS[2]; box=on(DESERT,bx,bz); tall=on(DESERT,tx,tz)
+up=on(DESERT,bx+60,bz-60,by); goal=on(DESERT,tx,tz,ty)
+def onto_star(w):                   # from the middle mesa onto the star on the tall one
+    w.go((up[0],0,up[2]),40); back=math.degrees(math.atan2(up[0]-goal[0],up[2]-goal[2]))
+    return w('stop','wait 32',f'aim {goal[0]:.0f} {goal[2]:.0f} 1','wait 3','press A 24',f'until near {goal[0]:.0f} {ty+200} {goal[2]:.0f} 260 90',f'dir {back:.0f} 1','wait 7','stop','until floory == %d 60'%ty,f'aim {goal[0]:.0f} {goal[2]:.0f} 0.4','until vy > 30 90','stop')
+w=W('ten coins over the middle mesa; the launch star on the tall mesa throws to the star chart'); w('boot slo 2','wait 60','expect hp == 8')
+w.tp((box[0],by+20,box[2]),120); w('expect obj bhvExclamationBox 0 exists','press A 14','wait 60','until coins >= 5 200','state')
+onto_star(w); w('until grounded == 1 120','wait 10','state').floor(349,356); w('expect hp == 8')
+save('machine_launch_star_to_chart', w)
+
+w=W('act 5: wings at the foot of the mesas, up with them and off the launch star round the sun'); w('boot slo 5','wait 60','expect hp == 8')
+c=[p for p in placed('bhvExclamationBox') if p[1]==800][0]; w.tp((c[0],600,c[2]),120); w('wait 10','press A 25','until obj bhvWingCap 0 exists 40','wait 45','dir 120 0.7','until obj bhvWingCap 0 gone 90','stop')
+w.tp((up[0],by+20,up[2])); onto_star(w); w('stick 0 0','until y > 1500 60','until vy < 3 90','wait 10','state','expect action == 153')      # flying
+save('secret_wing_cap', w)
+
+w=W('the camera shows Mario: on the edge of the lava, on the deck of the heart, under the planets'); w('boot slo','wait 60','god on','warp slo 2 10','wait 20')
+for d in (0,90,180,270):            # by the pool it looks outwards from the middle, on the deck from outside at the heart
+    p=P(d,740,20); w.tp(p,d); w('wait 45','expect cammode == 2',f'expect camy > 200'); q=P(d,-240,340); w(f'until near {p[0]:.0f} 15 {p[2]:.0f} 400 5')
+    axis,sign=('z',1) if d in (0,180) else ('x',1); k=-1 if d in (0,90) else 1; w(f"expect cam{axis} {'<' if k<0 else '>'} {k*100}")
+for d in (0,90,180,270):
+    w.tp(P(d,640,2000),d); w('wait 70','expect cammode == 1'); axis='z' if d in (0,180) else 'x'; k=1 if d in (0,90) else -1; w(f"expect cam{axis} {'>' if k>0 else '<'} {k*1300}")
+w('warp slo 1 10','wait 20')
+for n_,q,r0,y0 in (('ringed',RINGED,-800,760),('desert',DESERT,-850,560),('moss',MOSS,-850,300)):    # it used to stay above the planet
+    s_=on(q,430 if q is not DESERT else -300,r0,y0); e=on(q,430 if q is not DESERT else -300,-1900); w.tp(s_); w(f'aim {e[0]:.0f} {e[2]:.0f} 0.7','until floory < -500 120','stop','until grounded == 1 160','wait 40',f'echo {n_}','state','expect camy < 0')
+save('camera', w)
+
+w=W('beyond the outer net the sun pulls Mario back'); w('boot slo','wait 60','expect hp == 8')
+p=on(ICE,0,1000,360); w.tp(on(ICE,0,520,520),180); w('dir 180 1','until z < -6200 60','press A 25','until z < -7000 90','until grounded == 1 300','stop','wait 30','state','expect floory > -1200','expect floory < -900','expect hp >= 5')
+p=P(20,7900,-600); w.tp(p,20); w('until grounded == 1 200','wait 20','state','expect floory > -1200','expect hp >= 5')
+p=P(30,2000,300); w.tp(P(90,1900,WHEEL_Y+300)); w('until grounded == 1 100','wait 20','expect floory > -1200')      # between the catwalks
+save('outer_net', w)
