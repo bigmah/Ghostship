@@ -1,0 +1,31 @@
+# Down the bridge between cab and cargo: leaning against the leaning walls of a wagon must not squash Mario (0x00020339).
+# A yoyo under the bed takes one of the eight pieces of health on the way.
+boot tbt 2
+wait 40
+tp 700 240 3050 0
+wait 200
+goto 540 3480 40 120
+stop
+until x < -4000 500
+until x > -2300 900
+dir 0 0.6
+wait 6
+stop
+wait 6
+dir -90 0.4
+until x > 200 500
+expect y > 900
+expect action != 131897
+until x > 700 500
+stop
+expect action != 131897
+wait 30
+expect action != 131897
+wait 30
+expect action != 131897
+wait 40
+expect action != 131897
+wait 40
+expect action != 131897
+expect y > 200
+expect hp >= 7

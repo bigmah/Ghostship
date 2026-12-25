@@ -1,0 +1,18 @@
+# The hundredth coin on the paper plane: the star flies along and is in reach at the bed.
+boot tbt 3
+wait 60
+tp 5900 3510 -1100 180
+wait 10
+coins 97
+goto 6120 -1700 40 90
+stop
+until coins >= 100 400
+until x < -4000 600
+wait 60
+expect coins >= 112
+goto -3950 900 60 90
+stop
+wait 20
+aim -3919 906 0.3
+press A 20
+until stars == 1 60
