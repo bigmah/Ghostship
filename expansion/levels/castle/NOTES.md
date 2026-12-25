@@ -41,9 +41,21 @@ the first star on the Toad next to the lobby door talks about it (179). Asked ag
 
 Blender exits with 0 even when the script has crashed: use `--python-exit-code 1` before you trust a build.
 
+How walls hold (every one of these has let Mario out into the void or into the next room before):
+
+- **There is no floor outside the rooms**, and no death plane under them either. Where there is no floor at all the game takes Mario's step back, however thin the wall is; the
+  original castle relies on that. `OUTLINES` in `build.py` has the outline of each room; `trim()` cuts all invisible floors off there and
+  prints `floor behind the walls ...` for what is left. Only sills and ways on may be in that list.
+- **No backs of furniture along a wall.** They push Mario (within 50) and the camera (within 100) out through the wall. `trim()` leaves them out and makes
+  invisible `..._solid` bodies less than 102 away from a wall grow up to it. A narrow gap between a visible body and the wall needs a filler (`r2_blocks_solid`).
+- **No walls that overlap.** The game adds up the pushes of all walls in reach: two boxes that overlap push twice as far.
+- **A sloped dome is a ceiling**, and a ceiling doesn't stop who comes from the side. The observatory has upright walls in front of it (`dome_foot`), and
+  round the balcony (`slit_pane`): the balustrade there is only a picture.
+
 What helps when building a room (`shell.py`):
 
-- `Room.pane()`: every `Wall.window()` in reach needs one. The glass one sees is only a picture, and behind it is nothing, or the next room.
+- `Room.pane()`: every `Wall.window()` in reach needs one. The glass one sees is only a picture, and behind it is nothing, or the next room. It keeps the camera out of the recess, too;
+  `Room.no_camera()` does only that, for holes Mario goes through (mouse holes, the cellar's den).
 - `SURFACE_CAMERA_BOUNDARY` stops the camera and nobody else. `Room.painting()` puts one into the hole of each picture; others are round the cake and the pans, over the
   observatory's desk and along the front of the train's shelf. Without them the camera stands inside the thing.
 - `Lowered(area, dy)`: a whole room at another height. The kitchen lies 102.4 below its door, so its world heights are those in `kitchen.py` minus 102.4.
@@ -77,8 +89,8 @@ original Bob-omb room. "Exit course" needs nothing from the courses: `castle_win
 - The original's other checks for 120 stars are unchanged on purpose: Yoshi, the cannon to the roof and the fat penguin still come with 120 of the 155.
 - `level_update.c`: "Exit course" and the castle jingle for the new areas.
 - `paintings.c`: painting group 3; no crash when Mario is over no floor at all.
-- `camera.c`: fixed cameras in the two hideaways (area 4 and 6), height and distance as in the haunted house; when Mario leaves the nursery's den the camera waits
-  for him in the nursery (`cam_castle_wing_leave_nursery_den`), otherwise it would follow him through the wall.
+- `camera.c`: fixed cameras in the two hideaways (area 4 and 6), height and distance as in the haunted house; when Mario comes out of one of them the camera
+  waits for him in front of the hole (`cam_castle_wing_leave_nursery_den`, `cam_castle_wing_leave_cellar_den`), otherwise it would stay behind the wall.
 - `levels/castle_inside/script.c`: includes, models, three doors, three areas. The original collision and display lists are cut when the level loads.
 
 ## Objects
@@ -88,14 +100,14 @@ First byte = `(params >> 24)`, second byte = `(params >> 16)`.
 | Behavior | Parameters |
 |---|---|
 | `bhvWingSpin` | 1st: bobbing height, 2nd: signed yaw per frame / 4. Orrery, armillary sphere, mobile, balloon, dust, sky behind the slit |
-| `bhvWingTrain` | 2nd: 0 engine, 1 and 2 wagons. The loop is written down twice: `TRACK` in `nursery.py`, `TRAIN_*` in `wing_objects.c` |
+| `bhvWingTrain` | 2nd: 0 engine, 1 and 2 wagons. The loop is written down twice: `TRACK` in `nursery.py`, `TRAIN_*` in `wing_objects.c`; so is the distance of 148 between the cars, which is also the length of their collision: a gap squashes Mario |
 | `bhvWingRockingHorse` | rocks when ridden; after 12 rocks a 1-up |
-| `bhvWingSheet` | dust sheet that moves only behind Mario's back; hitting it gives 5 coins and a 1-up, reaching him it laughs and returns to its plinth |
+| `bhvWingSheet` | dust sheet that moves only behind Mario's back; hitting it gives 5 coins and a 1-up. It keeps out of the line from the camera to Mario, waits beside him, laughs and returns to its plinth. It is gone at once when Mario is within 600 of a door, talks, or holds a star |
 | `bhvWingLeaves`, `bhvWingLeaf` | leaves out of the Windmill Hollow picture |
 | `bhvWingDangle` | 1st: swing, 2nd: 1 pan (rings when Mario's head hits it), 2 lamp with its pool of light |
 | `bhvWingFlicker` | 1st: how much, in percent. Flames |
 | `bhvWingStove`, `bhvWingSpark` | 1st: as above. Glow in front of the stove, sparks |
-| `bhvWingFountain`, `bhvWingRing` | sound of the fountain, rings where the water comes down |
+| `bhvWingFountain`, `bhvWingRing` | sound of the fountain, rings where the water comes down. The fountain is low on purpose: from the door it stands in front of the painting |
 | `bhvWingTelescope`, `bhvWingScopeWheel` | the telescope follows the sky, one tooth of its wheel every 48 frames, six teeth to each side. It is an object with moving collision, not part of the room |
 | `bhvWingDoorLight`, `bhvWingFootsteps` | light under a door, the shadow that walks past every 420 frames |
 | `bhvWingHero` | portrait of Mario in the oval frame, only with all 35 stars of the wing |
@@ -135,7 +147,9 @@ Dialogs (`src/port/text/castle.inc.h`), all numbers of 170-179 and 240-247 are u
 | `windows.txt` | Mario flies against every window, low and high, and stays in the room |
 | `paintings.txt` | each painting: in, out by dying, by star, by pause menu. **Needs course scripts with the exits above and a `bhvStar` in act 1** |
 | `session.txt` | from the castle grounds on foot into the wing and into each course. **Needs the finished courses**: scripts that place objects without loading their models crash here, and only here, because the models of the grounds are gone from memory |
-| `secrets.txt` | train, dens, horse (it never squashes Mario), sheet, palms, beam and basket, cake and mantelshelf, telescope |
+| `walls.txt` | the places where Mario once got out or was squashed: jump kicks along the wall from the four bookcases, over the balcony's parapet, along the whole train, between train and wall, thin spots in cellar, gallery and kitchen |
+| `monkey.py` | `python3 expansion/levels/castle/tests/monkey.py <folder> --runs 4`: random moves in nine places, two games at a time, about 2 seconds a run. Fails when Mario is outside of a room, in the next one without a door, over no floor, squashed, or dead. Lines with CAMERA are only a hint. **Run it after every change to a room's collision** |
+| `secrets.txt` | train, dens, horse (it never squashes Mario), sheet (hit, waiting beside him, gone at the 5-star door), palms, beam and basket, cake and mantelshelf, telescope |
 | `dialogs.txt` | locked doors in the gallery, plaque, six Toads: look at the pictures (the doors with 15 and 35 are in `gates.txt`) |
 | `vanilla.txt` | original castle: 13 doors both ways, 6 warp doors, 14 paintings |
 
@@ -147,9 +161,14 @@ Traps when writing tests:
 - A course starts with up to five pages of text, and time stands still until they are read: `press A`, `wait 30`, five times.
 - `stars` only adds stars, it never takes any away.
 - `action` is compared without its flags: 1 stands still, 0x105 reads, 0x127 save menu.
+- `tp` moves the camera by as much as Mario: near a wall it may start behind it. Turn Mario's back to the middle of the room. A `dir` still held goes on after a `warp`: `stop` first.
 - To talk to a Toad: `tp` 130 to 180 in front of him, `dir` towards him for 16 frames, then `press B`.
 
 ## Left to do
 
 - Coins and 1-ups come back whenever the area is entered again, as everywhere in the castle.
 - The camera can still end up behind furniture in narrow corners (between the cellar's crates and pillars), as in the original castle's small rooms.
+- Now and then the camera is squeezed through a wall when Mario runs towards it in a corner: 21 times in 216 runs of `monkey.py` (`--runs 24`), mostly 1 to 3 seconds, the longest 9. One sees
+  black beside the room and picture frames from behind; Mario stays in the picture, nothing happens to him, and the camera comes back by itself. Places: north-east corner of the gallery, the doorway
+  behind him when he turns round just after leaving the kitchen, corners of the observatory, the cellar's west wall at z 600 to 740. A cure would be a check in `camera.c` (is there a floor of
+  Mario's room under the camera?), which concerns all levels.
