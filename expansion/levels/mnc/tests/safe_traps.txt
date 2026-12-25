@@ -1,0 +1,151 @@
+# Places that used to catch Mario: the wedge under the foot of the slide, the eaves of the caravans. He jumps in and must get out on foot.
+boot mnc 3
+wait 60
+god on
+fast on
+echo == slide foot from 1874 -4108
+tp 1874 190 -4108 0
+until grounded == 1 60
+wait 10
+aim 2208 -4277
+wait 13
+press A 10
+wait 33
+stop
+wait 10
+aim 1500 -3600
+wait 60
+stop
+expect z > -3950
+echo == slide foot from 1880 -4100
+tp 1880 190 -4100 0
+until grounded == 1 60
+wait 10
+aim 2208 -4277
+wait 12
+press A 10
+wait 33
+stop
+wait 10
+aim 1500 -3600
+wait 60
+stop
+expect z > -3950
+echo == slide foot from 1860 -4120
+tp 1860 190 -4120 0
+until grounded == 1 60
+wait 10
+aim 2208 -4277
+wait 14
+press A 10
+wait 33
+stop
+wait 10
+aim 1500 -3600
+wait 60
+stop
+expect z > -3950
+echo == caravan 1, door side
+tp -3293 200 3478 0
+until grounded == 1 60
+wait 5
+aim -2830 3560
+wait 6
+press A 10
+wait 20
+press A 10
+wait 30
+stop
+wait 5
+goto -3350 3700 150 200
+echo == caravan 1, south end
+tp -2719 200 2930 0
+until grounded == 1 60
+wait 5
+aim -2830 3560
+wait 6
+press A 10
+wait 20
+press A 10
+wait 30
+stop
+wait 5
+goto -2650 2850 150 200
+echo == caravan 2, door side
+tp -3950 200 4010 0
+until grounded == 1 60
+wait 5
+aim -3950 4480
+wait 6
+press A 10
+wait 20
+press A 10
+wait 30
+stop
+wait 5
+goto -3900 3950 150 200
+echo == caravan 2, west end
+tp -4600 200 4470 0
+until grounded == 1 60
+wait 5
+aim -3950 4480
+wait 6
+press A 10
+wait 20
+press A 10
+wait 30
+stop
+wait 5
+goto -4760 4300 150 200
+echo == caravan 3, door side
+tp -4585 200 3614 0
+until grounded == 1 60
+wait 5
+aim -5020 3790
+wait 6
+press A 10
+wait 20
+press A 10
+wait 30
+stop
+wait 5
+goto -4450 3550 150 200
+echo == caravan 3, south end
+tp -4780 200 4383 0
+until grounded == 1 60
+wait 5
+aim -5020 3790
+wait 6
+press A 10
+wait 20
+press A 10
+wait 30
+stop
+wait 5
+goto -4650 4350 150 200
+echo == caravan 4, door side
+tp -3265 200 3555 0
+until grounded == 1 60
+wait 5
+aim -3330 3090
+wait 6
+press A 10
+wait 20
+press A 10
+wait 30
+stop
+wait 5
+goto -3200 3650 150 200
+echo == caravan 4, east end
+tp -2696 200 3001 0
+until grounded == 1 60
+wait 5
+aim -3330 3090
+wait 6
+press A 10
+wait 20
+press A 10
+wait 30
+stop
+wait 5
+goto -2650 2850 150 200

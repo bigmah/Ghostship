@@ -218,9 +218,9 @@ def yard(k):
         path = [(q[0], y + 7, q[2]) for q in spline([(px, 0, pz) for px, pz in pts], 4)]
         a.add("siding", Mesh([f for f in road(path, 210, {"top": "track", "side": "white_wood", "bottom": 0}, thick=12).faces if f.mat]), col=False, ao=False)
     # coal heap: the way up to the roof, where somebody forgot a 1-up
-    heap = lathe([(215, -8), (178, 70), (112, 150), (40, 196), (0, 204)], 9, "coal", smooth=False).warp(lambda q: (q[0] * 1.1, q[1], q[2] * 0.9 + 14 * math.sin(q[0] * 0.05)))
-    k.put("coal", heap, 5980, 690, 15, solid=cylinder(0, 0, 0, 190, 92, 9, None, bottom=False) + cylinder(0, 92, 0, 105, 104, 9, None, bottom=False))
-    k.put("shovel", strut((0, 0, 0), (60, 260, -40), 9, "dark_wood") + cbox(0, -10, 0, 70, 90, 10, "iron").rot_z(-12), 5770, 640, 20, col=False)
+    heap = lathe([(235, -8), (200, 92), (134, 184), (62, 256), (0, 272)], 10, "coal", smooth=False).warp(lambda q: (q[0] * 1.1, q[1], q[2] * 0.9 + 14 * math.sin(q[0] * 0.05)))
+    k.put("coal", heap, 5940, 730, 15, solid=cylinder(0, 0, 0, 205, 92, 9, None, bottom=False) + cylinder(0, 92, 0, 140, 92, 9, None, bottom=False) + cylinder(0, 184, 0, 70, 78, 9, None, bottom=False))
+    k.put("shovel", strut((0, 0, 0), (60, 260, -40), 9, "dark_wood") + cbox(0, -10, 0, 70, 90, 10, "iron").rot_z(-12), 5700, 640, 20, col=False)
     a.obj("MODEL_1UP", "bhv1Up", (x, y + 380 + 170 + 30, z - 180), note="1-up on the shed's roof")
     # rails and sleepers waiting to mend the gap over the lake
     stack = Mesh()
@@ -229,7 +229,7 @@ def yard(k):
             stack += cbox(-90 + 60 * c + 30 * r_, 44 * r_, 0, 50, 40, 620, "dark_wood")
     k.put("sleepers", stack, 5700, -820, 62, solid=box(-120, 0, -310, 120, 50, 310, skip=("bottom",)) + box(-60, 50, -310, 60, 130, 310, skip=("bottom",)))
     # firs in round beds
-    for bx, bz in ((5900, 940), (6010, -1240)):
+    for bx, bz in ((5960, 1330), (6010, -1240)):
         k.put("bed", lathe([(220, -10), (220, 40), (186, 46), (180, 30)], 14, ["kerb", "kerb", "kerb"], smooth=False) + disc(0, 30, 0, 184, 14, "grass"), bx, bz, y=y)
     for cx, cz in ((5700, 236), (5450, 190), (5250, 0), (5130, -330), (5060, -640), (5680, -270), (5400, -400), (5250, -700)):
         a.coins([(cx, y + 40, cz)])
@@ -265,7 +265,7 @@ def corners(k):
     for x, z, t in ((-2150, -4800, 180), (600, -4840, 180), (2300, -4820, 180), (3500, -350, 90), (3200, 1650, 90), (-2380, -300, 90), (1900, 3550, 200), (700, 6350, -90)):
         k.put("bench", p.bench(), x, z, t, solid=cbox(0, 0, -5, 240, 72, 84, skip=("bottom",)) + cbox(0, 60, -42, 240, 90, 14))
     for x, z, s, c in ((-1250, 5300, 1.0, False), (-1450, 6250, 1.15, False), (1200, 5250, 0.95, True), (1420, 6450, 1.1, False), (-1050, 6950, 0.9, False), (2550, 4500, 1.05, False), (1950, 1950, 0.8, False),
-                       (-2100, 2100, 0.9, True), (-2850, 1500, 1.0, False), (-4950, 1500, 1.0, False), (-2500, 900, 0.8, False), (2700, 1650, 0.85, False), (2350, -1600, 0.9, False), (5900, 940, 1.0, False), (6010, -1240, 1.05, False)):
+                       (-2100, 2100, 0.9, True), (-2850, 1500, 1.0, False), (-4950, 1500, 1.0, False), (-2500, 900, 0.8, False), (2700, 1650, 0.85, False), (2350, -1600, 0.9, False), (5960, 1330, 1.0, False), (6010, -1240, 1.05, False)):
         fir(k, x, z, s, c)
     # rail and lamps on the jetty
     for x in (-2150, -1250, -350, 550, 1450, 2350, 3350):

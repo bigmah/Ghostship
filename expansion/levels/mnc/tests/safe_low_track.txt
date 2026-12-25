@@ -1,0 +1,66 @@
+# Where the coaster runs so low that Mario cannot stand under it he used to freeze for good (no step may end under a ceiling below 160).
+# Dropped right under the track he must walk away, on every side of the park.
+boot mnc 2
+wait 60
+god on
+fast on
+echo == -5728 -3559
+tp -5728 152 -3559 0
+wait 5
+aim -5128 -3559
+wait 6
+press A 10
+wait 50
+expect x > -5500
+stop
+wait 5
+echo == -5831 -2674
+tp -5831 152 -2674 0
+wait 5
+aim -5231 -2674
+wait 6
+wait 10
+wait 50
+expect x > -5650
+stop
+wait 5
+echo == 4729 -100
+tp 4729 452 -100 0
+wait 5
+aim 5329 -100
+wait 6
+press A 10
+wait 50
+expect x > 4950
+stop
+wait 5
+echo == 4698 696
+tp 4698 452 696 0
+wait 5
+aim 5298 696
+wait 6
+press A 10
+wait 50
+expect x > 4950
+stop
+wait 5
+echo == 5473 2046
+tp 5473 452 2046 0
+wait 5
+aim 6073 2046
+wait 6
+press A 10
+wait 50
+expect x > 5700
+stop
+wait 5
+echo == 2353 -4781
+tp 2353 302 -4781 0
+wait 5
+aim 2553 -4181
+wait 6
+press A 10
+wait 50
+expect z > -4700
+stop
+wait 5

@@ -1,0 +1,20 @@
+# The cannon must not shoot at the stars of other acts: it turns from 240 (-120) to 60 degrees; the signal box is at 233, the helter-skelter's balcony at 187.
+boot mnc
+wait 60
+god on
+tp 3480 480 -500 180
+wait 20
+aim 3480 -1190
+wait 90
+stop
+wait 160
+expect yaw > -32
+expect yaw < -28
+stick 80 0
+wait 70
+expect yaw > -121
+expect yaw < -118
+stick -80 0
+wait 120
+expect yaw > 58
+expect yaw < 62

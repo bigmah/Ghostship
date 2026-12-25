@@ -110,7 +110,8 @@ void bhv_mnc_duck_loop(void) {
         sDucks++;
         play_sound(SOUND_MENU_COLLECT_SECRET + (sDucks << 16), gGlobalSoundSource);
         spawn_orange_number(sDucks, 0, 40, 0);
-        obj_spawn_loot_yellow_coins(o, 1, 20.0f);
+        prize = spawn_object(o, MODEL_YELLOW_COIN, bhvTemporaryYellowCoin); // straight into his hand: loot would roll behind the counter
+        vec3f_to_object_pos(prize, gMarioState->pos);
         mnc_confetti(o, 20.0f, 10, 18.0f);
         if (sDucks == 5) {
             prize = spawn_object(o, MODEL_1UP, bhv1Up);

@@ -64,7 +64,7 @@ def edge(idx, off, y0, y1, mat, both=True):
                uv=[(0, 0), (n, 0), (n, 90), (0, 90)] if lo is not None else [(run, 0), (run + ln, 0), (run + ln, q[1][1] + hi - pb[1]), (run, q[0][1] + hi - pa[1])])
         run += ln
     if off < 0:
-        m.flip()
+        m = m.flip()
     return m.two_sided() if both else m
 
 
@@ -74,8 +74,13 @@ def coaster(k):
     a.add("track", road([t[i] for i in idx], 2 * W, {"top": "track", "side": "white_wood", "bottom": "dark_wood"}, thick=50), col=False, max_edge=1200)
     c = road([t[i] for i in idx], 2 * W, {"top": 1, "side": 0, "bottom": 1}, thick=50)
     steep = lambda n_: n_ < len(idx) - 1 and 160 <= idx[n_] < 182                          # the plunge: waxed, so that nobody runs up to the signal box
-    a.collision("track_solid", Mesh([Face(f.pts) for i, f in enumerate(c.faces) if f.mat and not steep(i // 4)]))
-    a.collision("track_plunge", Mesh([Face(f.pts) for i, f in enumerate(c.faces) if f.mat and steep(i // 4)]), "SURFACE_VERY_SLIPPERY")
+    # where the track runs so low that Mario cannot stand under it he would freeze (no step may end below a ceiling under 160):
+    # there it has no ceiling; the boards of track_skirt (below, clearance under 235) keep him out and push him out
+    n_ = len(idx) - 1
+    under = [min(q[1] - k.ground(q[0], q[2]) for q in c.faces[i * 4 + 3].pts) for i in range(n_)]
+    low = [u < 175 for u in under]
+    a.collision("track_solid", Mesh([Face(f.pts) for i, f in enumerate(c.faces) if f.mat and not steep(i // 4) and not (i % 4 == 3 and i // 4 < n_ and low[i // 4])]))
+    a.collision("track_plunge", Mesh([Face(f.pts) for i, f in enumerate(c.faces) if f.mat and steep(i // 4) and not (i % 4 == 3 and i // 4 < n_ and low[i // 4])]), "SURFACE_VERY_SLIPPERY")
     # running lights on the lift hill, over the midway and on the last stretch before the gap
     lit = [i for i in idx if 28 <= i <= 95 or 283 <= i <= 323]
     runs, cur = [], [lit[0]]
@@ -558,7 +563,7 @@ def helter(k):
     c = road(pts, 330, {"top": 1, "side": 2, "bottom": 3, "wall": 4}, thick=36, walls=70, wall_thick=24)
     quads = c.faces[:len(c.faces) // 8 * 8]
     # where nobody fits under it any more the slide stands on a boarded-up foot, or Mario would get stuck in the wedge
-    foot = next(i for i, q in enumerate(pts) if i > n // 2 and q[1] - 36 - k.ground(q[0], q[2]) < 260)
+    foot = next(i for i, q in enumerate(pts) if i > n // 2 and q[1] - 36 - k.ground(q[0], q[2]) < 330)          # 330: the tower's plinth is 150 high
     a.collision("slide_solid", Mesh([Face(f.pts) for i, f in enumerate(quads) if i % 8 == 3]), "SURFACE_VERY_SLIPPERY")
     a.collision("slide_walls", Mesh([Face(f.pts) for i, f in enumerate(quads) if i % 8 in ((2, 4) if i // 8 >= foot else (0, 2, 4, 6, 7))]))
     boards, solid, cap = Mesh(), Mesh(), Mesh()
