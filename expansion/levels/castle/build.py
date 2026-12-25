@@ -115,6 +115,11 @@ L.model("footsteps", cull=300).add("shadow", Mesh().face((-34, 7, 150), (34, 7, 
 OWN = [n for n in L.models if not n.startswith(("stub_", "door_sign_"))]
 L.c("static const LevelScript wing_object_models[] = {\n" + "\n".join(f"    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_{n.upper()}, /*geo*/ wing_{n}_geo)," for n in OWN) + "\n    RETURN(),\n};\n")
 
+# A file that has just been loaded is in act 0: only the mask 0x1F means "always" (ALL_ACTS is 0x3F and places nothing then).
+for area in (a, b, c):
+    for o in area.objects:
+        o["acts"] = "ALL_ACTS_MACRO"
+
 # level script fragments and tables ----------------------------------------------------------------------------------
 for i, lines in L.nodes.items():
     L.c(f"static const LevelScript wing_area_{i}_nodes[] = {{\n    " + "\n    ".join(lines) + "\n    RETURN(),\n};\n")
