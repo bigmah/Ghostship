@@ -16,6 +16,7 @@
 #include "model_ids.h"
 #include "object_constants.h"
 #include "object_fields.h"
+#include "cc_objects.h"
 #include "objects.h"
 
 #define o gCurrentObject
@@ -299,6 +300,9 @@ void bhv_tbt_fish_loop(void) {
         o->oTbtA = i * 13100.0f;
         cur_obj_scale(1.7f);
         o->oTbtB = 1.0f;
+    }
+    if (i == 0) {
+        cc_dive_camera(120.0f);     // the tank is too shallow for the game's own switch: from above, rim and ruin hide Mario
     }
     o->oTbtB = approach_f32_symmetric(o->oTbtB, o->oDistanceToMario < 450.0f ? 3.5f : 1.0f, 0.12f);
     o->oTbtA += (150.0f + 17.0f * i) * o->oTbtB;

@@ -43,10 +43,16 @@
 #define MODEL_TBT_FRONT_O_CLEAR  0x09
 #define MODEL_TBT_FRONT_Y        0x0A
 #define MODEL_TBT_FRONT_Y_CLEAR  0x0B
-#define MODEL_TBT_TEDDY_HEAD     0x0C
-#define MODEL_TBT_PAPER_PLANE    0x0D
-#define MODEL_TBT_ROCKING_HORSE  0x0E
-#define MODEL_TBT_PORTRAIT_EYES  0x0F
+#define MODEL_TBT_RUIN           0x0C
+#define MODEL_TBT_RUIN_CLEAR     0x0D
+#define MODEL_TBT_TANK_RIM       0x0E
+#define MODEL_TBT_TANK_RIM_CLEAR 0x0F
+#define MODEL_TBT_RINGS          0x10
+#define MODEL_TBT_RINGS_CLEAR    0x11
+#define MODEL_TBT_TEDDY_HEAD     0x12
+#define MODEL_TBT_PAPER_PLANE    0x13
+#define MODEL_TBT_ROCKING_HORSE  0x14
+#define MODEL_TBT_PORTRAIT_EYES  0x15
 
 #define TBT_LOAD_MODELS() \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_ENGINE, tbt_engine_geo), \
@@ -89,6 +95,12 @@
     LOAD_MODEL_FROM_GEO(MODEL_TBT_FRONT_O_CLEAR, tbt_front_o_clear_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_FRONT_Y, tbt_front_y_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_FRONT_Y_CLEAR, tbt_front_y_clear_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_RUIN, tbt_ruin_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_RUIN_CLEAR, tbt_ruin_clear_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_TANK_RIM, tbt_tank_rim_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_TANK_RIM_CLEAR, tbt_tank_rim_clear_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_RINGS, tbt_rings_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_RINGS_CLEAR, tbt_rings_clear_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_TEDDY_HEAD, tbt_teddy_head_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_PAPER_PLANE, tbt_paper_plane_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_ROCKING_HORSE, tbt_rocking_horse_geo), \
@@ -102,6 +114,8 @@ extern const Vec3f tbt_plane_path[];  // of the paper plane, points 60 units apa
 extern const s32 tbt_plane_path_count;
 extern const f32 tbt_domino_chain[][4]; // pivot x, z, yaw in degrees, height
 extern const f32 tbt_yoyo_places[];  // distances on the track
+extern const u8 tbt_glass_models[][2];  // solid, clear
+extern const f32 tbt_glass_boxes[][7];
 #define TBT_TRACK_LENGTH 28063.3f
 #define TBT_TRAIN_START 26000.0f
 #define TBT_TRAIN_SPACING 640.0f

@@ -491,32 +491,44 @@ TANK = (1400, 3400, -6500, -5300)
 WATER_Y = 950
 
 
+RUIN = ((2050, 190, -5980), -24)      # sunken castle in the tank: place, yaw
+
+
+def ruin_mesh():
+    """To swim through. An object: glass while it hides Mario."""
+    out = arch(560, 420, 260, 250, 270, {"side": "paint_purple", "inner": "paint_pink", "top": "paint_purple"}, n=6)
+    for s in (-1, 1):
+        out += cylinder(s * 330, 0, 0, 120, 520, 10, "paint_purple", smooth=False, bottom=False) + cone(s * 330, 520, 0, 165, 200, 10, "paint_teal", smooth=False)
+    return out
+
+
+def rim_boxes():
+    """Rim of the tank as boxes (x0, x1, y0, y1, z0, z1) round its middle on the floor; an object like the ruin."""
+    w, d, t = (TANK[1] - TANK[0]) / 2, (TANK[3] - TANK[2]) / 2, 100
+    return [(-w, w, 990, 1050, d - t, d), (-w, w, 990, 1050, -d, t - d), (-w, t - w, 990, 1050, t - d, d - t), (w - t, w, 990, 1050, t - d, d - t)]
+
+
 def aquarium(L, a):
     x0, x1, z0, z1 = TANK
     base, rim, t = 150, 1050, 100
-    out = box(x0 - 60, 0, z0, x1 + 60, base, z1 + 60, "paint_blue", skip=("back", "bottom"))
-    out += box(x0, rim - 60, z1 - t, x1, rim, z1, "paint_blue") + box(x0, rim - 60, z0, x1, rim, z0 + t, "paint_blue")
-    out += box(x0, rim - 60, z0 + t, x0 + t, rim, z1 - t, "paint_blue") + box(x1 - t, rim - 60, z0 + t, x1, rim, z1 - t, "paint_blue")
+    out = box(x0 - 60, 0, z0, x1 + 60, base, z1 + 60, "paint_blue", skip=("back", "bottom"))      # rim and ruin are objects: rim_mesh(), ruin_mesh()
     for x in (x0, x1 - 50):
         for z in (z0, z1 - 50):
             out += box(x, base, z, x + 50, rim - 60, z + 50, "paint_blue", skip=("top", "bottom"))
     out += terrain(x0 + 20, z0 + 20, x1 - 20, z1 - 20, 6, 4, lambda x, z: base + 40 + 45 * math.sin(x / 190) * math.cos(z / 170) + 40, "gravel")
-    # a sunken castle to swim through
-    ruin = arch(560, 420, 260, 250, 270, {"side": "paint_purple", "inner": "paint_pink", "top": "paint_purple"}, n=6)
-    for s in (-1, 1):
-        ruin += cylinder(s * 330, 0, 0, 120, 520, 10, "paint_purple", smooth=False, bottom=False) + cone(s * 330, 520, 0, 165, 200, 10, "paint_teal", smooth=False)
-    out += ruin.rot_y(-24).move(2050, base + 40, -5980)
     for i in range(3):
         out += box(-60, 0, -70, 60, 120, 70, "paint_orange", skip=("bottom",)).rot_y(30 * i).move(3050 + 70 * i, base + 70, -5700 - 90 * i)
-    out += box(x0, rim - 60, -W, x1, rim, z0, "paint_blue", skip=("back", "front"))       # ledge to the wall: no gap to fall into
+    out += box(x0, rim - 60, -W, x1, rim, z0, "paint_blue", skip=("back",))       # ledge to the wall: no gap to fall into
     out += box(x0 - 60, base, -W, x1 + 60, 360, z0, "paint_blue", skip=("back", "bottom"))
     a.add("aquarium", out, col=False)
     w = Mesh()
     for x, z, k in ((1620, -5600, 1.0), (1720, -6300, 1.25), (2620, -6330, 1.3), (3180, -6200, 1.1), (2800, -5560, 0.8), (1580, -6000, 0.9)):
         w += cross_planes(x, base + 60, z, 260 * k, 520 * k, "weed")
     a.add("weeds", w, max_edge=900, ao=False)
-    g = quad((x0, base, z1), (x1, base, z1), (x1, rim, z1), (x0, rim, z1), "glass") + quad((x0, base, z0), (x0, base, z1), (x0, rim, z1), (x0, rim, z0), "glass")
-    g += quad((x1, base, z1), (x1, base, z0), (x1, rim, z0), (x1, rim, z1), "glass")
+    i, top = 12, rim - 60        # the panes stand a bit inside the posts
+    g = quad((x0 + 50, base, z1 - i), (x1 - 50, base, z1 - i), (x1 - 50, top, z1 - i), (x0 + 50, top, z1 - i), "glass")
+    g += quad((x0 + i, base, z0 + 50), (x0 + i, base, z1 - 50), (x0 + i, top, z1 - 50), (x0 + i, top, z0 + 50), "glass")
+    g += quad((x1 - i, base, z1 - 50), (x1 - i, base, z0 + 50), (x1 - i, top, z0 + 50), (x1 - i, top, z1 - 50), "glass")
     a.add("glass", g, ao=False, max_edge=1200)
     a.water(x0 + t, z0 + t, x1 - t, z1 - t, WATER_Y, "water")
     c = Mesh()
@@ -1279,8 +1291,9 @@ def clutter(L, a):
     # balls
     add(toys.ball(430, "red", "yellow", 14, 8), cylinder(0, 0, 0, 330, 330, 10, r2=420) + cylinder(0, 330, 0, 420, 430, 10, r2=200), 3700, -2690, 30, 0, (1150,))   # leaves the way behind the drawers open
     add(toys.ball(230, "blue", "blue"), cylinder(0, 0, 0, 190, 430, 8), 2300, 6150, 0, 0, (620,))
-    # stacking rings
-    add(toys.stacking_rings(), toys.stacking_rings_col(), *RINGS, 0, 0, (1550,))
+    # stacking rings: an object, glass while they hide Mario
+    c += toys.stacking_rings_col().move(RINGS[0], 0, RINGS[1])
+    s += toys.shade(*RINGS, 1550, 1550, 0, 2.2)
     # book standing like a tent
     t = toys.book_tent(900, 620, "blue")
     add(t, t, *TENT, 20, 0, (1250, 1250), True)

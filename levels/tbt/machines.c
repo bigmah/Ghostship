@@ -1300,24 +1300,20 @@ void bhv_tbt_arrival_loop(void) {
     cc_watch(-2850.0f - 90.0f * t, 850.0f - 390.0f * t, 6300.0f + 60.0f * t, -2350.0f - 130.0f * t, 1030.0f - 730.0f * t, 4800.0f + 400.0f * t, !lands);
 }
 
-/** South front of the block castle, glass as long as Mario is behind it. Byte 2: 0 the gate, 1 and 2 the blocks O and Y beside it. */
-void bhv_tbt_gate_loop(void) {
-    static const u8 sSolid[] = { MODEL_TBT_GATE, MODEL_TBT_FRONT_O, MODEL_TBT_FRONT_Y };
-    static const u8 sClear[] = { MODEL_TBT_GATE_CLEAR, MODEL_TBT_FRONT_O_CLEAR, MODEL_TBT_FRONT_Y_CLEAR };
-    s32 part = o->oBehParams2ndByte, hides;
+/** Drawn as glass as long as Mario is behind it: the castle's south front, ruin and rim of the tank, stacking rings. Byte 2: number in machines.py, GLASS. */
+void bhv_tbt_glass_loop(void) {
+    s32 part = o->oBehParams2ndByte, hides = FALSE;
+    const f32(*b)[7];
 
-    if (part == 0) {
-        hides = hides_mario(-500.0f, -240.0f, 0.0f, 620.0f, -125.0f, 125.0f) || hides_mario(240.0f, 500.0f, 0.0f, 620.0f, -125.0f, 125.0f)
-             || hides_mario(-500.0f, 500.0f, 480.0f, 800.0f, -125.0f, 125.0f);
-    } else {
-        hides = hides_mario(-250.0f, 250.0f, 0.0f, 620.0f, -125.0f, 125.0f);
+    for (b = tbt_glass_boxes; (*b)[0] >= 0.0f && !hides; b++) {
+        hides = (s32) (*b)[0] == part && hides_mario((*b)[1], (*b)[2], (*b)[3], (*b)[4], (*b)[5], (*b)[6]);
     }
     if (hides) {
         o->oTbtN = 8;
     } else if (o->oTbtN > 0) {
         o->oTbtN--;
     }
-    cur_obj_set_model(o->oTbtN > 0 ? sClear[part] : sSolid[part]);
+    cur_obj_set_model(tbt_glass_models[part][o->oTbtN > 0]);
 }
 
 /** Head of the teddy bear. Turns, very slowly, to whoever climbs about on the bed. */

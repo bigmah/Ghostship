@@ -8,7 +8,7 @@ from mesh import Mesh, TAU, lerp, norm, smoothstep
 import art
 import toys
 import track
-from room import BED_TOP, CASTLE, CHEST, HOUSE, PIANO, JACK, MOBILE, TEDDY, TOP, FRONT, front_mesh, gate_mesh, quilt_height
+from room import BED_TOP, CASTLE, CHEST, HOUSE, PIANO, JACK, MOBILE, TEDDY, TOP, FRONT, RINGS, RUIN, TANK, front_mesh, gate_mesh, quilt_height, rim_boxes, ruin_mesh
 
 SPACING = 640            # from the middle of one wagon to the next
 WAGON_TOP = 200          # floor of a wagon above the rails
@@ -452,16 +452,33 @@ def as_glass(mesh):
     return out
 
 
-def gate(L):
-    m = gate_mesh(L)
-    lamp(L.model("gate", cull=1500)).add("gate", m, col=False)
-    lamp(L.model("gate_clear", cull=1500)).add("gate", as_glass(m), col=False)
-    for side, name in ((-1, "front_o"), (1, "front_y")):
-        m = front_mesh(L, side)
-        for n, mesh in ((name, m.paint(col=lambda p: (lerp(0.7, 1, smoothstep(0, 330, p[1])),) * 3)), (name + "_clear", as_glass(m))):
-            # the lantern where it is, seen from here
-            L.model(n, cull=1000).light(-750 * side, 4286, -FRONT[0], (1.0, 0.80, 0.50), 12500, 0.95)
-            L.model(n).add("block", mesh, col=False)
+# What turns to glass when it stands between the camera and Mario: place, yaw, boxes (x0, x1, y0, y1, z0, z1) that hide him
+_cx, _cz, _f = CASTLE[0], CASTLE[1] + FRONT[0], FRONT[1] / 2
+GLASS = {
+    "gate": ((_cx, 14, _cz), 0, [(-500, -240, 0, 620, -_f, _f), (240, 500, 0, 620, -_f, _f), (-500, 500, 480, 800, -_f, _f)]),
+    "front_o": ((_cx - 750, 14, _cz), 0, [(-250, 250, 0, 620, -_f, _f)]),
+    "front_y": ((_cx + 750, 14, _cz), 0, [(-250, 250, 0, 620, -_f, _f)]),
+    "ruin": (*RUIN, [(-280, 280, 270, 420, -130, 130), (-450, -210, 0, 600, -120, 120), (210, 450, 0, 600, -120, 120)]),
+    "tank_rim": (((TANK[0] + TANK[1]) / 2, 0, (TANK[2] + TANK[3]) / 2), 0, rim_boxes()),
+    "rings": ((RINGS[0], 0, RINGS[1]), 0, [(-460, 460, 0, 240, -460, 460), (-380, 380, 240, 410, -380, 380), (-300, 300, 410, 580, -300, 300), (-200, 200, 580, 1050, -200, 200)]),
+}
+
+
+def glass(L):
+    rim = Mesh()
+    for x0, x1, y0, y1, z0, z1 in rim_boxes():
+        rim += box(x0, y0, z0, x1, y1, z1, "paint_blue")
+    floor = lambda k, h: lambda p: (lerp(k, 1, smoothstep(0, h, p[1])),) * 3      # it is darker near the ground
+    meshes = {"gate": gate_mesh(L), "front_o": front_mesh(L, -1).paint(col=floor(0.7, 330)), "front_y": front_mesh(L, 1).paint(col=floor(0.7, 330)),
+              "ruin": ruin_mesh().paint(col=floor(0.75, 260)), "tank_rim": rim, "rings": toys.stacking_rings().paint(col=floor(0.7, 240))}
+    for name, ((x, y, z), yaw, _) in GLASS.items():
+        s, c = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+        for n, mesh in ((name, meshes[name]), (name + "_clear", as_glass(meshes[name]))):
+            m = L.model(n, cull=1500)
+            for (lx, ly, lz), color, radius, k, shadow in L.area(1).lights:       # the lamps of the room, where they are seen from here
+                dx, dz = lx - x, lz - z
+                m.light(dx * c - dz * s, ly - y, dx * s + dz * c, color, radius, k, shadow)
+            m.add(name, mesh, col=False)
 
 
 def teddy_head(L):
@@ -535,7 +552,7 @@ def model_id(name):
 
 
 def build(L):
-    for part in (train, dominoes, jack, spinning_top, keys, small, mobile, doll, panel, yoyo, soldier, dust, cotton, gate, teddy_head, paper_plane, rocking_horse, portrait_eyes):
+    for part in (train, dominoes, jack, spinning_top, keys, small, mobile, doll, panel, yoyo, soldier, dust, cotton, glass, teddy_head, paper_plane, rocking_horse, portrait_eyes):
         part(L)
     for name in L.models:
         if name not in SOLID_ONLY:
@@ -579,9 +596,8 @@ def build(L):
     a.obj(model_id("teddy_head"), "bhvTbtTeddyHead", (x + nx * c + nz * s, y + ny, z - nx * s + nz * c), TEDDY[1])
     path = track.plane_path(quilt_height)
     a.obj(model_id("paper_plane"), "bhvTbtPlane", path[0], -90)
-    a.obj(model_id("gate"), "bhvTbtGate", (CASTLE[0], 14, CASTLE[1] + FRONT[0]), 0)
-    for i, name in enumerate(("front_o", "front_y")):
-        a.obj(model_id(name), "bhvTbtGate", (CASTLE[0] + (750, -750)[i == 0], 14, CASTLE[1] + FRONT[0]), 0, f"{i + 1} << 16", note="wall beside the gate")
+    for i, (name, (pos, turn, _)) in enumerate(GLASS.items()):
+        a.obj(model_id(name), "bhvTbtGlass", pos, turn, f"{i} << 16", note="turns to glass")
     a.obj("MODEL_NONE", "bhvTbtChimney", (-5900, 3040, 6000))
     a.obj("MODEL_NONE", "bhvTbtArrival", (-2600, 30, 5650))
 
@@ -593,6 +609,9 @@ def build(L):
     L.c(track.c_path("tbt_marble_path", track.marble_path()))
     rows = " ".join(f"{{ {x:.1f}f, {z:.1f}f, {yaw:.2f}f, {h:.1f}f }}," for x, z, yaw, h in domino_chain())
     ds = [round(d, 1) for d, _ in YOYOS]
+    L.c("const u8 tbt_glass_models[][2] = { " + " ".join(f"{{ {model_id(n)}, {model_id(n + '_clear')} }}," for n in GLASS) + " };\n")
+    boxes = [(i, b) for i, (_, _, bs) in enumerate(GLASS.values()) for b in bs]
+    L.c("const f32 tbt_glass_boxes[][7] = { " + " ".join("{ " + ", ".join(f"{float(v)}f" for v in (i, *b)) + " }," for i, b in boxes) + " { -1.0f } }; // number, x, x, y, y, z, z\n")
     L.c(f"const f32 tbt_yoyo_places[] = {{ {', '.join(f'{float(d)}f' for d in ds)} }}; // distances on the track\n")
     L.c(f"const f32 tbt_domino_chain[][4] = {{ {rows} }}; // pivot x, z, yaw in degrees, height\n")
 
@@ -606,6 +625,7 @@ def write_ids(path):
               "extern const Vec3f tbt_marble_path[];  // from the shelf down to the tray, middle of the chute's floor", "extern const s32 tbt_marble_path_count;",
               "extern const Vec3f tbt_plane_path[];  // of the paper plane, points 60 units apart", "extern const s32 tbt_plane_path_count;",
               "extern const f32 tbt_domino_chain[][4]; // pivot x, z, yaw in degrees, height", "extern const f32 tbt_yoyo_places[];  // distances on the track",
+              "extern const u8 tbt_glass_models[][2];  // solid, clear", "extern const f32 tbt_glass_boxes[][7];",
               f"#define TBT_TRACK_LENGTH {track.total():.1f}f", f"#define TBT_TRAIN_START {TRAIN_START}.0f", f"#define TBT_TRAIN_SPACING {SPACING}.0f",
               f"#define TBT_CLIMB {track.CLIMB}.0f       // the track leaves the floor", f"#define TBT_BRIDGE {track.CLIMB + track.RAMP:.1f}f  // the level part of the viaduct",
               f"#define TBT_FALL {track.FALL}.0f        // the way down begins", f"#define TBT_FLOOR {track.FALL + track.RAMP:.1f}f", f"#define TBT_DOMINO_COUNT {DOMINOES}", ""]

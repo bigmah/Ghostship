@@ -44,7 +44,7 @@ MACHINE(bhvTbtDoll, OBJ_LIST_SURFACE, bhv_tbt_doll_loop, 800);
 MACHINE(bhvTbtDollHead, OBJ_LIST_DEFAULT, bhv_tbt_doll_head_loop, 800);
 MACHINE(bhvTbtFirePanel, OBJ_LIST_SURFACE, bhv_tbt_fire_panel_loop, 1500);
 
-MACHINE(bhvTbtGate, OBJ_LIST_DEFAULT, bhv_tbt_gate_loop, 0);
+MACHINE(bhvTbtGlass, OBJ_LIST_DEFAULT, bhv_tbt_glass_loop, 0);
 MACHINE(bhvTbtChimney, OBJ_LIST_DEFAULT, bhv_tbt_chimney_loop, 0);
 MACHINE(bhvTbtRocker, OBJ_LIST_SURFACE, bhv_tbt_rocker_loop, 800);
 MACHINE(bhvTbtPortraitEyes, OBJ_LIST_DEFAULT, bhv_tbt_portrait_eyes_loop, 0);
