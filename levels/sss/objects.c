@@ -91,6 +91,7 @@ static void scale_squashed(f32 height) {
 #define oRaftDip     OBJECT_FIELD_F32(0x1D)
 #define oRaftDipVel  OBJECT_FIELD_F32(0x1E)
 #define oRaftHeading OBJECT_FIELD_S32(0x1F)
+#define oRaftCarries OBJECT_FIELD_S32(0x20) // Mario has jumped off it and still has its speed
 
 enum { RAFT_FLOATS, RAFT_CRACKS, RAFT_GONE };
 
@@ -138,6 +139,25 @@ static void raft_breaks(void) {
     o->oAction = RAFT_GONE;
 }
 
+/**
+ * Whoever jumps off a raft keeps its speed until he lands, so the next cookie is as far away as it looks. (Mario himself
+ * forgets the speed of what he stood on.)
+ */
+static void raft_carries_mario(s32 onIt) {
+    struct MarioState *m = gMarioState;
+
+    if (onIt) {
+        o->oRaftCarries = TRUE;
+    } else if (o->oRaftCarries) {
+        if ((m->action & ACT_FLAG_AIR) && m->action != ACT_LAVA_BOOST && !(m->action & ACT_FLAG_INTANGIBLE) && gMarioObject->platform == NULL) {
+            m->pos[0] += o->oVelX;
+            m->pos[2] += o->oVelZ;
+        } else {
+            o->oRaftCarries = FALSE;
+        }
+    }
+}
+
 void bhv_sss_raft_loop(void) {
     Vec3f pos, before;
     s32 heading, fall, sinking, onIt = gMarioObject->platform == o;
@@ -156,6 +176,7 @@ void bhv_sss_raft_loop(void) {
     o->oRaftHeading = heading;
     o->oVelX = pos[0] - before[0];
     o->oVelZ = pos[2] - before[2];
+    raft_carries_mario(onIt && o->oAction != RAFT_GONE);
     if (o->oAction == RAFT_GONE) {
         o->oPosX = pos[0];
         o->oPosZ = pos[2];

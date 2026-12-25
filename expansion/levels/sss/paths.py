@@ -24,7 +24,7 @@ def speed(d):
     """Units a frame: a gentle start, rapids behind the bridge, slow past the star so that there's time to jump, then over the edge."""
     s = smoothstep
     v = 6 + 3.6 * s(0, 700, d)
-    v += 3.4 * s(D_BRIDGE - 100, D_BRIDGE + 700, d) * (1 - s(D_ROLL - 500, D_LEDGE - 700, d))
+    v += 2.4 * s(D_BRIDGE - 100, D_BRIDGE + 700, d) * (1 - s(D_ROLL - 500, D_LEDGE - 700, d))
     v -= 1.6 * s(D_ROLL - 300, D_LEDGE - 700, d) * (1 - s(D_LEDGE + 350, D_LEDGE + 700, d))
     return v + 6 * s(D_LEDGE + 500, W.RIVER_LENGTH, d)
 
