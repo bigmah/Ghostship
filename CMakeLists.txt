@@ -62,6 +62,15 @@ if(APPLE)
   enable_language(OBJCXX)
 endif()
 
+# The renderer skips textures at addresses below 0x10000000: it takes them for N64 segment addresses that lead nowhere.
+# Compilers that don't make position-independent executables by default (Fedora's) put the compiled-in textures that low,
+# and the added courses are covered in noise.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+    include(CheckPIESupported)
+    check_pie_supported()
+endif()
+
 # Set the minimum version of CMake and the deployment target for macOS
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum OS X deployment version")
 
@@ -1094,7 +1103,7 @@ add_custom_target(
 )
 
 find_program(CURL NAMES curl DOC "Path to the curl program.  Used to download files.")
-execute_process(COMMAND ${CURL} -sSfL https://raw.githubusercontent.com/gabomdq/SDL_GameControllerDB/master/gamecontrollerdb.txt -o ${CMAKE_BINARY_DIR}/gamecontrollerdb.txt OUTPUT_VARIABLE RESULT)
+execute_process(COMMAND ${CURL} -sSfL --retry 3 https://raw.githubusercontent.com/gabomdq/SDL_GameControllerDB/master/gamecontrollerdb.txt -o ${CMAKE_BINARY_DIR}/gamecontrollerdb.txt OUTPUT_VARIABLE RESULT)
 
 if(XBOX_UWP)
     set(UWP_PACKAGE_NAME "Ghostship" CACHE STRING "Appx package identity name")
