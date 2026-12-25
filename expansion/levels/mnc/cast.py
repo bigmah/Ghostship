@@ -41,8 +41,8 @@ def rewards(k):
     pin = lambda deg: (l.WHEEL_R * math.sin(math.radians(deg)), hub + l.WHEEL_R * math.cos(math.radians(deg)), l.WHEEL[2])
     a.coins([pin(d) for d in (138, 124, 110, 96, 82, 14, -14, -28)])
     a.obj("MODEL_1UP", "bhv1Up", pin(0), note="1-up at the top of the wheel")
-    # flying teacups: a crown of coins above them
-    a.coins([(2450 + 345 * math.sin(math.radians(d)), 760, -2150 + 345 * math.cos(math.radians(d))) for d in range(0, 360, 60)])
+    # flying teacups: a crown of coins above them, so close together that almost every throw goes through one
+    a.coins([(2450 + 345 * math.sin(math.radians(d)), 760, -2150 + 345 * math.cos(math.radians(d))) for d in range(0, 360, 36)])
     # brass ring, held out to the carousel's riders
     x, z = l.CAROUSEL[0], l.CAROUSEL[1]
     px, rx = x + 1010, x + 865
@@ -75,7 +75,8 @@ def enemies(k):
     put("MODEL_BOO", "bhvBoo", 5000, 4300, y=l.STEP_1)
     put("MODEL_BOO", "bhvBoo", 4450, 3000, acts="ACT_1 | ACT_4 | ACT_6", y=l.STEP_1)
     # flying and buzzing
-    for x, y, z in ((-4500, 330, -6150), (4000, 330, -6100), (1350, 520, 3350)):      # they follow Mario up to 2000 from here: not as far as the wheel
+    # they go for Mario within 2000: not as far as the wheel, and none near the mast on the pier, where he can't defend himself
+    for x, y, z in ((4000, 330, -6100), (1350, 520, 3350)):
         put("MODEL_FLYGUY", "bhvFlyGuy", x, z, y=y)
     put("MODEL_AMP", "bhvCirclingAmp", 3480, -1190, 130, "1 << 16")
     put("MODEL_AMP", "bhvCirclingAmp", -3330, -5300, 90, "0 << 16", y=140)

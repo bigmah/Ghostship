@@ -1,0 +1,119 @@
+# Act 5 from the start to the star, without tp: by the hole in the fence into the back lot, eight red coins, the camp fire.
+boot mnc 5
+wait 100
+fast on
+goto 0 5600 200
+goto -700 5150 150
+goto -1300 5000 120
+goto -1700 4500 120
+goto -1700 3600 100
+goto -2130 3420 40 120
+stop
+wait 5
+expect redcoins == 1
+goto -2280 3980 30 260 0.6
+stop
+wait 14
+aim -2280 4150
+wait 4
+press A 8
+wait 12
+stick 0 80
+wait 90
+stop
+wait 10
+stick 0 80
+wait 30
+stop
+wait 10
+expect redcoins == 2
+press Z
+wait 60
+goto -3010 4010 30 260 0.6
+stop
+wait 14
+aim -3010 4180
+wait 4
+press A 8
+wait 12
+stick 0 80
+wait 90
+stop
+wait 10
+stick 0 80
+wait 30
+stop
+wait 10
+wait 10
+stick 40 0
+until yaw > 0 60
+until yaw < 167 60
+stop
+wait 5
+press A 12
+wait 25
+stop
+wait 40
+expect y > 500
+expect redcoins == 3
+aim -3330 3090
+wait 5
+press A 14
+wait 24
+stop
+wait 25
+expect y > 500
+aim -3700 2700
+wait 6
+press A 12
+wait 24
+stop
+wait 20
+expect y > 600
+goto -3960 2723 60 200 0.7
+stop
+wait 5
+expect redcoins == 4
+goto -4180 2850 80 200
+goto -4330 2480 80 200
+goto -4950 2480 80 200
+goto -5260 2860 40 200
+expect redcoins == 5
+goto -5450 3500 40 200
+expect redcoins == 6
+goto -5420 4200 80 200
+goto -4850 4480 80 200
+goto -4500 4780 60 200
+goto -3950 4830 40 200
+expect redcoins == 7
+goto -3350 4760 60 200
+goto -3000 4440 30 200 0.6
+stop
+wait 12
+aim -3190 4330
+wait 3
+press A 8
+wait 14
+stop
+wait 20
+aim -3330 4260
+wait 2
+press A 12
+wait 10
+stop
+wait 20
+expect redcoins == 8
+goto -3560 4040 80 200
+goto -4000 3950 80 200
+goto -4480 3700 80 200
+goto -4480 3000 80 200
+goto -4250 2700 80 200
+goto -3900 2700 40 200 0.6
+stop
+wait 20
+aim -3900 3000
+wait 7
+press A 12
+until star4 == 1 40
+stop
+expect star4 == 1

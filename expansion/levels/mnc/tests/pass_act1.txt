@@ -1,0 +1,43 @@
+# Act 1 from the start to the star, without tp: over the plaza to the giant wheel, up, the leap, the balcony.
+boot mnc 1
+wait 100
+fast on
+goto 0 5600 200
+goto 0 4250 120
+goto 0 2900 150
+goto 0 1600 150
+goto 700 -400 150
+goto 500 -1500 150
+goto 0 -2900 100
+goto 0 -3850 40
+stop
+wait 137
+aim 0 -4250
+until z < -4070 40
+wait 6
+stop
+wait 30
+expect y > 270
+until y > 2300 900
+aim -9000 -4250 0.3
+wait 3
+stop
+until y > 2620 200
+expect hp == 8
+aim -9000 -4250
+wait 9
+stop
+wait 21
+aim 9000 -4000
+wait 12
+press A 14
+wait 32
+stop
+wait 40
+expect y > 2690
+goto 2100 -4000 100
+goto 2450 -3620 100
+aim 2700 -3600
+until star0 == 1 60
+stop
+expect star0 == 1

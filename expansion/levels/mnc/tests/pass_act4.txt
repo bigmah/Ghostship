@@ -1,0 +1,39 @@
+# Act 4 from the start to the star, without tp: up to the station, a jump into the runaway cart, off at the signal box.
+boot mnc 4
+wait 100
+fast on
+goto 0 5600 200
+goto 0 4250 120
+goto 0 2900 150
+goto 0 1600 150
+goto 1500 700 150
+goto 3100 700 100
+goto 3500 280 100
+goto 4240 280 60
+stop
+wait 10
+goto 4450 470 30 200 0.5
+stop
+wait 177
+aim 4735 460
+wait 6
+press A 3
+until x > 4680 30
+aim 4500 440
+wait 2
+stop
+wait 40
+expect y > 630
+expect z < 300
+until x < 200 1200
+expect y > 2300
+until x < -2180 400
+aim -2560 -5830
+wait 2
+press A 4
+until y < 1620 60
+until grounded == 1 60
+aim -2560 -5830
+until star3 == 1 60
+stop
+expect star3 == 1
