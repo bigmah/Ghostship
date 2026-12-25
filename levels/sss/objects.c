@@ -607,7 +607,9 @@ void bhv_sss_doughnut_loop(void) {
 }
 
 /* -- the burnt bully ------------------------------------------------------------------------------------------------ *
- * A Big Bully who isn't done after one bath: twice he jumps back out of the fudge, a bit bigger and a bit quicker.     */
+ * A Big Bully who isn't done after one bath: twice he jumps back out of the fudge, a bit bigger and a bit quicker.     *
+ * The fight is the original's. His looks are his own: a sandwich biscuit that rocks along on two feet of chocolate,   *
+ * which are objects too. There is only one of him, so what only his looks need lies in plain variables.               */
 #define oBossDunks OBJECT_FIELD_S32(0x21)
 #define oBossAwake OBJECT_FIELD_S32(0x22)
 
@@ -616,9 +618,134 @@ enum { BOSS_ROARS = 110, BOSS_SIZZLES, BOSS_LEAPS, BOSS_DIES };
 #define BOSS_BATHS 3
 #define BOSS_LEAP_FRAMES 34
 
+#define BOSS_SIZE(boss) (1.0f + 0.07f * (boss)->oBossDunks)
+#define BOSS_MIDDLE 152.0f // above his feet
+
+static s16 sBossStride;                // turns once for two steps
+static f32 sBossStep;                  // 0: stands, 1: walks
+static f32 sBossSquash, sBossSquashVel; // spring, 0 is his own shape
+static s32 sBossWas;                   // his action a frame ago
+static s32 sBossPuff;                  // counts frames between two puffs of smoke
+
 void bhv_sss_bully_init(void) {
+    s32 i;
+
     bhv_big_bully_init();
     o->oFriction = 0.945f; // slides further than his cousin, he has to get wet three times
+    sBossStride = 0;
+    sBossStep = sBossSquash = sBossSquashVel = 0.0f;
+    sBossWas = o->oAction;
+    for (i = 0; i < 2; i++) {
+        spawn_object(o, MODEL_SSS_BOSS_FOOT, bhvSssBossFoot)->oBehParams2ndByte = i;
+    }
+}
+
+static void boss_gets_wet(void) {
+    static const s32 models[] = { MODEL_SSS_BOSS0, MODEL_SSS_BOSS1, MODEL_SSS_BOSS2 };
+
+    cur_obj_set_model(models[MIN(o->oBossDunks, 2)]);
+}
+
+/** Leans, rocks, wobbles. Runs last, and places what is drawn by itself. */
+static void boss_looks(void) {
+    s32 walks = o->oAction == BULLY_ACT_PATROL || o->oAction == BULLY_ACT_CHASE_MARIO || o->oAction == BULLY_ACT_BACK_UP;
+    s32 pawing = o->oAction == BULLY_ACT_CHASE_MARIO && o->oTimer < 10; // before each charge
+    s16 yaw = (o->oFlags & OBJ_FLAG_SET_FACE_YAW_TO_MOVE_YAW) ? o->oMoveAngleYaw : o->oFaceAngleYaw;
+    f32 size = BOSS_SIZE(o), height, *pos = o->header.gfx.pos;
+    s32 pitch = 0;
+
+    sBossStride += pawing ? 0x2000 : (s16) (CLAMP(o->oForwardVel, 0.0f, 40.0f) * 300.0f);
+    sBossStep += ((walks ? 1.0f : 0.0f) - sBossStep) * 0.3f;
+    if (o->oAction != sBossWas) {
+        if (o->oAction == BULLY_ACT_KNOCKBACK) { // a bit of him crumbles away
+            sBossSquashVel = -0.13f;
+            burst(MODEL_SSS_RAFT_BIT, 4 + 2 * o->oBossDunks, 15.0f, 0.15f);
+        } else if (sBossWas == BOSS_LEAPS) {
+            sBossSquashVel = -0.21f;
+        }
+        sBossWas = o->oAction;
+    }
+    switch (o->oAction) {
+        case BULLY_ACT_CHASE_MARIO:
+            pitch = pawing ? -0x500 : 0x980;
+            break;
+        case BULLY_ACT_KNOCKBACK:
+            pitch = -(s32) (MIN(o->oForwardVel, 40.0f) * 0x4C);
+            break;
+        case BULLY_ACT_BACK_UP:
+            pitch = -0x300;
+            break;
+        case BOSS_ROARS:
+            pitch = o->oTimer < 12 ? -0x900 : 0x500;
+            if (o->oTimer == 15 || o->oTimer == 30) {
+                sBossSquashVel = -0.11f;
+            }
+            break;
+    }
+    if (o->oAction == BOSS_LEAPS) { // two somersaults
+        o->oFaceAnglePitch = (s16) -(o->oTimer * 0x20000 / BOSS_LEAP_FRAMES);
+    } else {
+        o->oFaceAnglePitch = (s16) o->oFaceAnglePitch + (pitch - (s16) o->oFaceAnglePitch) / 3;
+    }
+    o->oFaceAngleRoll = sins(sBossStride) * 0x4C0 * sBossStep;
+    if (o->oAction == BOSS_SIZZLES || o->oAction == BOSS_DIES) {
+        o->oFaceAngleRoll = (random_float() - 0.5f) * 0x900;
+    }
+
+    sBossSquashVel += -sBossSquash * 0.30f - sBossSquashVel * 0.24f;
+    sBossSquash = CLAMP(sBossSquash + sBossSquashVel, -0.4f, 0.4f);
+    height = 1.0f + sBossSquash;
+    obj_scale_xyz(o, size / sqrtf(height), size * height, size / sqrtf(height));
+
+    vec3f_copy(pos, &o->oPosX);
+    pos[1] += ABS(sins(sBossStride)) * 12.0f * sBossStep + 4.0f;
+    if (o->oAction == BOSS_LEAPS) { // turns round his middle
+        f32 r = BOSS_MIDDLE * size;
+
+        pos[0] -= sins(yaw) * sins(o->oFaceAnglePitch) * r;
+        pos[1] += r - coss(o->oFaceAnglePitch) * r;
+        pos[2] -= coss(yaw) * sins(o->oFaceAnglePitch) * r;
+    }
+    vec3s_set(o->header.gfx.angle, o->oFaceAnglePitch, yaw, o->oFaceAngleRoll);
+
+    if (++sBossPuff % 14 == 0 && o->oDistanceToMario < 5000.0f && o->oAction != BOSS_DIES) { // still smokes from the oven
+        struct Object *puff = throw_debris(MODEL_SMOKE, random_u16(), 2.0f, 5.0f, 0.0f, 0.9f, 26);
+
+        puff->oPosY += 250.0f * size;
+    }
+}
+
+void bhv_sss_boss_foot_loop(void) {
+    struct Object *boss = o->parentObj;
+    f32 side = o->oBehParams2ndByte ? 1.0f : -1.0f, size, x, y, z, reach;
+    s16 phase = sBossStride + (o->oBehParams2ndByte ? 0x8000 : 0), yaw;
+
+    if (!(boss->activeFlags & ACTIVE_FLAG_ACTIVE) || boss->behavior != segmented_to_virtual(bhvSssBully)) {
+        obj_mark_for_deletion(o);
+        return;
+    }
+    size = BOSS_SIZE(boss);
+    yaw = boss->header.gfx.angle[1];
+    x = side * 50.0f;
+    y = MAX(coss(phase), 0.0f) * 30.0f * sBossStep;
+    z = sins(phase) * 42.0f * sBossStep;
+    o->oFaceAnglePitch = -(s32) (sins(phase) * 0xC00 * sBossStep);
+    if (boss->oAction == BULLY_ACT_KNOCKBACK) { // heels dug in
+        reach = MIN(boss->oForwardVel, 40.0f) / 40.0f;
+        z += 48.0f * reach;
+        o->oFaceAnglePitch = -(s32) (0x1400 * reach);
+    } else if (boss->oAction == BOSS_LEAPS) { // goes round with him
+        s16 pitch = boss->oFaceAnglePitch;
+
+        z = -BOSS_MIDDLE * sins(pitch);
+        y = BOSS_MIDDLE - BOSS_MIDDLE * coss(pitch);
+        o->oFaceAnglePitch = pitch;
+    }
+    o->oPosX = boss->oPosX + (x * coss(yaw) + z * sins(yaw)) * size;
+    o->oPosY = boss->oPosY + y * size;
+    o->oPosZ = boss->oPosZ + (z * coss(yaw) - x * sins(yaw)) * size;
+    o->oFaceAngleYaw = yaw + (s32) (side * 0x700);
+    cur_obj_scale(size);
 }
 
 static void boss_music(s32 on) {
@@ -668,6 +795,7 @@ static void boss_steps(void) {
         o->oAction = ++o->oBossDunks < BOSS_BATHS ? BOSS_SIZZLES : BOSS_DIES;
         cur_obj_play_sound_2(SOUND_OBJ2_LARGE_BULLY_ATTACKED);
         cur_obj_become_intangible();
+        boss_gets_wet();
         spawn_mist_particles_variable(0, 0, 40.0f);
         o->oForwardVel = 0.0f;
         o->oBullyPrevX = o->oPosX;
@@ -708,7 +836,6 @@ void bhv_sss_bully_loop(void) {
 
         case BOSS_SIZZLES:
             o->oPosY = o->oBullyPrevY - MIN(o->oTimer, 20) * 7.0f;
-            o->oFaceAngleYaw += 0x900;
             if (o->oTimer % 6 == 0) {
                 struct Object *smoke = spawn_object(o, MODEL_SMOKE, bhvBobombBullyDeathSmoke);
 
@@ -719,7 +846,6 @@ void bhv_sss_bully_loop(void) {
             if (o->oTimer >= 34) {
                 cur_obj_play_sound_2(SOUND_OBJ_KING_BOBOMB_JUMP);
                 burst(MODEL_SSS_BUBBLE, 12, 24.0f, 0.22f);
-                cur_obj_scale(1.0f + 0.07f * o->oBossDunks);
                 o->oBullyPrevY = o->oPosY;
                 o->oAction = BOSS_LEAPS;
             }
@@ -730,7 +856,8 @@ void bhv_sss_bully_loop(void) {
             o->oPosX = o->oBullyPrevX + (o->oHomeX - o->oBullyPrevX) * t;
             o->oPosY = o->oBullyPrevY + (o->oHomeY - o->oBullyPrevY) * t + 520.0f * 4.0f * t * (1.0f - t);
             o->oPosZ = o->oBullyPrevZ + (o->oHomeZ - o->oBullyPrevZ) * t;
-            o->oFaceAngleYaw += 0x1800;
+            obj_turn_toward_object(o, gMarioObject, 16, 0xC00);
+            o->oFaceAngleYaw = o->oMoveAngleYaw;
             if (o->oTimer % 3 == 0) {
                 throw_debris(MODEL_SSS_BUBBLE, random_u16(), 3.0f, 0.0f, -3.0f, 0.2f, 30);
             }
@@ -744,6 +871,7 @@ void bhv_sss_bully_loop(void) {
                 o->oMoveAngleYaw = o->oFaceAngleYaw;
                 o->oVelY = 0.0f;
                 o->oBullyKBTimerAndMinionKOCounter = 0;
+                cur_obj_scale(BOSS_SIZE(o));
                 bhv_big_bully_init(); // hitbox of his new size
                 o->oFriction = 0.945f;
                 cur_obj_become_tangible();
@@ -764,6 +892,9 @@ void bhv_sss_bully_loop(void) {
         default:
             boss_steps();
             break;
+    }
+    if (o->activeFlags & ACTIVE_FLAG_ACTIVE) {
+        boss_looks();
     }
 }
 

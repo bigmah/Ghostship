@@ -16,6 +16,12 @@
 #define MODEL_SSS_SHARD        0x3E
 #define MODEL_SSS_BUBBLE       0x3F
 
+// The burnt bully takes the places of models that no object of this level uses (they are loaded with the bullies and the piranha plants)
+#define MODEL_SSS_BOSS0        MODEL_BULLY_BOSS    // fresh from the oven
+#define MODEL_SSS_BOSS1        MODEL_METALLIC_BALL // after one bath
+#define MODEL_SSS_BOSS2        MODEL_CHAIN_CHOMP   // after two
+#define MODEL_SSS_BOSS_FOOT    MODEL_KOOPA_FLAG
+
 // Tables made by expansion/levels/sss/paths.py
 extern const Vec3f sss_raft_path[]; // one point every 8 frames
 extern const s32 sss_raft_path_count;
@@ -37,6 +43,7 @@ extern const BehaviorScript bhvSssLakitu[];     // one per area 1: looks after t
 
 // Made by the ones above
 extern const BehaviorScript bhvSssFlame[];
+extern const BehaviorScript bhvSssBossFoot[];   // two of them
 extern const BehaviorScript bhvSssJawbreaker[];
 extern const BehaviorScript bhvSssBubble[];
 extern const BehaviorScript bhvSssDebris[];
@@ -55,6 +62,7 @@ extern void bhv_sss_bumper_loop(void);
 extern void bhv_sss_doughnut_loop(void);
 extern void bhv_sss_bully_init(void);
 extern void bhv_sss_bully_loop(void);
+extern void bhv_sss_boss_foot_loop(void);
 extern void bhv_sss_fudge_loop(void);
 extern void bhv_sss_bubble_loop(void);
 extern void bhv_sss_debris_loop(void);

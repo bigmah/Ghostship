@@ -1,6 +1,6 @@
 """18 Sweet, Sweet Summit. blender -b --python expansion/levels/sss/build.py
 
-candy.py paints the textures and the sky, shapes.py has the shapes, world.py builds area 1, slide.py area 2, machines.py the
+candy.py paints the textures and the sky, boss.py has the burnt bully, shapes.py has the shapes, world.py builds area 1, slide.py area 2, machines.py the
 models that move. NOTES.md has the map."""
 import pathlib
 import sys
@@ -97,11 +97,13 @@ L.material("door", tex=candy.door(), fit=True, collide=False)
 L.material("ovenglow", tex=candy.oven(), fit=True, shade=False, collide=False)
 L.material("arrow", tex=candy.arrow(), fit=True, layer="alpha", collide=False, two_sided=True)
 
+import boss  # noqa: E402
 import machines  # noqa: E402
 import world  # noqa: E402
 import slide  # noqa: E402
 
 machines.build(L)
+boss.build(L)
 world.build(L)
 slide.build(L)
 L.export(blend=not FAST)

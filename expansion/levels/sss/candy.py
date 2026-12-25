@@ -527,6 +527,40 @@ def ragged(tex, seed=0, fine=False, w=64, h=32):
     return tg.with_alpha(np.clip(img, 0, 1), al)
 
 
+def _cells(w, h, n, seed):
+    """Distance to the border between two cells of a tileable Voronoi pattern, 0 on the border."""
+    rng = np.random.default_rng(seed)
+    x, y = grid(w, h)
+    p = (np.stack(np.meshgrid(np.arange(n), np.arange(n)), -1).reshape(-1, 2) + rng.uniform(.12, .88, (n * n, 2))) / n
+    d = np.sort(np.stack([np.hypot((x - a + .5) % 1 - .5, (y - b + .5) % 1 - .5) for a, b in p]), 0)
+    return d[1] - d[0]
+
+
+def ember(w=64, h=64, n=4, seed=8):
+    """Charred biscuit whose cracks still glow."""
+    img = ramp(fbm(w, h, 6, 4, seed), "#2c140a", "#4e2612", "#7a4220")
+    c, hot = _cells(w, h, n, seed), noise(w, h, 4, seed + 1)
+    hot = np.clip((hot - .30) * 2.6, 0, 1)
+    img = mix(img, rgb("#ff6a14"), np.clip(1 - c / (.02 + .055 * hot), 0, 1) * np.clip(hot * 1.4, .06, 1))
+    return mix(img, rgb("#ffd560"), np.clip(1 - c / .030, 0, 1) * np.clip(hot * 1.6 - .5, 0, 1))
+
+
+def boss_face(w=64, h=64):
+    """Front of the burnt bully: golden in the middle, black at the edge, cracks that glow towards the rim, pricked with a fork."""
+    x, y = grid(w, h)
+    r = np.hypot(x - .5, y - .5) * 2
+    img = ramp(fbm(w, h, 8, 4, 3), "#c07c38", "#dba257", "#edbf78")
+    img = mix(img, rgb("#5a2c14"), np.clip((r - .55 + (fbm(w, h, 6, 3, 9) - .5) * .5) * 2.6, 0, 1) * .92)
+    c = _cells(w, h, 5, 21)
+    k = np.clip((r - .58) * 3.4, 0, 1)
+    img = mix(img, rgb("#ff6a14"), np.clip(1 - c / .030, 0, 1) * k)
+    img = mix(img, rgb("#ffd560"), np.clip(1 - c / .012, 0, 1) * k)
+    for i in range(12):
+        a = math.tau * (i + .5) / 12
+        img = draw(img, mask_circle(w, h, .5 + .36 * math.cos(a), .5 + .36 * math.sin(a), .014), "#6a3818", .8)
+    return img
+
+
 def heat(w=32, h=32):
     """Glow that rises from the hot fudge, fading upwards."""
     x, y = grid(w, h)

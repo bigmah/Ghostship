@@ -99,7 +99,7 @@ def place(L, a, info):
     a.obj("MODEL_STAR", "bhvStar", (LEDGE[0], 45, LEDGE[2]), 0, "0x02000000", note="star 3, inside the Swiss roll")
     a.obj("MODEL_NONE", "bhvHiddenRedCoinStar", (3960, 500, 1720), 0, "0x03000000", note="star 4, red coins")
     lx, lz = W.LAKE
-    a.obj("MODEL_BULLY_BOSS", "bhvSssBully", (lx, 240, lz), 90, "0x04000000", "ACT_5", note="star 5, the burnt bully")
+    a.obj("MODEL_SSS_BOSS0", "bhvSssBully", (lx, 240, lz), 90, "0x04000000", "ACT_5", note="star 5, the burnt bully")
 
     # -- enemies
     def foe(model, bhv, x, z, y=None, yaw=0, param=0, acts="ALL_ACTS"):

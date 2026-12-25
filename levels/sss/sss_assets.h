@@ -20,3 +20,7 @@ extern const GeoLayout sss_jelly_geo[];
 extern const Collision sss_jelly_collision[];
 extern const GeoLayout sss_jawbreaker_geo[];
 extern const GeoLayout sss_bumper_geo[];
+extern const GeoLayout sss_boss0_geo[];
+extern const GeoLayout sss_boss1_geo[];
+extern const GeoLayout sss_boss2_geo[];
+extern const GeoLayout sss_boss_foot_geo[];
