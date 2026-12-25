@@ -1,0 +1,17 @@
+# The pair of fading warps: under the bed <-> behind the clock on the dresser.
+boot tbt
+wait 60
+tp -2800 10 -2000 -90
+wait 5
+goto -4500 -2450 60 200
+goto -6150 -2450 60 200
+stop
+wait 100
+expect y > 2100
+expect x > 4000
+goto 4800 -5650 40 100
+wait 20
+goto 4800 -5880 40 100
+stop
+wait 100
+expect x < -6000

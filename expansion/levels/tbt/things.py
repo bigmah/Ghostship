@@ -7,7 +7,7 @@ from machines import key_places, model_id
 from mesh import TAU
 
 RED_COINS = [(4960, 150, -2350), (5080, 1190, 960), (5190, 1220, -1700), (5480, 1750, -2560), (5080, 1710, -420),
-             (5290, 2230, 1720), (5560, 2550, -300), (5900, 2750, -2350)]
+             (5235, 2330, 1720), (5560, 2550, -300), (5900, 2750, -2350)]
 CANNON = room.CANNON
 
 
@@ -62,7 +62,7 @@ def build(L):
     line(a, -4600, 24, -1500, 0)
     x, z = -3900, 1750
     a.obj("MODEL_BLUE_COIN_SWITCH", "bhvBlueCoinSwitch", (x, q(x, z), z))
-    for x, z in ((-4300, 1000), (-4500, 100), (-4300, -900), (-5100, -1500), (-5900, -1300), (-6300, -200)):
+    for x, z in ((-4300, 1000), (-4400, 200), (-4300, -600), (-4700, -1300), (-5400, -1350), (-5900, -800)):
         a.obj("MODEL_BLUE_COIN", "bhvHiddenBlueCoin", (x, q(x, z), z))
 
     # aquarium: a ring over the ruin, a line through its gate

@@ -478,8 +478,8 @@ def dresser(L, a):
             sock += sphere(0, 105, 0, 172, 10, 1, "cloth_white", 118, lo=-14, hi=14)
             out += sock.move(sx, top - 14, front - 205)
             col += cbox(sx, top - 40, front - 205, 270, 240, 250)
-    out += toys.brick(3, 2, "blue", 180).move(4350, 0, -3496) + toys.brick(2, 2, "yellow", 180).move(4450, 180, -3496)
-    col += toys.brick_col(3, 2, 180).move(4350, 0, -3496) + toys.brick_col(2, 2, 180).move(4450, 180, -3496)
+    out += toys.brick(3, 2, "blue", 180).move(4350, 0, -3496) + toys.brick(2, 2, "yellow", 180).move(4250, 180, -3496)
+    col += toys.brick_col(3, 2, 180).move(4350, 0, -3496) + toys.brick_col(2, 2, 180).move(4250, 180, -3496)
     a.add("dresser", out, col=False, max_edge=2600)
     a.collision("dresser_col", col)
     a.add("dresser_shadow", toys.shade((x0 + x1) / 2, -4600, 2900, 2300, 0, 2, True) + toys.shade(4350, -3440, 850, 650, 0, 2.5, True), max_edge=2600)
@@ -582,6 +582,9 @@ def bookshelf(L, a):
     pile(5080, 960, y1, [(620, 130, 420, "teal", 8), (560, 110, 380, "pink", -4)])                           # something to climb in bay C
     pile(5440, 1000, y2, [(560, 140, 600, "green", 5), (520, 130, 540, "red", -4)])
     pile(5330, 1720, y2, [(560, 140, 620, "purple", -4), (540, 120, 600, "yellow", 3), (520, 120, 560, "blue", -3), (500, 100, 520, "orange", 5)])
+    # one more on the outer half of both piles, where the board above isn't in the way: the last step is 210 to 220
+    pile(4980, -2420, y1 + 490, [(280, 100, 460, "red", 3)])
+    pile(5235, 1720, y2 + 480, [(280, 100, 440, "teal", -2)])
     pile(5930, -2350, y3, [(560, 110, 500, "yellow", 12), (500, 90, 440, "blue", -8)])
     a.add("piles", p, col=False)
     # the book over the gap: pulled out of the row

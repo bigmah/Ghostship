@@ -1,0 +1,34 @@
+# Star 4, the way: from the tray up the chute to the hopper on top of the bookcase, without marbles.
+boot tbt
+wait 60
+tp 3500 10 4180 90
+wait 5
+goto 5450 4180 80 200
+goto 6130 3500 80 200
+goto 5450 2820 90 200
+goto 4770 3500 90 200
+goto 5450 4180 90 200
+goto 6130 3500 90 200
+goto 5450 2820 90 200
+goto 4770 3500 90 200
+goto 5450 4180 90 200
+goto 6130 3500 90 200
+goto 5450 2820 90 200
+goto 4770 3500 90 200
+goto 5450 4180 90 200
+goto 6100 3400 90 200
+goto 6130 2350 90 200
+stop
+wait 25
+aim 6130 1800
+wait 8
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 6130 1800
+wait 4
+stop
+until action < 16 200
+expect floory > 3490

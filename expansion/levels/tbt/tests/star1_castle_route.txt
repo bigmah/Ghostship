@@ -1,0 +1,119 @@
+# Star 1, the way: blocks 1 to 9 of the castle by real jumps. Ends under the pillars, where the star belongs (-170 1980 -430).
+boot tbt
+wait 60
+tp -874 20 900 180
+wait 5
+aim -874 460
+wait 3
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -874 460
+wait 4
+stop
+until action < 16 200
+expect floory > 250
+aim -1250 450
+wait 2
+press A 20
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -1250 450
+wait 4
+stop
+until action < 16 200
+expect floory > 500
+goto -1250 680 30 250
+stop
+wait 25
+aim -1250 -550
+wait 23
+press A 24
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -1250 -550
+wait 4
+stop
+until action < 16 200
+expect floory > 500
+goto -1250 -720 40 250
+stop
+wait 25
+aim -1250 -1174
+wait 1
+press A 14
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -1250 -1174
+wait 4
+stop
+until action < 16 200
+expect floory > 760
+aim -1250 -1550
+wait 1
+press A 14
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -1250 -1550
+wait 4
+stop
+until action < 16 200
+expect floory > 1010
+goto -300 -1500 60 250
+aim 250 -1450
+wait 6
+press A 20
+wait 9
+until grounded == 1 120
+stop
+wait 6
+expect floory > 1260
+goto 260 -1600 30 250
+stop
+wait 25
+aim 260 -700
+wait 18
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 260 -700
+wait 4
+stop
+until action < 16 200
+expect floory > 1500
+aim 365 -400
+wait 3
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 365 -400
+wait 4
+stop
+until action < 16 200
+expect floory > 1760
+aim -170 -430
+wait 2
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim -170 -430
+wait 4
+stop
+until action < 16 200
+expect floory > 1960
