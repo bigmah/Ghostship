@@ -182,7 +182,8 @@ def rug(L, a):
         p = lambda r, k, yy: (cx + r * s + k * c, yy, cz + r * c - k * s)
         out.face(p(RUG_R + 120, d, 3), p(RUG_R + 120, -d, 3), p(RUG_R + 20, -d, 9), p(RUG_R + 20, d, 9), mat="rug_cream")
     a.add("rug", out, col=False, max_edge=800)
-    a.collision("rug_col", cylinder(cx, 0, cz, RUG_R, y, 24, None, bottom=False), "SURFACE_NOISE_DEFAULT")
+    # no side: a wall 15 high keeps the foes from coming back up
+    a.collision("rug_col", disc(cx, y, cz, RUG_R, 24, None), "SURFACE_NOISE_DEFAULT")
 
 
 # -- train --------------------------------------------------------------------------------------------------------

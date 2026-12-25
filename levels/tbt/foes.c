@@ -167,6 +167,16 @@ static struct ObjectHitbox sSoldierHitbox = {
 
 enum { SOLDIER_MARCHES, SOLDIER_TURNS, SOLDIER_SALUTES, SOLDIER_CHARGES, SOLDIER_RUNS_DOWN };
 
+#define SOLDIER_LEASH 520.0f    // so far he leaves his beat to charge: the one before the gate must not come up to the station
+
+/** How far a place is from the soldier's beat, a line through his home. */
+static f32 off_beat(f32 x, f32 z, f32 beat) {
+    f32 dx = x - o->oHomeX, dz = z - o->oHomeZ, sn = sins(o->oTbtN), cs = coss(o->oTbtN);
+    f32 along = absf(dx * sn + dz * cs) - beat;
+
+    return max(absf(dx * cs - dz * sn), along);
+}
+
 void bhv_tbt_soldier_loop(void) {
     f32 beat = 100.0f * o->oBehParams2ndByte, wind = 0.0f;
 
@@ -191,10 +201,12 @@ void bhv_tbt_soldier_loop(void) {
         case SOLDIER_MARCHES:
             wind = 1.0f;
             o->oForwardVel = 7.0f;
-            cur_obj_rotate_yaw_toward(o->oTbtN, 0x400);
             {
                 f32 along = (o->oPosX - o->oHomeX) * sins(o->oTbtN) + (o->oPosZ - o->oHomeZ) * coss(o->oTbtN);
+                f32 dx = o->oHomeX + beat * sins(o->oTbtN) - o->oPosX, dz = o->oHomeZ + beat * coss(o->oTbtN) - o->oPosZ;
 
+                // towards the end of the beat: so he finds back to it after a charge
+                cur_obj_rotate_yaw_toward(sqr(dx) + sqr(dz) > sqr(90.0f) ? atan2s(dz, dx) : o->oTbtN, 0x400);
                 if (along > beat || (o->oTimer > 20 && (o->oMoveFlags & (OBJ_MOVE_HIT_EDGE | OBJ_MOVE_HIT_WALL)))) {
                     o->oTbtN = (s16) (o->oTbtN + 0x8000);
                     o->oAction = SOLDIER_TURNS;
@@ -229,7 +241,8 @@ void bhv_tbt_soldier_loop(void) {
             if (o->oTimer < 12) {
                 cur_obj_rotate_yaw_toward(o->oAngleToMario, 0x180);
             }
-            if (o->oTimer > 42 || (o->oMoveFlags & (OBJ_MOVE_HIT_EDGE | OBJ_MOVE_HIT_WALL))) {
+            if (o->oTimer > 42 || (o->oMoveFlags & (OBJ_MOVE_HIT_EDGE | OBJ_MOVE_HIT_WALL))
+                || (o->oTimer > 6 && off_beat(o->oPosX, o->oPosZ, beat) > SOLDIER_LEASH)) {
                 o->oAction = SOLDIER_RUNS_DOWN;
             }
             break;
@@ -254,7 +267,8 @@ void bhv_tbt_soldier_loop(void) {
         }
     }
     if ((o->oAction == SOLDIER_MARCHES || o->oAction == SOLDIER_TURNS) && o->oDistanceToMario < 750.0f
-        && absf(gMarioState->pos[1] - o->oPosY) < 200.0f && abs_angle_diff(o->oAngleToMario, o->oMoveAngleYaw) < 0x3400) {
+        && absf(gMarioState->pos[1] - o->oPosY) < 200.0f && off_beat(gMarioState->pos[0], gMarioState->pos[2], beat) < SOLDIER_LEASH + 100.0f
+        && abs_angle_diff(o->oAngleToMario, o->oMoveAngleYaw) < 0x3400) {
         o->oAction = SOLDIER_SALUTES;
         cur_obj_play_sound_2(SOUND_OBJ_GOOMBA_ALERT);
     }
