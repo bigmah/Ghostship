@@ -74,9 +74,9 @@ for x, z, node in (FAIRY + (3,), NORTH_RING + (4,)):
     a.obj("MODEL_NONE", "bhvFadingWarp", on(x, z), 0, f"0x{node << 16:08X}", note="teleport in the mushroom ring")
 
 sign(a, on(160, 5230), 14, 192)
-sign(a, on(1000, 1760), -20, 193)
+sign(a, on(820, 1575), -17, 193)
 sign(a, (430, P.TOP, -330), 0, 194)
-sign(a, on(-2870, -2830), 100, 195)
+sign(a, on(-3060, -2950), 5, 195)
 sign(a, on(-3560, 700), 70, 196)
 sign(a, on(4980, 60), 30, 197)
 sign(a, (5250 + 190, 1476, 2080), 0, 198)

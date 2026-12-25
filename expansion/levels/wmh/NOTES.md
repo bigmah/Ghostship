@@ -68,14 +68,27 @@ that faces the hill. Where that isn't enough `lookout.c` helps (one `bhvWmhLooko
 
 - Trees (`bhvTree` and the apple trees) between the camera and Mario, or right in front of the lens, fade in three steps. They need
   two more models each, half and mostly transparent (`..._A`, `..._B`), and a line in `sTrees`.
-- `sShots`: boxes in which the camera stands somewhere else: both roads along the patch, maze to orchard, Old Stone, pool under the
-  waterfall, plank bridge, farmyard, landing stage, stubble field, foot of the covered bridge. It walks round Mario to get there
-  and back. New box: one line. Neighbouring boxes should touch and look about the same way, otherwise the camera swings out and in.
+- `sShots`: boxes in which the camera stands somewhere else, one line each: roads along the patch, maze to orchard, Old Stone, pool and
+  its west shore, shelf behind the waterfall, plank bridge, barn climb, farmyard, landing stage, stubble field, foot of the first ramp,
+  inside the covered bridge (`AXIS`: camera south of Mario, under the roof), the mill's door. Neighbouring boxes should touch and look
+  about the same way, otherwise the camera swings out and in. C-left and C-right turn a shot, C-down takes it further away.
+- `look_round()`: when something solid hides Mario now or in 11 frames (`look_ahead()`, stops at walls), the camera takes the nearest free
+  view from `sPeeks` and comes back 24 frames after the first one is free. Works in shots, in the valley's camera and while swimming, not
+  in the close camera (maze) and not in Mario's own (R). It sees solid surfaces; `SURFACE_NO_CAM_COLLISION` doesn't count, except 77:
+  give `put(..., big=True)` to props that can hide Mario (bales, silo, carts, giants). Plants have no collision: it doesn't see them,
+  so `cluster()` keeps bushes out of the line from the roads to the camera.
+- A second `bhvWmhLookout` with parameter 1 stands in area 2 (`SHAFT`): on stairs, landings and gallery the camera looks in from outside,
+  a little behind Mario. Things on the landings stand at the inner edge for that reason.
 - When Mario drops in from the castle the first picture shows the whole valley with the mill; any input ends it.
+- The water wheel has a shot of its own in `objects.c`: down on the race while Mario swims, further away while he rides.
 
-Checked by walking all roads with a picture every 350 units: in 180 pictures Mario was hidden once, right after a `tp`.
+`tests/sight.py` measures it without pictures: from every standing place of a grid, or along any script with `trace 5`, is Mario hidden?
+Grid of 881 places: 128 hidden before this camera, 60 now, nearly all of them in the corn, in a bush or inside a house. Along the
+roads both ways and the high places: 15 of 1270 samples, never longer than half a second.
 
 Shadows on the ground are painted by `Shadows` in `land.py`: one layer, darkened once however many things overlap, with a soft rim.
+
+Edges of painted places (field, yard, junctions) are listed in `RIMS` in `build.py`: `Land.rim()` lays a ragged band over them.
 
 Maze: in from the south at cell (5,5), out by the back door in the east at (5,0). Way to the heart (the four middle cells): (5,5)
 (5,4) (5,3) (4,3) (4,2) (4,1) (3,1) (3,0) (2,0) (2,1) (1,1) (1,0) (0,0) (0,1) (0,2) (1,2) gate (2,2). Way to the switch: from
@@ -116,7 +129,7 @@ A platform publishes its speed with `wmh_place()`, otherwise Mario slides off. `
 |---|---|
 | `bhvWmhSails`, `bhvWmhSailBoard` [arm 0-3] | Hub (0, 3210, -370), 30 s a turn, east side rises. Boards 500 x 280 hang level, 240 below their pins: arms 0 and 2 far out (r 1060), 1 and 3 near (r 500). The first landing on a board rings its bell (kept in the respawn info, so also after a visit inside). Shot from the south while Mario rides, and from the east while he is on the cap (the valley's camera would look through the turning sails) |
 | `bhvWmhBellStar` | After the fourth bell star 2 appears in the nest, with the usual cutscene |
-| `bhvWmhWheel`, `bhvWmhWheelBoard` [0-7] | Centre (4565, 510, -1400), 23 s a turn, south side rises. Boards are solid from above only: they lift whoever swims in the race. Step off east at the loft (y 1150) |
+| `bhvWmhWheel`, `bhvWmhWheelBoard` [0-7] | The current ends at `RACE_STILL`, where the boards come up: whoever only drifts is lifted too. Centre (4565, 510, -1400), 23 s a turn, south side rises. Boards are solid from above only: they lift whoever swims in the race. Step off east at the loft (y 1150) |
 | `bhvWmhBalloon` (`bhvWmhPart`: door, pilot, flame) | Waits at (5250, 1476, 1520). 14 frames after Mario has stepped in the door closes, 20 s of flight past the wheel and the falls to (-8, 2350, -5484). Waits there; brings him back when he steps in again; comes back alone when he is gone or has jumped off. A stamp on the floor (ground pound) or a blow against the burner lifts it 250 for a while: four of the eleven coins on its way hang that high. Who jumps in the basket is carried along (`keep_aboard`). Pilot: a top hat; he hops when the burner roars. `balloon_at()` stands in `objects.c` and again in `machines.py`, change both |
 | `bhvWmhStageGate` | Bar at the edge of the landing stage: goes down 178 when the balloon is there with its door open |
 | `bhvWmhAppleTree` [1-3 coins, 4 goomba] | A blow against the trunk or a ground pound within 420 shakes three apples down; the first time what is in the parameter too. An apple gives back one piece of power |
@@ -133,9 +146,9 @@ A platform publishes its speed with `wmh_place()`, otherwise Mario slides off. `
 | `bhvWmhLeafFall` | A leaf now and then, only as long as fewer than 480 objects are active |
 
 Cannon: lid at (-1700, 438, 4720). Parameter 0x07 in the second byte: it looks east to the barn (yaw 99.8) and turns 90 degrees either
-way, so the mill is in reach and the heart of the maze is not. Shot without aiming it lands in the farmyard. In act 1 nobody is there
+way, so the mill is in reach and the heart of the maze is not. Shot without aiming it lands in the farmyard; 20 frames to the left with the height it starts with reach the gallery. In act 1 nobody is there
 to open it, but a lid once opened in a later act stays open, as in every course of the game. A good shot reaches the gallery and
-star 1 without going through the mill: left in on purpose, it takes a cannon opened in act 2 and good aim.
+star 1 without going through the mill: left in on purpose, it takes a cannon opened in act 2 or later. It is not hard, see above.
 
 Chuckya carries Mario without regard to walls and would drop him inside a cliff or out of the world. `keep_chuckya()` keeps him in
 x -1500..2300, z -6550..-4300, 3260 away from the mill's axis and 860 from the Old Stone.
@@ -169,7 +182,8 @@ Param = index << 24. Names and promises are in `src/port/text/wmh.inc.h`.
 
 Wiggler: as soon as Mario is on the ground in the patch the pumpkin shakes (62 frames, time stands still) and bursts;
 `bhvWmhPumpkin` spawns `bhvWigglerHead`, walks him out, lets him speak dialog 202 and sets his home to the middle of the patch.
-Three hits, dialogs 150, 152, 168, 151 of the original. `talk_camera()` shows both while he talks, `arena_camera()` the whole patch
+Three hits. After each of them the pumpkin speaks for him (`lodger_hurt()`): dialog 199 is our own, 168 and 152 are the original's; his own
+code would say 151, about a flooded cave, and put the camera into the wall. `hurt_camera()` stands on the side towards the middle. `talk_camera()` shows both while he talks, `arena_camera()` the whole patch
 during the fight. His star goes to the `bhvCcStarMarker`. At this height he would fall
 through the floor and come back at once, so the pumpkin deletes him and his body in a puff after the star. Chomps and Wigglers
 share a small pool of segments, so only one of them.
@@ -188,10 +202,10 @@ with the burner), coins and an ambush in the apple trees.
 
 ## Numbers in use
 
-Models 0x03..0x16 and 0x35..0x50 (`wmh_models.h`); free: 0x51..0x53. Dialogs: 192..201 signs, 202 Wiggler, 203 sign on the
-gallery; none free. Warp nodes, area 1: 0x0A start, 1 and 2 doors, 3 and 4 mushroom rings, 0xF0, 0xF1; area 2: 1, 2, 0xF0, 0xF1.
+Models 0x03..0x16 and 0x35..0x50 (`wmh_models.h`); free: 0x51..0x53. Dialogs: 192..198, 200, 201 signs (198 stands at the landing stage and under the
+Old Stone), 199 and 202 Wiggler, 203 sign on the gallery; none free. Warp nodes, area 1: 0x0A start, 1 and 2 doors, 3 and 4 mushroom rings, 0xF0, 0xF1; area 2: 1, 2, 0xF0, 0xF1.
 Objects: 359 placed in area 1 for all acts together (65 trees, 157 coins, 36 lights), 50 in area 2; at most 1024 can be active.
-Triangles: area 1 46800 drawn, 11200 solid; area 2 7500 and 1600. That is over the design's 9000/5000 and 250 objects for area 1;
+Triangles: area 1 48900 drawn, 11400 solid; area 2 7500 and 1600. That is over the design's 9000/5000 and 250 objects for area 1;
 with fast forward the game still runs 6000 frames in 6 s, at normal speed it needs about an eighth of one processor core.
 
 ## Tests
@@ -207,13 +221,17 @@ with fast forward the game still runs 6000 frames in 6 s, at normal speed it nee
 | `chuckya` | lets himself be lured to six places along the cliff; Mario always comes down on solid ground |
 | `orchard` | a blow, a stamp, coins, goomba, apples |
 | `inside` | in by the gallery's door, beam, hidden 1-up, out again, sign 201 |
-| `roads`, `high_places`, `maze` | every road and ramp, the ways above them, back door and hollow log |
+| `roads`, `roads_back`, `high_places`, `maze` | every road and ramp, the same the other way round, the ways above them, back door and hollow log |
+| `pass1` .. `pass6` | one complete pass per act: from where Mario lands to the star, stick and buttons only, no teleport. `pass4` takes all eight red coins in one trip |
 | `blue_coins`, `signs`, `warps` | switch and all six; ten signs; entrance, plateau door, mushroom rings both ways |
 
 The exits 0xF0 and 0xF1 lead to castle area 4, nodes 0x33 and 0x65, which don't exist in this branch: the game crashes there
 (exit code 139, `init_mario_after_warp`) until the castle is merged. The star tests therefore stop when the star is collected, and
 a Mario who dies in a test shows up as that crash. `star5_wiggler` depends on the Wiggler's exact path: a changed patch needs new
-distances in `make.py`. `star2_sails` jumps at fixed frames: 25 frames more on one board and it misses the nest.
+distances in `make.py`; in `pass5` it is the `wait 16` before the fight. `star2_sails` jumps at fixed frames: 25 frames more on one board and it misses the nest.
+
+After a visit to another area the harness counts objects of one kind from the other end: `WmhSailBoard:2` becomes `:1`, see `pass2`.
+In water use `swim`: `goto` and `aim` steer relative to the camera, and the camera moves.
 
 A `tp` in a harness script must end above the ground: below it Mario falls out of the world and dies.
 `warp wmh 2 1` puts him behind the door, outside of the shaft; go through the real door instead.
@@ -221,6 +239,9 @@ A `tp` in a harness script must end above the ground: below it Mario falls out o
 A random player (jumps, wall kicks, long jumps, dives from about 5000 different places in area 1, acts 1-6, and 2000 in area 2, acts 3 and 6)
 found no crash, no way out of the world and no place to get stuck. The one crash of the review didn't come back; every crash seen since was
 the missing castle.
+
+Round 3 of the review: masonry fills the wedges under the bridges in which the bank rises to less than 160 below the deck (Mario stuck to
+nothing there). A new bridge needs the same, see the note above `covered_bridge()` in `props.py`.
 
 ## Decided against
 
@@ -231,7 +252,9 @@ the missing castle.
 
 - Exits, course select and what the castle says were not tested here, see above.
 - The camera of the maze is close to Mario for a moment at the first corner after the entrance.
-- On the plank bridge a lamp post passes in front of Mario for a few frames.
+- Bushes and corn can still hide Mario when he walks off the roads into them.
+- The camera may cut through a beam of the flume or the roof of the covered bridge for a few frames on its way to a new place.
+- 48900 triangles are five times the design's number.
 - Heave-ho, koopas, fly guys and swoops are the original's and were only watched, not fought in a test.
 
 ## Shared changes (own commits)
@@ -239,4 +262,6 @@ the missing castle.
 - `src/engine/surface_collision.c`: `find_floor` returns the highest floor below a point, not the first in the list. The lists are
   sorted by one corner of each triangle, so a steep bank won over the dock standing above it and Mario fell through.
 - `src/game/camera.c`, `include/cc_objects.h`: `cc_camera_hold()`, a shot held by an object.
-- `src/port/Harness.cpp`: `until`/`expect` on objects (`WmhLift:0:y`), `aimobj`.
+- `src/port/Harness.cpp`: `until`/`expect` on objects (`WmhLift:0:y`), `aimobj`, `swim <x> <z> [y]`.
+- `expansion/kit/`: material layer `transparent_late`, drawn after the decals. For water in front of things with shadows or glow on them:
+  before, those were drawn over the water as pale cut-outs.

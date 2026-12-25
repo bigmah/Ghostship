@@ -19,7 +19,7 @@ until action != 264 10
 expect action != 264
 echo == dialog 193
 stop
-tp 956 301 1882 160
+tp 782 302 1699 163
 wait 12
 wait 12
 press B 2
@@ -49,7 +49,7 @@ until action != 264 10
 expect action != 264
 echo == dialog 195
 stop
-tp -2742 264 -2853 280
+tp -3049 264 -2820 185
 wait 12
 wait 12
 press B 2
