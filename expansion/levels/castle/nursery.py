@@ -313,7 +313,8 @@ def models(L):
     e.add("engine", tint(m, TOYS), col=False)
     # Mario may walk along the train: no gaps between the cars, a tongue closes the corners in the curves. No undersides either, and walls
     # down to the shelf: under a low ceiling he'd be squashed, and that takes three seconds. The cars are 148 apart (wing_objects.c).
-    e.collision("box", cbox(0, -20, 0, 84, 128, 160, skip=("bottom",)))
+    # The tongue is only a floor: walls that overlap push twice, and between shelf and wall that was enough to throw him into the gallery.
+    e.collision("box", cbox(0, -20, 3, 84, 128, 154, skip=("bottom",)))
     w = L.model("train_wagon", lit=False, cull=300)
     m = cbox(0, 22, 0, 74, 46, 126, "p_green") + cbox(0, 60, 0, 82, 10, 136, "p_yellow") + cbox(0, 30, 70, 14, 10, 30, "p_ink") + cbox(0, 60, 70, 46, 9, 26, "p_blue")
     for x, y, z, c, s in ((-14, 80, 30, "p_red", 24), (16, 82, -4, "p_blue", 27), (-12, 78, -34, "p_orange", 24)):
@@ -322,7 +323,7 @@ def models(L):
         for s in (-1, 1):
             m += (cylinder(0, 0, 0, 18, 10, 10, "p_yellow") + cylinder(0, 10, 0, 8, 5, 8, "p_red")).rot_z(-90 * s).move(37 * s, 18, z)
     w.add("wagon", tint(m, TOYS), col=False)
-    w.collision("box", cbox(0, -20, 0, 84, 104, 148, skip=("bottom",)) + cbox(0, -20, 74, 56, 104, 90, skip=("bottom",)))
+    w.collision("box", cbox(0, -20, 0, 84, 104, 148, skip=("bottom",)) + quad((-34, 84, 118), (34, 84, 118), (34, 84, 74), (-34, 84, 74)))
 
     h = L.model("rocking_horse", lit=False, cull=500)
     R, m = 330, Mesh()

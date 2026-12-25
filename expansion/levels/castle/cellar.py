@@ -237,6 +237,7 @@ def build(L, a):
     # the den behind the hole
     x0, x1, z0, z1 = DEN
     r.add("hole", west.reveal(-den_z, 0, 170, 230, 102, "brick", 85, "cobbles"))
+    r.no_camera("hole", west, -den_z, 0, 170, 230)
     dw = Wall(x0, den_z, 270, z1 - z0).window(0, 0, 170, 230, 85).mesh([(-10, 480, "damp_brick")], bottom=-10) + Wall(x1, den_z, 90, z1 - z0).mesh([(-10, 480, "damp_brick")], bottom=-10)
     dw += Wall((x0 + x1) / 2, z0, 0, x0 - x1).mesh([(-10, 480, "damp_brick")], bottom=-10) + Wall((x0 + x1) / 2, z1, 180, x0 - x1).mesh([(-10, 480, "damp_brick")], bottom=-10)
     r.add("den", dw + slab([x1, x0], [z0, den_z, z1], 0, "canvas_red") + slab([x1, x0], [z0, z1], 480, "wood", up=False))

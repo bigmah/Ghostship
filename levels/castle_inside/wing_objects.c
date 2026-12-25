@@ -169,7 +169,7 @@ void bhv_wing_rocking_horse_loop(void) {
 
 // -- the sheet that moves ----------------------------------------------------------------------------------------------------
 
-#define oWingSheetSeen OBJECT_FIELD_S32(0x1B)
+#define oWingSheetWaits OBJECT_FIELD_S32(0x1B)
 
 #define SHEET_DOOR_DISTANCE 600.0f // it stays away from Mario when he is this close to a door
 #define SHEET_ASIDE 210.0f         // and this far beside the line from the camera to him
@@ -192,11 +192,14 @@ void bhv_wing_sheet_init(void) {
     obj_set_hitbox(o, &sSheetHitbox);
 }
 
+/** Does Mario face it, give or take `angle`? */
+static s32 sheet_is_faced(s16 angle) {
+    return abs_angle_diff(gMarioObject->oFaceAngleYaw, (s16) (o->oAngleToMario + 0x8000)) < angle;
+}
+
 /** Boos' rule: it only dares to move behind Mario's back. */
 static s32 sheet_is_seen(void) {
-    s16 toSheet = o->oAngleToMario + 0x8000;
-
-    return abs_angle_diff(gMarioObject->oFaceAngleYaw, toSheet) < 0x4800;
+    return sheet_is_faced(0x4800);
 }
 
 /** At a door, in a conversation or with a star in his hand Mario has the stage to himself. */
@@ -277,6 +280,14 @@ void bhv_wing_sheet_loop(void) {
                 o->oAction = SHEET_GONE;
                 break;
             }
+            if (o->oDistanceToMario > SHEET_ASIDE + 60.0f || sheet_is_faced(0x3000)) {
+                o->oWingSheetWaits = 0;
+            } else if (++o->oWingSheetWaits > 45) { // it has stood beside him for a while, and he hasn't noticed
+                cur_obj_play_sound_2(SOUND_OBJ_BOO_LAUGH_SHORT);
+                spawn_mist_particles();
+                o->oAction = SHEET_GONE;
+                break;
+            }
             if (sheet_is_seen()) {
                 o->oForwardVel = 0.0f; // frozen, as if nothing had happened
                 break;
@@ -291,16 +302,15 @@ void bhv_wing_sheet_loop(void) {
             o->oPosZ += o->oForwardVel * coss(o->oMoveAngleYaw);
             sheet_out_of_the_picture();
             o->oFaceAngleRoll = 0x280 * sins((s16) (o->oTimer * 0x600));
+            if (o->oDistanceToMario < 180.0f) { // close enough: no further into him
+                o->oPosX = x;
+                o->oPosZ = z;
+            }
             // down from the plinth, then a hand's breadth above the floor; not through the walls of the gallery
             o->oPosY = approach_f32(o->oPosY, find_floor_height(o->oPosX, o->oHomeY + 60.0f, o->oPosZ) + 12.0f + 8.0f * sins((s16) (o->oTimer * 0x500)), 8.0f, 8.0f);
             if (o->oPosX < -560.0f || o->oPosX > 560.0f || o->oPosZ < -2350.0f || o->oPosZ > 2250.0f) {
                 o->oPosX = x;
                 o->oPosZ = z;
-            }
-            if (o->oDistanceToMario < 190.0f) {
-                cur_obj_play_sound_2(SOUND_OBJ_BOO_LAUGH_SHORT);
-                spawn_mist_particles();
-                o->oAction = SHEET_GONE;
             }
             break;
 

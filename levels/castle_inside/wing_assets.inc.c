@@ -220846,8 +220846,8 @@ const Collision wing_area_6_collision[] = {
     COL_TRI(1477, 1500, 1497), COL_TRI(1497, 1500, 1501), COL_TRI(1497, 1501, 1498), COL_TRI(1498, 1501, 1499), COL_TRI(1501, 1502, 1499), COL_TRI(1499, 1502, 1484), COL_TRI(1477, 1479, 1500), COL_TRI(1500, 1479, 1501),
     COL_TRI(1479, 1481, 1501), COL_TRI(1501, 1481, 1482), COL_TRI(1501, 1482, 1502), COL_TRI(1502, 1482, 1484), COL_TRI(233, 235, 1513), COL_TRI(233, 1513, 1505), COL_TRI(1515, 1516, 1517), COL_TRI(1515, 1517, 1518),
     COL_TRI(1519, 1520, 1515), COL_TRI(1519, 1515, 1516), COL_TRI(1516, 1515, 1521), COL_TRI(1516, 1521, 1522),
-    COL_TRI_INIT(SURFACE_CAMERA_BOUNDARY, 4),
-    COL_TRI(144, 146, 159), COL_TRI(144, 159, 157), COL_TRI(244, 245, 262), COL_TRI(244, 262, 260),
+    COL_TRI_INIT(SURFACE_CAMERA_BOUNDARY, 6),
+    COL_TRI(144, 146, 159), COL_TRI(144, 159, 157), COL_TRI(9, 11, 45), COL_TRI(9, 45, 43), COL_TRI(244, 245, 262), COL_TRI(244, 262, 260),
     COL_TRI_INIT(SURFACE_PAINTING_WOBBLE_B2, 2),
     COL_TRI(1150, 1503, 1504), COL_TRI(1150, 1504, 233),
     COL_TRI_INIT(SURFACE_PAINTING_WARP_DF, 2),
@@ -220926,7 +220926,7 @@ const s8 wing_area_6_rooms[] = {
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 };
 
 static const Vtx wing_sheet_opaque_linen_vtx_0[] = {
@@ -223787,8 +223787,8 @@ static const Gfx wing_train_engine_opaque[] = {
 const Collision wing_train_engine_collision[] = {
     COL_INIT(),
     COL_VERTEX_INIT(8),
-    COL_VERTEX(-42, 108, 80), COL_VERTEX(42, 108, 80), COL_VERTEX(42, 108, -80), COL_VERTEX(-42, 108, -80), COL_VERTEX(-42, -20, 80), COL_VERTEX(42, -20, 80),
-    COL_VERTEX(42, -20, -80), COL_VERTEX(-42, -20, -80),
+    COL_VERTEX(-42, 108, 80), COL_VERTEX(42, 108, 80), COL_VERTEX(42, 108, -74), COL_VERTEX(-42, 108, -74), COL_VERTEX(-42, -20, 80), COL_VERTEX(42, -20, 80),
+    COL_VERTEX(42, -20, -74), COL_VERTEX(-42, -20, -74),
     COL_TRI_INIT(SURFACE_DEFAULT, 10),
     COL_TRI(0, 1, 2), COL_TRI(0, 2, 3), COL_TRI(4, 5, 1), COL_TRI(4, 1, 0), COL_TRI(6, 7, 3), COL_TRI(6, 3, 2), COL_TRI(5, 6, 2), COL_TRI(5, 2, 1),
     COL_TRI(7, 4, 0), COL_TRI(7, 0, 3),
@@ -224707,14 +224707,12 @@ static const Gfx wing_train_wagon_opaque[] = {
 
 const Collision wing_train_wagon_collision[] = {
     COL_INIT(),
-    COL_VERTEX_INIT(16),
+    COL_VERTEX_INIT(12),
     COL_VERTEX(-42, 84, 74), COL_VERTEX(42, 84, 74), COL_VERTEX(42, 84, -74), COL_VERTEX(-42, 84, -74), COL_VERTEX(-42, -20, 74), COL_VERTEX(42, -20, 74),
-    COL_VERTEX(42, -20, -74), COL_VERTEX(-42, -20, -74), COL_VERTEX(-28, 84, 119), COL_VERTEX(28, 84, 119), COL_VERTEX(28, 84, 29), COL_VERTEX(-28, 84, 29),
-    COL_VERTEX(-28, -20, 119), COL_VERTEX(28, -20, 119), COL_VERTEX(28, -20, 29), COL_VERTEX(-28, -20, 29),
-    COL_TRI_INIT(SURFACE_DEFAULT, 20),
+    COL_VERTEX(42, -20, -74), COL_VERTEX(-42, -20, -74), COL_VERTEX(-34, 84, 118), COL_VERTEX(34, 84, 118), COL_VERTEX(34, 84, 74), COL_VERTEX(-34, 84, 74),
+    COL_TRI_INIT(SURFACE_DEFAULT, 12),
     COL_TRI(0, 1, 2), COL_TRI(0, 2, 3), COL_TRI(4, 5, 1), COL_TRI(4, 1, 0), COL_TRI(6, 7, 3), COL_TRI(6, 3, 2), COL_TRI(5, 6, 2), COL_TRI(5, 2, 1),
-    COL_TRI(7, 4, 0), COL_TRI(7, 0, 3), COL_TRI(8, 9, 10), COL_TRI(8, 10, 11), COL_TRI(12, 13, 9), COL_TRI(12, 9, 8), COL_TRI(14, 15, 11), COL_TRI(14, 11, 10),
-    COL_TRI(13, 14, 10), COL_TRI(13, 10, 9), COL_TRI(15, 12, 8), COL_TRI(15, 8, 11),
+    COL_TRI(7, 4, 0), COL_TRI(7, 0, 3), COL_TRI(8, 9, 10), COL_TRI(8, 10, 11),
     COL_TRI_STOP(),
     COL_END(),
 };
