@@ -212663,39 +212663,6 @@ static const Gfx wing_pan_opaque[] = {
     gsSPEndDisplayList(),
 };
 
-static const Vtx wing_fire_transparent_flame_vtx_0[] = {
-    {{{ 30, 0, 51.96152 }, 0, { 0, 1024 }, { 255, 255, 255, 255 }}},
-    {{{ -30, 150, -51.96152 }, 0, { 1024, 0 }, { 255, 255, 255, 255 }}},
-    {{{ 30, 150, 51.96152 }, 0, { 0, 0 }, { 255, 255, 255, 255 }}},
-    {{{ -30, 0, -51.96152 }, 0, { 1024, 1024 }, { 255, 255, 255, 255 }}},
-    {{{ -30, 0, 51.96152 }, 0, { 0, 1024 }, { 255, 255, 255, 255 }}},
-    {{{ 30, 150, -51.96152 }, 0, { 1024, 0 }, { 255, 255, 255, 255 }}},
-    {{{ -30, 150, 51.96152 }, 0, { 0, 0 }, { 255, 255, 255, 255 }}},
-    {{{ 30, 0, -51.96152 }, 0, { 1024, 1024 }, { 255, 255, 255, 255 }}},
-    {{{ -60, 0, 0 }, 0, { 0, 1024 }, { 255, 255, 255, 255 }}},
-    {{{ 60, 150, 0 }, 0, { 1024, 0 }, { 255, 255, 255, 255 }}},
-    {{{ -60, 150, 0 }, 0, { 0, 0 }, { 255, 255, 255, 255 }}},
-    {{{ 60, 0, 0 }, 0, { 1024, 1024 }, { 255, 255, 255, 255 }}},
-};
-
-static const Gfx wing_fire_transparent[] = {
-    gsDPPipeSync(),
-    gsSPClearGeometryMode(G_LIGHTING | G_CULL_BACK),
-    gsDPSetCombineLERP(TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0),
-    gsDPSetPrimColor(0, 0, 255, 255, 255, 255),
-    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
-    gsDPLoadTextureBlock(wing_tex_flame, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_WRAP, G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD),
-    gsSPVertex(wing_fire_transparent_flame_vtx_0, 12, 0),
-    gsSP2Triangles(0, 1, 2, 0x0, 0, 3, 1, 0x0),
-    gsSP2Triangles(4, 5, 6, 0x0, 4, 7, 5, 0x0),
-    gsSP2Triangles(8, 9, 10, 0x0, 8, 11, 9, 0x0),
-    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_OFF),
-    gsDPPipeSync(),
-    gsSPSetGeometryMode(G_LIGHTING | G_CULL_BACK),
-    gsDPSetCombineMode(G_CC_SHADE, G_CC_SHADE),
-    gsSPEndDisplayList(),
-};
-
 static const Vtx wing_flame_transparent_flame_vtx_0[] = {
     {{{ -15, 0, 0 }, 0, { 0, 1024 }, { 255, 255, 255, 255 }}},
     {{{ 15, 40, 0 }, 0, { 1024, 0 }, { 255, 255, 255, 255 }}},
@@ -221110,7 +221077,6 @@ static const LevelScript wing_object_models[] = {
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_MOBILE, /*geo*/ wing_mobile_geo),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_LEAF, /*geo*/ wing_leaf_geo),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_PAN, /*geo*/ wing_pan_geo),
-    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_FIRE, /*geo*/ wing_fire_geo),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_FLAME, /*geo*/ wing_flame_geo),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_ORRERY_SUN, /*geo*/ wing_orrery_sun_geo),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_ORRERY_1, /*geo*/ wing_orrery_1_geo),
@@ -221704,14 +221670,6 @@ const GeoLayout wing_pan_geo[] = {
     GEO_CULLING_RADIUS(500),
     GEO_OPEN_NODE(),
         GEO_DISPLAY_LIST(LAYER_OPAQUE, wing_pan_opaque),
-    GEO_CLOSE_NODE(),
-    GEO_END(),
-};
-
-const GeoLayout wing_fire_geo[] = {
-    GEO_CULLING_RADIUS(300),
-    GEO_OPEN_NODE(),
-        GEO_DISPLAY_LIST(LAYER_TRANSPARENT, wing_fire_transparent),
     GEO_CLOSE_NODE(),
     GEO_END(),
 };

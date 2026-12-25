@@ -17,7 +17,6 @@ extern const Collision wing_rocking_horse_collision[];
 extern const GeoLayout wing_mobile_geo[];
 extern const GeoLayout wing_leaf_geo[];
 extern const GeoLayout wing_pan_geo[];
-extern const GeoLayout wing_fire_geo[];
 extern const GeoLayout wing_flame_geo[];
 extern const GeoLayout wing_orrery_sun_geo[];
 extern const GeoLayout wing_orrery_1_geo[];

@@ -24,8 +24,8 @@ The conservatory's door asks for 5 stars, the kitchen's for 10; every other door
 | `levels/castle_inside/wing.c`, `wing.h` | areas, painting structs, star doors, exit table |
 | `levels/castle_inside/wing_objects.c/.h`, `wing_behaviors.c` | what moves |
 
-A new model `L.model("name")` needs an id `MODEL_WING_NAME` in `wing_objects.h`; the loading code is generated. Ids 0x3A-0x4F are in use, 0x50-0x53 are still
-free in the castle. Common models of `script_func_global_1` (signposts, trees) are **not** loaded in the castle.
+A new model `L.model("name")` needs an id `MODEL_WING_NAME` in `wing_objects.h`; the loading code is generated. Ids 0x3A-0x4F are in use except 0x44; 0x44 and
+0x50-0x53 are still free in the castle. Common models of `script_func_global_1` (signposts, trees) are **not** loaded in the castle.
 
 ## Contracts with the courses
 

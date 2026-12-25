@@ -47,10 +47,6 @@ def models(L):
     m = lathe([(0, 0), (62, 0), (84, 12), (90, 52), (96, 56), (92, 60)], 14, "copper") + lathe([(86, 56), (78, 16), (0, 8)], 14, "copper_dull")
     pan = m.rot_x(90).move(0, -250, 14) + tube([(0, -160, 0), (0, -60, 0), (0, 0, 0)], 9, 6, "dark_iron", scales=[1.2, 0.8, 0.8]) + torus(0, 0, 0, 16, 4, 8, 5, "dark_iron").rot_x(90)
     L.model("pan", lit=False, cull=500).add("pan", tint(pan.scale(0.86), (1.3, 1.15, 1.0)), col=False)
-    f = Mesh()
-    for t in (0, 60, 120):
-        f += Mesh().face((-60, 0, 0), (60, 0, 0), (60, 150, 0), (-60, 150, 0), mat="flame", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]).rot_y(t)
-    L.model("fire", lit=False, cull=300).add("fire", f, col=False)
     L.model("flame", lit=False, cull=200, billboard=True).add("flame", Mesh().face((-15, 0, 0), (15, 0, 0), (15, 40, 0), (-15, 40, 0), mat="flame", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]), col=False)
 
 

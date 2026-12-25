@@ -15,7 +15,6 @@
 #define MODEL_WING_DUST           0x41
 #define MODEL_WING_LEAF           0x42
 #define MODEL_WING_PAN            0x43
-#define MODEL_WING_FIRE           0x44
 #define MODEL_WING_FLAME          0x45
 #define MODEL_WING_LAMP           0x46
 #define MODEL_WING_LAMP_POOL      0x47
