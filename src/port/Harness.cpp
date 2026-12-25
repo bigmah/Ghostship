@@ -425,15 +425,18 @@ bool Run(const Command& c) {
             timeout = I(c, 6, 300);
         } else if (S(c, 1) == "obj") {
             // until obj <behavior> <index> near <x> <y> <z> <radius> [timeout] | ... yaw <degrees> <tolerance> [timeout]
+            // until obj <behavior> <index> exists|gone [timeout]
             Object* o = FindObject(S(c, 2), I(c, 3, 0));
-            const bool near = S(c, 4) == "near";
-            if (o != nullptr && near) {
+            const std::string what = S(c, 4);
+            if (what == "exists" || what == "gone") {
+                ok = (o != nullptr) == (what == "exists");
+            } else if (o != nullptr && what == "near") {
                 const float dx = o->oPosX - F(c, 5), dy = o->oPosY - F(c, 6), dz = o->oPosZ - F(c, 7);
                 ok = sqrtf(dx * dx + dy * dy + dz * dz) < F(c, 8, 100);
             } else if (o != nullptr) {
                 ok = fabsf(remainderf(o->oFaceAngleYaw * 360.0f / 65536.0f - F(c, 5), 360.0f)) < F(c, 6, 3);
             }
-            timeout = I(c, near ? 9 : 7, 300);
+            timeout = I(c, what == "near" ? 9 : what == "yaw" ? 7 : 5, 300);
         } else {
             float value = 0;
             if (!Value(S(c, 1), &value)) {
