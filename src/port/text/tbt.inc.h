@@ -51,10 +51,10 @@ DIALOG(DIALOG_183, 5, 30,
        "round and round and never\n"
        "stops. Just hop on!\n"
        "\n"
-       "Passengers may leave at\n"
-       "the bridge. It's a jump\n"
-       "to the window seat, and\n"
-       "no other way leads there.")
+       "Ride to the bridge, then\n"
+       "jump to the window seat.\n"
+       "Stars are handed out to\n"
+       "passengers only.")
 
 // dominoes
 DIALOG(DIALOG_184, 6, 30,
