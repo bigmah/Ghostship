@@ -1,0 +1,142 @@
+# star 5: punch the burnt bully off his biscuit three times, then take his star
+boot sss 5
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+tp -2950 340 -4760 270
+wait 5
+expect bhvSssBully:0:action == 0
+goto -3300 -4650 60 60
+stop
+until bhvSssBully:0:action == 110 20
+until bhvSssBully:0:action < 100 60
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 270 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 270 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 270 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 270 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 270 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 270 90
+press B 2
+wait 4
+stop
+wait 9
+until bhvSssBully:0:action > 110 60
+expect bhvSssBully:0:action > 110
+goto -3300 -4600 50 90
+stop
+until bhvSssBully:0:action < 100 150
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+stop
+wait 9
+until bhvSssBully:0:action > 110 60
+expect bhvSssBully:0:action > 110
+goto -4100 -3760 60 90
+stop
+until bhvSssBully:0:action < 100 150
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+stop
+wait 9
+until bhvSssBully:0:action > 110 60
+expect bhvSssBully:0:action > 110
+until bhvSssBully:count == 0 200
+wait 30
+wait 60
+wait 80
+goto -4150 -4550 50 100
+stop
+wait 6
+hold A
+wait 12
+release A
+until coursestars == 1 60
+expect coursestars == 1

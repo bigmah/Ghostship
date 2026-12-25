@@ -453,10 +453,9 @@ def arena(a):
     s, c = math.sin(rad(yaw)), math.cos(rad(yaw))
     posts, solid = Mesh(), Mesh()
     for side in (-1, 1):
-        for t in (0.05, .95):
-            x, z = lerp(p0[0], p1[0], t) + c * side * 210, lerp(p0[1], p1[1], t) - s * side * 210
-            posts += cylinder(x, -30, z, 34, 520, 7, "cane_solid", top=False, bottom=False) + gumdrop(x, 486, z, 62, "gum_r", 7)
-            solid += cylinder(x, -30, z, 40, 560, 6, None)
+        x, z = lerp(p0[0], p1[0], .05) + c * side * 210, lerp(p0[1], p1[1], .05) - s * side * 210      # none at the biscuit: they'd stand before the camera
+        posts += cylinder(x, -30, z, 34, 390, 7, "cane_solid", top=False, bottom=False) + gumdrop(x, 356, z, 62, "gum_r", 7)
+        solid += cylinder(x, -30, z, 40, 430, 6, None)
     a.collision("arena_posts_solid", solid)
     a.add("arena_posts", posts, col=False)
     # burnt crusts round the shore

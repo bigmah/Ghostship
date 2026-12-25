@@ -634,14 +634,19 @@ static void boss_steps(void) {
     f32 dx, dz, r;
     s32 asleep = !o->oBossAwake;
 
+    if (asleep && o->oAction == BULLY_ACT_PATROL && sqr(gMarioObject->oPosX - o->oHomeX) + sqr(gMarioObject->oPosZ - o->oHomeZ) < sqr(960.0f)
+        && gMarioObject->oPosY < o->oHomeY + 200.0f) { // a foot on his biscuit
+        o->oAction = BOSS_ROARS;
+        return;
+    }
     bhv_bully_loop();
     o->header.gfx.node.flags &= ~GRAPH_RENDER_INVISIBLE; // the original hides him too soon
     if (o->oAction == BULLY_ACT_CHASE_MARIO) {
         if (asleep) {
             o->oAction = BOSS_ROARS;
         } else if (o->oTimer >= 10) {
-            o->oPosX += sins(o->oMoveAngleYaw) * 4.0f * o->oBossDunks;
-            o->oPosZ += coss(o->oMoveAngleYaw) * 4.0f * o->oBossDunks;
+            o->oPosX += sins(o->oMoveAngleYaw) * 2.5f * o->oBossDunks;
+            o->oPosZ += coss(o->oMoveAngleYaw) * 2.5f * o->oBossDunks;
         }
     }
     dx = o->oPosX - o->oHomeX;
@@ -652,15 +657,15 @@ static void boss_steps(void) {
 
         find_floor(o->oPosX + dx / r * 60.0f, o->oPosY, o->oPosZ + dz / r * 60.0f, &floor);
         if (floor != NULL && floor->type != SURFACE_BURNING) {
-            o->oPosX = o->oHomeX + dx / r * 945.0f;
-            o->oPosZ = o->oHomeZ + dz / r * 945.0f;
+            r = MAX(r - 45.0f, 945.0f) / r;
+            o->oPosX = o->oHomeX + dx * r;
+            o->oPosZ = o->oHomeZ + dz * r;
         }
     }
     if (o->oAction == BULLY_ACT_LAVA_DEATH) {
         o->oAction = ++o->oBossDunks < BOSS_BATHS ? BOSS_SIZZLES : BOSS_DIES;
         cur_obj_play_sound_2(SOUND_OBJ2_LARGE_BULLY_ATTACKED);
         cur_obj_become_intangible();
-        obj_spawn_loot_yellow_coins(o, 3, 20.0f);
         spawn_mist_particles_variable(0, 0, 40.0f);
         o->oForwardVel = 0.0f;
         o->oBullyPrevX = o->oPosX;
@@ -712,7 +717,7 @@ void bhv_sss_bully_loop(void) {
             if (o->oTimer >= 34) {
                 cur_obj_play_sound_2(SOUND_OBJ_KING_BOBOMB_JUMP);
                 burst(MODEL_SSS_BUBBLE, 12, 24.0f, 0.22f);
-                cur_obj_scale(1.0f + 0.12f * o->oBossDunks);
+                cur_obj_scale(1.0f + 0.07f * o->oBossDunks);
                 o->oBullyPrevY = o->oPosY;
                 o->oAction = BOSS_LEAPS;
             }
@@ -732,6 +737,8 @@ void bhv_sss_bully_loop(void) {
                 cur_obj_shake_screen(SHAKE_POS_MEDIUM);
                 spawn_mist_particles_variable(0, 0, 60.0f);
                 burst(MODEL_SSS_BUBBLE, 14, 20.0f, 0.18f);
+                o->oNumLootCoins = 3;
+                obj_spawn_loot_yellow_coins(o, 3, 20.0f);
                 o->oMoveAngleYaw = o->oFaceAngleYaw;
                 o->oVelY = 0.0f;
                 o->oBullyKBTimerAndMinionKOCounter = 0;
@@ -883,6 +890,13 @@ void bhv_sss_lakitu_loop(void) {
         o->oLakituRide = MIN(o->oLakituRide + 3, 75);
     } else if (o->oLakituRide > 0) {
         o->oLakituRide--;
+    }
+
+    { // on the burnt biscuit the camera circles round that, so that the bully is always in front of it
+        s32 inArena = sqr(pos[0] + 4150.0f) + sqr(pos[2] + 4550.0f) < sqr(1130.0f);
+
+        gCamera->areaCenX += ((inArena ? -4150.0f : 0.0f) - gCamera->areaCenX) * 0.12f;
+        gCamera->areaCenZ += ((inArena ? -4550.0f : -2300.0f) - gCamera->areaCenZ) * 0.12f;
     }
 
     // Only the area's own mode is changed; swimming, cannons and C-up have theirs, and camera_course_processing does the rest.

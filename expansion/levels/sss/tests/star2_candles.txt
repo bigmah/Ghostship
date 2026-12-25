@@ -121,9 +121,10 @@ hold A
 wait 12
 release A
 until grounded == 1 60
-wait 8
+wait 4
+goto 0 -2300 45 90 0.5
 stop
-wait 30
+wait 14
 hold A
 wait 12
 release A
