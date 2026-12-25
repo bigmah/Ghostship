@@ -64,6 +64,9 @@ const LevelScript level_tbt_entry[] = {
 
     AREA(/*index*/ 2, tbt_area_2_geo),
         JUMP_LINK(tbt_area_2_objects),
+        // Nothing leads to 0x0E: it's for the tests. The harness can't arrive at a door from the right side.
+        OBJECT(/*model*/ MODEL_NONE, /*pos*/ 0, 300, 900, /*angle*/ 0, 180, 0, /*behParam*/ 0x000E0000, /*beh*/ bhvSpinAirborneWarp),
+        WARP_NODE(/*id*/ 0x0E, /*destLevel*/ LEVEL_TBT, /*destArea*/ 0x02, /*destNode*/ 0x0E, /*flags*/ WARP_NO_CHECKPOINT),
         WARP_NODE(/*id*/ 0x0B, /*destLevel*/ LEVEL_TBT, /*destArea*/ 0x01, /*destNode*/ 0x0B, /*flags*/ WARP_NO_CHECKPOINT),
         WARP_NODE(/*id*/ 0xF0, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x04, /*destNode*/ 0x32, /*flags*/ WARP_NO_CHECKPOINT),
         WARP_NODE(/*id*/ 0xF1, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x04, /*destNode*/ 0x64, /*flags*/ WARP_NO_CHECKPOINT),

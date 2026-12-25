@@ -468,7 +468,8 @@ def bathroom(L, a):
 
 def things(L, a):
     """Coins, extra lives, the sign."""
-    a.obj("MODEL_CASTLE_WOODEN_DOOR", "bhvDoorWarp", (0, 0, Z - 20), 180, "0x000B0000")
+    # Its front is the outside of the house: a warp door puts Mario on the side he was walking to
+    a.obj("MODEL_CASTLE_WOODEN_DOOR", "bhvDoorWarp", (0, 0, Z - 20), 0, "0x000B0000")
     v = Mesh()
     for s in (-1, 1):
         v += box(s * 100 - 20, 0, Z - 26, s * 100 + 20, 290, Z, "trim", skip=("front", "bottom"))

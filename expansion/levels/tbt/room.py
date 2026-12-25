@@ -210,10 +210,12 @@ def railway(L, a):
     a.add("station_shadow", toys.shade(-550 + SX, 3040, 1900, 900, 0, 2, True), max_edge=2600)
     c = box(-1250, 0, 2860, 150, y, 3250, skip=("bottom",)) + box(-1160 - 40, y, 2912, -1160 + 40, y + 470, 2992) + box(20, y, 2912, 100, y + 470, 2992)
     c += box(-1330, y + 470, 2780, 230, y + 575, 3230)
-    # steps up from the rug
-    for i, (w, h) in enumerate(((900, 75), (900, 150))):
-        c += box(-1000, 0, 2700 + i * 80, -100, h, 2860)
-    a.add("station_steps", (box(-1000, 0, 2700, -100, 75, 2860, "shelf", skip=("bottom",)) + box(-1000, 0, 2780, -100, 150, 2860, "shelf", skip=("bottom",))).move(SX), col=False)
+    # steps up from the rug; Mario walks on a slope over them
+    steps = Mesh()
+    for i in range(3):
+        steps += box(-1000, 0, 2590 + i * 90, -100, 56 * (i + 1), 2860, "shelf", skip=("bottom", "back"))
+    c += ramp(-550, 0, 2500, 900, 360, y, yaw=0)
+    a.add("station_steps", steps.move(SX), col=False)
     a.collision("station_col", c.move(SX))
 
 
@@ -780,9 +782,10 @@ def dolls_house(L, a):
     dz = HOUSE_DOOR[2]
     out += box(x1, f, dz - 150, x1 + 30, f + 330, dz + 150, "paint_white", skip=("left", "bottom"))
     out += box(x1 + 20, f, dz - 95, x1 + 34, f + 262, dz + 95, "house_dark", skip=("left", "bottom"))
-    out += box(x1, f + 330, dz - 210, x1 + 250, f + 370, dz + 210, "paint_blue", skip=("left",))
+    # only a narrow hood: when Mario comes out, the camera looks down at him from just above it
+    out += box(x1, f + 330, dz - 210, x1 + 80, f + 370, dz + 210, "paint_blue", skip=("left",))
     for z in (dz - 170, dz + 170):
-        out += box(x1 + 190, f, z - 18, x1 + 226, f + 330, z + 18, "paint_white", skip=("top", "bottom"))
+        out += box(x1, f, z - 18, x1 + 40, f + 330, z + 18, "paint_white", skip=("top", "bottom"))
     out += box(x1, 900, dz - 430, x1 + 330, 960, dz + 430, "paint_white", skip=("left",))
     rail = Mesh()
     for z in range(-430, 431, 86):
@@ -810,12 +813,18 @@ def dolls_house(L, a):
     a.add("dolls_house", out, col=False, max_edge=1300)
     c = box(x0 - 60, 0, z0 - 60, x1 + 420, f, z1 + 60, skip=("bottom",)) + box(x0, 0, z0, x1, h, z1, skip=("bottom",))
     c += prism([(x0 - o, h - 160), (x0 - o, h - 90), ((x0 + x1) / 2, top), (x1 + o, h - 90), (x1 + o, h - 160)], 0, w + 2 * o).warp(lambda q: (q[0], q[2], q[1] + z0 - o)).flip()
-    c += box(x1, 900, dz - 430, x1 + 330, 960, dz + 430, skip=("left",)) + box(x1, f + 330, dz - 210, x1 + 250, f + 370, dz + 210, skip=("left",))
+    c += box(x1, 900, dz - 430, x1 + 330, 960, dz + 430, skip=("left",)) + box(x1, f + 330, dz - 210, x1 + 80, f + 370, dz + 210, skip=("left",))
     c += box(-6050, 2150, 5850, -5750, 3010, 6150, skip=("bottom",))
+    # doorstep, with a slope to walk on
+    out = Mesh()
+    for i in (1, 2):
+        out += box(x1 + 420, 0, dz - 230, x1 + 420 + 70 * i, 60 - 20 * i, dz + 230, "paint_white", skip=("bottom", "left"))
+    a.add("doorstep", out, col=False)
+    c += ramp(x1 + 420 + 210, 0, dz, 460, 210, f, yaw=-90)
     a.collision("dolls_house_col", c)
     # picket fence and a path of buttons
     for i, z in enumerate((5400, 5400, 5400)):
-        a.add(f"button_{i}", toys.button(150 - i * 14, 12, ("red", "yellow", "blue")[i]).move(x1 + 640 + i * 330, 0, z + (60, -70, 30)[i]))
+        a.add(f"button_{i}", toys.button(150 - i * 14, 12, ("red", "yellow", "blue")[i]).move(x1 + 800 + i * 330, 0, z + (60, -70, 30)[i]))
     a.add("house_shadow", toys.shade(x1 + 380, cz, 700, w + 500, 0, 2, True) + toys.shade((x0 + x1) / 2, z0 - 60, 2400, 700, 0, 2, True), max_edge=2600)
 
 
@@ -1010,8 +1019,8 @@ def clutter(L, a):
     lying(95, 1100, "orange", 2250, 3000, 150)
     lying(95, 1250, "purple", -6100, 3300, 60)
     # a cup of pencils by the shelf: the tall ones are poles
-    cup = lathe([(300, 0), (330, 430), (290, 430), (270, 60)], 14, ["paint_teal", "paint_white", "paint_teal"]) + disc(0, 60, 0, 268, 14, "under")
-    cc = cylinder(0, 0, 0, 320, 430, 10)
+    cup = lathe([(300, 0), (330, 360), (290, 360), (270, 60)], 14, ["paint_teal", "paint_white", "paint_teal"]) + disc(0, 340, 0, 288, 14, "cloth_cream")
+    cc = cylinder(0, 0, 0, 325, 345, 10)
     add(cup, cc, *PENCILS[0], 0, 0, (1000,))
     for (dx, dz), col_, h in (((0, 0), "yellow", PENCILS[1]), ((150, 90), "red", 760), ((-140, 110), "blue", 690), ((30, -170), "green", 720)):
         add(toys.crayon(58 if h > 1000 else 50, h, col_, 6), None, PENCILS[0][0] + dx, PENCILS[0][1] + dz)

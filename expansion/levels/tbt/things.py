@@ -84,6 +84,10 @@ def build(L):
         a.obj("MODEL_RED_COIN", "bhvRedCoin", p)
     a.obj("MODEL_NONE", "bhvHiddenRedCoinStar", (5620, 2800, -1700), 0, "4 << 24")
 
+    # the tall pencil is a pole up to the second board
+    (px, pz), ph = room.PENCILS
+    a.obj("MODEL_NONE", "bhvPoleGrabbing", (px, 345, pz), 0, f"{(ph - 345 - 90) // 10} << 16", note="tall pencil")
+
     # piano: a coin on every white key
     for x, y, z, black in key_places():
         if not black:
