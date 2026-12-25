@@ -52,7 +52,7 @@ DIALOG(DIALOG_235, 5, 30,
 // inside the sun
 DIALOG(DIALOG_236, 5, 30,
        "You are inside the sun!\nDon't worry, it runs on\nclockwork. Climb along\nthe wall, from gear to\ngear, up to its heart.\n"
-       "The brass funnel leads\nout again. Please don't\nswim in the gold.")
+       "The brass funnel leads\nout again. If the Star\nof the crown is yours, a\nLaunch Star on the hub\nbrings you back.")
 
 // ice planet
 DIALOG(DIALOG_237, 5, 30,
@@ -61,7 +61,7 @@ DIALOG(DIALOG_237, 5, 30,
 
 // moon, where the small worlds pass
 DIALOG(DIALOG_238, 5, 30,
-       "SMALL WORLDS\nThree of them circle the\nsun on strings. Hop on\nand travel for free!\n"
+       "SMALL WORLDS\nThree of them hang on\nstrings and circle the\nsun. Hop on, and you\ntravel for free!\n"
        "They pass the lookout,\nwhich has no stairs.\nSomebody forgot\nsomething green there.")
 
 // comet dock, acts 1 and 2

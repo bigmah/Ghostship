@@ -375,6 +375,7 @@ wx_, wz_, _, wtop = MESAS[1]
 a.obj("MODEL_EXCLAMATION_BOX", "bhvExclamationBox", on(DESERT, wx_, wz_, wtop + 290), param="0x00060000", note="ten coins")
 a.obj("MODEL_EXCLAMATION_BOX", "bhvExclamationBox", on(DESERT, -120, 300, 800), param="0x01000000", acts=WINGS, note="wing cap")
 a.obj("MODEL_SLO_LAUNCH_STAR", "bhvSloLaunchStar", on(DESERT, MESAS[2][0], MESAS[2][1], MESAS[2][3]), yaw=0, param=BB(len(LAUNCH)), note="launch star")
+a.obj("MODEL_SLO_LAUNCH_STAR", "bhvSloLaunchStar", P(*LAUNCH_HUB[0], HUB_Y), yaw=LAUNCH_HUB[0][0], param=BB(len(LAUNCH) + 1), note="launch star on the hub, for those who have star 1")
 a.coins([P(294 + 15 * i, 2350, 1750 - 50 * i) for i in range(10)], acts=WINGS)
 
 # -- 1-ups --------------------------------------------------------------------------------------------------------

@@ -25,6 +25,7 @@ M("brass", tex=art.brass(), tile=320)
 M("brass_dark", tex="brass", tile=320, tint=(0.66, 0.54, 0.56))
 M("gold", tex=art.shine_map(), envmap=True)                 # mirrors the sky: for the pieces that catch the eye
 M("knob", tex=art.knob(), fit=True)
+M("hoop_rod", tex=art.sheet_rod(), tile=(320, 110))         # v goes round a thin ring
 M("plate", tex=art.brass_plate(), tile=260)
 M("band", tex="plate", tile=1)                             # the same as a strip: v 0..1 is its width
 M("mould", tex=art.moulding(), tile=1)                      # v 0..1 is the whole height
@@ -113,6 +114,7 @@ M("mist", tex="stream", tile=(170, 300), layer="transparent", alpha=0.35, scroll
 # variants of the ones above
 M("mould_units", tex="mould", tile=(180, 180))
 M("ring_flat", tex="gas", tile=600)
+M("arch_rod", tex="brass", tile=(150, 320))                 # once round
 M("bead_gas", tex="gas", tile=(380, 230))
 M("ice_rock", tex=art.ice_side(), tile=(420, 420))
 M("moss_tiny", tex="moss", tile=360, tint=(0.95, 0.9, 1.1), surface="SURFACE_NOISE_DEFAULT")
@@ -328,7 +330,7 @@ def sun():
     arches = Mesh()
     for d in (45, 135):
         path = [(math.cos(math.pi * i / 12) * 640, c - 30 + math.sin(math.pi * i / 12) ** 0.8 * (MAST_Y - c + 10), 0) for i in range(13)]
-        arches += tube(path, 22, 4, "gold", caps=False).rot_y(d)
+        arches += tube(path, 24, 5, "arch_rod", caps=False).rot_y(d)
     a.add("crown_arches", arches + sphere(0, MAST_Y, 0, 120, 8, 5, "enamel") + torus(0, MAST_Y, 0, 118, 18, 10, 3, "gold"), col=False, ao=False)
     for i, (r, t, bead) in enumerate(((2650, 34, "moon_rock"), (2800, 27, "bead_gas"))):   # two hoops that swing round the sun, each with its moon
         m = L.model(f"hoop_{i}", cull=r + 200)

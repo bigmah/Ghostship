@@ -30,7 +30,9 @@ OUTER_NET_R = 7600                     # a net sticks out from the wheel that fa
 DEATH_Y = -4300
 LAUNCH = [(14, 4750, 18, 2750), (157, 4700, 157, 2750), (215, 4600, 215, 2750)]   # launch stars: from (angle, r) on the wheel to (angle, r) on the dial
 LAUNCH_MESA = (325, 4980, 350)         # and the one on the tall mesa of the desert planet throws to (angle, r, y) on the chart
+LAUNCH_HUB = [(338, 1270), (324, 430)]  # who has star 1 rides from the hub to the crown: it starts between the first two rays and lands between two spikes
 LAUNCH_TIME = 58                       # frames in the air
+WING_Y, WING_R, WING_SIDES = 2100, 2600, (1, -1, 1, 1, 0)      # with the wing cap: flies off at this height and passes the sun at this distance; 1: angles grow, 0: never flies
 WAYS_UP = [a for a, *_ in LAUNCH] + [75, 285]
 RAMPS = [(75, 4800, 155, 3130), (285, 4800, 205, 3130)]        # from (angle, r) on the wheel up to (angle, r) on the dial
 
@@ -126,7 +128,7 @@ def header():
     """levels/slo/slo_plan.h: what the game's code has to know of this file."""
     path, step = comet_path()
     rows = "\n".join("    { %s }," % ", ".join(str(round(v)) for v in p) for p in path)
-    goals = "\n".join("    { %s }," % ", ".join(str(round(v)) for v in P(a, r, y)) for a, r, y in [(a, r, 0) for _, _, a, r in LAUNCH] + [LAUNCH_MESA])
+    goals = "\n".join("    { %s }," % ", ".join(str(round(v)) for v in P(a, r, y)) for a, r, y in [(a, r, 0) for _, _, a, r in LAUNCH] + [LAUNCH_MESA, (*LAUNCH_HUB[1], CROWN_Y)])
     planets = "\n".join("    { %d, %d, %d, %d }," % (round(centre(q)[0]), round(centre(q)[2]), q["R"], q["y"]) for q in PLANETS.values() if q is not RINGED)
     x, _, z = centre(RINGED)                                    # with its rings, which hang lower on the side of the sun
     planets += "\n    { %d, %d, %d, %d }," % (round(x), round(z), RINGED["ring_b"][1], 260)
@@ -144,10 +146,23 @@ static const s16 sCometPath[SLO_COMET_POINTS][4] = {{
 {rows}
 }};
 
-// launch stars: where they throw Mario
+// launch stars: where they throw Mario. With wings he flies off at a height of WING_Y and passes the sun at a distance of WING_R
 #define SLO_LAUNCH_TIME {LAUNCH_TIME}
+#define SLO_LAUNCH_HUB {len(LAUNCH) + 1}
+#define SLO_WING_Y {WING_Y}.0f
+#define SLO_WING_R {WING_R}.0f
 static const s16 sLaunchGoals[][3] = {{
 {goals}
+}};
+static const s8 sWingSides[] = {{ {", ".join(map(str, WING_SIDES))} }};
+
+// outer net, dock of the comet, lookout, ramps up from the wheel (angle, radius below and above)
+#define SLO_NET_R {OUTER_NET_R}.0f
+#define SLO_WHEEL_Y {WHEEL_Y}.0f
+static const s16 sDock[3] = {{ {", ".join(str(round(v)) for v in centre(DOCK))} }};
+static const s16 sLookout[3] = {{ {", ".join(str(round(v)) for v in centre(LOOKOUT))} }};
+static const s16 sRamps[][4] = {{
+{chr(10).join("    { %d, %d, %d, %d }," % q for q in RAMPS)}
 }};
 
 // planets: x, z, radius, height. The camera goes under them when Mario falls off

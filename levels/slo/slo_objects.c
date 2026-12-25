@@ -21,6 +21,7 @@
 #include "game/object_helpers.h"
 #include "game/object_list_processor.h"
 #include "game/platform_displacement.h"
+#include "game/save_file.h"
 #include "game/spawn_sound.h"
 #include "game/obj_behaviors.h"
 #include "slo_assets.h"
@@ -931,25 +932,37 @@ void bhv_slo_turner_loop(void) {
 
 /* ------------------------------------------------------------------ *
  * 10. Launch stars on the great wheel throw Mario back up to the dial,   *
- *     the one on the desert planet over to the chart. With wings he flies. *
+ *     the one on the desert planet over to the chart, the one on the hub  *
+ *     up to the crown (for those who have climbed there once and got its  *
+ *     star). With wings he flies off instead, past the sun.              *
  *     0x00BB0000: BB = entry of sLaunchGoals (slo_plan.h)               *
  * ------------------------------------------------------------------ */
 enum { LAUNCH_READY, LAUNCH_FLY, LAUNCH_REST };
 
 #define LAUNCH_GRAVITY 2.2f
+#define WING_TIME 34
 
 void bhv_slo_launch_star_init(void) {
+    if (o->oBehParams2ndByte == SLO_LAUNCH_HUB
+        && !(save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) & 1)) {
+        obj_mark_for_deletion(o);
+        return;
+    }
     o->prevObj = spawn_object(o, MODEL_SLO_LAUNCH_TOP, bhvSloLaunchTop);
 }
 
 void bhv_slo_launch_star_loop(void) {
     struct MarioState *m = gMarioState;
-    const s16 *goal = sLaunchGoals[o->oBehParams2ndByte % (sizeof(sLaunchGoals) / sizeof(sLaunchGoals[0]))];
+    s32 which = o->oBehParams2ndByte % (sizeof(sLaunchGoals) / sizeof(sLaunchGoals[0]));
+    const s16 *goal = sLaunchGoals[which];
     f32 dx = goal[0] - o->oPosX, dz = goal[2] - o->oPosZ;
     f32 r = mario_distance_xz(o->oPosX, o->oPosZ), dy = m->pos[1] - o->oPosY;
     struct Object *top = o->prevObj;
     f32 lift = 185.0f + 14.0f * sins(gGlobalTimer * 0x380);
 
+    if (top == NULL) {
+        return; // the one on the hub, taken away in its first frame
+    }
     top->oFaceAngleYaw += 0x300;
     switch (o->oAction) {
         case LAUNCH_READY:
@@ -964,10 +977,13 @@ void bhv_slo_launch_star_loop(void) {
                 play_sound(SOUND_GENERAL_SHORT_STAR, gGlobalSoundSource);
                 spawn_mist_particles_variable(10, 0, 30.0f);
                 spawn_sparkles(6, 200.0f, 60.0f);
-                if (m->flags & MARIO_WING_CAP) { // off into the sky, towards the sun
-                    m->faceAngle[1] = atan2s(-o->oPosZ, -o->oPosX);
+                if ((m->flags & MARIO_WING_CAP) && sWingSides[which] != 0) { // off into the sky, close past the sun
+                    f32 far = mario_distance_xz(0.0f, 0.0f);
+
+                    m->faceAngle[1] = atan2s(-o->oPosZ, -o->oPosX) - sWingSides[which] * atan2s(sqrtf(far * far - SLO_WING_R * SLO_WING_R), SLO_WING_R);
                     mario_set_forward_vel(m, 40.0f);
                     set_mario_action(m, ACT_FLYING_TRIPLE_JUMP, 0);
+                    o->oSloSpeed = 2.0f * (SLO_WING_Y - m->pos[1]) / WING_TIME;
                     break;
                 }
                 set_mario_action(m, ACT_TRIPLE_JUMP, 0);
@@ -983,9 +999,14 @@ void bhv_slo_launch_star_loop(void) {
                 m->peakHeight = m->pos[1];
                 spawn_ember(m->pos[0], m->pos[1] + 50.0f, m->pos[2], 1.1f, 20);
                 lift += 16.0f * o->oTimer;
+                if (o->oTimer > 4 && gLakituState.goalPos[1] < m->pos[1] + 130.0f) { // the camera climbs with him, or he lands out of its sight
+                    gLakituState.goalPos[1] = approach_f32_symmetric(gLakituState.goalPos[1], m->pos[1] + 130.0f, 90.0f);
+                }
                 top->oFaceAngleYaw += 0x1800;
-            } else if (m->action == ACT_FLYING_TRIPLE_JUMP && o->oTimer < 21) { // also without holding A
-                m->vel[1] = 88.0f - 4.0f * o->oTimer;
+            } else if (m->action == ACT_FLYING_TRIPLE_JUMP && o->oTimer < WING_TIME) { // high above everything that he could bump into
+                m->vel[1] = 4.0f + o->oSloSpeed * (1.0f - (f32) o->oTimer / WING_TIME);
+                m->peakHeight = m->pos[1];
+                spawn_ember(m->pos[0], m->pos[1] + 50.0f, m->pos[2], 1.3f, 24);
                 lift += 16.0f * o->oTimer;
                 top->oFaceAngleYaw += 0x1800;
             } else {
@@ -1026,33 +1047,177 @@ static void bring_camera_down(void) {
     }
 }
 
-/** Nobody gets lost in space: beyond the outer net the sun draws Mario back, and down there he falls softly. */
+/**
+ * Nobody gets lost in space. Beyond the outer net the sun draws Mario back, as fast as it takes to have him over the net before he has
+ * fallen past its edge, and he falls softly. Whoever gets below the net all the same (with wings, for example) is lifted up through it:
+ * nets have no underside.
+ */
+#define PULL_TOP -150.0f                      // below the lowest place where one can stand out there
+#define PULL_R 6900.0f                        // begins gently here
+#define SAFE_R 7250.0f                        // the net is certainly below him
+#define RIM_Y (SLO_WHEEL_Y + 200.0f)          // a little above the edge of the net
+#define PULL_FALL 30.0f
+#define PULL_MOST 95.0f
+#define LIFT_R 6950.0f
+
+static void sun_sparkle(void) {
+    if (gGlobalTimer & 1) {
+        spawn_ember(gMarioState->pos[0] + random_f32_around_zero(120.0f), gMarioState->pos[1] + 80.0f + random_f32_around_zero(120.0f),
+                    gMarioState->pos[2] + random_f32_around_zero(120.0f), 0.9f, 18);
+    }
+    cur_obj_play_sound_1(SOUND_ENV_STAR);
+}
+
+/** Up through the net, first sideways to where nothing else is above him. */
+static void sun_lift(f32 r) {
+    struct MarioState *m = gMarioState;
+    f32 out = LIFT_R - r;
+
+    if (m->action == ACT_FLYING || m->action == ACT_FLYING_TRIPLE_JUMP) {
+        if (m->pos[1] > SLO_WHEEL_Y - 700.0f) {
+            return; // a look at the underside is allowed
+        }
+        set_camera_mode(m->area->camera, m->area->camera->defMode, 1);
+        set_mario_action(m, ACT_FREEFALL, 0);
+    }
+    if (r > 1.0f) {
+        f32 step = out > 70.0f ? 70.0f : out < -70.0f ? -70.0f : out;
+
+        m->pos[0] += m->pos[0] / r * step;
+        m->pos[2] += m->pos[2] / r * step;
+    }
+    mario_set_forward_vel(m, 0.0f);
+    m->vel[1] = absf(out) < 200.0f ? 56.0f : m->pos[1] < SLO_WHEEL_Y - 600.0f ? 30.0f : 0.0f;
+    m->peakHeight = m->pos[1];
+    sun_sparkle();
+}
+
 static void sun_pull(f32 r) {
     struct MarioState *m = gMarioState;
-    f32 pull, top = (m->pos[0] < -3000.0f && m->pos[2] < -3000.0f && r > 8000.0f) ? 850.0f : -150.0f;
+    f32 y = m->pos[1];
+    f32 top = (m->pos[0] < -3000.0f && m->pos[2] < -3000.0f && r > 8000.0f) ? 850.0f : PULL_TOP; // the violet world's own net hangs higher
+    f32 pull, need = r - SAFE_R, fall = PULL_FALL;
 
-    if (!(m->action & ACT_FLAG_AIR) || r < 6900.0f || m->pos[1] > top || m->pos[1] < -1200.0f || m->action == ACT_FLYING) {
+    if (!(m->action & ACT_FLAG_AIR)) {
         return;
     }
-    pull = (r - 6900.0f) * 0.09f;
+    if (y < SLO_WHEEL_Y - 200.0f) {
+        sun_lift(r);
+        return;
+    }
+    if (m->action == ACT_FLYING) { // the world ends at 8192: a wide turn, instead of a wall that nobody sees
+        if (absf(m->pos[0]) > 7650.0f || absf(m->pos[2]) > 7650.0f) {
+            s16 turn = atan2s(-m->pos[2], -m->pos[0]) - m->faceAngle[1];
+
+            if (turn > 0x2000 || turn < -0x2000) {
+                m->faceAngle[1] += turn > 0 ? 0x3C0 : -0x3C0;
+                sun_sparkle();
+            }
+        }
+        return;
+    }
+    if (r < PULL_R || y > top) {
+        return;
+    }
+    pull = (r - PULL_R) * 0.09f;
     if (pull > 62.0f) {
         pull = 62.0f;
+    }
+    if (need > 0.0f) {
+        f32 left = y - RIM_Y; // as deep as he may still fall outside
+
+        if (left <= 0.0f) { // too deep already: up over the edge
+            pull = r > SLO_NET_R + 60.0f && left < -40.0f ? 0.0f : PULL_MOST;
+            fall = r > SLO_NET_R + 60.0f ? -30.0f : PULL_FALL;
+        } else if (pull * left < need * fall) {
+            pull = need * fall / left;
+            if (pull > PULL_MOST) {
+                pull = PULL_MOST;
+                fall = left * PULL_MOST / need;
+            }
+        }
     }
     m->pos[0] -= m->pos[0] / r * pull;
     m->pos[2] -= m->pos[2] / r * pull;
     if (m->forwardVel * (sins(m->faceAngle[1]) * m->pos[0] + coss(m->faceAngle[1]) * m->pos[2]) > 0.0f) {
-        m->forwardVel *= 0.88f;
+        m->forwardVel *= 0.8f;
     }
-    if (m->vel[1] < -30.0f) {
-        m->vel[1] = -30.0f;
+    if (m->vel[1] < -fall) {
+        m->vel[1] = -fall;
     }
     m->peakHeight = m->pos[1];
-    if (gGlobalTimer & 1) {
-        spawn_ember(m->pos[0] + random_f32_around_zero(120.0f), m->pos[1] + 80.0f + random_f32_around_zero(120.0f),
-                    m->pos[2] + random_f32_around_zero(120.0f), 0.9f, 18);
-    }
-    cur_obj_play_sound_1(SOUND_ENV_STAR);
+    sun_sparkle();
 }
+
+/**
+ * The star for 100 coins appears 250 above Mario, wherever he is. On the comet or a small world it would hang in the void as soon as
+ * they fly on, and at the top of a jump in low gravity it is out of reach: it goes where the ride ends, or down to a height one can jump.
+ */
+static void place_coin_star(void) {
+    struct Object *star = cur_obj_nearest_object_with_behavior(bhvSpawnedStarNoLevelExit), *ride;
+    const s16 *stop = NULL;
+    f32 x = gMarioObject->oPosX, y = gMarioObject->oPosY, z = gMarioObject->oPosZ;
+
+    if (star == NULL || star->oAction != 0 || star->oTimer > 1 || ((star->oBehParams >> 24) & 0xFF) != 6) {
+        return;
+    }
+    if (gCurrAreaIndex == 1) {
+        ride = cur_obj_nearest_object_with_behavior(bhvSloComet);
+        if (ride != NULL && (ride->oSloRider || gMarioObject->platform == ride)) {
+            stop = sDock;
+        }
+        ride = cur_obj_nearest_object_with_behavior(bhvSloMobileWorld);
+        if (ride != NULL && (ride->oSloRider || gMarioObject->platform == ride)) {
+            stop = sLookout;
+        }
+    }
+    if (stop != NULL) {
+        x = stop[0];
+        y = stop[1];
+        z = stop[2];
+    } else {
+        struct Surface *floor;
+        f32 floorY = find_floor(x, y + 80.0f, z, &floor);
+
+        if (floor == NULL || floor->type == SURFACE_DEATH_PLANE) { // out in the void
+            x = sDock[0];
+            y = sDock[1];
+            z = sDock[2];
+        } else if (y - floorY > 90.0f) {
+            y = floorY;
+        } else {
+            return;
+        }
+    }
+    star->oPosX = star->oHomeX = x;
+    star->oPosY = star->oHomeY = y + 250.0f;
+    star->oPosZ = star->oHomeZ = z;
+}
+
+/** Behind the foot of a ramp up from the wheel, the ramp and its railing lie between Mario and the camera: look over them. */
+static s32 behind_a_ramp(f32 r, f32 y) {
+    s32 angle = (u16) atan2s(gMarioObject->oPosZ, gMarioObject->oPosX), i;
+
+    if (y > -700.0f) {
+        return FALSE;
+    }
+    for (i = 0; i < 2; i++) {
+        const s16 *ramp = sRamps[i]; // from this angle and radius to that
+        f32 turn = (s16)(angle - DEG(ramp[0])) * 360.0f / 65536.0f;
+        f32 t = turn / (ramp[2] - ramp[0]);
+
+        if (t > -0.02f && t < 0.40f) {
+            f32 in = ramp[1] + (ramp[3] - ramp[1]) * t - r; // how far inside of the ramp's middle
+
+            if (in > 180.0f && in < 1300.0f) {
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
+static u8 sSeenHeart; // the camera has shown the heart of the sun during this visit
 
 void bhv_slo_world_loop(void) {
     f32 r = mario_distance_xz(0.0f, 0.0f), y = gMarioState->pos[1];
@@ -1063,8 +1228,14 @@ void bhv_slo_world_loop(void) {
     }
     bring_camera_down();
     sun_pull(r);
+    place_coin_star();
+    if (o->oTimer == 0 && gMarioState->pos[2] > 5000.0f) {
+        sSeenHeart = FALSE; // a new visit begins on the balcony
+    }
     if (r > 2330.0f && r < 3160.0f && y > -20.0f && y < 160.0f) {
         camera_set_zone_view(0.0f, DEG(9)); // over the railing, so that one can read the hours
+    } else if (behind_a_ramp(r, y)) {
+        camera_set_zone_view(0.0f, DEG(27));
     }
 }
 
@@ -1181,6 +1352,67 @@ static void heart_camera(void) {
         }
     }
     gCamera->defMode = gLakituState.defMode = mode; // the camera takes it from there in the next frame
+    if (y > 650.0f && y < 1200.0f && r > 1400.0f) {
+        s32 angle = (u16) atan2s(gMarioState->pos[2], gMarioState->pos[0]);
+
+        if (angle > DEG(334) || angle < DEG(22)) {
+            camera_set_zone_view(0.0f, DEG(20)); // over the raised piston in front of him
+        }
+    }
+}
+
+/**
+ * The first look into the room: the camera waits high up behind Mario, who drops past it, and looks at the heart, the wheel round it and
+ * the star above. Then it swings round him, down to its usual place. Only once in a visit, and not longer than he stands still.
+ */
+#define SHOW_TIME 58
+#define SHOW_SWING 46
+
+static void show_heart(void) {
+    static Vec3f sHeart = { 0.0f, 2130.0f, 0.0f }, sEye;
+    struct LakituState *l = &gLakituState;
+    f32 mx = gMarioState->pos[0], mz = gMarioState->pos[2], t, dx, dz;
+    s32 i, from, turn;
+
+    if (o->oAction == 0) {
+        o->oAction = (sSeenHeart || gMarioState->pos[1] < 900.0f || mz > -1000.0f) ? 3 : 1;
+    }
+    if (gCamera->cutscene != 0) {
+        o->oAction = 3;
+    }
+    switch (o->oAction) {
+        case 1:
+            sSeenHeart = TRUE;
+            t = smooth(o->oTimer / 75.0f);
+            vec3f_set(sEye, 260.0f - 330.0f * t, 1700.0f + 60.0f * t, -1760.0f);
+            vec3f_copy(l->curPos, sEye);
+            vec3f_copy(l->curFocus, sHeart);
+            if (o->oTimer > SHOW_TIME || (!(gMarioState->action & ACT_FLAG_AIR) && gPlayer1Controller->stickMag > 10.0f)) {
+                o->oAction = 2;
+            }
+            break;
+
+        case 2:
+            t = smooth((f32) o->oTimer / SHOW_SWING);
+            dx = l->goalPos[0] - mx;
+            dz = l->goalPos[2] - mz;
+            from = atan2s(sEye[2] - mz, sEye[0] - mx);
+            turn = (u16)(atan2s(dz, dx) - from) - 0x10000; // to the left, past the gear and below the topmost ledge
+            dx = sqrtf(sqr(sEye[0] - mx) + sqr(sEye[2] - mz)) * (1.0f - t) + sqrtf(sqr(dx) + sqr(dz)) * t;
+            vec3f_set(l->curPos, mx + dx * sins(from + (s32)(turn * t)), sEye[1] + (l->goalPos[1] - sEye[1]) * t * t,
+                      mz + dx * coss(from + (s32)(turn * t)));
+            for (i = 0; i < 3; i++) {
+                l->curFocus[i] = sHeart[i] + (l->goalFocus[i] - sHeart[i]) * t;
+            }
+            if (o->oTimer >= SHOW_SWING) {
+                o->oAction = 3;
+            }
+            break;
+
+        default:
+            return;
+    }
+    l->posHSpeed = l->posVSpeed = l->focHSpeed = l->focVSpeed = 0.0f; // stay there. It goes back to its own speed by itself
 }
 
 /** Molten gold drips from the heart into the pool, one drop every second beat. */
@@ -1230,4 +1462,6 @@ void bhv_slo_heart_glow_loop(void) {
     }
     cur_obj_scale(9.0f + 2.0f * beat);
     heart_camera();
+    show_heart();
+    place_coin_star();
 }

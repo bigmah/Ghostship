@@ -199,13 +199,28 @@ static const s16 sCometPath[SLO_COMET_POINTS][4] = {
     { 2923, 1370, -4573, 26 },
 };
 
-// launch stars: where they throw Mario
+// launch stars: where they throw Mario. With wings he flies off at a height of WING_Y and passes the sun at a distance of WING_R
 #define SLO_LAUNCH_TIME 58
+#define SLO_LAUNCH_HUB 4
+#define SLO_WING_Y 2100.0f
+#define SLO_WING_R 2600.0f
 static const s16 sLaunchGoals[][3] = {
     { 850, 0, 2615 },
     { 1075, 0, -2531 },
     { -1577, 0, -2253 },
     { -2856, 350, 4079 },
+    { -253, 3010, 348 },
+};
+static const s8 sWingSides[] = { 1, -1, 1, 1, 0 };
+
+// outer net, dock of the comet, lookout, ramps up from the wheel (angle, radius below and above)
+#define SLO_NET_R 7600.0f
+#define SLO_WHEEL_Y -1100.0f
+static const s16 sDock[3] = { 2350, 1350, -4070 };
+static const s16 sLookout[3] = { 2350, 1350, 4070 };
+static const s16 sRamps[][4] = {
+    { 75, 4800, 155, 3130 },
+    { 285, 4800, 205, 3130 },
 };
 
 // planets: x, z, radius, height. The camera goes under them when Mario falls off
