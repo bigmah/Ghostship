@@ -123,6 +123,7 @@ deck2("landing2", 900, WALL, 78, 188, 1890)
 stair2("stairs3", 1010, WALL, 188, 246, 1890, 2480)
 deck2("landing3", 940, WALL, 246, 290, 2480)
 deck2("gallery", 760, WALL, 356, 496, 2960)
+deck2("crown", 60, 250, 0, 360, 2918, thick=40)  # on the cross beam, round the axle: one can get past it
 # splinters where the stairs broke off, and the piece that lies below
 sp = Mesh()
 for k, (r_, l_, dy_) in enumerate(((1050, 150, 0), (1130, 90, -8), (1210, 190, 4), (1300, 110, -4))):

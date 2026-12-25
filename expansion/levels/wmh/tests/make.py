@@ -176,7 +176,7 @@ w.write("star5_wiggler.txt")
 
 # == star 6: by balloon to the Old Stone
 w = W("boot wmh 6", "wait 20", "tp 5250 1480 2000 180", "wait 20", "expect WmhBalloon:0:action == 0").go(5250,1540,r=40)
-w("stop", "echo == the flight", "until WmhBalloon:0:action == 2 120", "until WmhBalloon:0:action == 3 900", "wait 30", "expect y > 2300", "expect coursestars == 0").go(-330,-5870,r=60).jump(-380,-5980,run=0,settle=1)("until coursestars == 1 90")
+w("stop", "echo == the flight", "until WmhBalloon:0:action == 2 120", "until WmhBalloon:0:action == 3 900", "wait 30", "expect y > 2300", "expect coins >= 7", "expect coursestars == 0").go(-330,-5870,r=60).jump(-380,-5980,run=0,settle=1)("until coursestars == 1 90")
 w.write("star6_balloon.txt")
 
 # == machines ==
@@ -220,3 +220,13 @@ def body(f, until=None):
 w = W(*W1)(*body("roads.txt"), *body("star4_red_coins.txt", "echo == star 4 on the island"), *body("blue_coins.txt"), *body("high_places.txt"), "expect coins >= 100", "echo == the hundredth", "stop", "expect coursestars == 0")
 w("tpobj SpawnedStarNoLevelExit 0 160 -250 0", "until grounded == 1 60", "aimobj SpawnedStarNoLevelExit", "wait 3", "press A 14", "until coursestars == 1 60")
 w.write("star7_100_coins.txt")
+
+# == inside: in by the gallery's door, over the beam to the hidden 1-up, out again; the sign on the ground floor
+w = W("boot wmh 1", "fast on", "wait 20", "tp 690 2760 -1300 -90", "wait 10", "aim 300 -1300", "until area == 2 200", "stop", "wait 60").y(2950)
+slow = lambda *pr: [f"goto {x:.0f} {z:.0f} 22 200 .5" for x, z in (P(*q) for q in pr)]
+w.go(*P(70,1080),r=50)(*slow((45,1080), (45,900), (45,700), (45,500), (45,250), (45,170), (90,170), (135,170), (180,170), (225,190), (225,400), (225,700), (225,950))).y(2900)("aim {:.0f} {:.0f} .5".format(*P(225,1200)), "until lives == 5 90", "stop").y(2900)
+w(*slow((225,900), (225,600), (225,300), (225,170), (270,170), (315,170), (0,170), (45,190), (45,400), (45,600))).jump(*P(45,1000),run=2).y(2950).go(*P(70,1080),r=50).go(*P(90,1080),r=40)("aim 1500 0", "until area == 1 200", "stop", "wait 30").y(2730)
+w("echo == the lift's sign", "tp 0 1570 -300 180", "wait 10", "aim 0 -700", "until area == 2 150", "stop", "wait 40")
+(sx, sz), sa = P(338,1150), math.radians(150)
+w.leg("dialog 201",sx+130*math.sin(sa),60,sz+130*math.cos(sa),330)("wait 12","press B 2","until action == 264 30","wait 30","press A 2","wait 24","press A 2","wait 24","press A 2","wait 24","until action != 264 30")
+w.write("inside.txt")

@@ -77,6 +77,18 @@ thing(a, "big_pumpkin", "bhvWmhPumpkin", LODGE_, "it bursts: Wiggler", acts="ACT
 thing(a, "shell", "bhvWmhPumpkin", LODGE_, "its shell", acts="ACT_6", star=5, byte=2)
 thing(a, None, "bhvCcStarMarker", P.STARS[5][1], "the Wiggler's star appears here", star=5)
 
+# -- coins in the sky: the balloon's way as in balloon_at() of objects.c, at the height of whoever stands in the basket
+def balloon_at(s):
+    ease = lambda t: smoothstep(0, 1, t)
+    q = [(1 - s) ** 2, 2 * s * (1 - s), s * s]
+    way = ((5250, 1520), (4600, -3300), (-8, -5484))
+    return sum(k * w[0] for k, w in zip(q, way)), 1476 + (2350 - 1476) * ease(s * 1.6) + 640 * ease(s * 4.5) * ease((1 - s) * 3), sum(k * w[1] for k, w in zip(q, way))
+
+
+for k in range(7):
+    x, y, z = balloon_at(.2 + .1 * k)
+    a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, y + 60, z), note="on the balloon's way")
+
 # -- hay
 thing(a, "hay_bale", "bhvWmhHayBale", (2560, G(2560, 4100), 4100), "bale to push and to ride", 90, byte=6)
 thing(a, "hay_bale", "bhvWmhHayBale", (1480, G(1480, -5700), -5700), "bale to push and to ride", 0, byte=8)

@@ -575,6 +575,12 @@ void bhv_wmh_maze_gate_loop(void) {
             break;
     }
     place_gate();
+
+    // at the entrance the valley's camera would stand in the corn: this one follows him in, till the maze's own camera has taken over
+    if (o->oAction != GATE_SHOW && mario_in(-3680, 100, -4300, -3140, 700, -2350)) {
+        f32 *p = gMarioState->pos;
+        cc_camera_hold(-3410.0f + (p[0] + 3410.0f) * 0.4f, p[1] + 330.0f, p[2] + 620.0f, p[0], p[1] + 130.0f, p[2] - 60.0f, 20);
+    }
 }
 
 /* ---- inside the mill -------------------------------------------------------------------------------------------------------------- */
