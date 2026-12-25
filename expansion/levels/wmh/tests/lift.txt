@@ -1,0 +1,24 @@
+boot wmh 2
+fast on
+wait 20
+tp 0 1570 -300 180
+wait 10
+aim 0 -700
+until area == 2 150
+stop
+wait 40
+echo == the miller's lift
+expect WmhLift:count == 1
+echo == lift
+stop
+tp -300 20 -900 -90
+wait 12
+goto -745 -430 40 150
+stop
+until y > 2470 400
+wait 10
+expect y > 2470
+goto -1125 -387 60 150
+stop
+wait 5
+expect y > 2470

@@ -177,3 +177,35 @@ w.write("star5_wiggler.txt")
 w = W("boot wmh 6", "wait 20", "tp 5250 1480 2000 180", "wait 20", "expect WmhBalloon:0:action == 0").go(5250,1540,r=40)
 w("stop", "echo == the flight", "until WmhBalloon:0:action == 2 120", "until WmhBalloon:0:action == 3 900", "wait 30", "expect y > 2300", "expect coursestars == 0").go(-330,-5870,r=60).jump(-380,-5980,run=0,settle=1)("until coursestars == 1 90")
 w.write("star6_balloon.txt")
+
+# == machines ==
+SWIM = lambda n: [q for _ in range(n) for q in ("press A 2", "wait 14")]
+w = W("boot wmh 1", "fast on", "wait 20", "tp 4575 0 -250 180", "wait 30", "aim 4575 -1300", *SWIM(4), "echo == the water wheel lifts him out of the river", "until y > 100 400", "stop", "until y > 1130 400", "aim 5200 -900", "wait 14", "stop", "wait 40")
+w.y(1140).go(4950,-1700).y(1140)
+w.write("wheel.txt")
+
+w = W("boot wmh 2", "fast on", "wait 20", "tp 0 1570 -300 180", "wait 10", "aim 0 -700", "until area == 2 150", "stop", "wait 40", "echo == the miller's lift", "expect WmhLift:count == 1")
+w.leg("lift",-300,20,-900,-90).go(-745,-430,r=40)("stop", "until y > 2470 400", "wait 10").y(2470).go(*P(251,1190),r=60)("stop", "wait 5").y(2470)
+w.write("lift.txt")
+
+w = W("boot wmh 2", "fast on", "wait 20", "tp 5250 1480 2000 180", "wait 20").go(5250,1540,r=40)("stop", "until WmhBalloon:0:action == 3 900", "wait 30").y(2300)
+w("echo == out, and in again").go(-250,-5800,r=60)("stop", "wait 40").go(-8,-5484,r=40)("stop", "until WmhBalloon:0:action == 4 120", "until WmhBalloon:0:action == 0 900", "expect x > 5000", "expect y > 1400", "wait 20")
+w.go(5250,1900,r=60)("stop", "wait 5").y(1440)
+w("echo == he stays on the barn: it waits", "wait 60", "expect WmhBalloon:0:action == 0")
+w.write("balloon_back.txt")
+
+w = W("boot wmh 2", "fast on", "wait 20").leg("push a bale",2300,300,4100,90)("aim 3000 4100", "wait 60", "stop", "expect WmhHayBale:1:x > 2700", "expect hp == 8", "echo == ride it back", "tpobj WmhHayBale 1 0 260 0", "until grounded == 1 60", "wait 5")
+w("dir -90 .4", "wait 12", "stop", "wait 80", "expect y > 500", "expect WmhHayBale:1:x < 2690")
+w("echo == bales on the yard road", "tp 2700 700 5000 -60", "until WmhRollingBale:count > 0 200", "until hp < 8 200", "wait 90", "tp 3560 300 3400 0", "until WmhRollingBale:count > 0 200", "wait 1")
+w.write("hay.txt")
+
+w = W("boot wmh 1", "fast on", "wait 20", "echo == gusts on the Old Stone", "tp -480 2450 -5780 0", "until grounded == 1 60", "wait 5", "expect x < -475", "until x > -400 250", "wait 20").y(2300)
+w("echo == gusts across the hanging bridge", "tp 2900 1200 -2214 90", "until grounded == 1 60", "aim 2900 -2214 .3", "wait 230", "stop", "echo == he can stand against them", "expect y > 1000", "echo == whoever does nothing is blown off", "until y < 900 400")
+w.write("wind.txt")
+
+w = W("boot wmh 1", "fast on", "wait 20", "echo == the crow on the scarecrow drops its coins", "tp -4900 230 -250 0").go(-4500,-450)("stop", "until WmhCrow:5:action == 1 60", "wait 3", "expect bhvMovingYellowCoin:count == 5", "wait 30", "shot crow.png", "until WmhCrow:5:action == 2 300")
+w.write("crow.txt")
+
+w = W("boot wmh 2", "fast on", "wait 20", "echo == the bob-omb opens the cannon", "tp -1410 800 5030 180", "until grounded == 1 60", "wait 30").go(-1410,4850,r=40,t=60)("stop", "aimobj BobombBuddy 0 .3", "wait 6", "stop", "press B 2", "wait 40", "press A 2", "wait 40", "press A 2", "wait 200", "press A 2", "wait 40", "press A 2", "wait 60", "expect bhvCannonBarrel:count == 1")
+w.go(-1500,4990,r=50).go(-1700,4960,r=50)("dir 180", "until y < 200 60", "stop", "until action == 369 200", "wait 130", "shot cannon_aim.png", "stick 0 -60", "wait 8", "stop", "press A 2", "wait 20", "until grounded == 1 300", "wait 20", "state", "shot cannon_landed.png").y(1500)
+w.write("cannon.txt")

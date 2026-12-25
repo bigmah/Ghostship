@@ -104,7 +104,7 @@ for deg, r_, ty, acts in ((-150, 2620, 560, "ALL_ACTS"), (70, 2020, 900, "ALL_AC
 foe("KOOPA_WITH_SHELL", "bhvKoopa", 1500, 4100, byte=1)
 foe("KOOPA_WITH_SHELL", "bhvKoopa", -4300, 4750, byte=1)
 foe("KOOPA_WITH_SHELL", "bhvKoopa", 5650, 700, EVEN, byte=1)
-for x, y, z, acts in ((2900, 420, 1750, "ALL_ACTS"), (3950, 420, 300, "ALL_ACTS"), (-1100, 420, 3250, "ALL_ACTS"), (700, 700, -5150, EVEN)):
+for x, y, z, acts in ((2900, 420, 1750, "ALL_ACTS"), (3950, 420, 300, "ALL_ACTS"), (-2100, 420, 2250, "ALL_ACTS"), (700, 700, -5150, EVEN)):
     foe("FLYGUY", "bhvFlyGuy", x, z, acts, y=y)
 foe("HEAVE_HO", "bhvHeaveHo", 5000, 1350, "ACT_2 | ACT_3 | ACT_6")
 foe("CHUCKYA", "bhvChuckya", 250, -5600, "ACT_3 | ACT_6")
@@ -118,7 +118,7 @@ for x, z in ((-4200, -500), (-4230, -850), (-4380, -700), (-3950, -470), (-4060,
     a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, P.PATCH_Y + (60 if x != -4060 else 190), z), acts="ACT_6")
 
 # -- area 2
-for deg, r_ in ((112, 960), (170, 820), (262, 1050)):
+for deg, r_ in ((112, 960), (175, 760), (325, 1000)):
     foe("SCUTTLEBUG", "bhvScuttlebug", *pol(deg, r_)[::2], y=20, area=b)
 for deg, r_, y in ((60, 900, 1300), (330, 900, 1100)):  # low down: nobody is pushed off the hoists
     foe("SWOOP", "bhvSwoop", *pol(deg, r_)[::2], y=y, area=b)

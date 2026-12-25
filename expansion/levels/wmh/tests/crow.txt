@@ -1,0 +1,13 @@
+boot wmh 1
+fast on
+wait 20
+echo == the crow on the scarecrow drops its coins
+tp -4900 230 -250 0
+goto -4500 -450 70 150
+stop
+until WmhCrow:5:action == 1 60
+wait 3
+expect bhvMovingYellowCoin:count == 5
+wait 30
+shot crow.png
+until WmhCrow:5:action == 2 300

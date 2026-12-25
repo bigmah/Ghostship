@@ -1,0 +1,25 @@
+boot wmh 1
+fast on
+wait 20
+tp 4575 0 -250 180
+wait 30
+aim 4575 -1300
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+echo == the water wheel lifts him out of the river
+until y > 100 400
+stop
+until y > 1130 400
+aim 5200 -900
+wait 14
+stop
+wait 40
+expect y > 1140
+goto 4950 -1700 70 150
+expect y > 1140

@@ -132,7 +132,7 @@ void bhv_wmh_wind_loop(void) {
     cur_obj_play_sound_1(SOUND_AIR_HOWLING_WIND);
     if (t > GUST_CALM + GUST_WARN && inside && !(m->action & (ACT_FLAG_INTANGIBLE | ACT_FLAG_ON_POLE)) && !(gTimeStopState & TIME_STOP_ACTIVE)) {
         f32 p = sins((t - GUST_CALM - GUST_WARN) * 0x8000 / GUST_BLOW);
-        f32 push = p * ((m->action & ACT_FLAG_AIR) ? 9.0f : 6.0f);
+        f32 push = p * ((m->action & ACT_FLAG_AIR) ? 7.0f : 4.2f);
         m->pos[0] += push * sins(o->oFaceAngleYaw);
         m->pos[2] += push * coss(o->oFaceAngleYaw);
     }
@@ -213,7 +213,7 @@ static void straw_bursts(s32 n, f32 up) {
 
 /* Bales come loose from the cart at the top of the yard road, one after the other. The road does the rest. */
 static const s16 sRoad[][2] = { { 1600, 5520 }, { 2150, 5260 }, { 2700, 5000 }, { 3100, 4740 }, { 3450, 4400 }, { 3640, 3700 }, { 3560, 2950 }, { 3560, 2450 } };
-#define ROLL_RADIUS 125.0f
+#define ROLL_RADIUS 105.0f
 
 void bhv_wmh_bale_cart_loop(void) {
     s32 near = gMarioState->pos[0] > 900.0f && gMarioState->pos[0] < 4500.0f && gMarioState->pos[2] > 1900.0f && gMarioState->pos[2] < 6400.0f;
@@ -235,12 +235,12 @@ void bhv_wmh_bale_cart_loop(void) {
 
 static struct ObjectHitbox sBaleHitbox = {
     /* interactType:      */ INTERACT_DAMAGE,
-    /* downOffset:        */ 110,
+    /* downOffset:        */ 100,
     /* damageOrCoinValue: */ 2,
     /* health:            */ 1,
     /* numLootCoins:      */ 0,
-    /* radius:            */ 110,
-    /* height:            */ 215,
+    /* radius:            */ 95,
+    /* height:            */ 160,
     /* hurtboxRadius:     */ 0,
     /* hurtboxHeight:     */ 0,
 };

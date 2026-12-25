@@ -97,7 +97,7 @@ PATCH = (-5150, 330, 1480, 1380)        # pumpkin field, half sizes
 PATCH_Y = 210
 MAZE = (-6600, -6500, 580, 6)           # corner, size of a cell, cells
 MAZE_Y = 190
-CANNON = (-1700, 4700, 300)             # x, z, ground
+CANNON = (-1700, 4700, 375)             # x, z, ground
 LODGE = (-4060, -720, 300)              # x, z, radius of the pumpkin in which the Wiggler lives
 STONE = (-380, -5980, 400, 2350)        # the Old Stone: x, z, radius, height
 BRIDGE = (700, 2160, 3740, 270, 560)    # covered bridge: x, z from, z to, deck height, width
@@ -106,8 +106,7 @@ WEST_BRIDGE = (-5650, 3310, 4640, 215)  # x, z from, z to, deck height
 
 PADS = [  # x0, z0, x1, z1, y, falloff
     (4800, -2300, 6300, -300, 215, 500), (4400, 1750, 6500, 4000, 235, 700), (PATCH[0] - PATCH[2], PATCH[1] - PATCH[3], PATCH[0] + PATCH[2], PATCH[1] + PATCH[3], PATCH_Y, 330),
-    (-6700, -6600, -3060, -2960, MAZE_Y, 330), (-250, 5420, 1210, 6600, START_Y, 1250), (-1300, -6900, 700, -5100, 330, 900), (-3300, -3300, 3300, 700, BASE_Y, 400),
-    (CANNON[0] - 330, CANNON[1] - 330, CANNON[0] + 430, CANNON[1] + 330, CANNON[2], 420)]
+    (-6700, -6600, -3060, -2960, MAZE_Y, 330), (-250, 5420, 1210, 6600, START_Y, 1250), (-1300, -6900, 700, -5100, 330, 900), (-3300, -3300, 3300, 700, BASE_Y, 400)]
 
 ROADS = {  # x, z, y
     "start": [(480, 7350, START_Y), (480, 6500, START_Y), (480, 5760, START_Y), (470, 5340, START_Y), (330, 4960, 800), (470, 4560, 600), (660, 4200, 410), (700, 3900, 290), (700, 3640, 268)],

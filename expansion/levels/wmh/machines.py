@@ -92,9 +92,9 @@ for x, y, z, n_ in ((-4417, P.PATCH_Y + 433, -696, 5), (MID[0] + 183, P.MAZE_Y +
     thing(a, "crow_down", "bhvWmhCrow", (x, y, z), "crow", 180, byte=n_)
 
 # -- the cannon south of the river, with its bob-omb
-a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (P.CANNON[0], P.CANNON[2] - 2, P.CANNON[1]), 90, "0x00800000", acts=LATER, note="cannon")
-a.obj("MODEL_BOBOMB_BUDDY", "bhvBobombBuddyOpensCannon", (P.CANNON[0] + 340, G(P.CANNON[0] + 340, P.CANNON[1]), P.CANNON[1] + 60), 45, acts=LATER, note="opens the cannon")
-a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (P.CANNON[0], P.CANNON[2] - 2, P.CANNON[1]), 90, "0x00800000", acts="ACT_1", note="cannon, stays shut")
+a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (P.CANNON[0], P.CANNON[2] - 2, P.CANNON[1]), 90, "0x00350000", acts=LATER, note="cannon")
+a.obj("MODEL_BOBOMB_BUDDY", "bhvBobombBuddyOpensCannon", (P.CANNON[0] + 290, P.CANNON[2], P.CANNON[1] + 40), 20, acts=LATER, note="opens the cannon")
+a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (P.CANNON[0], P.CANNON[2] - 2, P.CANNON[1]), 90, "0x00350000", acts="ACT_1", note="cannon, stays shut")
 
 # -- inside the mill
 for k, (name, pos, note) in enumerate((("gear_mid", (GEARS["mid"][0][0], GEARS["mid"][1], GEARS["mid"][0][2]), "gear"), ("gear_great", (0, GEARS["great"][1], 0), "great wheel on the axle"),
@@ -104,4 +104,4 @@ for k, (name, pos, note) in enumerate((("gear_mid", (GEARS["mid"][0][0], GEARS["
 HOIST = [(pol(307, 1010), 2480), (pol(335, 950), 2640)]
 for k, (p_, y) in enumerate(HOIST):
     thing(b, "hoist", "bhvWmhHoist", (p_[0], y, p_[2]), f"sack hoist {k}: from here 320 up and down", byte=k)
-thing(b, "lift", "bhvWmhLift", (pol(240, 860)[0], 34, pol(240, 860)[2]), "the miller's lift, up to the third landing", 240, acts=LATER)
+thing(b, "lift", "bhvWmhLift", (pol(240, 860)[0], 25, pol(240, 860)[2]), "the miller's lift, up to the third landing", 240, acts=LATER)

@@ -1,0 +1,28 @@
+boot wmh 2
+fast on
+wait 20
+tp 5250 1480 2000 180
+wait 20
+goto 5250 1540 40 150
+stop
+until WmhBalloon:0:action == 3 900
+wait 30
+expect y > 2300
+echo == out, and in again
+goto -250 -5800 60 150
+stop
+wait 40
+goto -8 -5484 40 150
+stop
+until WmhBalloon:0:action == 4 120
+until WmhBalloon:0:action == 0 900
+expect x > 5000
+expect y > 1400
+wait 20
+goto 5250 1900 60 150
+stop
+wait 5
+expect y > 1440
+echo == he stays on the barn: it waits
+wait 60
+expect WmhBalloon:0:action == 0

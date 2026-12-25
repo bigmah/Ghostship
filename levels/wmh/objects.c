@@ -376,9 +376,9 @@ void bhv_wmh_balloon_loop(void) {
         case BALLOON_WAIT:
             o->oS = o->oSpeed = 0.0f;
             o->oBurn = t % 150 < 20;
+            o->oDoor = MAX(o->oDoor - 0.1f, 0.0f); // open, also for the one who comes back in it
             if (!on_me()) {
                 o->oTimer = o->oTimer % 150;
-                o->oDoor = MAX(o->oDoor - 0.1f, 0.0f);
                 o->oWasIn = 0;
             } else if (++o->oWasIn > 14) {
                 o->oWasIn = 0;
@@ -412,7 +412,7 @@ void bhv_wmh_balloon_loop(void) {
                 cur_obj_play_sound_2(SOUND_GENERAL_OPEN_WOOD_DOOR);
             } else if (o->oS <= 0.0f && o->oAction == BALLOON_BACK) {
                 o->oAction = BALLOON_WAIT;
-                o->oWasIn = -60; // time to step out
+                o->oWasIn = -240; // time to step out
                 cur_obj_play_sound_2(SOUND_GENERAL_OPEN_WOOD_DOOR);
             }
             break;
@@ -667,7 +667,7 @@ void bhv_wmh_hoist_loop(void) {
 
 /* Takes Mario from the floor to the third landing. From the second act on: in the first one he climbs. */
 enum { LIFT_DOWN, LIFT_UP, LIFT_TOP, LIFT_RETURN };
-#define LIFT_WAY 2446.0f
+#define LIFT_WAY 2455.0f
 
 void bhv_wmh_lift_loop(void) {
     f32 y = o->oPosY - o->oDip - o->oHomeY;

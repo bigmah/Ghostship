@@ -51,7 +51,9 @@ def bale(x, y, z, r=130, w=210, yaw=0, n=10):
     for s in (-1, 1):
         ring_ = circle(0, 0, r, 8, start=math.radians(22.5))
         col.face(*[(px, s * w / 2, pz) for px, pz in (ring_ if s > 0 else ring_[::-1])], mat="hay_side")
-    return Mesh(), m, col.rot_z(90).rot_y(yaw).move(x, y + r, z)
+    side = r * math.cos(math.radians(22.5))  # straight down from the widest place: nobody gets under it
+    col = col.rot_z(90).warp(lambda p: (p[0], p[1], math.copysign(side, p[2])) if p[1] < -.7 * r else p)
+    return Mesh(), m, col.rot_y(yaw).move(x, y + r, z)
 
 
 def cube_bale(x, y, z, w=260, h=200, d=260, yaw=0):

@@ -1,0 +1,30 @@
+boot wmh 2
+fast on
+wait 20
+echo == push a bale
+stop
+tp 2300 300 4100 90
+wait 12
+aim 3000 4100
+wait 60
+stop
+expect WmhHayBale:1:x > 2700
+expect hp == 8
+echo == ride it back
+tpobj WmhHayBale 1 0 260 0
+until grounded == 1 60
+wait 5
+dir -90 .4
+wait 12
+stop
+wait 80
+expect y > 500
+expect WmhHayBale:1:x < 2690
+echo == bales on the yard road
+tp 2700 700 5000 -60
+until WmhRollingBale:count > 0 200
+until hp < 8 200
+wait 90
+tp 3560 300 3400 0
+until WmhRollingBale:count > 0 200
+wait 1
