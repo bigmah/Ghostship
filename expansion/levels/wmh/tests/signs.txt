@@ -107,7 +107,7 @@ press A 2
 wait 24
 until action != 264 10
 expect action != 264
-echo == dialog 199
+echo == dialog 198
 stop
 tp 150 387 -5170 180
 wait 12

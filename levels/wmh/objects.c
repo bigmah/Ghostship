@@ -226,6 +226,8 @@ void bhv_wmh_bell_star_loop(void) {
 #define WHEEL_SPEED 0x60 // 23 s a turn
 #define WHEEL_PINS 740.0f
 
+#define oFar OBJECT_FIELD_F32(0x1C) // the camera: 0 close to the water, 1 for the ride
+
 static s16 sWheel; // 0: the first board is in the south at the height of the axle and rises
 
 void bhv_wmh_wheel_loop(void) {
@@ -249,7 +251,11 @@ void bhv_wmh_wheel_loop(void) {
     if (o->oRide > 0) {
         f32 y = MAX(gMarioState->pos[1], 0.0f) * 0.7f + 130.0f;
         f32 z = o->oPosZ + (gMarioState->pos[2] - o->oPosZ) * 0.6f;
-        cc_camera_hold(o->oPosX - 1050.0f, y + 480.0f, z + 1000.0f, o->oPosX, y, z - 40.0f, 30);
+
+        // while he swims it hangs on this side of the plank bridge and looks down on the water, where the boards come up; then it draws back
+        o->oFar = approach_f32_symmetric(o->oFar, board != NULL ? 1.0f : 0.0f, 0.025f);
+        cc_camera_hold(o->oPosX - 900.0f - 150.0f * o->oFar, y + 640.0f - 160.0f * o->oFar, z + 440.0f + 560.0f * o->oFar, o->oPosX - 40.0f + 40.0f * o->oFar, y - 110.0f + 110.0f * o->oFar,
+                       z + 60.0f - 100.0f * o->oFar, 30);
     }
 }
 

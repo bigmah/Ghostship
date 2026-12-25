@@ -119,9 +119,10 @@ thing(a, "stage_gate", "bhvWmhStageGate", (P.BALLOON[0], P.BALLOON[1], P.BALLOON
 thing(a, "hay_bale", "bhvWmhHayBale", (2560, G(2560, 4100), 4100), "bale to push and to ride", 90, byte=6)
 thing(a, "hay_bale", "bhvWmhHayBale", (1480, G(1480, -5700), -5700), "bale to push and to ride", 0, byte=8)
 thing(a, None, "bhvWmhBaleCart", (1600, G(1600, 5520) + 150, 5520), "bales come loose here and roll down the yard road", acts=LATER)
-put(H.cart(0, 0, 0, load="hay"), 1480, G(1480, 5190), 5190, yaw=20, name="hay_cart")  # on the hill's side of the road
+put(H.cart(0, 0, 0, load="hay"), 1480, G(1480, 5190), 5190, yaw=20, name="hay_cart", big=True)  # on the hill's side of the road
 
 thing(a, None, "bhvWmhLookout", (0, 0, 0), "the camera's helper: thins out trees, holds shots on some roads")
+thing(b, None, "bhvWmhLookout", (0, 0, 0), "the same inside the mill", byte=1)
 
 # -- the wild orchard on the hill's side of the north road
 for k, (x, z) in enumerate(ORCHARD):

@@ -36,6 +36,9 @@ M("road", "road", (1, 620))
 M("dirt", "dirt", 480)
 M("soil", "soil", 420, **GRASS)
 M("stubble", "stubble", 420, **GRASS)
+RIM_REP = {"stubble": 420, "dirt": 210}  # length of one picture along the rim
+for k_ in ("dirt", "stubble"):  # the ragged rim of a painted place, see Land.rim()
+    M(k_ + "_rim", L.texture(k_ + "_rim", art.rim(k_)), (1, RIM_REP[k_]), clamp=False, layer="transparent_decal", **LOOK)
 M("shore", "pebbles", 420, surface="SURFACE_NOT_SLIPPERY")
 M("straw", "straw", 420, surface="SURFACE_CLOSE_CAMERA")
 for k in range(16):  # the river bed carries Mario along, gently
@@ -139,8 +142,8 @@ M("mush_red", "mushcap", (1, 1), **LOOK)
 M("mush_gold", "mushcap", (1, 1), tint=(1, .95, .35), **LOOK)
 M("mush_stem", tint=(1, .92, .80), **LOOK)
 # water
-M("falls", "falls", (520, 1000), layer="transparent", alpha=.80, scroll=(0, -1.1), two_sided=True, shade=False, tint=(1, .95, .95), **LOOK)
-M("strand", "strand", (1, 760), layer="transparent", alpha=.95, scroll=(0, -1.7), two_sided=True, shade=False, tint=(1, .97, .95), **LOOK)
+M("falls", "falls", (520, 1000), layer="transparent_late", alpha=.80, scroll=(0, -1.1), two_sided=True, shade=False, tint=(1, .95, .95), **LOOK)
+M("strand", "strand", (1, 760), layer="transparent_late", alpha=.95, scroll=(0, -1.7), two_sided=True, shade=False, tint=(1, .97, .95), **LOOK)
 M("foam_ring", "foam_ring", fit=True, clamp=True, layer="transparent", alpha=.62, shade=False, tint=(1, .95, .92), **LOOK)
 M("puff", "puff", fit=True, clamp=True, layer="transparent", alpha=.55, shade=False, tint=(1, .96, .94), **LOOK)
 M("puff_thin", "puff", fit=True, clamp=True, layer="transparent", alpha=.26, shade=False, tint=(1, .96, .94), **LOOK)
@@ -295,12 +298,21 @@ GROVES = [blob(-4300, 6050, 1900, 620, 18, 1), blob(1600, -5900, 1500, 600, 16, 
           blob(6100, 5000, 560, 700, 12, .5), blob(-6450, 2450, 420, 560, 10, 2.2), blob(6250, 700, 560, 760, 12, 4)]
 for g in GROVES:
     land.paint(g, "litter", over=("base",))
-FIELD = [(1750, 3650), (2500, 3100), (3060, 2700), (3260, 3300), (3300, 4000), (2400, 4500), (1750, 4300)]
+def wavy(poly, k, step=170):
+    """Closed outline with its corners rounded and swinging in and out by k."""
+    p_ = Path(poly, step, closed=True)
+    return [tuple(q + r * k * (math.sin(s / 190) + .6 * math.sin(s / 83 + 2))) for q, r, s in zip(p_.p, p_.right, p_.s)]
+
+
+FIELD = wavy([(1750, 3650), (2500, 3100), (3020, 2740), (3220, 3300), (3240, 4000), (2400, 4480), (1750, 4300)], 26)
+RIMS = [(FIELD, "stubble")]
 land.paint(FIELD, "stubble", over=("base",))
 land.paint(box4(P.PATCH[0] - P.PATCH[2], P.PATCH[1] - P.PATCH[3], P.PATCH[0] + P.PATCH[2], P.PATCH[1] + P.PATCH[3]), "soil", over=("base",), longest=700)
 mx, mz, cell, n = P.MAZE
 land.paint(box4(mx, mz, mx + n * cell, mz + n * cell), "straw", over=("base",), longest=700)
-land.paint(blob(5250, 1700, 900, 420, 14), "dirt", over=("base",))
+YARD = blob(5250, 1700, 900, 420, 28)
+land.paint(YARD, "dirt", over=("base",))
+RIMS.append((YARD, "dirt"))
 
 
 def road_uv(p, w):
@@ -314,7 +326,8 @@ for k, p in roads.items():
     land.paint(p.strip(P.ROAD_W[k]), "road", road_uv(p, P.ROAD_W[k]), over=("base",))
 # where roads meet, their grassy edges would run across each other: a trodden round place covers that
 for x_, z_, r_ in ((490, 5745, 390), (590, 1900, 300), (-3385, -2130, 270), (-3345, 40, 270), (3370, -120, 280)):
-    land.paint([(x_ + r_ * math.sin(TAU * i / 14), z_ + r_ * math.cos(TAU * i / 14)) for i in range(14)], "dirt", over=("base",))
+    RIMS.append(([(x_ + r_ * math.sin(TAU * i / 18), z_ + r_ * math.cos(TAU * i / 18)) for i in range(18)], "dirt"))
+    land.paint(RIMS[-1][0], "dirt", over=("base",))
 
 land.build()
 floors = land.floors()
@@ -348,6 +361,10 @@ def tint(p):
 
 floors = floors.paint(col=tint)
 a.add("land", floors)
+rims = Mesh()
+for pts, m_ in RIMS:
+    rims += land_module.rim(floors, pts, 190, m_ + "_rim", {"meadow", "litter", "dirt", "stubble", "road"}, RIM_REP[m_])
+a.add("rims", rims.paint(col=tint), col=False, ao=False, max_edge=1e9)
 def wet(p):
     """The rock behind the waterfall is dark and wet."""
     k = max(0, 1 - abs(p[0] - P.FALLS_X) / 620) * smoothstep(-6300, -6480, p[2]) * (1 - smoothstep(SPRING_Y - 60, SPRING_Y + 200, p[1]))

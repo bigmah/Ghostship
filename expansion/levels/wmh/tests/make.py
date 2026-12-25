@@ -50,6 +50,23 @@ w.leg("yard",5000,240,-120).go(5480,60).go(5560,900).go(5300,1620).go(4500,1940)
 w.leg("east",620,255,1880).go(1500,1560).go(2500,700).go(3050,80).go(3400,-120).y(200)
 w.write("roads.txt")
 
+# == the same roads walked the other way: the camera looks from somewhere else, and stairs of terraces are jumps down
+legs, back = [], W(*W1)
+for l_ in w.l:
+    f_ = l_.split()
+    if l_.startswith("echo"): legs.append((l_[8:], []))
+    elif f_[0] == "tp": legs[-1][1].append((float(f_[1]), float(f_[3])))
+    elif f_[0] == "goto": legs[-1][1].append((float(f_[1]), float(f_[2])))
+HIGH = {"start-foot": 260, "ramp0": 570, "ramp1": 910, "ramp2": 1250, "ramp3": 1570, "patch south": 900, "maze": 210, "yard": 930}
+for name_, q_ in legs:
+    q_ = q_[::-1]
+    back.leg(name_ + ", back", q_[0][0], HIGH.get(name_, 260) + 40, q_[0][1])("wait 10")
+    for x_, z_ in q_[1:]: back.go(x_, z_, r=90)
+    back("stop")
+    if name_ == "start-foot": back.y(880)
+    elif name_ == "yard": back.y(180)
+back.write("roads_back.txt")
+
 # == what lies above the roads
 w = W(*W1)
 w.leg("loft",4950,1160,-900,180).go(4950,-1700).go(4910,-2050).go(4905,-2500).go(4300,-2560).y(1190).go(3700,-2437).go(2900,-2214).go(2100,-1988).go(1650,-1880).y(1230)
@@ -170,10 +187,10 @@ w("stop", "until WmhPumpkin:0:action == 3 250", "wait 60", "press A 2", "wait 40
 PAGES = [q for _ in range(5) for q in ("press A 2", "wait 26")]
 # the first time he runs after it, then it comes by itself: he gets out of its way and jumps when it is near enough
 for k, (d, way) in enumerate(((820, ()), (540, ((-4500, 700), (-4500, 100))), (640, ((-5800, 700),)))):
-    w(f"echo == hit {k + 1}", *(["aimobj WigglerHead"] if k == 0 else [f"goto {x} {z} 90 90" for x, z in way] + ["stop"]), f"until WigglerHead:0:dist < {d} 600", "press A 9", "until vy < 0 40",
+    w(f"echo == hit {k + 1}", *(["aimobj WigglerHead"] if k == 0 else [f"goto {x} {z} 90 150" for x, z in way] + ["stop"]), f"until WigglerHead:0:dist < {d} 600", "press A 9", "until vy < 0 40",
       "until WigglerHead:0:action == 3 60", "aim -5150 330")
-    w("until action == 262 200", "stop", "wait 30", *PAGES, "aim -4500 700", "wait 25", "until grounded == 1 60", "stop")
-w("echo == the star", "until bhvStar:count >= 4 400", "wait 150", "aim -5150 330", "until near -5150 210 330 260 400", "stop", "expect WmhPumpkin:0:action == 5", "expect WigglerHead:count == 0", "expect coursestars == 0").jump(-5150,330,run=2,hold=14,settle=1)("until coursestars == 1 90")
+    w("until action == 262 200", "stop", "wait 30", *(PAGES if k == 2 else ["press A 2", "wait 26"] * (1 - k) + ["press A 2", "until action != 262 60"]), "aim -4500 700", "wait 25", "until grounded == 1 60", "stop")
+w("echo == the star", "until bhvStar:count >= 4 400", "until WigglerHead:count == 0 400", "wait 10", "aim -5150 330", "until near -5150 210 330 260 400", "stop", "expect WmhPumpkin:0:action == 5", "expect WigglerHead:count == 0", "expect coursestars == 0").jump(-5150,330,run=2,hold=14,settle=1)("until coursestars == 1 90")
 w.write("star5_wiggler.txt")
 
 # == star 6: by balloon to the Old Stone

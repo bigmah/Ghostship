@@ -214,24 +214,27 @@ sacks = lambda s_=1.2: total(H.sack(0, 0, 0, s_), H.sack(140, 0, 40, s_, 50), H.
 lay(sacks(), 330, 1130, yaw=20)
 lay(total(H.sack(0, 0, 0, 1.1), H.sack(120, 0, 30, .9, 40)), 68, 1240, yaw=60)
 lay(sacks(1.1), 200, 1150, yaw=70)
-lay(H.sack(0, 0, 0, 1.1), 146, 1285, 900)
-lay(H.sack(0, 0, 0, .95), 153, 1290, 900)
-lay(H.sack(0, 0, 0, 1.15), 116, 1280, 2960)
-lay(H.sack(0, 0, 0, 1.0), 123, 1285, 2960)
+# on the landings at the inner edge, by the railing: at the wall they would stand between Mario and the camera, which looks in from outside
+lay(H.sack(0, 0, 0, 1.1), 146, 1046, 900)
+lay(H.sack(0, 0, 0, .95), 154, 1042, 900)
+lay(H.sack(0, 0, 0, 1.15), 117, 862, 2960)
+lay(H.sack(0, 0, 0, 1.0), 125, 858, 2960)
 lay(total(H.crate(0, 0, 0, 200, 8), H.crate(215, 0, 20, 170, 30)), 172, 1130)
 lay(total(H.barrel(0, 0, 0), H.barrel(150, 0, 30), H.barrel(60, 0, 150)), 211, 1200)
-lay(H.barrel(0, 0, 0), 164, 1290, 1890)
-lay(H.crate(0, 0, 0, 140, 172), 172, 1285, 1890)
-lay(H.crate(0, 0, 0, 150, 30), 30, 1280, 2960)
-lay(H.barrel(0, 0, 0), 38, 1290, 2960)
-lay(H.barrel(0, 0, 0), 281, 1290, 2480)
+lay(H.barrel(0, 0, 0), 162, 1008, 1890)
+lay(H.crate(0, 0, 0, 140, 172), 172, 1006, 1890)
+lay(H.crate(0, 0, 0, 150, 14), 14, 878, 2960)
+lay(H.barrel(0, 0, 0), 25, 870, 2960)
+lay(H.barrel(0, 0, 0), 254, 1040, 2480)
 b.add("stuff", stuff, col=False)
 b.collision("stuff_col", hard2, "SURFACE_NO_CAM_COLLISION")
-for deg, r_, y in ((200, 1290, 0), (170, 1290, 900), (96, 1290, 1890), (262, 1290, 2480), (72, 1290, 2960)):
+# on the landings by the railing as well, with the arm towards the wall
+for deg, r_, y in ((200, 1290, 0), (176, 1040, 900), (104, 985, 1890), (275, 1015, 2480), (62, 868, 2960)):
     x_, _, z_ = pol(deg, r_)
-    _, pic, _ = H.lantern(x_, y, z_, 300, deg + 90)
+    turn = deg + 90 if r_ > 1200 else deg - 90
+    _, pic, _ = H.lantern(x_, y, z_, 300, turn)
     b.add(f"lamp{deg}_{y}", pic, col=False)
-    b.light(*H.lamp_pos(x_, y, z_, 300, deg + 90), (1.0, .64, .26), 1100, .85, shadow=False)
+    b.light(*H.lamp_pos(x_, y, z_, 300, turn), (1.0, .64, .26), 1100, .85, shadow=False)
 
 b.light(0, 420, 1180, (1.0, .64, .26), 1100, .7, shadow=False)
 # == doors: bottom south, top east

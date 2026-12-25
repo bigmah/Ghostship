@@ -409,6 +409,52 @@ def area2(p):
     return sum(p[k][0] * p[(k + 1) % len(p)][1] - p[(k + 1) % len(p)][0] * p[k][1] for k in range(len(p)))
 
 
+def rim(ground, outline, width, mat, on, rep=420):
+    """Hides the hard edge of a painted place under a ragged band, cut out of the ground's own triangles. u runs across: 0 inside, 1 outside.
+    rep: length of one picture, the same as in the material."""
+    p = Path([tuple(q) for q in outline], 1e9, closed=True)
+    n = len(p.p)
+    area = area2([tuple(q) for q in p.p])
+    out_ = p.right * (1 if area2([tuple(q) for q in p.p + p.right * 10]) * (1 if area > 0 else -1) > abs(area) else -1)
+    total = float(p.len.sum())
+    tile = total / max(1, round(total / rep)) / rep  # the picture closes where the line does
+    tris = [f for f in ground.faces if f.mat in on]
+    lo = np.array([[min(q[i] for q in f.pts) for i in (0, 2)] for f in tris])
+    hi = np.array([[max(q[i] for q in f.pts) for i in (0, 2)] for f in tris])
+    res = Mesh()
+    for i in range(n):
+        k = (i + 1) % n
+        a0, a1 = p.p[i] - out_[i] * width / 2, p.p[i] + out_[i] * width / 2
+        b0, b1 = p.p[k] - out_[k] * width / 2, p.p[k] + out_[k] * width / 2
+        quad = [tuple(map(float, q)) for q in (a0, a1, b1, b0)]
+        if area2(quad) < 0:
+            quad.reverse()
+        x0, x1, z0, z1 = min(q[0] for q in quad), max(q[0] for q in quad), min(q[1] for q in quad), max(q[1] for q in quad)
+        m, d = (a0 + a1) / 2, (b0 + b1) / 2 - (a0 + a1) / 2
+        l = float(np.hypot(*d))
+        for j in np.where((lo[:, 0] < x1) & (hi[:, 0] > x0) & (lo[:, 1] < z1) & (hi[:, 1] > z0))[0]:
+            f = tris[int(j)]
+            t = [(q[0], q[2]) for q in f.pts]
+            c = clip(t if area2(t) > 0 else t[::-1], quad)
+            if len(c) < 3 or area2(c) < 30:
+                continue
+            nx, ny, nz = polygon_normal(f.pts)
+            ox, oy, oz = f.pts[0]
+            pts, uv = [], []
+            for x, z in c:
+                w = max(0, min(1, ((x - m[0]) * d[0] + (z - m[1]) * d[1]) / l / l))
+                o = out_[i] * (1 - w) + out_[k] * w
+                q = m + d * w
+                pts.append((x, oy - (nx * (x - ox) + nz * (z - oz)) / ny, z))
+                uv.append((min(.985, max(.015, .5 + float((x - q[0]) * o[0] + (z - q[1]) * o[1]) / width)), (float(p.s[i]) + l * w) / tile))
+            if polygon_normal(pts)[1] < 0:
+                pts.reverse()
+                uv.reverse()
+            for h in range(1, len(pts) - 1):
+                res.face(pts[0], pts[h], pts[h + 1], mat=mat, uv=[uv[0], uv[h], uv[h + 1]], smooth=True)
+    return res
+
+
 def distance(p, poly):
     """From a point to a convex polygon (counter-clockwise), 0 inside."""
     best, out = 1e9, False

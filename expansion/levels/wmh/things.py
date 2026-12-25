@@ -38,10 +38,11 @@ def lamp(x, z, yaw=0, h=330, y=None, power=1.0, radius=900):
 
 
 solid, look, unseen = Mesh(), Mesh(), Mesh()   # with collision, without, collision only
+bulky = Mesh()  # collision of things big enough to hide Mario: lookout.c looks round them (surface 77), everything else in "unseen" is thin or low
 
 
-def put(result, x=0, y=0, z=0, yaw=0, name=None, **kw):
-    """Adds (solid, decoration[, invisible collision]) at a place."""
+def put(result, x=0, y=0, z=0, yaw=0, name=None, big=False, **kw):
+    """Adds (solid, decoration[, invisible collision]) at a place. big: the camera has to look round it."""
     parts = result if isinstance(result, tuple) else (result,)
     parts = [p.rot_y(yaw).move(x, y, z) for p in parts]
     if len(parts) > 3:  # collision that keeps the kinds of its surfaces
@@ -52,14 +53,17 @@ def put(result, x=0, y=0, z=0, yaw=0, name=None, **kw):
         if len(parts) > 1 and parts[1].faces:
             a.add(name + "_deco", parts[1], col=False, **kw)
         if len(parts) > 2 and parts[2].faces:
-            a.collision(name + "_col", parts[2], "SURFACE_NO_CAM_COLLISION")
+            a.collision(name + "_col", parts[2], "SURFACE_NO_CAM_COLLISION_77" if big else "SURFACE_NO_CAM_COLLISION")
     else:
-        global solid, look, unseen
+        global solid, look, unseen, bulky
         solid += parts[0]
         if len(parts) > 1:
             look += parts[1]
         if len(parts) > 2:
-            unseen += parts[2]
+            if big:
+                bulky += parts[2]
+            else:
+                unseen += parts[2]
     return parts
 
 
@@ -71,7 +75,7 @@ shade.hull(lathe([(850, 1115), (850, 1180)], 12).move(mx0, P.TOP, mz0))
 shade.hull(lathe([(560, 1486), (548, 1640), (400, 1900), (262, 1978), (276, 2030)], 12).move(mx0, P.TOP, mz0))
 put(total(H.barrel(0, 0, 0), H.barrel(150, 0, -30), H.barrel(70, 0, 150, lying=35)), mx0 + 620, P.TOP, mz0 + 520)
 put(total(*(H.sack(x, 0, z, 1.25, x) for x, z in ((0, 0), (130, 40), (40, 130)))), mx0 - 640, P.TOP, mz0 + 520)
-put(H.cart(0, 0, 0, load="hay"), mx0 - 1000, P.TOP, mz0 - 420, yaw=60)
+put(H.cart(0, 0, 0, load="hay"), mx0 - 1000, P.TOP, mz0 - 420, yaw=60, big=True)
 lamp(mx0 - 330, mz0 + 800, 0, y=P.TOP); lamp(mx0 + 330, mz0 + 800, 180, y=P.TOP)
 
 # == the covered bridge and the other bridges
@@ -106,8 +110,8 @@ for p, q in zip(hb[2], hb[2][1:]):
     shade.hull(Mesh().face((p[0], p[1], p[2] - 130), (p[0], p[1], p[2] + 130), (q[0], q[1], q[2] + 130), (q[0], q[1], q[2] - 130)))
 put(total(*(H.barrel(x, 0, z) for x, z in ((0, 0), (155, 20), (70, -140))), H.barrel(80, 0, 190, lying=80)), x1 - 330, 215, z1 + 160)
 put(total(*(H.sack(x, 0, z, 1.2, x) for x, z in ((0, 0), (140, -30), (50, 110)))), x0 + 330, 215, z1 + 150)
-put(total(*(H.sack(x, 0, z, 1.1, x) for x, z in ((0, 0), (30, 130))), H.crate(-10, 0, -170, 140, 12)), x0 + 185, P.LOFT_Y, z1 - 420)
-lamp(4980, 240, 180)
+put(total(*(H.sack(x, 0, z, 1.1, x) for x, z in ((0, 0), (30, 130))), H.crate(-10, 0, -170, 140, 12)), x0 + 185, P.LOFT_Y, z1 - 85, yaw=90)  # in the corner, not where the camera looks through the house at him
+lamp(5030, -330, 0)  # on the mill's side: the camera of the plank bridge stands in the south
 
 # == the barn
 cx, cz, w, d = P.BARN
@@ -122,7 +126,7 @@ for z in (sz0 + 30, sz1 - 30):
     shed.face(*(t if z > cz else t[::-1]), mat="silo")
 put((shed, H.opening(420, 380, "barn_door", 26).rot_y(-90).move(sx0 + 40, 420, cz)), name="shed")
 shade.hull(box(sx0, 195, sz0, sx1, 660, sz1))
-put(total(H.cube_bale(sx0 - 150, 0, 0, 280, 200, 280, 4), H.cube_bale(sx0 - 150, 0, 300, 280, 200, 280, -5), H.cube_bale(sx0 - 150, 200, -8, 280, 200, 280, -6)), 0, 235, cz + 330)
+put(total(H.cube_bale(sx0 - 150, 0, 0, 280, 200, 280, 4), H.cube_bale(sx0 - 150, 0, 300, 280, 200, 280, -5), H.cube_bale(sx0 - 150, 200, -8, 280, 200, 280, -6)), 0, 235, cz + 330, big=True)
 put(total(H.cube_bale(sx1 - 140, 755, cz - 60, 250, 185, 300, 3), H.cube_bale(sx1 - 145, 755, cz + 250, 250, 185, 280, -6)))
 # landing stage of the balloon on the ridge
 deck = box(cx - 260, 1450, cz - d / 2 - 380, cx + 260, 1476, cz - d / 2 + 260, {"top": "deck", "side": "beam", "bottom": "dark"})
@@ -137,9 +141,9 @@ for s_ in (-1, 1):  # railings; the bar in front of the basket is an object
     v, c = H.rail([(cx + s_ * 248, 1476, cz - d / 2 - 372), (cx + s_ * 248, 1476, cz - d / 2 - 40)], h=112, t=30)
     v2_, c2_ = H.rail([(cx + s_ * 258, 1476, cz - d / 2 - 372), (cx + s_ * 206, 1476, cz - d / 2 - 372)], h=112, t=30)
     put((Mesh(), v + v2_, c + c2_), name="stage_rail" + "ab"[s_ > 0])
-put(H.silo(), P.SILO[0], 235, P.SILO[1], yaw=P.SILO_LADDER + 90)
+put(H.silo(), P.SILO[0], 235, P.SILO[1], yaw=P.SILO_LADDER + 90, big=True)
 shade.hull(lathe([(340, 0), (370, 1440), (200, 1690)], 10).move(P.SILO[0], 235, P.SILO[1]))
-put(H.cart(0, 0, 0), 4380, G(4380, 4150), 4150, yaw=-35)
+put(H.cart(0, 0, 0), 4380, G(4380, 4150), 4150, yaw=-35, big=True)
 lamp(5000, 3990, 0, y=235); lamp(5700, 1960, 180, y=235)
 
 # == the Old Stone
@@ -404,7 +408,7 @@ for x, z, r in GIANTS:
     look += H.pumpkin(x, y - 20, z, r, x % 90)
     giants += H.pumpkin_hull(x, y - 20, z, r)
     shade.hull(sphere(x, y + r * .68, z, r * .95, 8, 4, ry=r * .72))
-a.collision("giants", giants)
+a.collision("giants", giants, "SURFACE_NO_CAM_COLLISION_77")
 shade.hull(sphere(P.LODGE[0], y + P.LODGE[2] * .68, P.LODGE[1], P.LODGE[2] * .95, 8, 4, ry=P.LODGE[2] * .72))
 r2 = random.Random(5)
 for i in range(34):  # small ones along the edges, the middle stays free for the fight
@@ -457,8 +461,8 @@ for h_, l_, r_ in ((90, -6, 5), (215, 4, -3), (330, -3, 6)):
 a.add("tunnel_boards", boards_, col=False)
 a.collision("tunnel_shut", box(px - 262, P.START_Y - 30, pz - 180, px + 262, P.START_Y + 480, pz - 140, "planks"))
 for s_ in (-1, 1):
-    x_, z_ = (-370, 845)[s_ > 0], 5190
-    put(H.pillar(x_, G(x_, z_), z_))
+    x_, z_ = (-440, 1010)[s_ > 0], 5190
+    put(H.pillar(x_, G(x_, z_), z_), big=True)
     glows.append((x_, G(x_, z_) + 324, z_))
     a.light(x_, G(x_, z_) + 400, z_, (1.0, .62, .25), 900, .8)
     shade.hull(cbox(x_, G(x_, z_), z_, 130, 360, 130))
@@ -466,9 +470,9 @@ for s_ in (-1, 1):
     path = [(x, G(x, z), z) for x, z in path]
     a.add("start_wall" + "ab"[s_ > 0], H.stone_wall(path if s_ > 0 else path[::-1], 110, 90))
 nb = (-165, P.START_Y - 60, 4880)
-put(H.name_board(*nb, 14, deep=330))
+put(H.name_board(*nb, 14, deep=330), big=True)
 shade.hull(box(-340, 180, -20, 340, 440, 20).rot_y(14).move(*nb))
-put((Mesh(), H.pumpkin(0, 0, 0, 90) + H.pumpkin(150, 0, 60, 60, 20, rows=3, ribs=7) + H.pumpkin(-40, 0, 140, 46, 60, rows=3, ribs=7), H.pumpkin_hull(0, 0, 0, 90)), 960, G(960, 5420), 5420)
+put((Mesh(), H.pumpkin(0, 0, 0, 90) + H.pumpkin(150, 0, 60, 60, 20, rows=3, ribs=7) + H.pumpkin(-40, 0, 140, 46, 60, rows=3, ribs=7), H.pumpkin_hull(0, 0, 0, 90)), 1090, G(1090, 5420), 5420)
 
 exec(compile((HERE / "nooks.py").read_text(), str(HERE / "nooks.py"), "exec"))
 
@@ -490,10 +494,10 @@ for x, z, yaw in ((1010, 3960, 180), (330, 2010, 0), (-1900, 1080, 60), (-3080, 
     lamp(x, z, yaw)
 HAY = [(1900, 3560, 30), (2760, 3260, 75), (3050, 3620, 10), (2960, 2920, 50), (2050, 4020, 80)]
 for x, z, yaw in HAY:
-    put(H.bale(x, G(x, z) - 8, z, 165, 250, yaw))
+    put(H.bale(x, G(x, z) - 8, z, 165, 250, yaw), big=True)
     shade.hull(H.bale(x, G(x, z) - 8, z, 165, 250, yaw)[2])
-put(total(H.cube_bale(0, 0, 0, yaw=10), H.cube_bale(290, 0, 20, yaw=-8), H.cube_bale(140, 200, 10, yaw=20)), 1700, G(1700, -5450), -5450)
-put((Mesh(), H.well(0, 0, 0), cylinder(0, 0, 0, 125, 92, 8, "stone") + cylinder(0, 92, 0, 80, 200, 6, "stone")), 4720, G(4720, 1330), 1330, yaw=30)
+put(total(H.cube_bale(0, 0, 0, yaw=10), H.cube_bale(290, 0, 20, yaw=-8), H.cube_bale(140, 200, 10, yaw=20)), 1700, G(1700, -5450), -5450, big=True)
+put((Mesh(), H.well(0, 0, 0), cylinder(0, 0, 0, 125, 92, 8, "stone") + cylinder(0, 92, 0, 80, 200, 6, "stone")), 4720, G(4720, 1330), 1330, yaw=30, big=True)
 put(H.log(0, 0, 0, 640, 235), LOG[0], G(*LOG[:2]) - 78, LOG[1], yaw=LOG[2], name="log")
 dx, dz = -3000, 4800
 put(H.dock(640), dx, 0, dz + 40, yaw=180, name="dock")
@@ -556,13 +560,13 @@ def tree(kind, x, z, s=1.0, y=None):
 O, C, Y_, PO = "tree_orange", "tree_crimson", "tree_gold", "poplar"
 for kind, x, z, s in ((C, -760, 6330, 1.15), (O, -2420, 4720, 1.0), (Y_, -2280, 6330, 1.1), (O, -3050, 6350, 1.2), (C, -3850, 6150, 1.0), (Y_, -4250, 6300, 1.15), (O, -4750, 6480, 1.05), (C, -6120, 5560, 1.1), (Y_, -6420, 5150, 1.0), (O, -4400, 5650, .95),
                       (O, 1230, 6420, 1.0), (Y_, 2120, 4780, 1.0), (C, 3350, 6000, 1.15), (O, 4150, 5600, 1.05), (Y_, 4950, 5250, 1.1), (C, 5700, 5100, 1.0), (O, 6250, 4400, 1.1),
-                      (O, 1290, 2060, 1.0), (C, -650, 2420, 1.0), (Y_, -1500, 2620, 1.1), (O, -2650, 1750, 1.0), (C, -3750, 2450, 1.0), (Y_, -4500, 2350, 1.05), (O, -6600, 2350, 1.1), (C, -6500, 2950, 1.0),
+                      (O, 1290, 2060, 1.0), (C, -650, 2420, 1.0), (Y_, -1500, 2620, 1.1), (O, -2650, 1750, 1.0), (C, -3750, 2450, 1.0), (Y_, -4500, 2350, 1.05), (O, -6600, 2250, 1.1), (C, -6640, 2830, 1.0),
                       (O, 900, -5700, 1.1), (Y_, 1500, -6300, 1.15), (C, 2150, -6150, 1.05), (O, 2900, -5900, 1.1), (Y_, 3200, -5100, 1.0), (C, -1450, -5750, 1.05), (O, -1900, -6400, 1.15), (Y_, -2500, -5250, 1.0), (O, 700, -6500, 1.0),
                       (C, 6640, 60, 1.0), (O, 6500, 1000, 1.05), (Y_, 6400, -3000, 1.1), (O, 6300, -3900, 1.0), (C, 5900, -4600, 1.0), (Y_, 3650, -4500, 1.0), (O, 6500, -5000, 1.05)):
     tree(kind, x, z, s)
 for i in range(6):
     tree(PO, 6560, -2600 + i * 430 if i < 5 else -480, 1.0 + .06 * (i % 3))
-for x, z in ((4600, 4700), (4000, 5000), (2350, 5900), (3560, 1700), (3050, 2250)):
+for x, z in ((4600, 4700), (4000, 5000), (2560, 6180), (3560, 1700), (2760, 2130)):
     tree(PO, x, z, 1.05)
 for deg, r_, ty, kind in ((52, 2650, 560, O), (112, 2660, 560, Y_), (-165, 2660, 560, C), (-40, 2110, 900, Y_), (62, 2100, 900, C), (103, 1570, 1240, O), (-165, 1610, 1240, Y_), (-70, 1600, 1240, C), (-140, 1120, 1560, O), (125, 1120, 1560, Y_)):
     tree(kind, *P.polar(deg, r_), .82, ty)
@@ -580,6 +584,20 @@ for kind, x, ty, z, s in trees:
 
 bushes = Mesh()
 r3 = random.Random(9)
+_road_spots = [(x_, z_) for p_ in roads.values() for x_, z_ in p_.p]
+
+
+def before_the_lens(x, z, r=230):
+    """Would it stand between a walker on a road and the valley's camera, which looks at him from 1000 further out?"""
+    for rx_, rz_ in _road_spots:
+        ox_, oz_ = rx_ - P.MILL[0], rz_ - P.MILL[1]
+        l_ = math.hypot(ox_, oz_)
+        t_ = ((x - rx_) * ox_ + (z - rz_) * oz_) / l_
+        if 60 < t_ < 1120 and abs((x - rx_) * oz_ - (z - rz_) * ox_) / l_ < r:
+            return True
+    return False
+
+
 def cluster(mat, x, z, n_, spread, w_, h_, y=None, planes=2):
     global bushes
     for _ in range(n_):
@@ -587,17 +605,27 @@ def cluster(mat, x, z, n_, spread, w_, h_, y=None, planes=2):
         yy = G(px, pz_) if y is None else y
         if y is None and any(p_.near(px, pz_)[0] < P.ROAD_W[k_] / 2 + 60 for k_, p_ in roads.items()):
             continue
+        if mat.startswith("bush") and before_the_lens(px, pz_):
+            l_ = math.hypot(px - P.MILL[0], pz_ - P.MILL[1])  # further out, behind the camera
+            px, pz_ = px + (px - P.MILL[0]) / l_ * 760, pz_ + (pz_ - P.MILL[1]) / l_ * 760
+            if before_the_lens(px, pz_) or not inside(RIM_IN, px * 1.03, pz_ * 1.03):
+                print("no bush at", round(px), round(pz_))
+                continue
+            yy = G(px, pz_)
         k = .8 + .4 * r3.random()
         q = cross_planes(0, -8, 0, w_ * k, h_ * k, mat, planes)
         q.faces = q.faces[::2]  # the material is two-sided
         bushes += q.rot_y(r3.random() * 90).move(px, yy, pz_)
 
 
-for x, z in ((-900, 5650), (1500, 5750), (2950, 5550), (-2700, 6100), (-4700, 6050), (6350, 3500), (6050, -4250), (-6650, 3000), (1150, -6100), (2500, -5800), (-2150, -6150), (3500, -5400), (6650, -200), (-1000, 2250), (1350, 2250)):
+for x, z in ((-900, 5650), (1500, 5750), (2950, 5550), (-2700, 6100), (-4700, 6050), (6350, 3500), (6050, -4250), (-6680, 3560), (1150, -6100), (2500, -5800), (-2150, -6150), (3500, -5400), (6650, -200), (-1000, 2250), (1350, 2250)):
     cluster("bush_red" if (x + z) % 100 else "bush_gold", x, z, 3, 260, 300, 270)
 for x, z in ((250, 5200), (900, 4600), (1500, 4900), (-700, 5000), (-3900, 5000), (2350, 1100), (-2150, 1500), (-3050, 300), (-3100, -1900), (3050, -1500), (3000, -3000), (1500, -4650), (-1600, -4600), (5700, 500), (4900, 4500), (4200, 3900),
              (-5800, 2500), (-4700, 2150), (5550, -2700), (5900, -3500), (3900, -3700), (1900, 3300), (-6000, 5000)):
     cluster("tuft", x, z, 5, 330, 170, 150)
+for i, (x, z) in enumerate(FIELD):  # and across the edge of the stubble field, so that it doesn't end like a carpet
+    if i % 2 == 0:
+        cluster("tuft", x, z, 2, 80, 115, 95)
 for x, z in ((-4550, 3400), (-4350, 4350), (-2150, 4500), (-2050, 3050), (-3400, 2760), (2300, 3050), (4700, 650), (4400, -4300), (5300, -4400), (-5250, 3500), (-6250, 4500), (3300, 2150)):
     # reeds stand where the water is ankle deep
     for _ in range(7):
@@ -685,6 +713,7 @@ if look.faces:
     a.add("ornament", look, col=False)
 if unseen.faces:
     a.collision("things_col", unseen, "SURFACE_NO_CAM_COLLISION")
+a.collision("bulky_col", bulky, "SURFACE_NO_CAM_COLLISION_77")
 
 # == evening shadows on the ground
 a.add("shadows", shade.cast(floors, skip={f"bed{k}" for k in range(16)}), col=False, ao=False, max_edge=1e9)

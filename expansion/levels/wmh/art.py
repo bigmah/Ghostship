@@ -128,6 +128,18 @@ def stubble():
     return img
 
 
+def rim(kind):
+    """The rim of a field or a trodden place, u across from inside (clear) over full to outside (ragged)."""
+    w, h = 32, 32
+    base = {"stubble": stubble, "dirt": dirt}[kind]()
+    x, y = grid(w, h)
+    end = .60 + .22 * noise(w, h, 1, 4, cells_y=7)[:, :1] + .10 * noise(w, h, 1, 9, cells_y=16)[:, :1] + .05 * noise(w, h, 16, 6, cells_y=16)
+    alpha = np.clip((end - x) * 9, 0, 1) * np.clip((x - .04) / .30, 0, 1)
+    dark = {"stubble": .80, "dirt": .90}[kind]
+    base = shade(base[..., :3], np.clip(dark + (end - x) * 1.6, dark, 1))  # the grass throws a little shadow
+    return np.dstack([base, alpha]).astype(np.float32)
+
+
 def pebbles():
     return tg.cobble(32, 32, "#b3967c", "#6a5548", 26, 5, 0.32)
 
