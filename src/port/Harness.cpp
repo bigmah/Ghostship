@@ -286,6 +286,24 @@ bool Value(const std::string& name, float* out) {
         const u32 stars =
             gCurrCourseNum > 0 ? save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) : 0;
         *out = (float)__builtin_popcount(stars & 0x7F);
+    } else if (name.find(':') != std::string::npos) {
+        // <behavior>:<index>:<x|y|z|dist|action|timer> of an object, <behavior>:count
+        const size_t a = name.find(':'), b = name.find(':', a + 1);
+        const std::string who = name.substr(0, a), what = name.substr((b == std::string::npos ? a : b) + 1);
+        if (what == "count") {
+            int n = 0;
+            while (FindObject(who, n) != nullptr) n++;
+            *out = (float)n;
+            return true;
+        }
+        Object* o = FindObject(who, atoi(name.c_str() + a + 1));
+        if (what == "x") *out = o != nullptr ? o->oPosX : NAN;
+        else if (what == "y") *out = o != nullptr ? o->oPosY : NAN;
+        else if (what == "z") *out = o != nullptr ? o->oPosZ : NAN;
+        else if (what == "dist") *out = o != nullptr ? o->oDistanceToMario : NAN;
+        else if (what == "action") *out = o != nullptr ? (float)o->oAction : NAN;
+        else if (what == "timer") *out = o != nullptr ? (float)o->oTimer : NAN;
+        else return false;
     } else return false;
     return true;
 }
