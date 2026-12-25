@@ -243,10 +243,12 @@ def river(a):
     side = (-d[2], 0, d[0])
     fall = [(end[0] + d[0] * f, end[1] - g, end[2] + d[2] * f) for f, g in ((-20, 0), (150, 40), (290, 220), (380, 560), (440, 1200), (480, 2200), (500, 3400))]
     m, run = Mesh(), 0.0
-    for p, q in zip(fall, fall[1:]):
+    w = RIV_W[-1] + 45                                                                  # as wide as the river, narrower below
+    wide = [w, w - 10, w - 40, w - 80, w - 110, w - 130, w - 140]
+    for (p, wp), (q, wq) in zip(zip(fall, wide), zip(fall[1:], wide[1:])):
         l = math.dist(p, q)
         for u0, u1 in ((-1, 0), (0, 1)):
-            pts = [(p[0] + side[0] * u * 600, p[1], p[2] + side[2] * u * 600) for u in (u0, u1)] + [(q[0] + side[0] * u * 600, q[1], q[2] + side[2] * u * 600) for u in (u1, u0)]
+            pts = [(p[0] + side[0] * u * wp, p[1], p[2] + side[2] * u * wp) for u in (u0, u1)] + [(q[0] + side[0] * u * wq, q[1], q[2] + side[2] * u * wq) for u in (u1, u0)]
             m += facing(pts, (d[0], .3, d[2]), mat="fudge_fall", uv=[(u0 * 600, run), (u1 * 600, run), (u1 * 600, run + l), (u0 * 600, run + l)])
         run += l
     a.add("fall", m, col=False, ao=False, max_edge=1600)
@@ -444,11 +446,11 @@ def arena(a):
     a.add("arena_rim", rim_ + wall, col=False)
     a.collision("arena_solid", prism(circle(lx, lz, 975, 28), -40, 238, None), "SURFACE_NOT_SLIPPERY")
     # two wafers lead across
-    p0, p1 = (-2640, -4880), (-3200, -4760)
+    p0, p1 = (-2640, -4880), (-3262, -4747)                                             # its end lies on the biscuit
     L_ = math.dist(p0, p1)
     yaw = math.degrees(math.atan2(p1[0] - p0[0], p1[1] - p0[1]))
     y0 = height(*p0)
-    m = road([(p0[0], y0 + 6, p0[1]), lerp((p0[0], y0 + 6, p0[1]), (p1[0], 240, p1[1]), .5), (p1[0], 240, p1[1])], 330, {"top": "wafer", "side": "wafer_edge", "bottom": "wafer_edge"}, 46)
+    m = road([(p0[0], y0 + 6, p0[1]), (lerp(p0[0], p1[0], .8), 246, lerp(p0[1], p1[1], .8)), (p1[0], 246, p1[1])], 330, {"top": "wafer", "side": "wafer_edge", "bottom": "wafer_edge"}, 46)
     a.add("arena_bridge", m)
     s, c = math.sin(rad(yaw)), math.cos(rad(yaw))
     posts, solid = Mesh(), Mesh()

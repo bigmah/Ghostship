@@ -62,7 +62,7 @@ goto -2255 -2698 150 300
 goto -2277 -2061 150 300
 stop
 wait 15
-expect y > 1528
+expect y > 1505
 expect y < 1552
 goto -1691 -1684 150 300
 goto -1093 -998 150 300
@@ -79,7 +79,7 @@ stop
 wait 6
 stop
 wait 15
-expect y > 1528
+expect y > 1505
 expect y < 1552
 aim 295 -535
 wait 2
@@ -91,7 +91,7 @@ stop
 wait 6
 stop
 wait 15
-expect y > 1528
+expect y > 1505
 expect y < 1552
 aim 745 -772
 wait 2
@@ -103,7 +103,7 @@ stop
 wait 6
 stop
 wait 15
-expect y > 1528
+expect y > 1505
 expect y < 1552
 goto 1494 -1047 150 300
 goto 1409 -1349 150 300

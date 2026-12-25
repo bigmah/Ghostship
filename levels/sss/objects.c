@@ -109,7 +109,7 @@ static s32 raft_position(s32 clock, Vec3f pos, s32 *heading) {
     s32 fall = MAX(clock - end, 0), k;
 
     for (k = 0; k < 3; k++) {
-        pos[k] = p[k] + (q[k] - p[k]) * f + (k == 1 ? -0.6f * fall * fall : (q[k] - p[k]) / 8.0f * fall);
+        pos[k] = p[k] + (q[k] - p[k]) * f + (k == 1 ? (3.0f - 0.42f * fall) * fall : (q[k] - p[k]) / 8.0f * fall);
     }
     *heading = atan2s(q[2] - p[2], q[0] - p[0]);
     return fall;

@@ -39,8 +39,8 @@ DIALOG(DIALOG_206, 5, 30,
        "Who took a slice of this\n"
        "cake? The crumbs lead up\n"
        "to the first icing.\n"
-       "\n"
-       "\n"
+       "Up there, listen for the\n"
+       "rolling jawbreakers!\n"
        "Too steep? The wafer way\n"
        "on the right is made for\n"
        "small legs. Keep circling\n"
@@ -89,7 +89,9 @@ DIALOG(DIALOG_210, 5, 30,
        "lives on it. He has a\n"
        "very short temper.\n"
        "He can't stand fudge.\n"
-       "Dunk him in it!")
+       "But he is a tough cookie:\n"
+       "one bath won't do.\n"
+       "Dunk him three times!")
 
 // at the hole in the third tier
 DIALOG(DIALOG_211, 5, 30,
