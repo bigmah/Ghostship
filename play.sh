@@ -217,11 +217,10 @@ if [ -f "$BUILD/CMakeCache.txt" ]; then
         "delete the $BUILD folder, run ./play.sh --no-run, and put them back."
 fi
 
-STB="$BUILD/_deps/stb/stb_image.h"  # an empty file when its download failed
-if [ ! -f "$BUILD/build.ninja" ] || [ ! -s "$STB" ]; then
-    step configure "Setting up the build" cmake -S . -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release ${flags[@]+"${flags[@]}"}
-    [ -s "$STB" ] || die "A file couldn't be downloaded (stb_image.h). Are you online? Run ./play.sh again."
-fi
+configure() { cmake -S . -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release ${flags[@]+"${flags[@]}"}; }
+# This downloads a dozen libraries, so one hiccup shouldn't end it.
+configure_twice() { configure || { echo "Trying again"; sleep 5; configure; }; }
+[ -f "$BUILD/build.ninja" ] || step configure "Setting up the build" configure_twice
 if [ -x "$BUILD/Ghostship" ]; then step build "Checking for changes" cmake --build "$BUILD" --target Ghostship
 else step build "Building the game (a few minutes, only this once)" cmake --build "$BUILD" --target Ghostship; fi
 
