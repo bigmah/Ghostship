@@ -1,0 +1,15 @@
+# Dust bunnies sit under the bed until Mario comes near. One jump, and a coin is left.
+boot tbt 1
+wait 40
+tp -4900 20 1300 -90
+wait 12
+aim -5300 1300 0.5
+wait 4
+press A 14
+wait 9
+until grounded == 1 60
+stop
+wait 30
+goto -5215 1480 40 60
+goto -5230 1560 40 60
+expect coins > 0

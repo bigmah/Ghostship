@@ -286,3 +286,35 @@ void bhv_tbt_windup_key_loop(void) {
     o->oFaceAngleRoll += (s16) s->oAngleVelRoll;
     cur_obj_scale(SOLDIER_SCALE);
 }
+
+// -- fish ----------------------------------------------------------------------------------------------------------
+// The game's own fish would swim out through the glass. These go round and round, faster when Mario is about. Byte 2: number 0-4.
+void bhv_tbt_fish_loop(void) {
+    s32 i = o->oBehParams2ndByte;
+    f32 x, y, z, dx, dy, dz;
+    s16 a;
+
+    if (!o->oTbtReady) {
+        o->oTbtReady = TRUE;
+        o->oTbtA = i * 13100.0f;
+        cur_obj_scale(1.7f);
+        o->oTbtB = 1.0f;
+    }
+    o->oTbtB = approach_f32_symmetric(o->oTbtB, o->oDistanceToMario < 450.0f ? 3.5f : 1.0f, 0.12f);
+    o->oTbtA += (150.0f + 17.0f * i) * o->oTbtB;
+    if (o->oTbtA > 65536.0f) o->oTbtA -= 65536.0f;
+    a = (s16) (s32) o->oTbtA;
+    x = o->oHomeX + (760.0f + 20.0f * i) * sins(a) * ((i & 1) ? -1.0f : 1.0f);
+    z = o->oHomeZ + (405.0f + 10.0f * i) * coss(a);
+    y = o->oHomeY + 60.0f * sins(2 * a + 0x3000 * i);
+    dx = x - o->oPosX;
+    dy = y - o->oPosY;
+    dz = z - o->oPosZ;
+    if (o->oTimer > 0) {
+        o->oFaceAngleYaw = atan2s(dz, dx);
+        o->oFaceAnglePitch = -atan2s(sqrtf(dx * dx + dz * dz), dy);
+    }
+    o->oPosX = x;
+    o->oPosY = y;
+    o->oPosZ = z;
+}

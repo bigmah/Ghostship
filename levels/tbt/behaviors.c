@@ -7,6 +7,7 @@
 #include "game/object_helpers.h"
 #include "engine/surface_load.h"
 #include "behavior_macros.h"
+#include "actors/group13.h"
 #include "objects.h"
 
 #define FLAGS (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_COMPUTE_ANGLE_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)
@@ -85,5 +86,17 @@ const BehaviorScript bhvTbtWindupKey[] = {
     OR_INT(oFlags, OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE),
     BEGIN_LOOP(),
         CALL_NATIVE(bhv_tbt_windup_key_loop),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvTbtFish[] = {
+    BEGIN(OBJ_LIST_DEFAULT),
+    OR_INT(oFlags, FLAGS),
+    SET_FLOAT(oDrawingDistance, 6000),
+    LOAD_ANIMATIONS(oAnimations, cyan_fish_seg6_anims_0600E264),
+    ANIMATE(0),
+    SET_HOME(),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_tbt_fish_loop),
     END_LOOP(),
 };

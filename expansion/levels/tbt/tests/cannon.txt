@@ -1,5 +1,5 @@
 # The buddy in the castle yard opens the cannon; a shot reaches the bookshelf.
-boot tbt
+boot tbt 2
 wait 60
 tp 640 20 200 180
 wait 20

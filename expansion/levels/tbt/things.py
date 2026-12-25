@@ -147,5 +147,6 @@ def foes(a):
     for x, y, z, acts in ((5150, 1000, -900, "ALL_ACTS"), (5330, 1800, 250, "ALL_ACTS"), (5600, 2600, 900, "ALL_ACTS"), (4900, 200, 1500, "ACT_5"), (5330, 1800, -1900, "ACT_5"), (5600, 2600, -900, "ACT_5")):
         foe("MODEL_BOOKEND", "bhvFlyingBookend", (x, y, z), -90, "0", acts)
     # aquarium
-    foe("MODEL_NONE", "bhvFishGroup", (2400, 600, -5900), 0, "FISH_SPAWNER_BP_FEW_CYAN << 16")
+    for i in range(5):
+        foe("MODEL_CYAN_FISH", "bhvTbtFish", (2400, (640, 420, 780, 530, 720)[i], -5900), 0, f"{i} << 16")
     foe("MODEL_NONE", "bhvChirpChirp", (2400, 600, -5900))
