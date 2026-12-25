@@ -1805,6 +1805,8 @@ static void PlayAudioBlock() {
 }
 
 void GameEngine::HandleAudioThread() {
+    int reserve = 0;
+
     while (audio.running) {
         {
             std::unique_lock<std::mutex> Lock(audio.mutex);
@@ -1818,15 +1820,15 @@ void GameEngine::HandleAudioThread() {
         }
         std::unique_lock<std::mutex> Lock(audio.mutex);
 
-        // One block of sound per game frame. If little is in reserve, because the game has just stalled (a level or a
-        // shader was loading) or doesn't reach 30 frames per second, make more, or the sound keeps crackling.
-        const int enough = SAMPLES_HIGH * NUM_AUDIO_CHANNELS + AudioPlayerGetDesiredBuffered() / 2;
-        int buffered;
+        // Usually one block of sound per game frame. Make more if that wouldn't last for another game frame as long as
+        // the last one: when the game has stalled or doesn't reach 30 frames per second, the sound would crackle.
+        constexpr int margin = 440; // a bit more than a sound card asks for at once (512 samples at 44.1 kHz are 372 here)
+        const int used = reserve - AudioPlayerBuffered();
         int blocks = 0;
         do {
             PlayAudioBlock();
-            buffered = AudioPlayerBuffered(); // always 0 without a sound device
-        } while (++blocks < 4 && buffered > 0 && buffered < enough);
+            reserve = AudioPlayerBuffered(); // always 0 without a sound device
+        } while (++blocks < 4 && reserve > 0 && reserve < used + margin);
 
         audio.processing = false;
         audio.cv_from_thread.notify_one();
