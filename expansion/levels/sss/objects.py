@@ -150,7 +150,7 @@ def place(L, a, info):
     # -- blue coins: the switch is in the forest, the coins run to the edge of the wood
     x, z = -3120, 4420
     a.obj("MODEL_BLUE_COIN_SWITCH", "bhvBlueCoinSwitch", ground(x, z), 0, 0)
-    for x, z in ((-2700, 4460), (-2250, 4500), (-1800, 4560), (-1350, 4650), (-900, 4700), (-450, 4600)):
+    for x, z in ((-2700, 4460), (-2330, 4600), (-1980, 4790), (-1580, 4890), (-1180, 4820), (-780, 4700)):
         a.obj("MODEL_BLUE_COIN", "bhvHiddenBlueCoin", ground(x, z, 40), 0, 0)
 
     # -- 1-ups and hearts

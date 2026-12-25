@@ -84,6 +84,7 @@ def stations(pts, y, step=STEP):
 FORK, MERGE = 38, 56            # rings of the main track where the short cut leaves and comes back
 JUMP = 105                      # ring in front of the gap
 GAP, FALL = 270, 300
+BUMPERS = [(13, -170), (24, 170), (60, 170), (73, -170), (85, 170), (97, -170), (113, 170), (127, -170), (141, 170), (155, -170)]     # ring, units to the right
 
 
 def side(a, b):
@@ -260,7 +261,7 @@ def build(L):
     e = side(low[-2], low[-1])
     efwd = (e[1], -e[0])
     end, yaw1 = platform("end_biscuit", (low[-1][0], low[-1][2]), efwd, 1150, low[-1][1] - 1)
-    ends = dict(top=top, top_y=P[0][1] - 1, yaw=yaw0 + 180, end=end, end_y=low[-1][1] - 1, end_yaw=yaw1, track=P[:JUMP + 1] + low, chute=Q, fwd=fwd, efwd=efwd)
+    ends = dict(top=top, top_y=P[0][1] - 1, yaw=yaw0 + 180, end=end, end_y=low[-1][1] - 1, end_yaw=yaw1, track=P[:JUMP + 1] + low, bank=bank[:JUMP + 1] + bank[JUMP:], chute=Q, fwd=fwd, efwd=efwd)
 
     def gate(name, c, y, face, r, frame):
         """Wall of cake with a tunnel mouth; stands on the far side of a platform and looks along face (yaw)."""
@@ -362,6 +363,10 @@ def place(L, a, e):
     d = ((p[0] - b[0]), (p[2] - b[2]))
     l = math.hypot(*d)
     a.coins([(p[0] + d[0] / l * 210 * k, p[1] + 110 + 60 * k - 26 * k * k, p[2] + d[1] / l * 210 * k) for k in range(1, 5)])
+    for i, off in BUMPERS:                                          # gumdrops off the middle, with room to pass on both sides: no pocket to get caught in
+        p = T[i]
+        sx, sz = side(p, T[i + 1])
+        a.obj("MODEL_SSS_BUMPER", "bhvSssSolid", (p[0] + sx * off, p[1] - e["bank"][i] * off + 6, p[2] + sz * off), 36 * i, "0x00040000", note=f"bumper at ring {i}")
     ex, ez = e["end"]
     a.coin_ring((ex, e["end_y"] + 60, ez), 420, 8)
     x, y, z = q[9]

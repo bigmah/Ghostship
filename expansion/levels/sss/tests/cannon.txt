@@ -1,0 +1,34 @@
+# the pink bob-omb opens the cannon; shot over the meadow
+boot sss 1
+wait 60
+tp 2230 200 5650 0
+wait 10
+face 354
+press B
+wait 40
+press A
+wait 60
+press A
+wait 60
+press A
+wait 60
+press A
+wait 60
+press A
+wait 100
+press A
+wait 100
+press A
+wait 60
+press A
+wait 60
+tp 2850 500 5450 180
+wait 160
+stick 0 -60
+wait 12
+stop
+wait 5
+press A
+until y > 2000 60
+until grounded == 1 300
+expect z < 4500
