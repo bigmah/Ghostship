@@ -16,6 +16,9 @@ void bhv_mnc_guest_init(void) {
     o->oGuestYaw = o->oMoveAngleYaw;
     o->oGuestSize = 1.0f;
     o->oMncS2 = random_u16();
+    if (o->oGuestMood == MNC_CHEER) {
+        o->activeFlags |= ACTIVE_FLAG_INITIATED_TIME_STOP; // goes on cheering while the star's cutscene stops time
+    }
     if (o->oGuestMood == MNC_WORRY) {
         cur_obj_set_model(MODEL_MNC_GUEST_WORRIED);
     }

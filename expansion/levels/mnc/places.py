@@ -238,8 +238,8 @@ def yard(k):
 def alley(k):
     """Behind the big top, under the coaster: posters, blue lamps, and the artists having a smoke."""
     a, g = k.a, k.ground
-    for z in (620, -1250, -2700):
-        k.lamp(-5600, z, 400, blue=True)
+    for x, z in ((-5190, 330), (-5490, -1390), (-5490, -2700)):         # against the wall, out of the walking line
+        k.lamp(x, z, 400, blue=True)
     for z, name in ((-860, "poster_show"), (-1250, "poster_star"), (-1600, "poster_boo")):
         a.add("alley_poster", picture(-5428, g(-5600, z) + 250, z, 170, 330, name, -90), col=False, ao=False)
     for z in (-250, -1250, -2100):
@@ -248,9 +248,9 @@ def alley(k):
         z = 900 - 370 * i
         x = -5620 - 90 * math.sin(i * 1.1)
         a.coins([(x, g(x, z) + 40, z)])
-    for x, z, s, t in ((-5560, -350, 170, 12), (-5580, -540, 140, 40), (-5590, -2050, 160, 25)):
+    for x, z, s, t in ((-5438, -350, 170, 10), (-5470, -530, 140, 14), (-5410, -2050, 160, -12)):
         k.put("crate", p.crate(s), x, z, t)
-    k.put("barrel", p.barrel(), -5560, -2230, solid=cylinder(0, 0, 0, 60, 170, 6, None, bottom=False))
+    k.put("barrel", p.barrel(), -5335, -2230, solid=cylinder(0, 0, 0, 60, 170, 6, None, bottom=False))
     k.lamp(-4560, -3900, 400, blue=True)
 
 

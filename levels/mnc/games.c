@@ -170,7 +170,7 @@ void bhv_mnc_bell_loop(void) {
     o->oFaceAngleYaw = pad->oFaceAngleYaw;
     if (o->oAction == 1) { // rung
         if (o->oTimer == 0) {
-            gMncCheerUntil = gGlobalTimer + 130;
+            gMncCheerUntil = gGlobalTimer + 230;
             o->oBellSwing = 1.0f;
             play_sound(SOUND_GENERAL_RACE_GUN_SHOT, o->header.gfx.cameraToObject);
             play_sound(SOUND_GENERAL_SHORT_STAR, gGlobalSoundSource);

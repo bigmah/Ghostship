@@ -207,7 +207,7 @@ def poster_star(w=32, h=64):
     rays = np.sin(np.arctan2(y - 0.45, (x - 0.5) * 0.5) * 12) > 0
     img = np.where((rays & (mask_rect(w, h, 0.08, 0.05, 0.92, 0.95) > 0.5))[..., None], rgb("#2c8c80"), img).astype(np.float32)
     img = draw(img, mask_poly(w, h, [(px, 0.45 + (py - 0.45) * w / h) for px, py in star_points(0.5, 0.45, 0.4)]), "#ffd84a")
-    return text(img, "WIN!", 5, 48, "#ffffff", 1, "#0c3a3a")
+    return text(img, "STAR", 5, 48, "#ffffff", 1, "#0c3a3a")
 
 
 def poster_moon(w=32, h=64):
