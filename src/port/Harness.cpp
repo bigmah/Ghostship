@@ -286,6 +286,8 @@ bool Value(const std::string& name, float* out) {
         const u32 stars =
             gCurrCourseNum > 0 ? save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) : 0;
         *out = (float)__builtin_popcount(stars & 0x7F);
+    } else if (name.rfind("star", 0) == 0 && name.size() == 5 && gCurrCourseNum > 0) { // star1 ... star7: 1 when it's collected
+        *out = (save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) >> (name[4] - '1')) & 1;
     } else return false;
     return true;
 }
