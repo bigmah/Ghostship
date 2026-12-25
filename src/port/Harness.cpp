@@ -372,6 +372,14 @@ bool Run(const Command& c) {
         } else {
             Teleport(o->oPosX + F(c, 3), o->oPosY + F(c, 4), o->oPosZ + F(c, 5));
         }
+    } else if (op == "objaction") {
+        // objaction <behavior> <index> <action>
+        Object* o = FindObject(S(c, 1), I(c, 2, 0));
+        if (o == nullptr) {
+            Fail(c, "no object %s #%d", S(c, 1).c_str(), I(c, 2, 0));
+        } else {
+            o->oAction = I(c, 3, 0);
+        }
     } else if (op == "vel") {
         m->forwardVel = F(c, 1);
         if (c.args.size() > 2) m->vel[1] = F(c, 2);

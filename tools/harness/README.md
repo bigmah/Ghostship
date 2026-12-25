@@ -20,6 +20,7 @@ Yaw is in degrees: 0 faces +z, 90 faces +x, 180 faces -z.
 | `wait <frames>` | |
 | `tp <x> <y> <z> [yaw]` | Teleport Mario |
 | `tpobj <behavior> [index] [dx dy dz]` | Teleport to an object, e.g. `tpobj bhvStar 0` |
+| `objaction <behavior> <index> <action>` | Set an object's `oAction`, e.g. to see the end of a boss without the fight |
 | `goto <x> <z> [radius] [timeout] [mag]` | Run to a point, fails on timeout |
 | `aim <x> <z> [mag]` / `dir <yaw> [mag]` / `stick <x> <y>` | Keep running towards a point, in a direction, or with a raw stick; doesn't block |
 | `press <button> [frames]` | A B Z START L R CU CD CL CR DU DD DL DR; doesn't block |
