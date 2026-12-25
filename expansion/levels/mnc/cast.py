@@ -15,7 +15,7 @@ def stars(k):
     a.obj("MODEL_STAR", "bhvStar", (2700, l.HELTER_TOP + 130, -3600), param="0x00000000", note="star 1: balcony of the helter-skelter")
     # star 2 is the big top's (bigtop.py), star 3 falls out of the high striker (its pad has the index)
     a.obj("MODEL_STAR", "bhvStar", (-2560, 1590, -5830), param="0x03000000", note="star 4: signal box")
-    a.obj("MODEL_NONE", "bhvHiddenRedCoinStar", (l.FIRE[0], 400, l.FIRE[1]), param="0x04000000", note="star 5: over the camp fire")
+    a.obj("MODEL_NONE", "bhvHiddenRedCoinStar", (l.FIRE[0], 400, l.FIRE[1] - 350), param="0x04000000", note="star 5: beside the camp fire")
     a.obj("MODEL_NONE", "bhvMncBalloonGoal", (120, 450, -150), param="0x05000000", acts="ACT_6", note="star 6: by the moon fountain")
 
 
@@ -99,7 +99,55 @@ def boxes(k):
         a.obj("MODEL_BREAKABLE_BOX", "bhvBreakableBox", (x, k.ground(x, z), z), 0, "1 << 16", note="box with coins")
 
 
+def guests(k):
+    """The public: every night it gathers where tonight's star is, so that the park looks different in every act. They melt away when Mario comes close."""
+    a = k.a
+
+    def crowd(acts, look, spots, mood="MNC_QUEUE", y=None):
+        for i, (x, z) in enumerate(spots):
+            kind = (1, 3, 0, 1, 0, 3)[i % 6]
+            a.obj(f"MODEL_MNC_GUEST + {kind}", "bhvMncGuest", (x, (k.ground(x, z) if y is None else y) + 14, z), round(math.degrees(math.atan2(look[0] - x, look[1] - z))),
+                  f"{mood} << 24 | {kind} << 16", acts, note="guest")
+
+    crowd("ACT_1", (0, -3500), ((-250, -2870), (-330, -2700), (-210, -2550), (-300, -2380), (260, -2760), (330, -2590)))          # in line for the wheel
+    crowd("ACT_2", (l.TENT[0] + 1200, l.TENT[1]), ((-2650, -1420), (-2540, -1530), (-2430, -1440), (-2560, -1060), (-2440, -990), (-2370, -1120)))
+    sx, sz = l.STRIKER
+    crowd("ACT_3", (sx - 240, sz + 50), [(sx - 240 + 620 * math.sin(math.radians(t)), sz + 50 + 620 * math.cos(math.radians(t))) for t in (-150, -122, -95, -68, -40, -15)], "MNC_CHEER")
+    crowd("ACT_4", (4750, 250), ((4240, -330), (4290, -130), (4220, 100), (4260, 560), (4330, 800)), "MNC_WORRY", 605)
+    crowd("ACT_5", l.FIRE, [(l.FIRE[0] + 330 * math.sin(math.radians(t)), l.FIRE[1] + 330 * math.cos(math.radians(t))) for t in (10, 75, 105, 225, 300)])
+    crowd("ACT_6", (120, -550), ((-330, 1500), (-160, 1420), (-560, 1440), (560, 200), (420, 60), (-350, 130)))
+    # in every act: a stroller at the pond, one behind the tent, riders who never get off
+    a.obj("MODEL_MNC_GUEST + 1", "bhvMncGuest", (760, k.ground(760, -900) + 14, -900), 250, "MNC_QUEUE << 24 | 1 << 16", note="guest")
+    a.obj("MODEL_MNC_GUEST", "bhvMncGuest", (-5290, l.HILL + 14, -1130), -60, "MNC_QUEUE << 24", note="artist at the back door")
+    # act 2: searchlights over the big top; act 4: alarm at the station
+    for i, (x, z) in enumerate(((-2620, -2050), (-2560, -500))):
+        a.obj("MODEL_MNC_SEARCHLIGHT", "bhvMncSearchlight", (x, l.HILL + 96, z), 0, f"{i} << 16", "ACT_2", note="searchlight")
+        k.put("searchlight", cylinder(0, 0, 0, 70, 30, 8, "iron") + cylinder(0, 30, 0, 50, 60, 10, {"side": "iron", "top": "lamp"}, r2=62), x, z, solid=cylinder(0, 0, 0, 66, 92, 8, None, bottom=False))
+    for i, z in enumerate((-420, 980)):
+        a.obj("MODEL_MNC_ALARM", "bhvMncAlarm", (4140, 1075, z), 0, f"{i} << 16", "ACT_4", note="alarm lamp of the runaway")
+    a.obj("MODEL_NONE", "bhvMncOpening", (0, 640, 6500), 0, note="the first look at the park")
+
+
+def crowd_models(L):
+    for i, (kind, worried) in enumerate((("plain", False), ("top", False), ("straw", False), ("bow", False))):
+        g = L.model(f"guest_{i}", cull=300)
+        g.add("guest", p.guest(kind, worried), col=False)
+        g.light(0, 260, 200, (1.0, 0.86, 0.72), 700, 0.7, shadow=False)
+    g = L.model("guest_worried", cull=300)
+    g.add("guest", p.guest("top", True), col=False)
+    g.light(0, 260, 200, (1.0, 0.86, 0.72), 700, 0.7, shadow=False)
+    d = L.model("duck", cull=200)
+    d.add("duck", p.duck(1.55) + torus(0, 8, 0, 44, 7, 10, 4, "red_paint"), col=False)
+    d.light(120, 160, 180, (1.0, 0.95, 0.85), 600, 1.6, shadow=False)
+    d.light(-120, 160, -180, (1.0, 0.9, 0.8), 600, 1.1, shadow=False)
+    a = L.model("alarm", cull=300)
+    a.add("alarm", cylinder(0, -20, 0, 40, 16, 8, "iron") + sphere(0, 0, 0, 36, 8, 5, "lamp_red", ry=44) + Mesh().face((-9, -6, 30), (9, -6, 30), (180, 40, 300), (-180, 40, 300), mat="skybeam")
+          + Mesh().face((9, -6, -30), (-9, -6, -30), (-180, 40, -300), (180, 40, -300), mat="skybeam"), col=False, ao=False)
+
+
 def build(k):
+    crowd_models(k.L)
+    guests(k)
     stars(k)
     balloons(k)
     rewards(k)

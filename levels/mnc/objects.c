@@ -26,6 +26,9 @@ void mnc_set_collision(s32 model) {
         case MODEL_MNC_CART:
             col = mnc_cart_collision;
             break;
+        case MODEL_MNC_GATE:
+            col = mnc_gate_collision;
+            break;
         case MODEL_MNC_TRAPEZE:
             col = mnc_trapeze_collision;
             break;
@@ -33,8 +36,7 @@ void mnc_set_collision(s32 model) {
             col = mnc_teacups_collision;
             break;
         case MODEL_MNC_CUP:
-        case MODEL_MNC_CUP_GOLD:
-            col = mnc_cup_collision;
+            col = mnc_cup_0_collision;
             break;
     }
     o->collisionData = (void *) col;

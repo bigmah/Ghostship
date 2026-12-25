@@ -52,18 +52,17 @@ void bhv_mnc_gondola_loop(void) {
 
     // It swings a little on its pin when Mario lands on it. Only what is seen swings, the floor stays level.
     if (on && !(absf(o->oPosX - wheel->oPosX) < 420.0f && o->oPosY < wheel->oPosY)) {
-        // From between the two rims, looking out over Mario's shoulder: on the way up the plank comes down right ahead.
-        // Over the top it looks south under the rim, across the whole park.
+        // Always west of the gondola, between the two rims, looking east past Mario: on the way up the plank comes down right ahead.
+        // Only over the top it swings back behind the wheel and looks south under the rim, across the whole park; so far to the west
+        // that no spoke gets in the way. It never changes sides, or it would fly through the spokes.
         Vec3f eye, focus;
-        f32 out = (o->oPosX > wheel->oPosX) ? 1.0f : -1.0f;
 
         if (coss(angle) > 0.95f) {
-            // its spoke leans to the hub: the eye stays on the other side of it
-            vec3f_set(eye, o->oPosX + 240.0f * out, o->oPosY - 225.0f, o->oPosZ - 700.0f);
-            vec3f_set(focus, o->oPosX, o->oPosY - 330.0f, o->oPosZ);
+            vec3f_set(eye, o->oPosX - 430.0f, o->oPosY - 225.0f, o->oPosZ - 660.0f);
+            vec3f_set(focus, o->oPosX + 20.0f, o->oPosY - 325.0f, o->oPosZ);
         } else {
-            vec3f_set(eye, o->oPosX - 640.0f * out, o->oPosY - 130.0f, o->oPosZ + 70.0f);
-            vec3f_set(focus, o->oPosX + 60.0f * out, o->oPosY - 285.0f, o->oPosZ);
+            vec3f_set(eye, o->oPosX - 640.0f, o->oPosY - 130.0f, o->oPosZ + 70.0f);
+            vec3f_set(focus, o->oPosX + 60.0f, o->oPosY - 285.0f, o->oPosZ);
         }
         mnc_ride_camera(eye, focus, 0.08f);
     }
@@ -136,7 +135,7 @@ void bhv_mnc_teacups_init(void) {
 
     mnc_set_collision(MODEL_MNC_TEACUPS);
     for (i = 0; i < 5; i++) {
-        cup = spawn_object(o, (i & 1) ? MODEL_MNC_CUP : MODEL_MNC_CUP_GOLD, bhvMncCup);
+        cup = spawn_object(o, MODEL_MNC_CUP + i, bhvMncCup);
         cup->oBehParams2ndByte = i;
     }
 }
