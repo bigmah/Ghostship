@@ -177,7 +177,7 @@ def build(L, a):
         r.add(f"reveal_{i}", west.reveal(u, 190, 320, 610, 70, "column", 150, "column"))
         glass = Mesh().face((-160, 0, -70), (160, 0, -70), (160, 610, -70), (-160, 610, -70), mat="lattice_moon" if i == 2 else "lattice", uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
         r.add(f"glass_{i}", west.put(glass, u, 190), mood=False, col=False, ao=False)
-        r.a.collision(f"glass_{i}_solid", west.put(quad((-160, 0, -40), (160, 0, -40), (160, 610, -40), (-160, 610, -40)), u, 190), room=1)
+        r.pane(f"glass_{i}", west, u, 190, 320, 610, -40)
         r.add(f"sill_{i}", west.put(box(-190, -26, 0, 190, 0, 44, "column"), u, 190))
         beam, patch = window_beam(z)
         r.add(f"beam_{i}", beam, mood=False, ao=False)

@@ -312,14 +312,23 @@ def build(L, a):
     for i in range(5):
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (-480 + 240 * i, BEAM_Y, PALMS[0][1]), 0, 0, note="on the beam")
 
-    # fountain, low enough to see the painting over it
-    f = lathe([(352, 0), (352, 26), (330, 34), (330, 78), (356, 90), (356, 112), (296, 112), (290, 30), (0, 30)], 16, "column", 0, FZ, smooth=False)
-    f += lathe([(92, 30), (74, 56), (50, 84), (46, 124), (66, 140)], 12, "column", 0, FZ)
-    f += lathe([(66, 140), (128, 156), (156, 178), (160, 190), (138, 190), (116, 172), (0, 166)], 14, "column", 0, FZ)
-    f += lathe([(28, 166), (18, 196), (32, 212), (22, 230), (0, 240)], 10, "iron_light", 0, FZ)
-    solid = lathe([(356, 0), (356, 112), (296, 112), (290, 30), (0, 30)], 12, None, 0, FZ) + lathe([(60, 30), (60, 140), (160, 180), (160, 190), (138, 190), (120, 168), (0, 168)], 10, None, 0, FZ)
+    # fountain. The camera stands 125 high at the door, so whatever is higher than about 120 here covers the painting: only water is
+    f = lathe([(352, 0), (352, 20), (332, 27), (332, 56), (356, 66), (356, 84), (298, 84), (292, 22), (0, 22)], 16, "column", 0, FZ, smooth=False)
+    f += lathe([(98, 22), (72, 40), (54, 58), (52, 74), (72, 88)], 12, "column", 0, FZ)
+    f += lathe([(72, 88), (134, 98), (160, 113), (165, 123), (143, 123), (120, 112), (0, 108)], 14, "column", 0, FZ)
+    f += lathe([(30, 108), (19, 122), (29, 132), (18, 143), (0, 148)], 10, "iron_light", 0, FZ)
+    solid = lathe([(356, 0), (356, 84), (296, 84), (290, 22), (0, 22)], 12, None, 0, FZ) + lathe([(152, 20), (165, 123), (143, 123), (122, 110), (0, 110)], 10, None, 0, FZ)
+    for k in range(4):  # frogs on the rim, spitting into the middle
+        t = 45 + 90 * k
+        frog = sphere(0, 24, 4, 34, 10, 6, "iron_light", 27) + sphere(0, 44, -16, 25, 9, 6, "iron_light", 19) + tube([(-15, 40, -35), (0, 36, -41), (15, 40, -35)], 4, 5, "iron")
+        for sx in (-1, 1):
+            frog += sphere(14 * sx, 62, -14, 9, 6, 4, "iron_light") + sphere(14 * sx, 64, -21, 5, 5, 3, "p_yellow")
+            frog += sphere(30 * sx, 13, 14, 15, 7, 5, "iron_light", 20) + tube([(20 * sx, 26, -18), (25 * sx, 5, -26)], 7, 5, "iron_light")
+        x, z = 327 * math.sin(math.radians(t)), FZ + 327 * math.cos(math.radians(t))
+        f += frog.scale(0.92).rot_y(t).move(x, 84, z)
+        solid += cylinder(x, 80, z, 30, 56, 6)
     r.prop("fountain", f, solid)
-    water = disc(0, 84, FZ, 294, 16, "fountain_water") + disc(0, 184, FZ, 140, 14, "fountain_water")
+    water = disc(0, 62, FZ, 294, 16, "fountain_water") + disc(0, 117, FZ, 146, 14, "fountain_water")
     falls = Mesh()
     def stream(t, row, wide):
         run = 0
@@ -330,14 +339,16 @@ def build(L, a):
             falls.face(side_(r0, y0, -1, w0), side_(r0, y0, 1, w0), side_(r1, y1, 1, w1), side_(r1, y1, -1, w1), mat="fountain_fall", uv=[(0, -run - l), (1, -run - l), (1, -run), (0, -run)])
             run += l
     for k in range(10):
-        stream(TAU * k / 10, [(152, 188), (172, 184), (188, 156), (198, 116), (202, 86)], (13, 17))
+        stream(TAU * k / 10, [(157, 122), (175, 119), (190, 102), (198, 82), (202, 63)], (13, 17))
     for k in range(6):  # the jet on top
-        stream(TAU * k / 6, [(3, 236), (12, 296), (28, 326), (52, 318), (76, 262), (90, 186)], (7, 11))
+        stream(TAU * k / 6, [(3, 146), (12, 176), (28, 188), (52, 181), (74, 152), (90, 119)], (7, 11))
+    for k in range(4):
+        stream(TAU * (k + 0.5) / 4, [(286, 118), (270, 134), (250, 134), (230, 112), (218, 64)], (5, 9))
     r.add("water", water + falls, mood=False, ao=False)
-    a.obj("MODEL_NONE", "bhvWingFountain", (0, 88, FZ), 0, 0, note="sound, and rings where the water comes down")
+    a.obj("MODEL_NONE", "bhvWingFountain", (0, 66, FZ), 0, 0, note="sound, and rings where the water comes down")
     a.obj("MODEL_1UP", "bhv1Up", (0, BEAM_Y - 74, PALMS[0][1] + 84), 0, 0, note="on the rim of the hanging basket: drop off the beam")
     for k in range(3):
-        a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (236 * math.sin(TAU * k / 3), 34, FZ + 236 * math.cos(TAU * k / 3)), 0, 0, note="wishes")
+        a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (236 * math.sin(TAU * k / 3), 24, FZ + 236 * math.cos(TAU * k / 3)), 0, 0, note="wishes")
 
     # benches, pots, a wheelbarrow of pumpkins, leaves on the floor
     bench = Mesh()

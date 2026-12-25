@@ -71,8 +71,15 @@ a.obj("MODEL_WING_DOOR_10_STARS", "bhvDoor", (gallery.X + 51, 0, gallery.KITCHEN
 b.obj("MODEL_CASTLE_DOOR_0_STARS", "bhvDoorWarp", (0, 0, 1440), 180, "0x00000000", note="to the second floor")
 c.obj("MODEL_CASTLE_DOOR_0_STARS", "bhvDoorWarp", (0, 0, 1540), 180, "0x00000000", note="to the basement")
 
+# There's no floor outside the rooms, on purpose: as in the original castle that is what holds Mario when he slips into a wall.
+box_ = lambda x0, x1, z0, z1: [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+OUTLINES = [(a, 1, box_(-gallery.X, gallery.X, gallery.NORTH, gallery.SOUTH)), (a, 2, box_(nursery.X0, nursery.X1, nursery.Z0, nursery.Z1)),
+            (a, 3, box_(-conservatory.X, conservatory.X, conservatory.N, conservatory.S)), (a, 4, box_(kitchen.X0, kitchen.X1, kitchen.Z0, kitchen.Z1)),
+            (b, 1, observatory.OUTLINE), (c, 1, box_(-cellar.X, cellar.X, -cellar.Z, cellar.Z)),
+            (a, 2, box_(nursery.BACK_X0, nursery.BACK_X1, nursery.Z0, nursery.Z1)), (c, 1, box_(cellar.DEN[1], cellar.DEN[0], *cellar.DEN[2:]))]  # the two dens
+for area, room, outline in OUTLINES:
+    trim(area, room, outline)
 for area in (a, b, c):
-    area.collision("void", quad((-8191, -3000, 8191), (8191, -3000, 8191), (8191, -3000, -8191), (-8191, -3000, -8191)), "SURFACE_DEATH_PLANE")
     area.camera("CAMERA_MODE_CLOSE", near=50, far=9000, fov=64).sky((0, 0, 0))
 
 # what's seen through the doors of the original rooms ----------------------------------------------------------------

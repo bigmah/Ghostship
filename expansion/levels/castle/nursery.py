@@ -160,6 +160,7 @@ def hidden_room(r, east):
     for z, u in ((TRACK[1], TRACK[1] - 850), (TRACK[3], TRACK[3] - 850)):
         r.add(f"hole_{int(z)}", east.reveal(u, y, HOLE_W, h, BACK_X0 - X1, "beadboard", HOLE_R, "p_white"))
         r.prop(f"hole_trim_{int(z)}", arch_trim(east, u, y, HOLE_W, h, HOLE_R))
+        r.no_camera(f"hole_{int(z)}", east, u, y, HOLE_W, h)
     zc = (Z0 + Z1) / 2
     west = Wall(BACK_X0, zc, 90, Z1 - Z0, base=y)
     west.window(zc - TRACK[1], 0, HOLE_W, h, HOLE_R).window(zc - TRACK[3], 0, HOLE_W, h, HOLE_R)
@@ -254,6 +255,8 @@ def build(L, a):
         r.add(f"block_{ch}", block(ch, s).rot_y(yaw).move(x, y, z))
     for ch, x, z, y, yaw, s in (("C", 1790, 104, 0, 8, 150), ("3", 1955, 110, 0, -10, 150), ("M", 1872, 104, 150, 4, 140), ("P", 2130, 118, 0, 30, 120)):  # under the window
         r.add(f"block2_{ch}", block(ch, s).rot_y(yaw).move(x, y, z))
+    # nothing falls between them and the wall
+    r.a.collision("r2_blocks_solid", box(1726, -10, 0, 2020, 149, 60) + box(1806, 140, 0, 1938, 289, 60) + box(2084, -10, 0, 2184, 119, 70), room=2)
     r.prop("teddy", teddy().scale(1.12).rot_y(222).move(2800, DAIS_Y, 1395), cylinder(2800, DAIS_Y - 10, 1395, 105, 360, 8))
     r.prop("chest", chest().move(1420, 0, 150), cbox(1420, -10, 150, 356, 190, 226) + cbox(1420, 170, 60, 356, 130, 60))
     # its head against the wall, so close to the column that Mario doesn't fit in between
@@ -308,16 +311,18 @@ def models(L):
         for s in (-1, 1):
             m += (cylinder(0, 0, 0, rr, 10, 10, "p_yellow") + cylinder(0, 10, 0, rr * 0.45, 5, 8, "p_red")).rot_z(-90 * s).move(37 * s, rr, z)
     e.add("engine", tint(m, TOYS), col=False)
-    e.collision("box", cbox(0, 0, 0, 84, 108, 160))
+    # Mario may walk along the train: no gaps between the cars, a tongue closes the corners in the curves. No undersides either, and walls
+    # down to the shelf: under a low ceiling he'd be squashed, and that takes three seconds. The cars are 148 apart (wing_objects.c).
+    e.collision("box", cbox(0, -20, 0, 84, 128, 160, skip=("bottom",)))
     w = L.model("train_wagon", lit=False, cull=300)
-    m = cbox(0, 22, 0, 74, 46, 118, "p_green") + cbox(0, 60, 0, 82, 10, 126, "p_yellow") + cbox(0, 30, 66, 14, 10, 30, "p_ink")
+    m = cbox(0, 22, 0, 74, 46, 126, "p_green") + cbox(0, 60, 0, 82, 10, 136, "p_yellow") + cbox(0, 30, 70, 14, 10, 30, "p_ink") + cbox(0, 60, 70, 46, 9, 26, "p_blue")
     for x, y, z, c, s in ((-14, 80, 30, "p_red", 24), (16, 82, -4, "p_blue", 27), (-12, 78, -34, "p_orange", 24)):
         m += sphere(x, y, z, s, 9, 6, c)
     for z in (-36, 36):
         for s in (-1, 1):
             m += (cylinder(0, 0, 0, 18, 10, 10, "p_yellow") + cylinder(0, 10, 0, 8, 5, 8, "p_red")).rot_z(-90 * s).move(37 * s, 18, z)
     w.add("wagon", tint(m, TOYS), col=False)
-    w.collision("box", cbox(0, 0, 0, 84, 84, 126))
+    w.collision("box", cbox(0, -20, 0, 84, 104, 148, skip=("bottom",)) + cbox(0, -20, 74, 56, 104, 90, skip=("bottom",)))
 
     h = L.model("rocking_horse", lit=False, cull=500)
     R, m = 330, Mesh()

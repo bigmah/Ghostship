@@ -207,6 +207,74 @@ def balustrade(path, h=92, posts=(), post="column", knob=None):
     return see, stop
 
 
+def clipped(pts, inside):
+    """The part of a polygon where every function of `inside` is at least 0 (Sutherland and Hodgman; straight edges only)."""
+    for f in inside:
+        out = []
+        for a, b in zip(pts, pts[1:] + pts[:1]):
+            fa, fb = f(a), f(b)
+            if fa >= 0:
+                out.append(a)
+            if (fa < 0) != (fb < 0) and abs(fa - fb) > 1e-9:
+                t = fa / (fa - fb)
+                out.append(tuple(p + (q - p) * t for p, q in zip(a, b)))
+        pts = out
+    return pts
+
+
+def inside_of(outline):
+    """One function per side of a convex room, outline: its corners (x, z). Each gives the distance of a point from that wall, > 0 inside."""
+    n = len(outline)
+    mx, mz = sum(p[0] for p in outline) / n, sum(p[1] for p in outline) / n
+    sides = []
+    for (ax, az), (bx, bz) in zip(outline, outline[1:] + outline[:1]):
+        l = math.hypot(bz - az, ax - bx)
+        nx, nz = (bz - az) / l, (ax - bx) / l
+        k = 1 if (mx - ax) * nx + (mz - az) * nz > 0 else -1
+        sides.append(lambda p, ax=ax, az=az, nx=nx * k, nz=nz * k: (p[0] - ax) * nx + (p[2] - az) * nz)
+    return sides
+
+
+def trim(area, room, outline):
+    """What every room needs in the end, so that nothing gets out through its walls:
+    - The floors of all invisible bodies end at the walls. Where there's no floor behind a wall Mario can't get through it, however thin
+      it is: the game takes the step back. Prints what is left behind the walls: that has to be a way on, or a sill
+      nobody can stand on.
+    - The backs of furniture that stands against a wall go: they push whoever comes near, Mario (50 units) or the camera (100 units), out
+      through the wall. Nobody sees them. An invisible body less than 102 away from a wall grows up to it first."""
+    sides = inside_of(outline)
+    away = [tuple(s((x, 0, z)) - s((0, 0, 0)) for x, z in ((1, 0), (0, 1))) for s in sides]  # which way is in
+    for part in area.parts:
+        if not part.col or part.room != room:
+            continue
+        lo, hi = part.mesh.bounds()
+        beside = any(s([(a + b) / 2 for a, b in zip(lo, hi)]) < -50 for s in sides)  # stands in a side room
+        if not beside:
+            if not part.vis and part.name.endswith("_solid"):
+                for s, (ix, iz) in zip(sides, away):
+                    near = {p for f in part.mesh.faces for n in [polygon_normal(f.pts)] if n[0] * ix + n[2] * iz < -0.7 and all(0 < s(p) < 102 for p in f.pts) for p in f.pts}
+                    for f in part.mesh.faces:
+                        f.pts = [(p[0] - s(p) * ix, p[1], p[2] - s(p) * iz) if p in near else p for p in f.pts]
+            back = lambda f, n: any(n[0] * ix + n[2] * iz < -0.7 and all(-260 < s(p) < 25 for p in f.pts) for s, (ix, iz) in zip(sides, away))
+            faces = [f for f in part.mesh.faces if not back(f, polygon_normal(f.pts))]
+            if len(faces) < len(part.mesh.faces):
+                print(f"  backs left out in area {area.index}, room {room}: {part.name}, {len(part.mesh.faces) - len(faces)} of {len(part.mesh.faces)}")
+            part.mesh.faces = faces
+        if not part.vis and part.name.endswith("_solid") and not beside:
+            faces = []
+            for f in part.mesh.faces:
+                if abs(polygon_normal(f.pts)[1]) > 0.01 and any(s(p) < 0 for s in sides for p in f.pts):
+                    pts = clipped(list(f.pts), sides)
+                    if len(pts) < 3:
+                        continue
+                    f.pts, f.uv, f.col = pts, None, None
+                faces.append(f)
+            part.mesh.faces = faces
+        out = [-min(s(p) for s in sides) for f in part.mesh.faces if polygon_normal(f.pts)[1] > 0.01 and (not part.vis or area.level.materials[f.mat]["collide"]) for p in f.pts]
+        if out and max(out) > 1 and not beside:
+            print(f"  floor behind the walls of area {area.index}, room {room}: {part.name}, {max(out):.0f} deep")
+
+
 class Lowered:
     """An area whose things all go `dy` higher (lower, if negative): for a room with its floor at another height."""
 
@@ -249,8 +317,13 @@ class Room:
         return self
 
     def pane(self, name, wall, u, y, w, h, out=-30):
-        """What stops Mario in a window: the glass itself is only a picture."""
+        """What stops Mario in a window: the glass itself is only a picture. The camera stays in the room and out of the recess."""
         self.a.collision(f"r{self.index}_{name}_pane", wall.put(quad((-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, h, 0), (-w / 2, h, 0)), u, y, out), room=self.index)
+        return self.no_camera(name, wall, u, y, w, h)
+
+    def no_camera(self, name, wall, u, y, w, h):
+        """Closes a hole in a wall for the camera and for nobody else."""
+        self.a.collision(f"r{self.index}_{name}_camera", wall.put(quad((-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, h, 0), (-w / 2, h, 0)), u, y), "SURFACE_CAMERA_BOUNDARY", room=self.index)
         return self
 
     def prop(self, name, mesh, solid=None, **kw):

@@ -229,7 +229,7 @@ def build(L, a):
     for i in range(1, 6):
         g += cbox(-120 + 40 * i, 0, -40, 9, 150, 9, "dark_iron", skip=("top", "bottom"))
     r.add("grate", east.put(g, -600, 330), mood=False, col=False)
-    r.a.collision("grate_solid", east.put(quad((-120, 0, -20), (120, 0, -20), (120, 150, -20), (-120, 150, -20)), -600, 330), room=1)
+    r.pane("grate", east, -600, 330, 240, 150, -20)
     shaft = Mesh().face((X - 520, 6, -600 - 150), (X - 520, 6, -600 + 150), (X - 14, 470, -600 + 118), (X - 14, 470, -600 - 118), mat="grate_beam", uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
     r.add("shaft", shaft, mood=False, ao=False, col=False)
     a.light(X - 260, 200, -600, (0.52, 0.46, 1.0), 620, 0.9, shadow=False)

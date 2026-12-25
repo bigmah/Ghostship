@@ -12,6 +12,7 @@ from mesh import polygon_normal
 R, WALL_H = 1400, 760            # to the middle of a side; height of the walls
 CORNER = R / math.cos(math.radians(15))
 SIDE = 2 * R * math.tan(math.radians(15))
+OUTLINE = [(CORNER * math.sin(math.radians(t)), CORNER * math.cos(math.radians(t))) for t in range(15, 375, 30)]
 TOP = 1880
 SLIT_W, SLIT_LO, SLIT_R = 190, 905, 330   # half width of the slit, where it starts, radius where it ends near the top
 SCOPE = (560, 330)               # middle of the podium
@@ -150,6 +151,19 @@ def dome(r):
     return shell_, frame_ + sill, r0
 
 
+def slit_pane(r0):
+    """What keeps Mario on the balcony: a wall at the parapet as high as the dome, and one on each side from the dome's edge to it."""
+    front, m = r0 + 190, Mesh()
+    m += quad((front, SLIT_LO - 26, SLIT_W + 40), (front, SLIT_LO - 26, -SLIT_W - 40), (front, TOP, -SLIT_W - 40), (front, TOP, SLIT_W + 40)).flip()
+    ys = [SLIT_LO - 26, SLIT_LO + 90, 1130, 1280, 1450, 1620, 1760, TOP - 25]
+    edge = lambda y: math.sqrt(max(0, (CORNER ** 2) * (1 - (max(0, y - WALL_H - 46) / (TOP - WALL_H - 46)) ** 2) - SLIT_W ** 2)) - 12
+    for y0, y1 in zip(ys, ys[1:]):
+        for z in (-SLIT_W, SLIT_W):
+            q = quad((edge(y0), y0, z), (front + 10, y0, z), (front + 10, y1, z), (edge(y1), y1, z))
+            m += q if z < 0 else q.flip()
+    return m
+
+
 def scope_axis():
     """Eyepiece and lens of the tube, with the podium's middle at (0, 0) and the tube pointing east."""
     a0, a1 = (-190, 300), (640, 838)
@@ -256,7 +270,18 @@ def build(L, a):
     shell_, frame_, r0 = dome(r)
     r.add("dome", shell_)
     r.add("slit", frame_)
-    r.a.collision("slit_glass", quad((r0 + 190, SLIT_LO, -SLIT_W - 300), (r0 + 190, SLIT_LO, SLIT_W + 300), (r0 - 500, TOP, SLIT_W + 300), (r0 - 500, TOP, -SLIT_W - 300)).two_sided(), room=1)
+    # The dome leans inwards from the start, so for Mario it is a ceiling, and a ceiling doesn't stop who comes from the side: upright walls do
+    foot, high = Mesh(), 1080
+    for t in range(0, 360, 30):
+        w, half = side(t), SIDE / 2 + 2
+        if t == 90:  # the slit is open above the balcony
+            foot += w.put(quad((-half, 700, 0), (half, 700, 0), (half, SLIT_LO - 26, 0), (-half, SLIT_LO - 26, 0)))
+            for u0, u1 in ((-half, -SLIT_W), (SLIT_W, half)):
+                foot += w.put(quad((u0, SLIT_LO - 26, 0), (u1, SLIT_LO - 26, 0), (u1, high, 0), (u0, high, 0)))
+        else:
+            foot += w.put(quad((-half, 700, 0), (half, 700, 0), (half, high, 0), (-half, high, 0)))
+    r.a.collision("dome_foot", foot, room=1)
+    r.a.collision("slit_pane", slit_pane(r0), room=1)
     ribs = Mesh()
     for t in range(15, 375, 30):
         if t in (75, 105):
