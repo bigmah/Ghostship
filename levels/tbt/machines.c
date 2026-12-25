@@ -725,11 +725,7 @@ void bhv_tbt_jack_lid_loop(void) {
         case JACK_OUT:
             jack_music(sJack.timer + JACK_POP);
             sJack.lid += sJack.lidSpeed;
-            sJack.lidSpeed -= 0.6f;
-            if (sJack.lid > 118.0f) {
-                sJack.lid = 118.0f;
-                sJack.lidSpeed *= -0.45f;
-            }
+            sJack.lidSpeed = 0.88f * sJack.lidSpeed + 0.1f * (114.0f - sJack.lid);  // swings out and stays open
             if (sJack.timer == 12) {
                 cur_obj_play_sound_2(SOUND_OBJ_BOO_LAUGH_SHORT);
             }
@@ -740,7 +736,7 @@ void bhv_tbt_jack_lid_loop(void) {
             break;
 
         case JACK_CLOSES:
-            sJack.lid = 118.0f * (1.0f - sqr(sJack.timer / 14.0f));
+            sJack.lid = 114.0f * (1.0f - sqr(sJack.timer / 14.0f));
             if (sJack.timer >= 14) {
                 sJack.lid = 0.0f;
                 sJack.state = JACK_SLEEPS;
@@ -782,8 +778,10 @@ void bhv_tbt_jack_clown_loop(void) {
             h *= (106.0f - t) / 16.0f;
         }
         h = max(h, 0.15f);
+        o->oPosY = o->oHomeY + 200.0f * min(1.0f, h);
     } else {
         h = 0.1f;
+        o->oPosY = o->oHomeY;
     }
     obj_scale_xyz(o, 1.0f + 0.12f * (1.0f - h), h, 1.0f + 0.12f * (1.0f - h));
 }

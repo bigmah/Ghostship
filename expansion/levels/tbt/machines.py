@@ -154,7 +154,7 @@ def jack(L):
     for i, c in enumerate(("red", "blue", "yellow", "green")):
         side = quad((-s, 0, s), (s, 0, s), (s, h, s), (-s, h, s), f"paint_{c}")
         side += quad((-s + 70, 70, s + 4), (s - 70, 70, s + 4), (s - 70, h - 60, s + 4), (-s + 70, h - 60, s + 4), art.letter(L, ("star", "J", "moon", "ball")[i], ("yellow", "red", "blue", "orange")[i]))
-        side += quad((s - 40, h, s - 40), (-s + 40, h, s - 40), (-s + 40, 40, s - 40), (s - 40, 40, s - 40), "oak_dark").flip().flip()
+        side += quad((s - 40, h, s - 40), (-s + 40, h, s - 40), (-s + 40, 40, s - 40), (s - 40, 40, s - 40), "oak_dark").flip()
         side += quad((-s, h, s), (s, h, s), (s - 40, h, s - 40), (-s + 40, h, s - 40), "paint_white")
         out += side.rot_y(90 * i)
     out += quad((-s + 40, 40, s - 40), (s - 40, 40, s - 40), (s - 40, 40, -s + 40), (-s + 40, 40, -s + 40), "oak_dark")
