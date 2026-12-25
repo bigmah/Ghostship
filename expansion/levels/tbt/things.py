@@ -58,6 +58,9 @@ def build(L):
     a.obj("MODEL_NONE", "bhvTbtCannonRest", (cx + CANNON[0], 0, cz + CANNON[1]), 0, "38 << 16")
     a.obj("MODEL_BOBOMB_BUDDY", "bhvBobombBuddyOpensCannon", (cx + 620, 14, cz + 300), 10, acts="ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6")
 
+    # in the light that falls through the door
+    line(a, -1150, 0, 6060, 110)
+
     # rails, station, bench
     line(a, room.STATION_X, 224, 3050, 90)
     line(a, -960, track.DECK + 24, -4500, 90)

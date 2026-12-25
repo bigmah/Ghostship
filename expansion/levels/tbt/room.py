@@ -799,6 +799,17 @@ def marble_run(L, a):
         col.face(pt(A, -hw, hh), pt(A, -hw, -40), pt(B, -hw, -40), pt(B, -hw, hh))
         col.face(pt(A, hw, -40), pt(A, hw, hh), pt(B, hw, hh), pt(B, hw, -40))
         col.face(pt(A, hw, -46), pt(A, -hw, -46), pt(B, -hw, -46), pt(B, hw, -46))
+        if min(path[A][1], path[B][1]) < 262:       # too low to walk under: closed down to the floor, or he gets wedged in
+            foot = lambda i, x: (pt(i, x, 0)[0], 0, pt(i, x, 0)[2])
+            for into, q, mat in ((out, rim, solid), (col, rim, None)):
+                into.face(foot(B, -q), foot(A, -q), pt(A, -q, -46 if mat else hh), pt(B, -q, -46 if mat else hh), mat=mat)
+                into.face(foot(A, q), foot(B, q), pt(B, q, -46 if mat else hh), pt(A, q, -46 if mat else hh), mat=mat)
+                last = path[B][1] if path[B][1] > path[A][1] else path[A][1]
+                if last >= 262:                     # and the end of it
+                    k = B if last == path[B][1] else A
+                    f = Mesh().face(foot(k, -q), foot(k, q), pt(k, q, -46), pt(k, -q, -46), mat=mat)
+                    to = (path[k][0] - path[A if k == B else B][0], 0, path[k][2] - path[A if k == B else B][2])
+                    into += f if dot(polygon_normal(f.faces[0].pts), to) > 0 else f.flip()
     a.add("marble_run_clear", clear, col=False, max_edge=900, ao=False)
     a.add("marble_run", out, col=False, max_edge=900)
     a.collision("marble_run_col", col)
@@ -1202,7 +1213,7 @@ def clutter(L, a):
     for (nx, nz, col_, x, z, y, yaw) in ((4, 2, "red", 4200, -2150, 0, 25), (3, 2, "yellow", 4240, -2150, 170, 25), (2, 2, "blue", 4300, -2120, 340, 25),
                                          (4, 2, "green", -900, 4280, 0, -15), (2, 2, "yellow", -780, 4270, 170, -15),
                                          (2, 4, "blue", 700, -3560, 0, 40), (2, 2, "white", 1950, -3650, 0, 12),
-                                         (4, 4, "orange", 5750, 4650, 0, 0), (2, 2, "purple", 6000, 4560, 170, 0),
+                                         (4, 3, "orange", 5750, 4745, 0, 0), (2, 2, "purple", 5990, 4660, 170, 0),
                                          (2, 2, "yellow", -4259, 4591, 0, 42), (2, 2, "green", -4259, 4591, 170, 42), (2, 2, "red", -3978, 4903, 0, 42)):   # up to Jack's box
         add(toys.brick(nx, nz, col_), toys.brick_col(nx, nz), x, z, yaw, y, None if y else (nx * 270, nz * 270), True)
     # balls
