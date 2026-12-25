@@ -132,6 +132,9 @@ void bhv_wmh_sails_loop(void) {
         f32 x = HUB_X + (m->pos[0] - HUB_X) * 0.55f;
         f32 y = HUB_Y - 60.0f + (m->pos[1] - HUB_Y) * 0.6f;
         cc_camera_hold(x, y + 420.0f, HUB_Z + 2300.0f, x, y, HUB_Z, 30);
+    } else if (mario_in(-620.0f, 3330.0f, -1920.0f, 620.0f, 4300.0f, -680.0f)) {
+        // on the cap the sails would pass right in front of the valley's camera: seen from the east, with the nest in the picture
+        cc_camera_hold(1450.0f, m->pos[1] + 520.0f, -950.0f, m->pos[0] * 0.5f, m->pos[1] + 190.0f, (m->pos[2] - 1300.0f) * 0.5f, 30);
     }
 }
 

@@ -98,10 +98,10 @@ A platform publishes its speed with `wmh_place()`, otherwise Mario slides off. `
 
 | Behavior [2nd parameter byte] | What it does |
 |---|---|
-| `bhvWmhSails`, `bhvWmhSailBoard` [arm 0-3] | Hub (0, 3210, -370), 30 s a turn, east side rises. Boards 500 x 280 hang level, 240 below their pins: arms 0 and 2 far out (r 1060), 1 and 3 near (r 500). The first landing on a board rings its bell (kept in the respawn info, so also after a visit inside). Shot from the south while Mario rides |
+| `bhvWmhSails`, `bhvWmhSailBoard` [arm 0-3] | Hub (0, 3210, -370), 30 s a turn, east side rises. Boards 500 x 280 hang level, 240 below their pins: arms 0 and 2 far out (r 1060), 1 and 3 near (r 500). The first landing on a board rings its bell (kept in the respawn info, so also after a visit inside). Shot from the south while Mario rides, and from the east while he is on the cap (the valley's camera would look through the turning sails) |
 | `bhvWmhBellStar` | After the fourth bell star 2 appears in the nest, with the usual cutscene |
 | `bhvWmhWheel`, `bhvWmhWheelBoard` [0-7] | Centre (4565, 510, -1400), 23 s a turn, south side rises. Boards are solid from above only: they lift whoever swims in the race. Step off east at the loft (y 1150) |
-| `bhvWmhBalloon` (`bhvWmhPart`: door, pilot, flame) | Waits at (5250, 1476, 1520). 14 frames after Mario has stepped in the door closes, about 17 s of flight past the wheel and the falls to (-8, 2350, -5484). Waits there; brings him back when he steps in again; comes back alone when he is gone or has jumped off. Seven coins on its way: `balloon_at()` stands in `objects.c` and again in `machines.py`, change both |
+| `bhvWmhBalloon` (`bhvWmhPart`: door, pilot, flame) | Waits at (5250, 1476, 1520). 14 frames after Mario has stepped in the door closes, 20 s of flight past the wheel and the falls to (-8, 2350, -5484). Waits there; brings him back when he steps in again; comes back alone when he is gone or has jumped off. Seven coins on its way: `balloon_at()` stands in `objects.c` and again in `machines.py`, change both |
 | `bhvWmhMazeGate` | Shut at (-5440, 190, -5050). Purple switch in cell (0,5): shot of the gate, 400 frames open, ticking. Stays open once Mario is in the heart. The same object holds the camera at the maze's entrance, where the valley's camera would stand in the corn |
 | `bhvWmhGear` [0-4] | mid, great, pinion, runner stone, brake wheel. Speeds as 1/teeth, neighbours against each other; the brake wheel in step with the sails |
 | `bhvWmhHoist` [0-1] | 320 up and down, 62 frames under way, 34 at rest, opposite to each other |
@@ -181,7 +181,7 @@ Triangles: area 1 30400 drawn, 10600 solid; area 2 6900 and 1600. That is over t
 The exits 0xF0 and 0xF1 lead to castle area 4, nodes 0x33 and 0x65, which don't exist in this branch: the game crashes there
 (exit code 139, `init_mario_after_warp`) until the castle is merged. The star tests therefore stop when the star is collected, and
 a Mario who dies in a test shows up as that crash. `star5_wiggler` depends on the Wiggler's exact path: a changed patch needs new
-distances in `make.py`.
+distances in `make.py`. `star2_sails` jumps at fixed frames: 25 frames more on one board and it misses the nest.
 
 A `tp` in a harness script must end above the ground: below it Mario falls out of the world and dies.
 `warp wmh 2 1` puts him behind the door, outside of the shaft; go through the real door instead.
