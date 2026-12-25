@@ -37,8 +37,8 @@ DIALOG(DIALOG_223, 5, 30, "THE HUMAN CANNONBALL\nClimb in, aim high, fly\nright 
 DIALOG(DIALOG_224, 5, 30, "HELTER-SKELTER\nThe stairs inside have\nrotted away and the slide\nis far too slippery to\nclimb. Closed!\n"
                           "Unless, of course, you\nknow a better way to the\nplank on the west side.\nSomething tall that goes\nround and round...")
 // carousel
-DIALOG(DIALOG_225, 5, 30, "THE CAROUSEL\nHorses go up, horses go\ndown. Jump on their backs\nand on. The roof is\nfor pigeons only.\n"
-                          "It is, however, only a hop\nfrom the hill where the\nbig top stands. Not that\nwe told you so.")
+DIALOG(DIALOG_225, 5, 30, "THE CAROUSEL\nHorses go up, horses go\ndown. Whoever catches the\nbrass ring from a horse's\nback wins a prize!\n"
+                          "The roof is for pigeons\nonly. It is, however, just\na hop from the hill where\nthe big top stands. Not\nthat we told you so.")
 // inside the big top
 DIALOG(DIALOG_226, 5, 30, "ARTISTS' ENTRANCE\nThe poles beside the great\nmasts lead up to the high\nwire. There is no net.\nIt is scared of heights.")
 // Big Boo announces himself (act 2)

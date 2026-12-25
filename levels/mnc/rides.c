@@ -52,13 +52,20 @@ void bhv_mnc_gondola_loop(void) {
 
     // It swings a little on its pin when Mario lands on it. Only what is seen swings, the floor stays level.
     if (on && !(absf(o->oPosX - wheel->oPosX) < 420.0f && o->oPosY < wheel->oPosY)) {
-        // seen from the south, outside the wheel's legs; on the way up the plank and its star come into view
+        // From between the two rims, looking out over Mario's shoulder: on the way up the plank comes down right ahead.
+        // Over the top it looks south under the rim, across the whole park.
         Vec3f eye, focus;
-        f32 east = 200.0f * sins(angle);
+        f32 out = (o->oPosX > wheel->oPosX) ? 1.0f : -1.0f;
 
-        vec3f_set(eye, o->oPosX - 330.0f - east, o->oPosY + 150.0f, o->oPosZ + 1250.0f);
-        vec3f_set(focus, o->oPosX + 140.0f + east, o->oPosY - 230.0f, o->oPosZ);
-        mnc_ride_camera(eye, focus, 0.12f);
+        if (coss(angle) > 0.95f) {
+            // its spoke leans to the hub: the eye stays on the other side of it
+            vec3f_set(eye, o->oPosX + 240.0f * out, o->oPosY - 225.0f, o->oPosZ - 700.0f);
+            vec3f_set(focus, o->oPosX, o->oPosY - 330.0f, o->oPosZ);
+        } else {
+            vec3f_set(eye, o->oPosX - 640.0f * out, o->oPosY - 130.0f, o->oPosZ + 70.0f);
+            vec3f_set(focus, o->oPosX + 60.0f * out, o->oPosY - 285.0f, o->oPosZ);
+        }
+        mnc_ride_camera(eye, focus, 0.08f);
     }
     if (on && !o->oWasOn) {
         o->oSwayVel += (gMarioState->pos[0] < o->oPosX) ? -90.0f : 90.0f;

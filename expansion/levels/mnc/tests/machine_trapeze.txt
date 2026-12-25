@@ -1,7 +1,6 @@
-# From the east plank onto the east trapeze, over to the west one in the middle, and onto the west plank.
+# From the east plank onto the east trapeze, over to the west one in the middle, and onto the west plank. The 1-up hangs in between.
 boot mnc
 wait 100
-god on
 warp mnc 2 10
 wait 60
 tp 940 920 0 270
@@ -30,3 +29,5 @@ stop
 wait 30
 expect x < -850
 expect y > 880
+expect lives == 5
+expect hp == 8
