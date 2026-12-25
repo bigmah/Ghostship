@@ -1,0 +1,57 @@
+# over the wafer bridge, up the three bars of chocolate
+boot sss 1
+wait 60
+fast on
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+goto 80 5200 150 300
+goto -20 3750 150 300
+goto -900 2700 150 300
+goto -2200 1900 150 300
+goto -3200 1150 150 300
+goto -3850 620 150 300
+goto -4500 520 80 300
+stop
+wait 15
+goto -5200 420 150 300
+goto -5700 650 150 300
+goto -5650 1250 100 300
+aim -6150 1000
+wait 4
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 260
+goto -6350 650 100 300
+aim -6750 350
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 530
+goto -6750 0 100 300
+aim -6850 -600
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 880

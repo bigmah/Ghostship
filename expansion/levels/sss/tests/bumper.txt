@@ -1,0 +1,23 @@
+# a gumdrop on the slide throws Mario to the side: slower, another way, and he goes on sliding
+boot sss 6
+wait 60
+warp sss 2 0x0A
+wait 60
+press A
+wait 30
+press A
+wait 30
+goto 566 6385 620 200 1
+goto 2322 5870 620 200 1
+goto 3831 4801 620 200 1
+aimobj bhvSssBumper 9
+until bhvSssBumper:9:dist < 700 200
+until bhvSssBumper:9:dist < 230 60
+expect fvel > 60
+wait 8
+stop
+expect fvel < 80
+expect fvel > 40
+expect x > 5000
+wait 60
+expect fvel > 30

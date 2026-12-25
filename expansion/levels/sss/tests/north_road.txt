@@ -1,0 +1,44 @@
+# start - ice cream - into the gingerbread house and out - teacup - over the bridge onto the burnt biscuit
+boot sss 1
+wait 60
+fast on
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+goto 80 5200 150 300
+goto 100 3100 150 300
+goto 1100 2700 150 300
+goto 2300 1700 150 300
+goto 3500 900 150 300
+goto 3700 -300 150 300
+goto 3600 -1500 150 300
+goto 4500 -2400 150 300
+goto 5250 -3150 150 300
+goto 4914 -4507 150 300
+goto 4566 -4352 150 300
+goto 4228 -4202 150 300
+stop
+wait 15
+expect room == 2
+goto 3863 -4039 150 300
+goto 3985 -3765 150 300
+goto 4137 -4161 150 300
+goto 4639 -4385 150 300
+goto 5400 -4150 150 300
+goto 4950 -5100 150 300
+goto 3900 -5800 150 300
+goto 2600 -5850 150 300
+goto 1500 -5450 150 300
+goto 0 -5450 150 300
+goto -1300 -5600 150 300
+goto -2200 -5250 150 300
+goto -2640 -4880 150 300
+goto -3200 -4760 150 300
+goto -4000 -4550 150 300
+stop
+wait 15
+expect y > 226
+expect y < 250

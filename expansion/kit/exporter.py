@@ -156,7 +156,8 @@ def subdivide(tris, max_edge):
     again = [t for t in out if any(length(sub(t.p[i], t.p[(i + 1) % 3])) > shared[frozenset((key(t.p[i]), key(t.p[(i + 1) % 3])))]
                                    for i in range(3))]
     if again:
-        keep = [t for t in out if t not in set(again)]
+        cut_again = set(again)
+        keep = [t for t in out if t not in cut_again]
         return keep + subdivide_with(again, shared, max_edge)
     return out
 
@@ -233,6 +234,8 @@ def bake(level, group, tris):
         s = centre_sum[k]
         c = (s[0] / s[3], s[1] / s[3], s[2] / s[3])
         d = sub(c, p)
+        sink = min(0.0, dot(d, n))           # round shapes: the centres of the faces lie below the corner, don't dive in
+        d = tuple(d[i] - n[i] * sink for i in range(3))
         pull = min(0.25, 30 / max(1.0, length(d)))
         o = Vector([p[i] + d[i] * pull + n[i] * 6 for i in range(3)])
         occ = 0.0
@@ -315,6 +318,47 @@ def upright(tri, exact):
     t = ((m[0] - a[0]) * dx + (m[2] - a[2]) * dz) / ((dx * dx + dz * dz) or 1)
     cut = (m[0], int(round(a[1] + (b[1] - a[1]) * t)), m[2])
     return [t for t in ([a, cut, m], [cut, b, m]) if len(set(t)) == 3]
+
+
+def settle_order(tris):
+    """The game sorts floors (and ceilings) by the height of their FIRST corner and takes the first one that fits, so a flat board
+    over a big slope can be missed. Turns the triangles (lists of three points) until the upper floor comes first wherever two
+    overlap. -> number of pairs that stay wrong, mostly because they run through each other."""
+    left = 0
+    for sign in (1, -1):
+        info, grid = {}, defaultdict(list)
+        for i, (a, b, c) in enumerate(tris):
+            n = cross(sub(b, a), sub(c, a))
+            if n[1] * sign <= 0.01 * length(n):
+                continue
+            info[i] = [a, n, 0]
+            for gx in range(min(a[0], b[0], c[0]) // 512, max(a[0], b[0], c[0]) // 512 + 1):
+                for gz in range(min(a[2], b[2], c[2]) // 512, max(a[2], b[2], c[2]) // 512 + 1):
+                    grid[(gx, gz)].append(i)
+        pairs = set()
+        for i in info:
+            t = tris[i]
+            mid = tuple(sum(p[k] for p in t) / 3 for k in range(3))
+            for q in [mid] + [lerp(p, mid, .06) for p in t] + [lerp(lerp(p, r, .5), mid, .06) for p, r in zip(t, t[1:] + t[:1])]:
+                hits = []
+                for j in grid[(int(q[0] // 512), int(q[2] // 512))]:
+                    if all((v[2] - u[2]) * (q[0] - u[0]) * sign - (v[0] - u[0]) * (q[2] - u[2]) * sign >= 0 for u, v in zip(tris[j], tris[j][1:] + tris[j][:1])):
+                        o, n, _ = info[j]
+                        hits.append((sign * (o[1] - (n[0] * (q[0] - o[0]) + n[2] * (q[2] - o[2])) / n[1]), j))
+                pairs |= {(a, b) for ha, a in hits for hb, b in hits if ha > hb + 2 and info[a][1][1] * sign > .5 * length(info[a][1])}
+        key = lambda i: sign * tris[i][info[i][2]][1]
+        best = lambda i, f: f(range(3), key=lambda k: sign * tris[i][k][1])
+        for _ in range(6):
+            wrong = [(a, b) for a, b in pairs if key(a) <= key(b)]
+            for a, b in wrong:
+                if key(a) <= key(b):
+                    info[b][2] = best(b, min)
+                if key(a) <= key(b):
+                    info[a][2] = best(a, max)
+        left += sum(key(a) <= key(b) for a, b in pairs)
+        for i, (_, _, k) in info.items():
+            tris[i][:] = tris[i][k:] + tris[i][:k]
+    return left
 
 
 class Writer:
@@ -487,7 +531,7 @@ class Writer:
     def collision(self, group, limit=None):
         """Welded integer collision. -> (symbol or None, room bytes)"""
         level, name = self.level, f"{self.level.name}_{group.name}_collision"
-        tris, index, verts, dropped = [], {}, [], 0
+        tris, index, verts, dropped, kept = [], {}, [], 0, []
         inset = self.ceiling_shift(group) if level.ceiling_inset else {}
         for part in group.parts:
             if not part.col:
@@ -518,16 +562,20 @@ class Writer:
                         orders.append(t[k:] + t[:k])
                     if m and m["two_sided"] and part.vis and abs(n0[1]) < 0.99:
                         orders += [t[::-1] for t in orders]
-                    for o in orders:
-                        ids = []
-                        for p in o:
-                            if p not in index:
-                                index[p] = len(verts)
-                                verts.append(p)
-                            ids.append(index[p])
-                        ys = [p[1] for p in o]
-                        key = (0, -max(ys), -min(ys)) if n0[1] > 0.005 else (1, min(ys), max(ys)) if n0[1] < -0.005 else (2, surface, force or 0)
-                        tris.append((key, (surface, force), ids, part.room))
+                    kept += [(list(o), surface, force, part.room) for o in orders]
+        hidden = settle_order([k[0] for k in kept])
+        if hidden:
+            print(f"  {group.name}: {hidden} places where a sloping floor runs through another one and may win over it")
+        for o, surface, force, room in kept:
+            ids = []
+            for p in o:
+                if p not in index:
+                    index[p] = len(verts)
+                    verts.append(p)
+                ids.append(index[p])
+            n, first, low, high = norm(polygon_normal(o)), o[0][1], min(p[1] for p in o), max(p[1] for p in o)
+            key = (0, -first, -low) if n[1] > 0.005 else (1, first, high) if n[1] < -0.005 else (2, surface, force or 0)
+            tris.append((key, (surface, force), ids, room))
         for p in verts:
             if max(abs(c) for c in p) > 32767:
                 raise ValueError(f"{group.name}: collision point {p} is out of range")

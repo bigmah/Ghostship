@@ -1,0 +1,49 @@
+# over the sugar cubes into the teacup, a swim, and out again over the rim
+boot sss 1
+wait 60
+tp 2200 300 -7140 300
+wait 20
+aim 1787 -6922
+wait 4
+hold A
+wait 10
+release A
+until grounded == 1 60
+stop
+wait 12
+expect y > 200
+aim 1572 -7170
+wait 2
+hold A
+wait 14
+release A
+until grounded == 1 60
+stop
+wait 12
+expect y > 370
+aim 1301 -7350
+wait 2
+hold A
+wait 14
+release A
+until grounded == 1 60
+stop
+wait 12
+expect y > 550
+aim 900 -6450
+wait 3
+hold A
+wait 14
+release A
+until grounded == 0 5
+until y < 500 30
+until y > 540 200
+expect y < 570
+tp 900 560 -7000 180
+face 180
+wait 50
+stick 0 -80
+wait 10
+press A 3
+until y > 700 40
+until y < 100 120

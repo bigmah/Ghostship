@@ -1,0 +1,23 @@
+# a jawbreaker rolls out of the second tier, round the cake and down the ramp: it hurts whoever stands in its way, not on the biscuit beside the ramp
+boot sss 2
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+tp 1270 860 -4500 180
+until bhvSssJawbreaker:count > 0 400
+expect hp == 8
+until hp < 8 300
+expect hp < 8
+wait 60
+tp 2797 440 -685 0
+wait 30
+expect y > 400
+expect y < 430
+until bhvSssJawbreaker:0:dist < 700 700
+until bhvSssJawbreaker:0:dist > 900 200
+expect y > 400
+expect bhvSssJawbreaker:0:x > 1500

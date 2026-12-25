@@ -88,7 +88,7 @@ struct TimedButton {
 };
 std::vector<TimedButton> sTimed;
 int sStickX = 0, sStickY = 0;
-enum class Aim { None, Yaw, Point, Object } sAim = Aim::None;
+enum class Aim { None, Yaw, Point, Object, Land } sAim = Aim::None;
 float sAimMag = 1.0f;
 s16 sAimYaw = 0;
 float sAimX = 0, sAimZ = 0;
@@ -469,6 +469,11 @@ bool Run(const Command& c) {
         sAimWho = S(c, 1);
         sAimIndex = I(c, 2, 0);
         sAimMag = F(c, 3, 1.0f);
+    } else if (op == "landon") {
+        // landon <behavior> [index]: steer like someone who wants to come down on an object, braking in time
+        sAim = Aim::Land;
+        sAimWho = S(c, 1);
+        sAimIndex = I(c, 2, 0);
     } else if (op == "stop") {
         sAim = Aim::None;
         sStickX = sStickY = 0;
@@ -874,19 +879,36 @@ extern "C" void Harness_ApplyPad(void* data) {
     float x = (float)sStickX, y = (float)sStickY;
     if (sAim != Aim::None && Playing() && gMarioState->area != nullptr && gMarioState->area->camera != nullptr) {
         s16 yaw = sAimYaw;
-        if (sAim == Aim::Object) {
+        float mag = sAimMag;
+        if (sAim == Aim::Land) {
+            mag = 0.0f;
+            if (Object* o = FindObject(sAimWho, sAimIndex); o != nullptr) {
+                // Speeds are measured: something may carry Mario, and not every object has its speed in oVel.
+                static float lastX, lastZ;
+                const float x = o->oPosX - gMarioState->pos[0], z = o->oPosZ - gMarioState->pos[2];
+                float dx = x - lastX, dz = z - lastZ;
+                if (dx * dx + dz * dz > 100.0f * 100.0f) {
+                    dx = dz = 0.0f; // another object
+                }
+                lastX = x;
+                lastZ = z;
+                const float vx = x / 12.0f + dx, vz = z / 12.0f + dz;
+                mag = fminf(1.0f, sqrtf(vx * vx + vz * vz) / 8.0f);
+                yaw = atan2s(vz, vx);
+            }
+        } else if (sAim == Aim::Object) {
             if (Object* o = FindObject(sAimWho, sAimIndex); o != nullptr) {
                 sAimX = o->oPosX;
                 sAimZ = o->oPosZ;
             }
         }
-        if (sAim != Aim::Yaw) {
+        if (sAim == Aim::Point || sAim == Aim::Object) {
             yaw = atan2s(sAimZ - gMarioState->pos[2], sAimX - gMarioState->pos[0]);
         }
         // Inverse of update_mario_joystick_inputs.
         const s16 relative = yaw - gMarioState->area->camera->yaw;
-        x = sins(relative) * 80.0f * sAimMag;
-        y = -coss(relative) * 80.0f * sAimMag;
+        x = sins(relative) * 80.0f * mag;
+        y = -coss(relative) * 80.0f * mag;
     }
     pad->button = buttons;
     pad->stick_x = (s8)x;

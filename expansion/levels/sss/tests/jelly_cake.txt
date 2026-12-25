@@ -1,0 +1,31 @@
+# the jelly on the third tier throws Mario on top of the cake
+boot sss 1
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+tp -1130 2260 -2700 200
+wait 10
+aim -1030 -2944
+wait 3
+hold A
+wait 14
+release A
+landon bhvSssJelly 1
+until vy < -10 60
+until vy > 10 60
+until vy < 0 60
+until vy < -30 60
+aim -500 -2700
+hold A
+until vy > 10 60
+wait 10
+release A
+until vy < 0 90
+until grounded == 1 90
+stop
+wait 20
+expect y > 2800

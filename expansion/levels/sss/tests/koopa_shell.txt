@@ -1,0 +1,35 @@
+# the koopa on the west road: his shell carries Mario over the hot fudge
+boot sss 1
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+tp -2850 300 1300 0
+wait 40
+aimobj bhvKoopa 0
+until bhvKoopa:0:dist < 350 60
+hold A
+wait 8
+release A
+landon bhvKoopa 0
+until vy < -10 60
+until vy > 10 60
+until grounded == 1 60
+stop
+wait 20
+aimobj bhvKoopaShell 0
+until fvel > 36 90
+aim -3900 1000
+until x < -3300 200
+aim -4700 1400
+until x < -4100 90
+aim -5300 2600
+wait 25
+until z > 2400 90
+expect floory < -100
+expect hp == 8
+aim -5700 4400
+until z > 4000 90

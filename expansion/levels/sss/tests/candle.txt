@@ -1,0 +1,30 @@
+# one candle: Mario's landing puts it out, it stays dark while he stands on it, and after 20 seconds it burns again
+boot sss 2
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+tp 0 2960 -2300 0
+wait 20
+aim 359 -1806
+wait 10
+hold A
+wait 14
+release A
+landon bhvSssCandle 4
+until grounded == 1 60
+until bhvSssCandle:4:action == 1 40
+stop
+expect y > 3080
+expect bhvSssCandle:4:action == 1
+expect bhvSssCandle:3:action == 0
+wait 700
+expect bhvSssCandle:4:action == 1
+aim 0 -2300
+until y < 2990 60
+stop
+until bhvSssCandle:4:action == 0 60
+expect bhvSssCandle:4:action == 0

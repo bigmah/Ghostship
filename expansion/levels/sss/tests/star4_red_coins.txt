@@ -1,0 +1,163 @@
+# star 4: all eight red coins of Ice Cream Peak, then the star at the foot of the sauce road
+boot sss 4
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+stop
+tp 5250 80 3150 180
+wait 20
+goto 5250 2550 60 200
+stop
+expect redcoins == 1
+wait 10
+tp 3500 300 900 90
+wait 20
+goto 4250 1200 150 300
+goto 5059 1847 60 200
+stop
+expect redcoins == 2
+tp 5230 640 1838 90
+wait 20
+goto 5582 1792 90 300
+goto 5889 1634 90 300
+goto 6115 1389 90 300
+goto 6235 1094 90 300
+goto 6247 794 90 300
+goto 6260 588 60 300
+expect redcoins == 3
+goto 6225 482 90 300
+stop
+wait 15
+expect y > 848
+expect y < 872
+aim 5868 266
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1048
+expect y < 1072
+aim 5929 751
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1248
+expect y < 1272
+expect redcoins == 4
+aim 5663 1073
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1448
+expect y < 1472
+aim 5316 1092
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1648
+expect y < 1672
+aim 5350 700
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1888
+expect y < 1912
+expect redcoins == 5
+stop
+tp 6011 900 1516 40
+wait 20
+stop
+wait 15
+aim 6490 2107
+wait 6
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 780
+goto 6490 2107 60 100
+stop
+expect redcoins == 6
+stop
+tp 6311 1000 424 110
+wait 20
+stop
+wait 15
+aim 6743 -275
+wait 6
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 780
+goto 6743 -275 60 100
+stop
+expect redcoins == 7
+tp 3750 60 3300 180
+wait 20
+aim 3900 2350
+wait 14
+hold A
+wait 10
+release A
+until grounded == 1 60
+wait 1
+hold A
+wait 18
+release A
+until grounded == 1 160
+goto 3900 2350 60 60
+stop
+expect redcoins == 8
+wait 200
+tp 4250 420 1300 45
+wait 20
+goto 4650 1660 60 100
+stop
+wait 5
+hold A
+wait 12
+release A
+until coursestars == 1 60
+expect coursestars == 1

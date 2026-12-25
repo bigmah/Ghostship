@@ -1,0 +1,44 @@
+# every warp of the course, walked into with the stick
+boot sss 1
+wait 60
+expect area == 1
+expect y > 400
+
+echo hole in the third tier leads to the slide
+tp 0 2260 -1000 180
+wait 20
+dir 180
+until area == 2 200
+stop
+wait 60
+expect y > 6400
+
+echo gate at the bottom leads to the arch in the missing slice
+tp -6340 -6100 700 186
+wait 20
+aim -6328 -348
+until area == 1 200
+stop
+until near 440 275 -658 250 200
+expect lives == 4
+
+echo falling off the slide costs no life
+warp sss 2 0x0A
+wait 30
+tp 3000 3000 3000 0
+until area == 1 300
+until near 440 275 -658 250 200
+expect lives == 4
+
+echo fading warps
+tp -650 80 1700 180
+wait 20
+goto -650 1500 40 100
+stop
+until near -421 2220 -3456 60 200
+wait 60
+goto -300 -3300 60 100
+wait 10
+goto -421 -3456 40 100
+stop
+until near -650 15 1500 60 200
