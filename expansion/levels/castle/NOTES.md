@@ -33,11 +33,23 @@ the first star on the Toad next to the lobby door talks about it (179). Asked ag
 | `gallery.py`, `nursery.py`, `conservatory.py`, `kitchen.py`, `observatory.py`, `cellar.py` | one room each: `materials(L)`, `models(L)`, `build(L, area)` |
 | `shell.py` | walls with holes, doorways, rails, picture frames, `Room` (`Room.painting` makes picture strip, wobble and warp floors, exit nodes) |
 | `textures.py` | all painted textures; preview: `python3 textures.py out.png [first]` |
-| `paintings.py` | the five pictures and the portrait of Mario (`hero`); preview: `blender -b --python paintings.py -- <folder> [names]` |
+| `paintings.py` | the five pictures and the portrait of Mario (`hero`); preview: `blender -b --python paintings.py -- <folder> [names]`. Each shows what is in its course: when a course changes, look at it again |
 | `doorways.py` | the cuts in the original walls, and the light under the doors: `python3 doorways.py` |
 | `levels/castle_inside/wing_{assets,doorways,pictures}.inc.c`, `wing_assets.h` | **generated**, don't edit |
 | `levels/castle_inside/wing.c`, `wing.h` | areas, painting structs, star doors, exit table |
 | `levels/castle_inside/wing_objects.c/.h`, `wing_behaviors.c` | what moves |
+
+Blender exits with 0 even when the script has crashed: use `--python-exit-code 1` before you trust a build.
+
+What helps when building a room (`shell.py`):
+
+- `Room.pane()`: every `Wall.window()` in reach needs one. The glass one sees is only a picture, and behind it is nothing, or the next room.
+- `SURFACE_CAMERA_BOUNDARY` stops the camera and nobody else. `Room.painting()` puts one into the hole of each picture; others are round the cake and the pans, over the
+  observatory's desk and along the front of the train's shelf. Without them the camera stands inside the thing.
+- `Lowered(area, dy)`: a whole room at another height. The kitchen lies 102.4 below its door, so its world heights are those in `kitchen.py` minus 102.4.
+- `balustrade()`, `Room(..., moods={material: colour})` for single materials that need other light than the room, a fourth element in a wall's band shifts its texture.
+- Solid boxes reach down to the floor: a low underside is a ceiling that squashes Mario.
+- A painting's two halves of 64 x 32 share row 31 (64 x 63 in all). With 64 x 64 the filter shows a cut in the middle.
 
 A new model `L.model("name")` needs an id `MODEL_WING_NAME` in `wing_objects.h`; the loading code is generated. Ids 0x3A-0x5B are in use except 0x44; 0x44 and
 0x5C-0x63 are still free in the castle. Common models of `script_func_global_1` (signposts, trees) are **not** loaded in the castle.
@@ -64,8 +76,9 @@ original Bob-omb room. "Exit course" needs nothing from the courses: `castle_win
 - `file_select.c`: the score screen says with "R - MORE" and "L - BACK" that there is a second page.
 - The original's other checks for 120 stars are unchanged on purpose: Yoshi, the cannon to the roof and the fat penguin still come with 120 of the 155.
 - `level_update.c`: "Exit course" and the castle jingle for the new areas.
-- `paintings.c`: painting group 3.
-- `camera.c`: fixed cameras in the two hideaways (area 4 and 6), height and distance as in the haunted house.
+- `paintings.c`: painting group 3; no crash when Mario is over no floor at all.
+- `camera.c`: fixed cameras in the two hideaways (area 4 and 6), height and distance as in the haunted house; when Mario leaves the nursery's den the camera waits
+  for him in the nursery (`cam_castle_wing_leave_nursery_den`), otherwise it would follow him through the wall.
 - `levels/castle_inside/script.c`: includes, models, three doors, three areas. The original collision and display lists are cut when the level loads.
 
 ## Objects
@@ -89,8 +102,8 @@ First byte = `(params >> 24)`, second byte = `(params >> 16)`.
 
 ## Secrets
 
-Gallery: the sheet on the third plinth. Nursery: 1-up and five coins behind the mouse holes (by train or along the shelf), the horse. Conservatory: 1-up in the upper
-bowl, coins on the beam between the palms. Kitchen: 1-up on top of the cake, coins on the rim of the hood. Observatory: up the telescope, 1-up on the balcony in the slit.
+Gallery: the sheet on the third plinth. Nursery: 1-up and five coins behind the mouse holes (by train or along the shelf), the horse. Conservatory: up a palm,
+coins on the beam, 1-up in the hanging basket below it. Kitchen: 1-up on top of the cake; from its third tier one can jump to the coins on the mantelshelf. Observatory: up the telescope, 1-up on the balcony in the slit.
 Cellar: a den behind the barrels in the west aisle, at (-1100, 0, 470).
 
 With all 35 stars of the wing a portrait of Mario hangs in the oval frame of the gallery; plaque and Toad know about it.
@@ -118,8 +131,11 @@ Dialogs (`src/port/text/castle.inc.h`), all numbers of 170-179 and 240-247 are u
 | `milestones.txt` | the announcements at 5, 10, 15 and 35 stars. **Needs a `bhvStar` in act 1 of the courses**, like `paintings.txt` and `saves.py` |
 | `toads.txt` | lobby Toad without and with stars; gallery Toad and plaque with all: look at the pictures |
 | `doors.txt` | every new door in both directions, star doors with their ritual |
+| `leaves.txt` | the four doors with a number from the side: their leaves swing open and shut. Look at the pictures |
+| `windows.txt` | Mario flies against every window, low and high, and stays in the room |
 | `paintings.txt` | each painting: in, out by dying, by star, by pause menu. **Needs course scripts with the exits above and a `bhvStar` in act 1** |
-| `secrets.txt` | train, dens, horse, sheet, palms and beam, cake, telescope |
+| `session.txt` | from the castle grounds on foot into the wing and into each course. **Needs the finished courses**: scripts that place objects without loading their models crash here, and only here, because the models of the grounds are gone from memory |
+| `secrets.txt` | train, dens, horse (it never squashes Mario), sheet, palms, beam and basket, cake and mantelshelf, telescope |
 | `dialogs.txt` | locked doors in the gallery, plaque, six Toads: look at the pictures (the doors with 15 and 35 are in `gates.txt`) |
 | `vanilla.txt` | original castle: 13 doors both ways, 6 warp doors, 14 paintings |
 
@@ -128,6 +144,7 @@ Traps when writing tests:
 - Boot with `boot LEVEL_CASTLE 0`. A file that has just been loaded is in act 0, and an object that is only there in acts 1-6 is missing then
   (that's why everything in the wing has `ALL_ACTS_MACRO`). `paintings.txt` and `milestones.txt` start in act 1, because the harness skips the star select.
 - A star door opens only after dialog 38 is closed; Mario has four lives.
+- A course starts with up to five pages of text, and time stands still until they are read: `press A`, `wait 30`, five times.
 - `stars` only adds stars, it never takes any away.
 - `action` is compared without its flags: 1 stands still, 0x105 reads, 0x127 save menu.
 - To talk to a Toad: `tp` 130 to 180 in front of him, `dir` towards him for 16 frames, then `press B`.
@@ -135,4 +152,4 @@ Traps when writing tests:
 ## Left to do
 
 - Coins and 1-ups come back whenever the area is entered again, as everywhere in the castle.
-- The camera can end up behind furniture in narrow corners (behind the teddy, between crates), as in the original castle's small rooms.
+- The camera can still end up behind furniture in narrow corners (between the cellar's crates and pillars), as in the original castle's small rooms.

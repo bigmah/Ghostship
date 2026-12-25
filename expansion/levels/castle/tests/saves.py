@@ -22,6 +22,9 @@ COURSES = [("TBT", 39, 16, 4), ("WMH", 40, 17, 4), ("SSS", 41, 18, 4), ("MNC", 4
 DOORS = {"observatory (35)": 1 << 31, "old cellar (15)": 1 << 23, "conservatory (5)": 1 << 21, "royal kitchen (10)": 1 << 22}
 
 
+WELCOME = "wait 130\n" + "press A\nwait 30\n" * 5  # a course starts with a few pages of text
+
+
 def check(ok, what):
     print(("PASS " if ok else "FAIL ") + what)
     if not ok:
@@ -87,10 +90,7 @@ def script_new():
     for i, (name, level, course, area) in enumerate(COURSES):
         s += f"""
 warp {level} 1 0x0A 1
-wait 100
-press A
-wait 40
-expect level == {level}
+{WELCOME}expect level == {level}
 tpobj bhvStar 0
 until level == 6 700
 until action == 0x127 200
@@ -160,11 +160,7 @@ def script_courses():
 
 
 def script_old():
-    return START.format(n=3) + PLAY.format(stars=120) + """warp 39 1 0x0A 1
-wait 100
-press A
-wait 40
-tpobj bhvStar 0
+    return START.format(n=3) + PLAY.format(stars=120) + "warp 39 1 0x0A 1\n" + WELCOME + """tpobj bhvStar 0
 until level == 6 700
 until action == 0x127 200
 wait 120
