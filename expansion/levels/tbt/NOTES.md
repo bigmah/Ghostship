@@ -157,7 +157,7 @@ Hearts: (760, 100, -300) in the castle.
 Area 1: 211 coins (blue and red ones counted by their worth, no foes), area 2: 46: the 100-coin star is possible in every act.
 Blue coin switch on the bed (-3900, 1750); the six coins lie up the bed and can be done in time on foot.
 1-ups: window sill, behind the drawers (6360, 0, -6200), over the balloon, on the mobile's cloud, the star song on the piano;
-doll's house: bathroom cupboard, three in the attic. The balloon's basket has five coins.
+doll's house: on the bathroom cupboard, three in the attic. The balloon's basket has five coins.
 Fading warps 0x0C under the bed (-6200, -2450) <-> 0x0D behind the clock on the drawers (4800, 2200, -5900).
 
 ## Dialogs (`src/port/text/tbt.inc.h`)
@@ -182,7 +182,7 @@ LEVEL_CASTLE area 4 (nodes 0x32, 0x64), **which doesn't exist on this branch: a 
 | `soldier`, `dust_bunny` | own foes |
 | `blue_coins`, `cannon` | |
 | `route_drawers`, `route_aquarium`, `route_dolls_house` | ways |
-| `window_seat`, `behind_drawers`, `mobile_cloud`, `cannon_balloon`, `piano_song`, `fire_panel` | the 1-ups: each is really taken, only the one in the bathroom cupboard has no test |
+| `window_seat`, `behind_drawers`, `mobile_cloud`, `cannon_balloon`, `piano_song`, `cupboard`, `fire_panel` | the 1-ups, each is really taken |
 
 `coursestars` counts stars, it doesn't tell which one: the `state` line shows them as bits (`courseStars=0x02` is star 2).
 The jumps of the bot are timed by frames, so moving a block or board can break a test without breaking the way.
