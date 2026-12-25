@@ -560,6 +560,26 @@ def halo(size=64, rays=16):
     return tg.with_alpha(ramp(np.clip(r, 0, 1), "#fff8d0", "#ffdc70", "#ff9a30", "#ff7030"), np.clip(al, 0, 1) * (r < 0.99))
 
 
+def spark(size=32):
+    """Soft light with a small cross of rays: sparks, embers, trails."""
+    x, y = grid(size, size)
+    x, y = np.abs(x * 2 - 1), np.abs(y * 2 - 1)
+    r = np.hypot(x, y)
+    cross = np.clip(1 - r, 0, 1) * np.clip(1 - np.minimum(x, y) * 9, 0, 1)
+    al = np.clip(1 - r * 1.15, 0, 1) ** 1.7 + 0.8 * cross
+    return tg.with_alpha(ramp(np.clip(r * 1.3, 0, 1), "#ffffff", "#fff2a0", "#ffb040", "#ff7828"), np.clip(al, 0, 1) * (r < 0.99))
+
+
+def target_mark(size=64):
+    """Hot shadow of a falling meteor: dark disc, glowing ring."""
+    x, y = grid(size, size)
+    r = np.hypot(x * 2 - 1, y * 2 - 1)
+    ring = np.clip(1 - np.abs(r - 0.8) * 9, 0, 1)
+    img = mix(solid(size, size, "#1a0610"), solid(size, size, "#ff7a28"), ring)
+    img = mix(img, solid(size, size, "#ffe080"), np.clip(1 - np.abs(r - 0.8) * 22, 0, 1))
+    return tg.with_alpha(img, np.where(r < 0.95, np.clip(0.55 * (r < 0.8) + ring, 0, 1), 0))
+
+
 def lamp(w=32, h=32):
     return tg.glow(w, h, "#ffd070", 1.6)
 

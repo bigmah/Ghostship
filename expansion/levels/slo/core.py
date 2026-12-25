@@ -21,9 +21,12 @@ LEDGES = [(150, 196, 230, 1420), (212, 246, 440, 1420), (300, 334, 800, 1420), (
 # rest positions of the machines: (angle, r, height of the top)
 CORE_GEARS = [(273, 1500, 620), (179, 1490, 1510)]
 CORE_PISTONS = [(347, 1640, 900), (359, 1640, 1000), (13, 1640, 1060)]
-PENDULUM = (94, 1650, 2460)                                     # the hook; the bob swings across the catwalk, 28 degrees each way
-CATWALK = (94, 72, 116)
+PENDULUM = (94, 1655, 2392)                                     # the hook; the weight swings 20 degrees each way and bridges the gap 72-116
+PENDULUM_LENGTH = 1180                                          # down to the top of the weight (as in slo_objects.c)
+CORE_NET = (27, 128, 770)                                       # from, to, height: under the pendulum, ends beside the last piston
 HEART_Y, DECK_Y = 2270, 1980
+CORE_WHEEL = (820, 1085, 1822)                                  # r0, r1, height
+CORE_COGS = [(DECK_Y + 165, 40, 0), (DECK_Y + 325, 150, 1), (DECK_Y + 480, 280, 2)]  # height, angle at the start, which
 
 
 def core_room():
@@ -51,7 +54,7 @@ def core_room():
           + spin([(CORE_R, 2240), (CORE_R - 120, 2300)], n, "core_brass", start=7.5).flip(), col=False)
     b.add("floor", spin([(CORE_R, 0), (1440, 0)], n, [("gear", 1, 0, 1)], start=7.5) + spin([(1440, 0), (1010, 0)], n, "core_floor", start=7.5, smooth=False)
           + spin([(1010, 0), (POOL_R + 90, 0)], n, [("dial", 1, 0, 1)], start=7.5))
-    b.add("pool_rim", spin([(POOL_R + 90, 0), (POOL_R + 70, 90), (POOL_R, 90), (POOL_R, -70)], n, ["core_brass", ("plate", 1, 0, 0.5), "core_brass"], start=7.5))
+    b.add("pool_rim", spin([(POOL_R + 90, 0), (POOL_R + 55, 22), (POOL_R, 14), (POOL_R, -70)], n, ["core_brass", ("plate", 1, 0, 0.5), "core_brass"], start=7.5))   # low, so that Bullies fall in
     b.add("pool", spin([(POOL_R, -56), (150, -56)], 16, "lava", smooth=False), ao=False)
     base = spin([(330, -80), (300, 40), (210, 110), (150, 180), (120, 420), (120, 1200), (190, 1260), (190, 1330), (120, 1380), (120, 1740), (300, 1890)], 12,
                 ["core_brass", "core_brass", "core_brass", "enamel", "core_brass", "enamel", "plate", "enamel", "core_brass", "core_brass"])
@@ -76,18 +79,29 @@ def core_ledges():
     for j, d in enumerate((136, 143)):
         h = 80 * (j + 1)
         b.add("core_step", box(-105, 0, 1470, 105, h, CORE_R + 4, {"top": "plate", "side": "core_brass", "bottom": "core_brass"}, skip=("bottom",)).rot_y(d))
-    # catwalk behind the pendulum: narrow, on brackets
-    _, c0, c1 = CATWALK
-    m = Mesh()
-    path = [P(lerp(c0 - 1, c1 + 1, i / 6), 1690, lerp(1130, 1330, i / 6)) for i in range(7)]
-    m += road(path, 250, {"top": "arm", "side": "core_brass", "bottom": "core_brass"}, thick=50)
-    b.add("catwalk", m)
+    # a net under the pendulum. Who falls in climbs back over the last piston
+    d0, d1, y = CORE_NET
+    k = 10
+    m = spin([(CORE_R + 4, y + 30), (1660, y - 24), (1400, y)], k, "net", start=d0, arc=d1 - d0)
+    b.add("core_net", m, max_edge=900, ao=False)
+    ropes = tube([P(lerp(d0, d1, i / k), 1400, y) for i in range(k + 1)], 14, 4, "cream")
+    for d in (d0, d1):
+        ropes += tube([P(d, 1400, y), P(d, 1660, y - 24), P(d, CORE_R + 4, y + 30)], 14, 4, "cream")
+    for i in range(k + 1):
+        ropes += tube([P(lerp(d0, d1, i / k), 1400, y), P(lerp(d0, d1, i / k), CORE_R - 20, y + 420)], 8, 3, "cream", caps=False)
+    b.add("core_net_ropes", ropes, col=False)
+    # what the pendulum hangs from
+    d, r, y = PENDULUM
+    beam = tube([(0, y + 60, CORE_R + 10), (0, y + 24, r)], 40, 6, "core_brass") + tube([(0, y - 200, CORE_R + 4), (0, y, r + 60)], 22, 5, "core_brass")
+    beam += cylinder(0, 0, 0, 62, 60, 10, "enamel").rot_x(90).move(0, y, r - 30) + ball(0, y, r + 40, 46, "core_brass", 7)
+    b.add("pendulum_beam", at(beam, d, 0), col=False)
 
 
 def heart():
     y = DECK_Y
-    # bridge from the last ledge to the deck round the heart
-    b.add("heart_bridge", road([P(227, lerp(1380, 695, i / 4), lerp(1690, y, i / 4)) for i in range(5)], 300, {"top": "arm", "side": "core_brass", "bottom": "core_brass"}, thick=60))
+    # bridge from the last ledge to the wheel that turns round the deck
+    r1 = CORE_WHEEL[1] + 14
+    b.add("heart_bridge", road([P(227, lerp(1380, r1, i / 2), lerp(1690, CORE_WHEEL[2] - 8, i / 2)) for i in range(3)], 300, {"top": "arm", "side": "core_brass", "bottom": "core_brass"}, thick=60))
     b.add("heart_deck", spin([(300, y - 90), (690, y - 60), (730, y - 50), (730, y), (650, y), (250, y)], 24,
                              ["core_brass", "core_brass", ("mould", 1, 0, 1), ("plate", 1, 0, 0.5), ("dial", 1, 0, 1)]))
     h = sphere(0, HEART_Y, 0, 300, 14, 8, "ember")
@@ -105,11 +119,9 @@ def heart():
     q = quad((-200, top + 12, 200), (200, top + 12, 200), (200, top + 12, -200), (-200, top + 12, -200), "rose")
     q.faces[0].uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
     b.add("cap_rose", q, col=False, ao=False)
-    # stairs of three cogs from the deck to the cap: the star hangs over it
-    for d, r, yy in ((40, 575, y + 170), (100, 575, y + 330), (160, 560, y + 480)):
-        x, _, z = P(d, r)
-        b.add("cog", spin([(70, yy - 60), (175, yy - 60), (175, yy), (0, yy)], 10, ["core_brass", ("mould", 1, 0, 1), "plate"]).move(x, 0, z)
-              + tube([(x, yy - 30, z), P(d, 330, yy - 30)], 22, 5, "core_brass", caps=False))
+    # collars on the column that carry the three cogs
+    for yy, _, _ in CORE_COGS:
+        b.add("collar", torus(0, yy - 30, 0, 318, 24, 16, 5, "enamel"), col=False)
 
 
 def clockwork():
@@ -135,20 +147,51 @@ def core_models():
     m.add("gear", g)
     m = lamp_(L.model("core_piston", cull=1200))
     m.add("piston", spin([(96, -1150), (96, -150), (150, -120), (176, -100), (176, 0), (0, 0)], 12, ["core_brass", "core_brass", "core_brass", ("mould", 1, 0, 1), ("plate", 1, 0, 1)]))
-    m = lamp_(L.model("core_pendulum", cull=1900))
-    m.add("rod", tube([(0, 0, 0), (0, -1030, 0)], 20, 5, "core_brass", caps=False), col=False)
-    m.add("bob", sphere(0, -1130, 0, 150, 12, 7, "core_brass") + torus(0, -1130, 0, 152, 20, 14, 4, "enamel"))
+    # the pendulum: a rod (origin: hook) and a weight with a flat top (origin: middle of the top) that stays level
+    m = lamp_(L.model("pendulum_rod", cull=1500))
+    n = PENDULUM_LENGTH
+    m.add("rod", tube([(0, 0, 118), (0, -n + 10, 118)], 17, 5, "core_brass", caps=False) + tube([(0, 0, 118), (0, 0, -20)], 26, 6, "core_brass")
+          + torus(0, -n * 0.55, 118, 40, 14, 10, 4, "enamel"), col=False)
+    m = lamp_(L.model("core_pendulum", cull=600))
+    m.add("weight", spin([(60, -190), (150, -150), (196, -60), (196, 0), (150, 0), (0, 0)], 14, ["core_brass", "enamel", ("mould", 1, 0, 1), ("plate", 1, 0, 0.5), "gear_units"]))
+    m.add("eye", torus(0, 10, 118, 34, 12, 8, 4, "core_brass") + spin([(60, -190), (30, -240), (0, -250)], 8, "core_brass"), col=False)
     # the ring of the clock that turns round the deck
+    r0, r1, _ = CORE_WHEEL
     m = lamp_(L.model("core_wheel", cull=1400))
-    m.add("wheel", spin([(830, -50), (1070, -50), (1070, 0), (830, 0), (830, -50)], 24, ["core_brass", ("mould", 1, 0, 1), ("gear", 1, 0, 1), "core_brass"], skip=lambda i, k: i % 8 == 7))
+    m.add("wheel", spin([(r0, -50), (r1, -50), (r1, 0), (r0, 0), (r0, -50)], 24, ["core_brass", ("mould", 1, 0, 1), ("gear", 1, 0, 1), "core_brass"], skip=lambda i, k: i % 8 == 7))
+    ends = Mesh()
+    for i in range(3):                                          # close the ends beside the gaps
+        for d, fl in ((120 * i + 105, True), (120 * i + 120, False)):
+            q = [P(d, r0, -50), P(d, r1, -50), P(d, r1, 0), P(d, r0, 0)]
+            ends.face(*(q if fl else q[::-1]), mat="core_brass")
+    m.add("ends", ends)
+    # cogs on long arms (origin: the axis; the cog stands at +z)
+    for i, r in enumerate((560, 540, 520)):
+        m = lamp_(L.model("core_cog" + (f"_{i}" if i else ""), cull=900))
+        R = 180 - 8 * i
+        cog = spin([(70, -64), (R, -60), (R, 0), (0, 0)], 10, ["core_brass", ("mould", 1, 0, 1), "plate"]).move(0, 0, r)
+        m.add("cog", cog)
+        teeth = Mesh()
+        for k in range(10):
+            teeth += prism([(-30, R * 0.93), (-18, R + 34), (18, R + 34), (30, R * 0.93)], -54, -4, "core_brass").rot_y(36 * k + 18)
+        m.add("teeth", teeth.move(0, 0, r) + tube([(0, -34, 318), (0, -34, r - R + 20)], 24, 6, "core_brass", caps=False), col=False)
 
 
 core_room(); core_ledges(); heart(); clockwork(); core_models()
-for d, r, y in CORE_GEARS:
-    b.obj("MODEL_SLO_CORE_GEAR", "bhvSloFixture", P(d, r, y), param=FIXTURE(5), note="gear")
-for d, r, y in CORE_PISTONS:
-    b.obj("MODEL_SLO_CORE_PISTON", "bhvSloFixture", P(d, r, y), yaw=d, param=FIXTURE(6), note="piston")
-b.obj("MODEL_SLO_CORE_PENDULUM", "bhvSloFixture", P(*PENDULUM), yaw=PENDULUM[0], roll=-28, param=FIXTURE(7), note="pendulum")
+for i, (d, r, y) in enumerate(CORE_GEARS):
+    b.obj("MODEL_SLO_CORE_GEAR", "bhvSloCoreGear", P(d, r, y), param=BB(i), note="gear")
+for i, (d, r, y) in enumerate(CORE_PISTONS):
+    b.obj("MODEL_SLO_CORE_PISTON", "bhvSloCorePiston", P(d, r, y), yaw=d, param=BB(i), note="piston")
+b.obj("MODEL_SLO_CORE_PENDULUM", "bhvSloCorePendulum", P(*PENDULUM), yaw=PENDULUM[0], note="pendulum")
+b.obj("MODEL_SLO_CORE_WHEEL", "bhvSloCoreWheel", (0, CORE_WHEEL[2], 0), note="wheel")
+for y, d, i in CORE_COGS:
+    b.obj("MODEL_SLO_CORE_COG" + (f"_{i}" if i else ""), "bhvSloCoreCog", (0, y, 0), yaw=d, param=BB(i), note="cog")
+b.obj("MODEL_SLO_GLOW", "bhvSloHeartGlow", (0, HEART_Y, 0), note="heart")
+b.obj("MODEL_STAR", "bhvStar", (0, HEART_Y + 330 + 250, 0), param="0x05000000", note="star 6")
+for d in (75, 200, 310):
+    b.obj("MODEL_SLO_BULLY", "bhvSmallBully", P(d, 1150, 20), yaw=d + 90, note="bully")
+b.obj("MODEL_AMP", "bhvCirclingAmp", P(52, 1500, 1200), param=BB(0), note="ledge")
+b.obj("MODEL_HEART", "bhvRecoveryHeart", P(240, 1700, 440 + 90), note="heart")
 
 # the way out: a brass funnel at the foot of the wall
 wx, _, wz = P(0, 1500)

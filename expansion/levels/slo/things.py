@@ -1,5 +1,7 @@
 # Coins, signs, trees and other objects of area 1, and the models of the machines. Runs inside build.py.
 
+face = lambda p, t: math.degrees(math.atan2(t[0] - p[0], t[2] - p[2]))
+
 # -- halo of the sun: a billboard that belongs to the scenery ------------------------------------------------------
 halo = L.model("halo")
 halo.add("halo", picture(0, 0, 0, 5600, 5600, "halo"), col=False, ao=False, max_edge=9000)
@@ -40,22 +42,38 @@ def gear_ring():
 
 
 def mobile():
-    """Origin: the ball on top of the crown's arches."""
+    """The arms (origin: the ball on top of the crown's arches) and the three worlds that hang from them (origin: middle
+    of the deck, away from the mast is +z). The worlds are objects of their own, they dip under Mario."""
     m = L.model("mobile", cull=4600)
     m.light(0, SUN_Y - MAST_Y, 0, (1.0, 0.74, 0.42), 12500, 0.85, shadow=False)
     q = MOBILE
-    drop = q["y"] - MAST_Y
-    looks = (("violet", "moss_under"), ("gas", "gas"), ("cheese", "sand_under"))
-    for i, (top, under) in enumerate(looks):
+    drop = MAST_Y - q["y"]
+    for i in range(3):
         arm = tube([(0, 0, 100), (0, 60, 1200), (0, 40, 2500), (0, 0, q["r"])], 40, 5, "brass", caps=False)
-        arm += ball(0, 0, q["r"], 74, "brass", 7) + tube([(0, -20, q["r"]), (0, drop + 40, q["r"])], 13, 4, "brass", caps=False)
+        arm += ball(0, 0, q["r"], 74, "brass", 7)
         m.add(f"arm_{i}", arm.rot_y(120 * i), col=False, max_edge=2500)
-        R = q["R"]
+    R = q["R"]
+    for i, (top, under) in enumerate((("violet", "moss_under"), ("ring_flat", "gas"), ("cheese", "sand_under"))):
+        m = L.model(f"world_{i}", cull=2400)
+        m.light(0, SUN_Y - q["y"], -q["r"], (1.0, 0.74, 0.42), 12500, 0.95, shadow=False)
+        m.light(0, 2600, 6000, (0.32, 0.36, 0.60), 15500, 0.9, shadow=False)
+        m.add("cord", tube([(0, drop - 20, 0), (0, 40, 0)], 13, 4, "brass", caps=False) + torus(0, 52, 0, 34, 12, 8, 4, "brass").rot_x(90, 52, 0), col=False, max_edge=3000)
         w = spin([(0, -300), (150, -280), (270, -190), (R - 14, -50)], 14, [(under, 0.5, 0, 0.3), (under, 0.5, 0.3, 0.65), (under, 0.5, 0.65, 0.95)])
         w += spin([(R - 14, -50), (R, -46), (R, 0), (R - 34, 0)], 14, ["brass", ("mould", 2, 0, 1), "brass"])
-        g = {"gas": "ring_flat"}.get(top, top)
-        w += spin([(R - 34, 0), (150, 34), (0, 42)], 14, g)
-        m.add(f"world_{i}", w.move(0, drop, q["r"]).rot_y(120 * i))
+        w += spin([(R - 34, 0), (150, 34), (0, 42)], 14, top)
+        props = Mesh()                                          # each world has something of its own
+        if i == 0:
+            for d, s in ((40, 60), (160, 44), (250, 52)):
+                x, _, z = P(d, 215)
+                props += spin([(s * 0.3, 0), (s * 0.24, s)], 6, "cream").move(x, 14, z) + spin([(s * 0.2, s * 0.9), (s, s), (s * 0.7, s * 1.45), (0, s * 1.6)], 8, "mushroom").move(x, 14, z)
+        elif i == 1:
+            props += torus(0, -40, 0, R + 90, 20, 24, 4, "ring_side").warp(lambda p: (p[0], -40 + (p[1] + 40) * 0.5, p[2])).rot_x(12, -40, 0)
+        else:
+            for d, s in ((70, 62), (190, 48), (300, 40)):       # cheese has holes
+                x, _, z = P(d, 200)
+                props += disc(x, 25 if s > 50 else 22, z, s, 9, "crater_flat")
+        m.add("world", w.remove(lambda n, c: False))
+        m.add("props", props, col=False)
 
 
 def comet():
@@ -89,7 +107,46 @@ def small_machines():
     m = L.model("light_line", cull=3000)                        # one unit = 100 long along +z: scale z by length / 100
     m.add("line", box(-13, 0, 0, 13, 12, 100, "line"), col=False, ao=False)
     m = L.model("meteor", lit=True, cull=500)
+    M("ember_rock", tex="molten", tile=170, shade=False)
     m.add("rock", boulder(110, 190, 31, "rock").move(0, 95, 0), col=False)
+    m.add("heat", sphere(0, 0, 0, 84, 7, 4, "ember_rock", smooth=False).move(0, 20, 0), col=False, ao=False)
+    M("mark", tex=art.target_mark(), fit=True, layer="transparent", alpha=0.8, shade=False, collide=False, fog=False)
+    m = L.model("meteor_mark", cull=400)
+    q = quad((-190, 0, 190), (190, 0, 190), (190, 0, -190), (-190, 0, -190), "mark")
+    q.faces[0].uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    m.add("mark", q, col=False, ao=False)
+    M("spark", tex=art.spark(), fit=True, layer="transparent", alpha=0.9, shade=False, fog=False, collide=False)
+    m = L.model("glow", billboard=True, cull=400)
+    m.add("glow", picture(0, 0, 0, 150, 150, "spark"), col=False, ao=False)
+    # the hand of the great clock: from the toothed ring out over the hours
+    m = machine("clock_hand", cull=3400)
+    path = [(-46, 2330), (-46, 2560), (-88, 2600), (-46, 2640), (-34, 2800), (-120, 2830), (0, 2985), (120, 2830), (34, 2800), (46, 2640), (88, 2600), (46, 2560), (46, 2330)]
+    M("hand", tint=(0.30, 0.38, 0.80))
+    m.add("hand", prism(path[::-1], 6, 74, {"top": "hand", "side": "brass", "bottom": "brass"}))
+    inlay = [(x * 0.62, 2655 + (z - 2655) * 0.93) for x, z in path]
+    f = Mesh()
+    for tri in triangulate(inlay[::-1]):
+        pts = [(inlay[::-1][k][0], 76, inlay[::-1][k][1]) for k in tri]
+        f.face(*(pts if polygon_normal(pts)[1] > 0 else pts[::-1]), mat="brass")
+    m.add("inlay", f + spin([(46, 74), (40, 96), (0, 100)], 8, "brass").move(0, 0, 2600), col=False)
+    # little moons on the way to the golden one
+    m = L.model("moonlet", cull=700)
+    m.light(0, 1500, -5000, (1.0, 0.74, 0.42), 12500, 0.9, shadow=False)
+    m.light(0, 2600, 6000, (0.32, 0.36, 0.60), 15500, 0.9, shadow=False)
+    R = 262
+    moonlet = boulder(R, R * 1.1, 4, "moon_rock", "moon")
+    moonlet += spin([(R * 0.62, -20), (R * 0.46, 30), (R * 0.36, 30), (R * 0.2, 4)], 8, "moon") + disc(0, 4, 0, R * 0.2, 8, "crater_flat")
+    m.add("look", moonlet, col=False)
+    m.collision("hull", moonlet.remove(lambda n, c: n[1] < -0.45))
+    # astronaut helmets for the Goombas on the moon (they are drawn at 1.5 times this size)
+    M("visor", tint=(0.75, 0.92, 1.0), layer="transparent", alpha=0.38, collide=False)
+    M("shine", tint=(1, 1, 1), layer="transparent", alpha=0.75, shade=False, collide=False)
+    m = L.model("helmet", lit=False, cull=300)
+    m.add("glass", sphere(0, 46, 0, 62, 12, 7, "visor", 58), col=False, ao=False)
+    m.add("collar", torus(0, 8, 0, 48, 8, 12, 4, "brass") + tube([(40, 80, -20), (58, 118, -30)], 3, 4, "brass", caps=False) + ball(58, 122, -30, 9, "paint_red", 5), col=False, ao=False)
+    m.add("shine", Mesh().face((-34, 62, 49), (-20, 60, 56), (-14, 84, 45), (-28, 82, 42), mat="shine"), col=False, ao=False)
+    m = L.model("helmet_shard", cull=200)
+    m.add("shard", Mesh().face((-18, -14, 0), (20, -10, 0), (2, 22, 0), mat="shine").two_sided(), col=False, ao=False)
 
 
 def bevel_star(r, h, mat):
@@ -103,14 +160,56 @@ def bevel_star(r, h, mat):
 
 
 gear_ring(); mobile(); comet(); small_machines()
-FIXTURE = lambda k, sub=0: f"0x{(k << 16) | sub:08X}"
-a.obj("MODEL_SLO_GEAR_RING", "bhvSloFixture", (0, 0, 0), param=FIXTURE(0), note="ring")
-a.obj("MODEL_SLO_GEAR_STEPS", "bhvSloFixture", (0, 0, 0), param=FIXTURE(1), acts="ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6", note="ring")
-a.obj("MODEL_SLO_MOBILE", "bhvSloFixture", (0, MAST_Y, 0), yaw=210, param=FIXTURE(2), note="mobile")
-a.obj("MODEL_SLO_COMET", "bhvSloFixture", (*[DOCK_COMET[0], DOCK_COMET[1], DOCK_COMET[2]],), yaw=DOCK_YAW, param=FIXTURE(3), acts="ACT_3", note="comet")
+LATER = "ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6"
+BB = lambda v, aa=0, dd=0: f"0x{aa:02X}{v:02X}00{dd:02X}"
+a.obj("MODEL_SLO_GEAR_RING", "bhvSloGearRing", (0, 0, 0), note="ring")
+a.obj("MODEL_SLO_GEAR_STEPS", "bhvSloGearSteps", (0, 0, 0), acts=LATER, note="ring")
+a.obj("MODEL_SLO_CLOCK_HAND", "bhvSloClockHand", (0, 0, 0), yaw=20, note="clock hand")
+a.obj("MODEL_SLO_MOBILE", "bhvSloMobile", (0, MAST_Y, 0), yaw=200, note="mobile")
+for i in range(3):
+    p = P(200 + 120 * i, MOBILE["r"], MOBILE["y"])
+    a.obj(f"MODEL_SLO_WORLD_{i}", "bhvSloMobileWorld", p, yaw=200 + 120 * i, param=BB(i), note="mobile")
+for i, (d, r, y, R) in enumerate(ROCKS["moon-crescent"]):
+    a.obj("MODEL_SLO_MOONLET", "bhvSloMoonlet", P(d, r, y), yaw=d, param=BB(i), note="moonlet")
+a.obj("MODEL_SLO_COMET", "bhvSloComet", comet_point(0), yaw=DOCK_YAW, param=BB(0), acts="ACT_3 | ACT_4 | ACT_5 | ACT_6", note="comet")
+a.obj("MODEL_SLO_COMET", "bhvSloComet", comet_point(0), yaw=DOCK_YAW, param=BB(1), acts="ACT_1 | ACT_2", note="comet")
 c5 = centre(CHART)
-for i, k in enumerate((0, 2, 4, 1, 3)):                         # drawn as a five-pointed star; BB = order
-    a.obj("MODEL_SLO_STAR_SWITCH", "bhvSloFixture", (c5[0] + PADS[k][0], c5[1] + 1, c5[2] + PADS[k][2]), yaw=330, param=FIXTURE(4, i), note="star switch")
+a.obj("MODEL_NONE", "bhvSloConstellation", c5, param="0x04000000", note="star 5")
+for i, p in enumerate(PADS):
+    a.obj("MODEL_SLO_STAR_SWITCH", "bhvSloStarSwitch", (c5[0] + p[0], c5[1] + 1, c5[2] + p[2]), yaw=330 + 72 * i, param=BB(i), note="star switch")
+a.obj("MODEL_NONE", "bhvSloMeteorShower", (0, 0, 0), param=BB(int(3100 / 50), dd=66), acts="ACT_3 | ACT_4 | ACT_5 | ACT_6", note="meteors on the dial")
+a.obj("MODEL_NONE", "bhvSloMeteorShower", c5, param=BB(int(1000 / 50), aa=1, dd=40), acts="ACT_5 | ACT_6", note="meteors on the chart")
+
+# -- the stars ----------------------------------------------------------------------------------------------------
+a.obj("MODEL_STAR", "bhvStar", (0, CROWN_Y + 240, -410), param="0x00000000", note="star 1")
+a.obj("MODEL_STAR", "bhvStar", (centre(CRESCENT)[0], CRESCENT["y"] + 230, centre(CRESCENT)[2]), param="0x01000000", note="star 2")
+a.obj("MODEL_STAR", "bhvStar", (FAR["c"][0], FAR["c"][1] + 300, FAR["c"][2]), param="0x02000000", note="star 3")
+a.obj("MODEL_NONE", "bhvHiddenRedCoinStar", (*centre(RINGED)[:1], 1220 + 240, centre(RINGED)[2]), param="0x03000000", note="star 4")
+
+# -- enemies ------------------------------------------------------------------------------------------------------
+for lx, lz, y in ((-420, 640, 250), (560, 420, 260), (120, -880, 160)):
+    a.obj("MODEL_GOOMBA", "bhvGoomba", on(MOSS, lx, lz, y + 20), yaw=60, note="moss")
+a.obj("MODEL_PIRANHA_PLANT", "bhvPiranhaPlant", on(MOSS, 640, -560, 185), yaw=240, note="moss")
+for lx, lz in ((-520, 480), (620, 500), (-500, -500)):
+    a.obj("MODEL_NONE", "bhvSloMoonGoomba", on(MOON, lx, lz, 1150), yaw=60, note="moon")
+for lx, lz in ((-880, 180), (560, 780)):
+    a.obj("MODEL_SLO_SPINDRIFT", "bhvSpindrift", on(ICE, lx, lz, 420), yaw=0, note="ice")
+a.obj("MODEL_NONE", "bhvPokey", on(DESERT, 330, -230, 520), yaw=0, note="desert")
+a.obj("MODEL_NONE", "bhvPokey", on(DESERT, -680, -480, 500), yaw=0, note="desert")
+for d in (105, 255):
+    a.obj("MODEL_BLACK_BOBOMB", "bhvBobomb", P(d, 2850, 10), yaw=d, note="dial")
+for phi, r in ((30, 1425), (270, 2050)):
+    p = ring_point(phi, r, 230)
+    a.obj("MODEL_SNUFIT", "bhvSnufit", p, yaw=face(p, (0, 0, 0)), note="rings")
+for k in (4, 8):                                                # circle the tips of two sun rays
+    d, y = RAYS[k]
+    a.obj("MODEL_AMP", "bhvCirclingAmp", P(d + 2, 1330, y + 70), param=BB(0), note="sun rays")
+for d in (12, 98, 262):
+    a.obj("MODEL_SCUTTLEBUG", "bhvScuttlebug", P(d, 4950, WHEEL_Y + 20), yaw=d + 180, note="wheel")
+a.obj("MODEL_NONE", "bhvMrI", P(207, 4950, WHEEL_Y), yaw=0, note="wheel")
+a.obj("MODEL_NONE", "bhvGoombaTripletSpawner", P(330, 5050, WHEEL_Y + 10), note="wheel")
+a.obj("MODEL_HEART", "bhvRecoveryHeart", P(90, 4950, WHEEL_Y + 90), note="heart")
+a.obj("MODEL_HEART", "bhvRecoveryHeart", P(225, 2750, 90), note="heart")
 
 # -- low gravity: 60 % over the planets and the stones between them -----------------------------------------------
 def zone(c, r, top=4600, percent=60):
@@ -124,6 +223,7 @@ for q, r in ((MOSS, 1300), (RINGED, 2450), (ICE, 1150), (MOON, 1400), (DESERT, 1
 for ts in ROCKS.values():
     for d, r, y, R in ts:
         zone(P(d, r, y - 400), R + 420)
+zone((FAR_NET["c"][0], FAR_NET["c"][1] - 40, FAR_NET["c"][2]), FAR_NET["R"])
 
 # -- warps --------------------------------------------------------------------------------------------------------
 a.obj("MODEL_NONE", "bhvWarp", (0, CROWN_Y - 270, 0), param="0x140C0000", note="warp into the sun")
@@ -132,16 +232,18 @@ crater_warp = on(MOON, -330, -250, 1138)
 a.obj("MODEL_NONE", "bhvFadingWarp", eye, yaw=173, param="0x0A200000", note="eyepiece")
 a.obj("MODEL_NONE", "bhvFadingWarp", crater_warp, yaw=60, param="0x0A210000", note="big crater")
 
+p = (FAR_NET["c"][0], FAR_NET["c"][1] - 96, FAR_NET["c"][2])      # out of the far net: back to the dock
+a.obj("MODEL_NONE", "bhvFadingWarp", p, param="0x10220000", note="far net")
+
 # -- signs --------------------------------------------------------------------------------------------------------
-def sign(dialog, pos, yaw):
-    a.obj("MODEL_WOODEN_SIGNPOST", "bhvMessagePanel", pos, yaw=yaw, param=f"DIALOG_{dialog} << 16", note="sign")
+def sign(dialog, pos, yaw, **kw):
+    a.obj("MODEL_WOODEN_SIGNPOST", "bhvMessagePanel", pos, yaw=yaw, param=f"DIALOG_{dialog} << 16", note="sign", **kw)
 
 
-face = lambda p, t: math.degrees(math.atan2(t[0] - p[0], t[2] - p[2]))
 sign(228, (330, 800, 5270), 0)
 p = on(MOSS, 330, -880, 150); sign(229, p, face(p, on(MOSS, 0, -930, 0)))
 p = (lambda c: (c[0] + P(166, 840)[0], c[1], c[2] + P(166, 840)[2]))(centre(CHART)); sign(230, p, face(p, centre(CHART)))
-p = (lambda c: (c[0] - 170, c[1], c[2] - 95))(centre(DOCK)); sign(231, p, 61)
+p = (lambda c: (c[0] - 170, c[1], c[2] - 95))(centre(DOCK)); sign(231, p, 61, acts="ACT_3 | ACT_4 | ACT_5 | ACT_6"); sign(239, p, 61, acts="ACT_1 | ACT_2")
 p = on(RINGED, -190, -800, 700); sign(232, p, 300)
 p = P(13, 2560); sign(233, p, face(p, P(4, 3300)))
 p = on(MOON, 250, -1120, 1000); sign(234, p, face(p, P(238, 3700)))
@@ -182,6 +284,9 @@ a.coins([on(DESERT, -150 + 75 * i, -640, 545 + 20) for i in (0, 1, 3, 4)])
 for d0 in (18, 135, 160, 215, 345):
     arc_coins(d0 - 4, d0 + 4, 5060, WHEEL_Y + (105 if d0 == 135 else 45), 4)
 a.coins([on(MOSS, 500 * s, 250, WHEEL_Y + 105) for s in (-1, 1)] + [on(DESERT, 500 * s, 250, WHEEL_Y + 105) for s in (-1, 1)])
+
+for s0, side in ((4200, -130), (7000, 130), (17500, -130), (22000, 130), (27500, 0), (33000, -130), (38500, 130)):
+    a.coins([comet_point(s0 + 320 * i, side, 40) for i in range(5)], acts="ACT_3 | ACT_4 | ACT_5 | ACT_6")
 
 REDS = [(14, 2050, 60), (40, 1425, 60), (82, 2050, 60), (124, 2050, 60), (182, 2050, 60), (258, 2050, 60), (290, 1425, 60), (344, 2050, 60)]
 for phi, r, up in REDS:

@@ -6,7 +6,7 @@
 // Models of Starlight Orrery (ids 0x03-0x16 and 0x35-0x53 belong to the course that is loaded).
 #define MODEL_SLO_GEAR_RING       0x03
 #define MODEL_SLO_GEAR_STEPS      0x04
-#define MODEL_SLO_MOBILE          0x05
+#define MODEL_SLO_MOBILE          0x05 // the three arms
 #define MODEL_SLO_COMET           0x06
 #define MODEL_SLO_STAR_SWITCH     0x07
 #define MODEL_SLO_STAR_SWITCH_ON  0x08
@@ -16,9 +16,72 @@
 #define MODEL_SLO_CORE_PISTON     0x0C
 #define MODEL_SLO_CORE_PENDULUM   0x0D
 #define MODEL_SLO_CORE_WHEEL      0x0E
+#define MODEL_SLO_WORLD_0         0x0F // the planets that hang from the mobile
+#define MODEL_SLO_WORLD_1         0x10
+#define MODEL_SLO_WORLD_2         0x11
+#define MODEL_SLO_CLOCK_HAND      0x12
+#define MODEL_SLO_CORE_COG        0x13
+#define MODEL_SLO_MOONLET         0x14
+#define MODEL_SLO_HELMET          0x15
+#define MODEL_SLO_GLOW            0x16
+#define MODEL_SLO_METEOR_MARK     0x35
+#define MODEL_SLO_PENDULUM_ROD    0x36
+#define MODEL_SLO_SPINDRIFT       0x37 // the vanilla ids of these two collide with the Pokey's
+#define MODEL_SLO_BULLY           0x38
+#define MODEL_SLO_CORE_COG_1      0x39
+#define MODEL_SLO_CORE_COG_2      0x3A
+#define MODEL_SLO_HELMET_SHARD    0x3B
 
-// A machine at rest: solid, does nothing. The second byte of the parameter picks its collision (table in slo_objects.c).
-extern const BehaviorScript bhvSloFixture[];
-extern void bhv_slo_fixture_init(void);
+// area 1
+extern const BehaviorScript bhvSloGearRing[];
+extern const BehaviorScript bhvSloGearSteps[];
+extern const BehaviorScript bhvSloClockHand[];
+extern const BehaviorScript bhvSloMobile[];
+extern const BehaviorScript bhvSloMobileWorld[];
+extern const BehaviorScript bhvSloMoonlet[];
+extern const BehaviorScript bhvSloComet[];
+extern const BehaviorScript bhvSloConstellation[];
+extern const BehaviorScript bhvSloStarSwitch[];
+extern const BehaviorScript bhvSloLightLine[];
+extern const BehaviorScript bhvSloMeteorShower[];
+extern const BehaviorScript bhvSloMeteor[];
+extern const BehaviorScript bhvSloMeteorMark[];
+extern const BehaviorScript bhvSloMoonGoomba[];
+extern const BehaviorScript bhvSloEmber[];
+// area 2
+extern const BehaviorScript bhvSloCoreGear[];
+extern const BehaviorScript bhvSloCorePiston[];
+extern const BehaviorScript bhvSloCorePendulum[];
+extern const BehaviorScript bhvSloPendulumRod[];
+extern const BehaviorScript bhvSloCoreWheel[];
+extern const BehaviorScript bhvSloCoreCog[];
+extern const BehaviorScript bhvSloHeartGlow[];
+
+extern void bhv_slo_gear_ring_loop(void);
+extern void bhv_slo_gear_steps_loop(void);
+extern void bhv_slo_clock_hand_loop(void);
+extern void bhv_slo_mobile_loop(void);
+extern void bhv_slo_mobile_world_init(void);
+extern void bhv_slo_mobile_world_loop(void);
+extern void bhv_slo_moonlet_loop(void);
+extern void bhv_slo_comet_init(void);
+extern void bhv_slo_comet_loop(void);
+extern void bhv_slo_constellation_init(void);
+extern void bhv_slo_constellation_loop(void);
+extern void bhv_slo_star_switch_loop(void);
+extern void bhv_slo_light_line_loop(void);
+extern void bhv_slo_meteor_shower_loop(void);
+extern void bhv_slo_meteor_loop(void);
+extern void bhv_slo_meteor_mark_loop(void);
+extern void bhv_slo_moon_goomba_loop(void);
+extern void bhv_slo_ember_loop(void);
+extern void bhv_slo_core_gear_loop(void);
+extern void bhv_slo_core_piston_loop(void);
+extern void bhv_slo_core_pendulum_init(void);
+extern void bhv_slo_core_pendulum_loop(void);
+extern void bhv_slo_core_wheel_loop(void);
+extern void bhv_slo_core_cog_init(void);
+extern void bhv_slo_core_cog_loop(void);
+extern void bhv_slo_heart_glow_loop(void);
 
 #endif

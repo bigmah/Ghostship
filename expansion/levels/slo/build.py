@@ -642,12 +642,12 @@ def rocks():
     looks = {"moss-ringed": ("rock", "moss"), "ringed-dock": ("rock", "ring_flat"), "ice-moon": ("ice_rock", "snow"), "moon-crescent": ("moon_rock", "moon")}
     seed = 1
     for name, ts in ROCKS.items():
+        if name == "moon-crescent":                             # these float: objects
+            continue
         m = Mesh()
         for d, r, y, R in ts:
             seed += 1
             m += boulder(R, R * 1.1, seed, *looks[name]).rot_y(d).move(*P(d, r, y))
-            if name == "moon-crescent":
-                m += (spin([(R * 0.62, -20), (R * 0.46, 30), (R * 0.36, 30), (R * 0.2, 4)], 8, "moon") + disc(0, 4, 0, R * 0.2, 8, "crater_flat")).rot_y(d).move(*P(d, r, y))
         solid("rocks_" + name, m, m.remove(lambda n, c: n[1] < -0.45))
 
 
@@ -733,6 +733,25 @@ def far():
     g += ground + tube([(math.cos(TAU * i / 24) * (R + 230), 0, math.sin(TAU * i / 24) * (R + 230)) for i in range(24)], 22, 3, "brass", closed=True, caps=False).rot_x(18).rot_z(9)
     solid("far", g.move(x, y, z), hull.move(x, y, z))
     a.light(x, y + 600, z + 300, (0.9, 0.7, 1.0), 1500, 0.6)
+
+
+def far_net():
+    """Hangs under the violet world; a glowing rose in its middle leads back to the comet's dock."""
+    x, y, z = FAR_NET["c"]
+    R, n = FAR_NET["R"], 20
+    a.add("far_net", spin([(R, 0), (R * 0.62, -70), (240, -98)], n, "net").move(x, y, z), max_edge=1200, ao=False)
+    a.add("far_net_middle", spin([(260, -110), (260, -96), (0, -96)], n, ["brass", "enamel"]).move(x, y, z), ao=False)
+    s = quad((-210, -94, 210), (210, -94, 210), (210, -94, -210), (-210, -94, -210), "rose")
+    s.faces[0].uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    a.add("far_net_rose", s.move(x, y, z), col=False, ao=False)
+    ropes = torus(x, y, z, R, 26, n, 4, "brass")
+    fx, fy, fz = FAR["c"]
+    for i in range(8):
+        px, _, pz = P(45 * i, R)
+        qx, _, qz = P(45 * i, FAR["R"] - 60)
+        ropes += tube([(x + px, y, z + pz), (fx + qx, fy - 70, fz + qz)], 11, 4, "cream", caps=False)
+    a.add("far_net_ropes", ropes, col=False, max_edge=3000)
+    a.collision("far_net_edge", inward([(x + p[0], y, z + p[2]) for p in (P(18 * i, R - 20) for i in range(20))], 150, closed=True, toward=(x, z)), "SURFACE_NO_CAM_COLLISION")
 
 
 # == terraces ===================================================================================================
@@ -891,7 +910,7 @@ def balcony():
 
 dial(); column(); hub(); sun(); wheel(); net(); ramps()
 moss(); ringed(); ice(); moon(); desert()
-rocks(); crescent(); towers(); b612(); far()
+rocks(); crescent(); towers(); b612(); far(); far_net()
 chart_place(); balcony()
 
 seg = lambda d, r0, y0, r1, y1, n: [P(d, lerp(r0, r1, i / n), lerp(y0, y1, i / n)) for i in range(n + 1)]
@@ -905,8 +924,8 @@ POLES = [pole(MOSS, 1, 290), pole(ICE, -1, 440), pole(DESERT, 1, 590)]
 a.collision("death", Mesh().face((-8191, DEATH_Y, 8191), (8191, DEATH_Y, 8191), (8191, DEATH_Y, -8191), (-8191, DEATH_Y, -8191)), "SURFACE_DEATH_PLANE")
 a.camera("CAMERA_MODE_RADIAL", focus=(0, 0, 0), far=22000).sky("sky")
 
-DOCK_COMET = P(DOCK["a"], DOCK["r"] + DOCK["R"] + 330, DOCK["y"] - 6)
 DOCK_YAW = DOCK["a"] + 90
 exec((HERE / "things.py").read_text())
 exec((HERE / "core.py").read_text())
+(HERE.parents[2] / "levels/slo/slo_plan.h").write_text(header())
 L.export()
