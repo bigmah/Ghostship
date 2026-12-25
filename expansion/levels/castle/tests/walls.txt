@@ -1,0 +1,497 @@
+# Places where Mario once got out through a wall, fell into the void and found himself on the castle grounds, or was squashed.
+# expect floory: there's a floor of the room under him; expect lives: he hasn't fallen. monkey.py looks for more of them.
+boot LEVEL_CASTLE 0
+fast on
+wait 30
+stars 40
+echo observatory: jump kicks along the wall from the tops of the four bookcases
+warp LEVEL_CASTLE 5 0
+tp 1195 660 621 134
+wait 6
+expect y == 644
+dir 134
+wait 6
+press A 14
+wait 8
+press B
+wait 25
+dir 141
+wait 30
+stop
+wait 25
+expect floory > -10
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp 1195 660 621 140
+wait 6
+expect y == 644
+dir 140
+wait 2
+press A 14
+wait 8
+press B
+wait 25
+dir 141
+wait 30
+stop
+wait 25
+expect floory > -10
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp 1081 660 728 138
+wait 6
+expect y == 644
+dir 138
+wait 2
+press A 14
+wait 8
+press B
+wait 25
+dir 141
+wait 30
+stop
+wait 25
+expect floory > -10
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp 1156 660 598 132
+wait 6
+expect y == 644
+dir 132
+wait 6
+press A 14
+wait 8
+press B
+wait 25
+dir 141
+wait 30
+stop
+wait 25
+expect floory > -10
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp 1195 660 -621 40
+wait 6
+expect y == 644
+dir 40
+wait 2
+press A 14
+wait 8
+press B
+wait 25
+dir 141
+wait 30
+stop
+wait 25
+expect floory > -10
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp 1195 660 -621 46
+wait 6
+expect y == 644
+dir 46
+wait 6
+press A 14
+wait 8
+press B
+wait 25
+dir 141
+wait 30
+stop
+wait 25
+expect floory > -10
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp 1081 660 -728 42
+wait 6
+expect y == 644
+dir 42
+wait 6
+press A 14
+wait 8
+press B
+wait 25
+dir 141
+wait 30
+stop
+wait 25
+expect floory > -10
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp 1156 660 -598 48
+wait 6
+expect y == 644
+dir 48
+wait 2
+press A 14
+wait 8
+press B
+wait 25
+dir 141
+wait 30
+stop
+wait 25
+expect floory > -10
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp -1156 660 -598 312
+wait 6
+expect y == 644
+dir 312
+wait 2
+press A 14
+wait 8
+press B
+wait 25
+dir 141
+wait 30
+stop
+wait 25
+expect floory > -10
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp -1156 660 -598 312
+wait 6
+expect y == 644
+dir 312
+wait 6
+press A 14
+wait 8
+press B
+wait 25
+dir 141
+wait 30
+stop
+wait 25
+expect floory > -10
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp -1156 660 598 228
+wait 6
+expect y == 644
+dir 228
+wait 2
+press A 14
+wait 8
+press B
+wait 25
+dir 141
+wait 30
+stop
+wait 25
+expect floory > -10
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp -1156 660 598 228
+wait 6
+expect y == 644
+dir 228
+wait 6
+press A 14
+wait 8
+press B
+wait 25
+dir 141
+wait 30
+stop
+wait 25
+expect floory > -10
+expect area == 5
+echo observatory: over the parapet of the balcony, and past its ends
+warp LEVEL_CASTLE 5 0
+tp 1400 910 -60 150
+wait 5
+dir 150 0.4
+wait 60
+dir 170 0.5
+wait 40
+stop
+wait 40
+expect floory > -10
+expect x < 1650
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp 1400 910 60 30
+wait 5
+dir 30 1
+wait 4
+press A 10
+wait 20
+press A 10
+wait 60
+dir 10 0.5
+wait 40
+stop
+wait 40
+expect floory > -10
+expect x < 1650
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp 1400 910 60 40
+wait 5
+dir 40 1
+wait 4
+press A 10
+wait 20
+press A 10
+wait 60
+dir 10 0.5
+wait 40
+stop
+wait 40
+expect floory > -10
+expect x < 1650
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp 1400 910 0 90
+wait 5
+dir 90 1
+wait 4
+press A 10
+wait 20
+press A 10
+wait 60
+dir 10 0.5
+wait 40
+stop
+wait 40
+expect floory > -10
+expect x < 1650
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp 1560 910 -60 170
+wait 5
+dir 170 1
+wait 4
+press A 10
+wait 20
+press A 10
+wait 60
+dir 170 0.5
+wait 40
+stop
+wait 40
+expect floory > -10
+expect x < 1650
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp 1560 910 60 10
+wait 5
+dir 10 1
+wait 4
+press A 10
+wait 20
+press A 10
+wait 60
+dir 10 0.5
+wait 40
+stop
+wait 40
+expect floory > -10
+expect x < 1650
+expect area == 5
+warp LEVEL_CASTLE 5 0
+tp 1560 910 0 90
+wait 5
+dir 90 1
+wait 4
+press A 10
+wait 20
+press A 10
+wait 60
+dir 10 0.5
+wait 40
+stop
+wait 40
+expect floory > -10
+expect x < 1650
+expect area == 5
+expect lives > 3
+echo nursery: along the whole train, from the last wagon to the engine and back
+warp LEVEL_CASTLE 4 0x1F
+wait 100
+tpobj bhvWingTrain 0 0 160 0
+wait 8
+dir 270 0.5
+wait 30
+stop
+wait 3
+expect y > 500
+expect action != 0x139
+wait 60
+expect action != 0x139
+tpobj bhvWingTrain 1 0 160 0
+wait 8
+dir 90 0.5
+wait 8
+stop
+wait 60
+expect action != 0x139
+expect hp == 8
+warp LEVEL_CASTLE 4 0x1F
+wait 100
+tpobj bhvWingTrain 0 0 160 0
+wait 8
+dir 270 0.75
+wait 20
+stop
+wait 3
+expect y > 500
+expect action != 0x139
+wait 60
+expect action != 0x139
+tpobj bhvWingTrain 1 0 160 0
+wait 8
+dir 90 0.5
+wait 8
+stop
+wait 60
+expect action != 0x139
+expect hp == 8
+warp LEVEL_CASTLE 4 0x1F
+wait 100
+tpobj bhvWingTrain 0 0 160 0
+wait 8
+dir 270 1
+wait 16
+stop
+wait 3
+expect y > 500
+expect action != 0x139
+wait 60
+expect action != 0x139
+tpobj bhvWingTrain 1 0 160 0
+wait 8
+dir 90 0.5
+wait 8
+stop
+wait 60
+expect action != 0x139
+expect hp == 8
+# between the train and the wall to the gallery
+warp LEVEL_CASTLE 4 0x1F
+tp 852 440 1450 180
+dir 180 0.5
+wait 30
+press A 8
+wait 25
+press A 8
+wait 25
+press A 8
+wait 25
+press A 8
+wait 25
+press A 8
+wait 25
+press A 8
+wait 25
+stop
+expect room == 2
+expect y > -1
+echo cellar, gallery, kitchen: jumps against thin spots
+warp LEVEL_CASTLE 6 0x0
+tp 1000 0 1050 20
+wait 5
+dir 20
+wait 4
+press A 14
+wait 20
+press A 14
+wait 25
+press B
+wait 20
+stop
+wait 10
+expect floory > -110
+expect area == 6
+warp LEVEL_CASTLE 6 0x0
+tp 860 0 1000 45
+wait 5
+dir 45
+wait 4
+press A 14
+wait 20
+press A 14
+wait 25
+press B
+wait 20
+stop
+wait 10
+expect floory > -110
+expect area == 6
+warp LEVEL_CASTLE 6 0x0
+tp 1050 0 900 5
+wait 5
+dir 5
+wait 4
+press A 14
+wait 20
+press A 14
+wait 25
+press B
+wait 20
+stop
+wait 10
+expect floory > -110
+expect area == 6
+warp LEVEL_CASTLE 4 0x0
+tp -600 0 140 270
+wait 5
+dir 270
+wait 4
+press A 14
+wait 20
+press A 14
+wait 25
+press B
+wait 20
+stop
+wait 10
+expect floory > -110
+expect area == 4
+warp LEVEL_CASTLE 4 0x0
+tp -600 0 60 300
+wait 5
+dir 300
+wait 4
+press A 14
+wait 20
+press A 14
+wait 25
+press B
+wait 20
+stop
+wait 10
+expect floory > -110
+expect area == 4
+warp LEVEL_CASTLE 4 0x21
+tp 2687 -100 -200 0
+wait 5
+dir 0
+wait 4
+press A 14
+wait 20
+press A 14
+wait 25
+press B
+wait 20
+stop
+wait 10
+expect floory > -110
+expect area == 4
+warp LEVEL_CASTLE 4 0x21
+tp 2600 -100 -200 40
+wait 5
+dir 40
+wait 4
+press A 14
+wait 20
+press A 14
+wait 25
+press B
+wait 20
+stop
+wait 10
+expect floory > -110
+expect area == 4
+expect lives > 3

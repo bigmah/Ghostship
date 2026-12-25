@@ -147,7 +147,12 @@ def dome(r):
     sill += tube([pt(SLIT_R * 0.985, ry[1] - 4, 90 - d + 2 * d * i / 6) for i in range(7)], 15, 6, "brass_flat")
     # a balcony in the foot of the slit
     r0, _ = at_y(SLIT_LO)
-    sill += box(r0 - 215, SLIT_LO - 26, -SLIT_W, r0 + 210, SLIT_LO, SLIT_W, "brass_dark") + box(r0 + 196, SLIT_LO, -SLIT_W, r0 + 210, SLIT_LO + 70, SLIT_W, "brass_flat")
+    sill += box(r0 - 215, SLIT_LO - 26, -SLIT_W, r0 + 210, SLIT_LO, SLIT_W, "walnut_plain")
+    sill += box(r0 - 222, SLIT_LO - 32, -SLIT_W - 7, r0 - 204, SLIT_LO + 2, SLIT_W + 7, "brass_flat")
+    see, _ = balustrade([(r0 + 202, SLIT_LO, -SLIT_W + 12), (r0 + 202, SLIT_LO, SLIT_W - 12)], 84, posts=(0, 1), post="walnut_plain", knob="brass_flat")
+    star = Mesh().face(*[(r0 - 20 + 92 * x, SLIT_LO + 1.5, 92 * z) for x, z in reversed(tg.star_points(0, 0, 1, 0.42, 8))], mat="brass_flat")
+    star = (star if polygon_up(star) else star.flip()) + ring(r0 - 20, SLIT_LO + 1, 0, 118, 128, 20, "brass_flat")
+    r.prop("balcony", see + star)  # what stops Mario is slit_pane()
     return shell_, frame_ + sill, r0
 
 
