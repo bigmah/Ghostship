@@ -9,6 +9,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from floor_order import first_corners
 from mesh import TAU, cross, dot, length, norm, polygon_normal, triangulate, lerp
 from sm64kit import LAYERS, GBI_FORMATS, REPO, SCALE, to_blender, Area, Model
 
@@ -529,6 +530,12 @@ class Writer:
             raise ValueError(f"{group.name}: {len(verts)} collision vertices, at most {limit} for an object")
         if len(verts) > 32767:
             raise ValueError(f"{group.name}: too many collision vertices")
+        flat = [ids for ts in by.values() for ids, _ in ts]
+        first, hidden = first_corners([tuple(verts[i] for i in ids) for ids in flat])
+        for ids, k in zip(flat, first):
+            ids[:] = ids[k:] + ids[:k]
+        if hidden > 20:
+            print(f"{group.name}: {hidden} spots of 16x16 units where a lower floor hides a higher one (split the lower one)")
         o = [f"const Collision {name}[] = {{", "    COL_INIT(),", f"    COL_VERTEX_INIT({len(verts)}),"]
         for i in range(0, len(verts), 6):
             o.append("    " + " ".join(f"COL_VERTEX({x}, {y}, {z})," for x, y, z in verts[i:i + 6]))
