@@ -10,9 +10,13 @@ from sm64kit import *
 X0, X1, Z0, Z1, H = 802, 3002, 0, 1700, 900
 SHELF, SHELF_D = 430, 176          # height and depth of the train's shelf
 TRACK = (X0 + 96, 96, 3640, Z1 - 96)  # x0, z0, x1, z1 of the loop: also in wing_objects.c
-HOLE_W, HOLE_H = 176, 196
+HOLE_W, HOLE_H, HOLE_R = 176, 290, 88   # mouse holes: high enough for Mario on top of the engine
 BACK_X0, BACK_X1 = 3420, 3860      # the room behind the wall
+DAIS, DAIS_Y = 2540, 2 * STEP       # the floor in front of the painting is higher: from this x on
+WINDOW = (0, 505, 300, 260, 130)   # u, y, width, height, round top
 WARM = (1.46, 1.34, 1.24)
+PALE = (1.55, 1.62, 1.80)          # paper and ceiling: cooler than what stands in front of them
+TOYS = (1.55, 1.48, 1.40)          # things that move get no light from the lamps of the room
 
 
 def materials(L):
@@ -148,11 +152,11 @@ def hidden_room(r, east):
     """What's behind the mouse holes: a den with stars that glow in the dark."""
     y, h, hw = SHELF, HOLE_H, HOLE_W / 2
     for z, u in ((TRACK[1], TRACK[1] - 850), (TRACK[3], TRACK[3] - 850)):
-        r.add(f"hole_{int(z)}", east.reveal(u, y, HOLE_W, h, BACK_X0 - X1, "beadboard", 60, "p_white"))
-        r.prop(f"hole_trim_{int(z)}", arch_trim(east, u, y, HOLE_W, h, 60))
+        r.add(f"hole_{int(z)}", east.reveal(u, y, HOLE_W, h, BACK_X0 - X1, "beadboard", HOLE_R, "p_white"))
+        r.prop(f"hole_trim_{int(z)}", arch_trim(east, u, y, HOLE_W, h, HOLE_R))
     zc = (Z0 + Z1) / 2
     west = Wall(BACK_X0, zc, 90, Z1 - Z0, base=y)
-    west.window(zc - TRACK[1], 0, HOLE_W, h, 60).window(zc - TRACK[3], 0, HOLE_W, h, 60)
+    west.window(zc - TRACK[1], 0, HOLE_W, h, HOLE_R).window(zc - TRACK[3], 0, HOLE_W, h, HOLE_R)
     walls = west.mesh([(0, 420, "glowstars")], bottom=0) + Wall(BACK_X1, zc, 270, Z1 - Z0, base=y).mesh([(0, 420, "glowstars")], bottom=0)
     mid = (BACK_X0 + BACK_X1) / 2
     walls += Wall(mid, Z0, 0, BACK_X1 - BACK_X0, base=y).mesh([(0, 420, "glowstars")], bottom=0) + Wall(mid, Z1, 180, BACK_X1 - BACK_X0, base=y).mesh([(0, 420, "glowstars")], bottom=0)
@@ -166,7 +170,7 @@ def hidden_room(r, east):
         r.a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (3760, y, 450 + i * 200), 0, 0)
 
 
-def arch_trim(wall, u, y, w, h, rise, t=20, d=16, mat="p_red"):
+def arch_trim(wall, u, y, w, h, rise, t=26, d=16, mat="p_red"):
     """A painted arch around a hole."""
     r = w / 2
     pts = [(-r, 0)] + [(-r * math.cos(math.pi * i / 10), h - rise + rise * math.sin(math.pi * i / 10)) for i in range(11)] + [(r, 0)]
@@ -176,19 +180,19 @@ def arch_trim(wall, u, y, w, h, rise, t=20, d=16, mat="p_red"):
         out.face((a[0], a[1], d), (b[0], b[1], d), (e[0], e[1], d), (c[0], c[1], d), mat=mat)
         out.face((c[0], c[1], d), (e[0], e[1], d), (e[0], e[1], 0), (c[0], c[1], 0), mat=mat)
         out.face((a[0], a[1], 0), (b[0], b[1], 0), (b[0], b[1], d), (a[0], a[1], d), mat=mat)
-    return wall.put(out.flip(), u, y)
+    return wall.put(out, u, y)
 
 
 def build(L, a):
-    r = Room(L, a, 2, WARM)
+    r = Room(L, a, 2, WARM, moods={m: PALE for m in ("starpaper", "frieze", "soft_sky")})
     zc, xc = (Z0 + Z1) / 2, (X0 + X1) / 2
     west, east = Wall(X0, zc, 90, Z1 - Z0), Wall(X1, zc, 270, Z1 - Z0)
     north, south = Wall(xc, Z0, 0, X1 - X0), Wall(xc, Z1, 180, X1 - X0)
     west.door()
-    east.painting()
+    east.painting(y=DAIS_Y + PAINTING_Y)
     for z in (TRACK[1], TRACK[3]):
-        east.window(z - zc, SHELF, HOLE_W, HOLE_H, 60)
-    north.window(0, 560, 300, 260, 130)
+        east.window(z - zc, SHELF, HOLE_W, HOLE_H, HOLE_R)
+    north.window(*WINDOW)
     bands = [(-30, 210, "beadboard"), (210, 780, "starpaper"), (780, H, "frieze")]
     for n, w in dict(west=west, east=east, north=north, south=south).items():
         r.add(n, w.mesh(bands, us=steps(-w.w / 2, w.w / 2, 6), ys=(430, 600)))
@@ -196,13 +200,32 @@ def build(L, a):
         r.add("skirt_" + n, rail(w, 0, 30, 12, "p_white", gaps=gaps), col=False)
         r.add("dado_" + n, rail(w, 204, 18, 16, "p_white", gaps=gaps if n == "west" else [(-330, 330)] if n == "east" else []), col=False)
         r.add("crown_" + n, rail(w, H - 24, 24, 26, "p_white"), col=False)
-    r.add("window_reveal", north.reveal(0, 560, 300, 260, 60, "p_white", 130, "p_white"))
-    r.add("window_glass", north.put(Mesh().face((-150, 0, -60), (150, 0, -60), (150, 260, -60), (-150, 260, -60), mat="lattice_moon", uv=[(0, 0.35), (1, 0.35), (1, 1), (0, 1)]), 0, 560),
+    u, y, w, h, rise = WINDOW
+    r.add("window_reveal", north.reveal(u, y, w, h, 60, "p_white", rise, "p_white"))
+    r.add("window_glass", north.put(Mesh().face((-150, 0, -60), (150, 0, -60), (150, 260, -60), (-150, 260, -60), mat="lattice_moon", uv=[(0, 0.35), (1, 0.35), (1, 1), (0, 1)]), u, y),
           mood=False, ao=False)
+    r.pane("window", north, u, y, w, h)
+    r.add("window_trim", arch_trim(north, u, y, w, h, rise, 24, 18, "p_white"), col=False)
+    r.add("window_sill", north.put(box(-190, -22, 0, 190, 0, 34, "p_white", skip=("back",)), u, y), col=False)
     r.add("ceiling", slab(steps(X0, X1, 6), steps(Z0, Z1, 5), H, "soft_sky", up=False))
-    # floor, open where the painting's strips lie
-    xs, zs = [*steps(X0, X1 - 102, 6), X1], [Z0, 280, 543, 748, 952, 1157, 1420, Z1]
-    r.add("floor", slab(xs, zs, 0, "play_floor", skip=lambda x, z: x > X1 - 102 and 543 < z < 1157))
+    # floor; the dais with the painting, open where the painting's strips lie
+    r.add("floor", slab(steps(X0, DAIS - TREAD, 5), [Z0, 280, 543, 748, 952, 1157, 1420, Z1], 0, "play_floor"))
+    s0, s1, front = zc - 360, zc + 360, DAIS - TREAD
+    r.add("dais", slab([DAIS, 2720, X1 - 102, X1], [Z0, 280, 543, 748, 952, 1157, 1420, Z1], DAIS_Y, "play_floor", skip=lambda x, z: x > X1 - 102 and 543 < z < 1157))
+    riser = Mesh()
+    for z0, z1, x, y0, y1, m in ((Z0, s0, DAIS, -10, DAIS_Y, "p_white"), (s1, Z1, DAIS, -10, DAIS_Y, "p_white"), (s0, s1, DAIS, STEP, DAIS_Y, "carpet"), (s0, s1, front, -10, STEP, "carpet")):
+        riser += quad((x, y0, z0), (x, y0, z1), (x, y1, z1), (x, y1, z0), m)
+    riser += slab([front, DAIS], [Z0, s0], 0, "play_floor") + slab([front, DAIS], [s1, Z1], 0, "play_floor") + slab([front, DAIS], steps(s0, s1, 3), STEP, "carpet")
+    riser += quad((front, -10, s1), (DAIS, -10, s1), (DAIS, STEP, s1), (front, STEP, s1), "carpet") + quad((DAIS, -10, s0), (front, -10, s0), (front, STEP, s0), (DAIS, STEP, s0), "carpet")
+    r.add("steps", riser)
+    r.add("carpet", slab([DAIS, 2720, X1 - 102], steps(s0, s1, 3), DAIS_Y + 1.5, "carpet") + box(DAIS - 5, DAIS_Y - 8, Z0, DAIS + 8, DAIS_Y + 3, s0, "wood", skip=("bottom",)) + box(DAIS - 5, DAIS_Y - 8, s1, DAIS + 8, DAIS_Y + 3, Z1, "wood", skip=("bottom",)), col=False, ao=False)
+    for i, (za, zb, post) in enumerate(((112, s0 - 14, 1), (s1 + 14, Z1 - 112, 0))):
+        see, stop = balustrade([(DAIS + 22, DAIS_Y, za), (DAIS + 22, DAIS_Y, zb)], 92, posts=(post,))
+        r.prop(f"balusters_{i}", see, stop, ao=False)
+    # grey columns carry the shelf in the corners
+    for i, (x, z, y) in enumerate(((X0 + 55, Z0 + 55, 0), (X0 + 55, Z1 - 55, 0), (X1 - 55, Z0 + 55, DAIS_Y), (X1 - 55, Z1 - 55, DAIS_Y))):
+        top = SHELF - 26
+        r.add(f"column_{i}", cbox(x, y - 10, z, 100, top - y + 10, 100, "column", skip=("bottom", "top")) + cbox(x, y - 10, z, 124, 50, 124, "column", skip=("bottom",)) + cbox(x, top - 34, z, 124, 34, 124, "column", skip=("top",)))
     rug = Mesh()
     for i, (r0, r1, m) in enumerate(((0, 175, "p_cream"), (175, 320, "p_sky"), (320, 420, "p_yellow"), (420, 455, "p_red"))):
         rug += ring(1960, 5, zc, r0, r1, 24, m) if r0 else disc(1960, 5, zc, r1, 24, m)
@@ -217,11 +240,12 @@ def build(L, a):
     # the way up: blocks in the corner by the door
     for ch, x, z, y, yaw, s in (("A", 1160, 1330, 0, 12, 150), ("B", 985, 1290, 0, -9, 150), ("1", 978, 1296, 150, 14, 144)):
         r.add(f"block_{ch}", block(ch, s).rot_y(yaw).move(x, y, z))
-    for ch, x, z, y, yaw, s in (("C", 2360, 1560, 0, 8, 150), ("3", 2530, 1575, 0, -16, 150), ("M", 2440, 1566, 150, 4, 140), ("P", 2690, 1600, 0, 30, 120)):
+    for ch, x, z, y, yaw, s in (("C", 1790, 104, 0, 8, 150), ("3", 1955, 110, 0, -10, 150), ("M", 1872, 104, 150, 4, 140), ("P", 2130, 118, 0, 30, 120)):  # under the window
         r.add(f"block2_{ch}", block(ch, s).rot_y(yaw).move(x, y, z))
-    r.prop("teddy", teddy().scale(1.12).rot_y(212).move(2800, 0, 1480), cylinder(2800, -10, 1480, 105, 360, 8))
+    r.prop("teddy", teddy().scale(1.12).rot_y(222).move(2800, DAIS_Y, 1395), cylinder(2800, DAIS_Y - 10, 1395, 105, 360, 8))
     r.prop("chest", chest().move(1420, 0, 150), cbox(1420, -10, 150, 356, 190, 226) + cbox(1420, 170, 60, 356, 130, 60))
-    r.prop("cot", cot().move(2520, 0, 190), cbox(2520, -10, 190, 480, 215, 290))
+    # its head against the wall, so close to the column that Mario doesn't fit in between
+    r.prop("cot", cot().rot_y(-90).move(2738, DAIS_Y, 262), box(2584, DAIS_Y - 10, Z0 - 10, X1 - 100, DAIS_Y + 205, 508))
     # doll's house on a low table
     dh = Mesh()
     dh += cbox(0, 150, 0, 300, 230, 160, "house_wall", skip=("front",)) + Mesh().face((-150, 150, 80), (150, 150, 80), (150, 380, 80), (-150, 380, 80), mat="house_front", uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
@@ -252,11 +276,11 @@ def build(L, a):
     for i in range(3):
         a.obj(f"MODEL_WING_TRAIN_{'ENGINE' if i == 0 else 'WAGON'}", "bhvWingTrain", (TRACK[0], SHELF, 850), 0, f"0x00{i:02X}0000", note="toy train")
     a.obj("MODEL_WING_ROCKING_HORSE", "bhvWingRockingHorse", (1960, 0, 1430), 200, 0)
-    a.obj("MODEL_WING_MOBILE", "bhvWingSpin", (2520, 560, 190), 0, "0x00600000", note="mobile over the cot")
+    a.obj("MODEL_WING_MOBILE", "bhvWingSpin", (2738, 590, 350), 0, "0x00600000", note="mobile over the cot")
     a.obj("MODEL_TOAD", "bhvToadMessage", (1160, 0, 1180), 150, "DIALOG_173 << 24")
     for i in range(3):
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (1250 + i * 160, SHELF, Z0 + 46), 0, 0, note="on the shelf")
-    r.painting(east, 0, 0x32, 0x64, 0x1F, "LEVEL_TBT", floor_mat="play_floor")
+    r.painting(Wall(X1, zc, 270, Z1 - Z0, base=DAIS_Y), 0, 0x32, 0x64, 0x1F, "LEVEL_TBT", floor_mat="play_floor", stand=360)
     return dict(door=west)
 
 
@@ -271,7 +295,7 @@ def models(L):
     for z, rr in ((-46, 25), (6, 18), (50, 18)):
         for s in (-1, 1):
             m += (cylinder(0, 0, 0, rr, 10, 10, "p_yellow") + cylinder(0, 10, 0, rr * 0.45, 5, 8, "p_red")).rot_z(-90 * s).move(37 * s, rr, z)
-    e.add("engine", m, col=False)
+    e.add("engine", tint(m, TOYS), col=False)
     e.collision("box", cbox(0, 0, 0, 84, 108, 160))
     w = L.model("train_wagon", lit=False, cull=300)
     m = cbox(0, 22, 0, 74, 46, 118, "p_green") + cbox(0, 60, 0, 82, 10, 126, "p_yellow") + cbox(0, 30, 66, 14, 10, 30, "p_ink")
@@ -280,7 +304,7 @@ def models(L):
     for z in (-36, 36):
         for s in (-1, 1):
             m += (cylinder(0, 0, 0, 18, 10, 10, "p_yellow") + cylinder(0, 10, 0, 8, 5, 8, "p_red")).rot_z(-90 * s).move(37 * s, 18, z)
-    w.add("wagon", m, col=False)
+    w.add("wagon", tint(m, TOYS), col=False)
     w.collision("box", cbox(0, 0, 0, 84, 84, 126))
 
     h = L.model("rocking_horse", lit=False, cull=500)
@@ -304,8 +328,9 @@ def models(L):
         m += sphere(0, lerp(346, 208, t), lerp(112, 36, t) - 6 * math.sin(math.pi * t), 21, 7, 5, "p_orange", 26)
     m += tube([(0, 206, -104), (0, 214, -146), (0, 160, -176), (0, 104, -170)], 22, 7, "p_orange", scales=[0.6, 1, 0.95, 0.3])
     m += bevel_box(0, 218, -6, 84, 20, 116, 8, "p_red") + bevel_box(0, 228, -58, 78, 34, 22, 8, "p_red") + cbox(0, 150, 0, 128, 72, 26, "p_yellow", skip=("top", "bottom"))
-    h.add("horse", m, col=False)
-    h.collision("body", cbox(0, 0, 0, 120, 238, 230) + cbox(0, 150, 140, 60, 180, 80))
+    h.add("horse", tint(m, TOYS), col=False)
+    # Closed down to the floor and without undersides: a ceiling that comes down with the head would squash Mario.
+    h.collision("body", cbox(0, 0, 0, 120, 238, 230, skip=("bottom",)) + cbox(0, 0, 140, 60, 330, 80, skip=("bottom",)))
 
     m = Mesh() + torus(0, 0, 0, 120, 6, 18, 6, "p_white") + cylinder(0, 0, 0, 5, 340, 6, "p_white", bottom=False) + tube([(-120, 0, 0), (120, 0, 0)], 4, 5, "p_white") + tube([(0, 0, -120), (0, 0, 120)], 4, 5, "p_white")
     for i, (c, k) in enumerate((("p_yellow", "s"), ("p_white", "m"), ("p_pink", "s"), ("p_sky", "c"), ("p_yellow", "s"), ("p_white", "c"))):
@@ -318,4 +343,4 @@ def models(L):
             m += sphere(x, -drop - 24, z, 26, 10, 7, c)
         else:
             m += sphere(x, -drop - 22, z, 22, 8, 5, c) + sphere(x + 20 * math.cos(t), -drop - 26, z - 20 * math.sin(t), 16, 7, 4, c) + sphere(x - 20 * math.cos(t), -drop - 26, z + 20 * math.sin(t), 16, 7, 4, c)
-    L.model("mobile", lit=False, cull=500).add("mobile", m, col=False)
+    L.model("mobile", lit=False, cull=500).add("mobile", tint(m, TOYS), col=False)

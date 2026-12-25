@@ -519,13 +519,13 @@ void bhv_wing_fountain_loop(void) {
         return;
     }
     cur_obj_play_sound_1(SOUND_ENV_WATERFALL1);
-    if (o->oTimer % 5 == 0) { // ten streams come down 238 from the middle
+    if (o->oTimer % 5 == 0) { // ten streams come down 202 from the middle
         s16 where = random_u16() % 10 * 0x10000 / 10;
         struct Object *ring = spawn_object(o, MODEL_WING_WATER_RING, bhvWingRing);
 
-        ring->oPosX += 238.0f * sins(where);
+        ring->oPosX += 202.0f * sins(where);
         ring->oPosY += random_float();
-        ring->oPosZ += 238.0f * coss(where);
+        ring->oPosZ += 202.0f * coss(where);
         obj_scale(ring, 0.2f);
     }
 }

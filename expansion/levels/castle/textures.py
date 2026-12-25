@@ -94,7 +94,7 @@ def moon_patch(w=32, h=64):
 def beam(w=32, h=32):
     """Dusty light: strong at the top, gone at the bottom, soft sides."""
     x, y = grid(w, h)
-    a = np.clip(1 - y, 0, 1) ** 1.3 * np.clip((0.5 - np.abs(x - 0.5)) * 5, 0, 1) * (0.8 + 0.2 * noise(w, h, 6, 2, cells_y=1))
+    a = np.clip(1 - y, 0, 1) ** 1.3 * np.clip(y * 6, 0, 1) * np.clip((0.5 - np.abs(x - 0.5)) * 5, 0, 1) * (0.8 + 0.2 * noise(w, h, 6, 2, cells_y=1))
     return with_alpha(solid(w, h, "#ffffff"), a)
 
 
@@ -125,6 +125,47 @@ def blank_canvas(seed=1, tone="#574a3c"):
     img = shade(img, vig)
     crack = np.clip((np.abs(fbm(w, h, 5, 3, seed + 5) - 0.5) * -1 + 0.03) * 40, 0, 1)
     return mix(img, solid(w, h, "#2a221c"), crack * 0.6)
+
+
+def ghost_canvas(kind, seed=1):
+    """An empty canvas on which one can still see, paler, what used to be painted there."""
+    def big(W, H):
+        x, y = grid(W, H)
+        img = shade(solid(W, H, "#8a6a4a"), 0.72 + 0.5 * fbm(W, H, 4, 4, seed)) * np.clip(1.22 - np.hypot(x - 0.5, y - 0.5) * 0.9, 0.5, 1)[..., None]
+        pale = np.zeros((H, W), np.float32)
+        put = lambda m, k=1.0: np.maximum(pale, m * k)
+        if kind == "mill":
+            pale = put(mask_poly(W, H, [(0.40, 0.92), (0.44, 0.46), (0.56, 0.46), (0.60, 0.92)]), 0.8)
+            pale = put(mask_circle(W, H, 0.5, 0.45, 0.075))
+            for k in range(4):
+                t = math.radians(28 + 90 * k)
+                c, s_ = math.cos(t), math.sin(t)
+                q = [(0.06, -0.012), (0.36, -0.012), (0.36, 0.085), (0.10, 0.085)]
+                pale = put(mask_poly(W, H, [(0.5 + u * c - v * s_, 0.42 + u * s_ + v * c) for u, v in q]))
+        elif kind == "cake":
+            for x0, x1, y0, y1 in ((0.16, 0.84, 0.66, 0.86), (0.25, 0.75, 0.46, 0.64), (0.34, 0.66, 0.28, 0.44)):
+                pale = put(mask_rect(W, H, x0, y0, x1, y1, 0.02), 0.85)
+                pale = put(mask_rect(W, H, x0 - 0.02, y0 - 0.01, x1 + 0.02, y0 + 0.045, 0.02))
+            for cx in (0.42, 0.50, 0.58):
+                pale = put(mask_rect(W, H, cx - 0.010, 0.16, cx + 0.010, 0.28))
+        elif kind == "moon":
+            pale = put(mask_circle(W, H, 0.5, 0.5, 0.22))
+            u, v = (x - 0.5) * 0.93 + (y - 0.5) * 0.37, (y - 0.5) * 0.93 - (x - 0.5) * 0.37
+            q = np.hypot(u, v * 3.4)
+            band = np.clip((0.045 - np.abs(q - 0.37)) * 40, 0, 1)
+            pale = put(band * np.where((v < 0) & (np.hypot(x - 0.5, y - 0.5) < 0.23), 0, 1))
+        else:  # a cap over a big moustache
+            pale = put(mask_circle(W, H, 0.5, 0.36, 0.20) * (y < 0.40))
+            pale = put(mask_rect(W, H, 0.24, 0.37, 0.76, 0.425, 0.02))
+            pale = put(mask_circle(W, H, 0.5, 0.52, 0.075))
+            for s_ in (-1, 1):
+                pale = put(mask_circle(W, H, 0.5 + 0.075 * s_, 0.62, 0.062))
+                pale = put(mask_circle(W, H, 0.5 + 0.165 * s_, 0.605, 0.048))
+        n = fbm(W, H, 5, 3, seed + 5)
+        img = mix(img, shade(solid(W, H, "#f0dcae"), 0.9 + 0.2 * n), pale * np.clip(0.62 + (n - 0.5) * 1.6, 0.25, 0.92))
+        crack = np.clip((0.022 - np.abs(fbm(W, H, 5, 3, seed + 9) - 0.5)) * 40, 0, 1)
+        return mix(img, solid(W, H, "#3a2a1e"), crack * 0.45)
+    return np.clip(supersample(big, 64, 64), 0, 1)
 
 
 def portrait(seed=0):
@@ -224,12 +265,12 @@ def star_paper(seed=1):
     """Pastel stripes with stars and moons."""
     def big(W, H):
         x, y = grid(W, H)
-        img = np.where((((x * 4) % 1) < 0.5)[..., None], rgb("#a9c6f2"), rgb("#bcd6f8"))
+        img = np.where((((x * 4) % 1) < 0.5)[..., None], rgb("#9cc0f4"), rgb("#c8e0ff"))
         for cx, cy, r, c in ((0.125, 0.18, 0.085, "#fff2b8"), (0.625, 0.18, 0.045, "#ffffff"), (0.375, 0.43, 0.045, "#ffffff"), (0.875, 0.43, 0.085, "#ffd9ea"),
                              (0.125, 0.70, 0.045, "#ffffff"), (0.625, 0.70, 0.085, "#fff2b8"), (0.375, 0.93, 0.055, "#ffd9ea"), (0.875, 0.93, 0.040, "#ffffff")):
             img = draw(img, mask_poly(W, H, star_points(cx, cy, r, 0.48)), c)
         return img
-    return np.clip(shade(supersample(big, 64, 64), 0.95 + 0.09 * noise(64, 64, 32, seed)), 0, 1)
+    return np.clip(shade(supersample(big, 64, 64), 0.97 + 0.04 * noise(64, 64, 32, seed)), 0, 1)
 
 
 def toy_frieze():
@@ -444,9 +485,26 @@ def flowers(petal="#f0c040", heart="#a0481c", seed=0):
     return cut(supersample(big, 32, 32), 0.45)
 
 
-def autumn_wood(seed=5):
-    """Treetops far away behind the glass."""
-    return tg.leaves(64, 64, "#5c2432", "#9a3c2c", "#cf6a28", "#eaa03a", n=170, seed=seed)
+def autumn_wood(haze=0.0, seed=5):
+    """A wood of round treetops far away behind the glass, rows upon rows, lit from the left. haze: how much of the sky lies over it."""
+    def big(W, H):
+        img = solid(W, H, "#8a3a26")
+        r = np.random.default_rng(seed)
+        cols = [rgb(c) for c in ("#c8602c", "#d87a34", "#b8502c", "#dc8c3a", "#c86a30")]
+        x, y = grid(W, H)
+        for row in range(9):
+            for k in range(7):
+                cx, cy, rad = (k + 0.5 * (row % 2) + 0.5 * r.random()) / 7, (row + 0.4 * r.random()) / 9, 0.085 + 0.035 * r.random()
+                c = cols[int(r.integers(5))]
+                for ox in (-1, 0, 1):
+                    for oy in (-1, 0, 1):
+                        dx, dy = x - cx - ox, y - cy - oy
+                        m = np.clip((rad - np.hypot(dx, dy)) * 60, 0, 1)
+                        if m.max() > 0:
+                            k_ = np.clip(1.02 - (dx + 1.3 * dy) / rad * 0.26, 0.62, 1.3)
+                            img = mix(img, np.clip(c * k_[..., None], 0, 1), m)
+        return img
+    return np.clip(mix(supersample(big, 64, 64), solid(64, 64, "#ffb86b"), haze), 0, 1)
 
 
 def autumn_leaf():
@@ -469,6 +527,15 @@ def pane(w=32, h=32):
     d = x + y
     a = np.where(((d > 0.55) & (d < 0.80)) | ((d > 0.90) & (d < 0.98)), 0.75, 0.16) * (0.8 + 0.4 * noise(w, h, 5, 3))
     return with_alpha(solid(w, h, "#fff4dc"), np.clip(a, 0, 1))
+
+
+def fall(seed=5):
+    """A narrow stream of water with soft sides."""
+    w = h = 32
+    x = grid(w, h)[0]
+    n = noise(w, h, 7, seed, cells_y=3)
+    img = ramp(np.clip(0.25 + 0.75 * n, 0, 1), "#58b8c4", "#a8ecdf", "#ffffff")
+    return with_alpha(img, np.clip((0.5 - np.abs(x - 0.5)) * 3.4, 0, 1) * (0.62 + 0.38 * n))
 
 
 def ripples(seed=2):
@@ -520,6 +587,22 @@ def sponge(seed=1):
     img = np.where((np.abs(y - 0.5 + wob) < 0.115)[..., None], rgb("#fff3e2"), img)
     img = np.where((np.abs(y - 0.5 + wob) < 0.055)[..., None], rgb("#d02a4a"), img)
     return np.clip(img, 0, 1)
+
+
+def copper_plate():
+    """One plate of the kitchen's hood: seams with rivets left and right, bright above, black from the smoke below."""
+    def big(W, H):
+        x, y = grid(W, H)
+        img = ramp(np.clip(1 - y + 0.10 * (fbm(W, H, 3, 3, 6) - 0.5), 0, 1), "#7a3a1c", "#b45a2c", "#dc8448", "#f6b070")
+        img = shade(img, 0.92 + 0.26 * np.exp(-((x - 0.32) / 0.12) ** 2) + 0.14 * (fbm(W, H, 4, 2, 3) - 0.5))
+        e = np.minimum(np.minimum(x, 1 - x), np.minimum(y, 1 - y) * 2.4)
+        img = shade(img, np.where(e < 0.025, 0.55, np.where(e < 0.06, 1.22, 1.0)))
+        for k in range(5):
+            for cx in (0.12, 0.88):
+                img = draw(img, mask_circle(W, H, cx + 0.012, 0.11 + 0.195 * k + 0.012, 0.036), "#6a3018", 0.8)
+                img = draw(img, mask_circle(W, H, cx, 0.11 + 0.195 * k, 0.032), "#ffc890")
+        return img
+    return np.clip(supersample(big, 32, 64), 0, 1)
 
 
 def gingham(color="#d8404a"):
@@ -674,7 +757,7 @@ def walnut(seed=4):
 def marble(color="#22346e", seed=2):
     n = fbm(64, 64, 4, 5, seed)
     img = shade(solid(64, 64, color), 0.78 + 0.45 * n)
-    return mix(img, solid(64, 64, "#9ab4e8"), np.clip((0.022 - np.abs(fbm(64, 64, 3, 4, seed + 4) - 0.5)) * 40, 0, 1) * 0.45)
+    return mix(img, solid(64, 64, "#9ab4e8"), np.clip((0.022 - np.abs(fbm(64, 64, 3, 4, seed + 4) - 0.5)) * 40, 0, 1) * 0.10)
 
 
 def star_chart(seed=1):
@@ -800,7 +883,7 @@ def damp_brick(seed=6):
 
 
 if __name__ == "__main__":
-    own = [runner(), night_vault(), lattice(), lattice(True), moon_patch(), beam(), linen(), gilded(), blank_canvas(), portrait(), cobweb(),
+    own = [ghost_canvas("mill"), ghost_canvas("cake"), ghost_canvas("moon"), ghost_canvas("cap"), copper_plate(), fall(), runner(), night_vault(), lattice(), lattice(True), moon_patch(), beam(), linen(), gilded(), blank_canvas(), portrait(), cobweb(),
            velvet(), star_sign("5"), star_sign("10"),
            star_paper(), toy_frieze(), beadboard(), letter_face("A", "#d8303a"), boards(), fur(), quilt(), soft_sky(), dollhouse(), glow_dots(),
            terracotta(), garden_stone(), frond(), ivy(), fern_bed(), flowers(), flowers("#e8566a", "#fff0a0", 4), autumn_wood(), autumn_leaf(), pane(), ripples(), pumpkin(),
