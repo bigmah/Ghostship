@@ -2,7 +2,7 @@ boot wmh 1
 wait 10
 echo == dialog 192
 stop
-tp 191 960 5356 194
+tp 191 930 5356 194
 wait 12
 wait 12
 press B 2
@@ -17,7 +17,7 @@ wait 24
 until action != 264 10
 echo == dialog 193
 stop
-tp 956 331 1882 160
+tp 956 301 1882 160
 wait 12
 wait 12
 press B 2
@@ -30,7 +30,7 @@ wait 24
 until action != 264 10
 echo == dialog 194
 stop
-tp 430 1650 -200 180
+tp 430 1620 -200 180
 wait 12
 wait 12
 press B 2
@@ -43,7 +43,7 @@ wait 24
 until action != 264 10
 echo == dialog 195
 stop
-tp -2742 294 -2853 280
+tp -2742 264 -2853 280
 wait 12
 wait 12
 press B 2
@@ -56,7 +56,7 @@ wait 24
 until action != 264 10
 echo == dialog 196
 stop
-tp -3438 303 744 250
+tp -3438 273 744 250
 wait 12
 wait 12
 press B 2
@@ -69,7 +69,7 @@ wait 24
 until action != 264 10
 echo == dialog 197
 stop
-tp 5045 325 173 210
+tp 5045 295 173 210
 wait 12
 wait 12
 press B 2
@@ -82,7 +82,7 @@ wait 24
 until action != 264 10
 echo == dialog 198
 stop
-tp 5440 1566 2210 180
+tp 5440 1536 2210 180
 wait 12
 wait 12
 press B 2
@@ -95,7 +95,7 @@ wait 24
 until action != 264 10
 echo == dialog 199
 stop
-tp 150 417 -4920 180
+tp 150 387 -4920 180
 wait 12
 wait 12
 press B 2
@@ -108,7 +108,7 @@ wait 24
 until action != 264 10
 echo == dialog 200
 stop
-tp -2617 483 5238 190
+tp -2617 453 5238 190
 wait 12
 wait 12
 press B 2
@@ -121,7 +121,7 @@ wait 24
 until action != 264 10
 echo == dialog 203
 stop
-tp 695 2830 -865 238
+tp 666 2800 -884 238
 wait 12
 wait 12
 press B 2

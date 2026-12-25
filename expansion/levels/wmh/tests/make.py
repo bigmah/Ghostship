@@ -106,7 +106,8 @@ for m in re.finditer(r"\(MODEL_WOODEN_SIGNPOST, (-?\d+), (-?\d+), (-?\d+), \d+, 
     if d == 201:  # inside the windmill
         continue
     a = math.radians(yaw)
-    w.leg(f"dialog {d}", x + 130 * math.sin(a), y + 90, z + 130 * math.cos(a), (yaw + 180) % 360)("wait 12", "press B 2", "until action == 264 30", "wait 30")
+    r_ = 95 if d == 203 else 130  # the gallery is narrow
+    w.leg(f"dialog {d}", x + r_ * math.sin(a), y + 60, z + r_ * math.cos(a), (yaw + 180) % 360)("wait 12", "press B 2", "until action == 264 30", "wait 30")
     lines = texts.split(f"DIALOG_{d}")[1].split("DIALOG_")[0].count("\\n") + 1
     for k in range(math.ceil(lines / 4)):  # A turns the pages; one more would open the sign again
         w("press A 2", "wait 24")
@@ -209,3 +210,13 @@ w.write("crow.txt")
 w = W("boot wmh 2", "fast on", "wait 20", "echo == the bob-omb opens the cannon", "tp -1410 800 5030 180", "until grounded == 1 60", "wait 30").go(-1410,4850,r=40,t=60)("stop", "aimobj BobombBuddy 0 .3", "wait 6", "stop", "press B 2", "wait 40", "press A 2", "wait 40", "press A 2", "wait 200", "press A 2", "wait 40", "press A 2", "wait 60", "expect bhvCannonBarrel:count == 1")
 w.go(-1500,4990,r=50).go(-1700,4960,r=50)("dir 180", "until y < 200 60", "stop", "until action == 369 200", "wait 130", "shot cannon_aim.png", "stick 0 -60", "wait 8", "stop", "press A 2", "wait 20", "until grounded == 1 300", "wait 20", "state", "shot cannon_landed.png").y(1500)
 w.write("cannon.txt")
+
+# == a hundred coins: roads, reds, blues and high places in one go, then the star
+def body(f, until=None):
+    t = (HERE / f).read_text().split("\n")[3:-1]
+    return t[:t.index(until)] if until else t
+
+
+w = W(*W1)(*body("roads.txt"), *body("star4_red_coins.txt", "echo == star 4 on the island"), *body("blue_coins.txt"), *body("high_places.txt"), "expect coins >= 100", "echo == the hundredth", "stop", "expect coursestars == 0")
+w("tpobj SpawnedStarNoLevelExit 0 160 -250 0", "until grounded == 1 60", "aimobj SpawnedStarNoLevelExit", "wait 3", "press A 14", "until coursestars == 1 60")
+w.write("star7_100_coins.txt")
