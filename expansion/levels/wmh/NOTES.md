@@ -143,7 +143,7 @@ Shelf behind the waterfall (5330,1370,-6850); rock in the pool (4560,230,-5950);
 Models 0x03..0x13 (`wmh_models.h`); free: 0x14..0x16, 0x35..0x53. Dialogs 192..201 (signs); free: 202, 203.
 Warp nodes, area 1: 0x0A start, 1 and 2 doors, 3 and 4 mushroom rings, 0xF0, 0xF1; area 2: 1, 2, 0xF0, 0xF1.
 Objects: 215 in area 1, 44 in area 2 (limit of the design 250: 35 left in area 1; trees are 65 of them).
-Triangles: area 1 29200 drawn, 10300 solid; area 2 6600 and 1300. That is over the design's 9000/5000 for area 1; the game needs
+Triangles: area 1 29400 drawn, 10500 solid; area 2 6600 and 1300. That is over the design's 9000/5000 for area 1; the game needs
 about 13 % of one processor core for it and the pool for surfaces is two thirds full. Don't add much more solid ground.
 
 ## Tests
