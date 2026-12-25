@@ -902,18 +902,18 @@ void bhv_slo_sun_loop(void) {
     }
 }
 
-/** Turns for ever: 0xAABBCCCC, AA size / 40 (0: as modelled), BB 0 round the upright, 1 like a wheel, CCCC angle per frame. */
+/** Turns for ever: 0xAABB00DD, AA size / 10 (0: as modelled), BB bit 0 like a wheel (else round the upright), bit 1 the other way, DD angle per frame / 4. */
 void bhv_slo_turner_loop(void) {
-    s16 speed = (s16)(o->oBehParams & 0xFFFF);
+    s16 speed = (o->oBehParams & 0xFF) * ((o->oBehParams2ndByte & 2) ? -4 : 4);
     s32 size = (o->oBehParams >> 24) & 0xFF;
 
     if (o->oTimer == 0 && size != 0) {
         cur_obj_scale(size / 10.0f);
     }
-    if (o->oBehParams2ndByte == 0) {
-        o->oFaceAngleYaw += speed;
-    } else {
+    if (o->oBehParams2ndByte & 1) {
         o->oFaceAngleRoll += speed;
+    } else {
+        o->oFaceAngleYaw += speed;
     }
 }
 

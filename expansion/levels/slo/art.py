@@ -68,8 +68,8 @@ def shine_map(size=32):
     """What a golden thing mirrors (envmap): glowing sky above, a bright horizon, the dark floor, a window of light."""
     x, y = grid(size, size)
     u, v = x * 2 - 1, y * 2 - 1
-    t = np.where(v < 0.12, 0.56 + 0.30 * (v + 1) ** 1.6, 0.16 + 0.42 * np.clip(v, 0, 1) ** 1.3)
-    t = np.where(np.abs(v - 0.05) < 0.10, 0.90, t)
+    t = np.where(v < 0.42, 0.40 + 0.22 * np.abs(v + 0.1) ** 1.2, 0.14 + 0.5 * np.clip(v - 0.42, 0, 1) ** 1.2)
+    t = np.where(np.abs(v - 0.34) < 0.09, 0.92, t)
     spot = np.clip(1.35 - np.hypot((u + 0.34) / 0.26, (v + 0.46) / 0.20), 0, 1)
     t = t * (1 - spot) + spot
     t = np.maximum(t, 0.62 * np.clip(1 - np.abs(u - 0.62) * 7, 0, 1) * (v > 0.1))
@@ -726,6 +726,27 @@ def core_wall(w=64, h=64, window=False):
         for py in (6, 32, 58):
             img = rivet(img, px, py, 1.6, "#ffe28c")
     return img
+
+
+def core_under(w=32, h=64):
+    """The underside of what hangs in the sun: plum enamel between gold ribs."""
+    img = core_wall(64, 128)[::2, ::2][:h, :w].copy()
+    x, y = grid(w, h)
+    base = ramp(np.clip(0.25 + 0.5 * y + 0.2 * (fbm(w, h, 4, 3, 5) - 0.5), 0, 1), "#24123c", "#3c1e60", "#5a2c80")
+    img = draw(base, 1 - mask_rect(w, h, 0.12, 0.05, 0.88, 0.95, 0.10), brass(w, h, 4))
+    img = draw(img, mask_rect(w, h, 0.12, 0.05, 0.88, 0.95, 0.10) - mask_rect(w, h, 0.17, 0.07, 0.86, 0.94, 0.09), "#140820", 0.8)
+    for py in (0.25, 0.5, 0.75):
+        img = draw(img, np.clip(1.6 - np.hypot((x - 0.5) * w, (y - py) * h) / 2.2, 0, 1), "#ffce5c")
+    return img
+
+
+def piston(w=32, h=32):
+    """A polished rod with a ring round it."""
+    x, y = grid(w, h)
+    t = 0.40 + 0.34 * np.sin(x * TAU * 2) + 0.12 * np.sin(x * TAU * 5 + 1)
+    img = sheen(np.clip(t, 0, 1), w, h, 3, 0.02)
+    ring = (y < 0.22).astype(float)
+    return draw(img, ring, moulding(w, h)[np.clip((np.arange(h) / 0.22).astype(int), 0, h - 1)])
 
 
 def core_dome(w=64, h=64):

@@ -25,6 +25,7 @@ M("brass_dark", tex="brass", tile=320, tint=(0.66, 0.54, 0.56))
 M("gold", tex=art.shine_map(), envmap=True)                 # mirrors the sky: for the pieces that catch the eye
 M("knob", tex=art.knob(), fit=True)
 M("plate", tex=art.brass_plate(), tile=260)
+M("band", tex="plate", tile=1)                             # the same as a strip: v 0..1 is its width
 M("mould", tex=art.moulding(), tile=1)                      # v 0..1 is the whole height
 M("gear", tex=art.gear_plate(), tile=1)
 M("gear_units", tex="gear", tile=560)
@@ -221,7 +222,7 @@ def lamp(x, y, z, h=360, light=950):
 # == the middle: dial, gear, hub, sun ==========================================================================
 def dial():
     a.add("dial", spin([(DIAL_R1, 0), (DIAL_R1 - 80, 0), (DIAL_R0 + 90, 0), (DIAL_R0, 0)], 36,
-                       [("plate", 4, 0, 0.6), ("dial", 1, 0, 1), ("plate", 3, 0, 0.6)], start=5))
+                       [("band", 4, 0, 1), ("dial", 1, 0, 1), ("band", 3, 0, 1)], start=5))
     a.add("dial_floor", spin([(DIAL_R0, 0), (1750, 0), (1150, 0), (420, 0)], 36, "walnut", start=5, smooth=False))
     solid("dial_side", spin([(3040, -210), (3150, -150), (3150, 0)], 36, ["brass", ("panel", 1, 0, 1)], start=5), spin([(3150, -150), (3150, 0)], 36, "brass", start=5))
     solid("dial_under", spin([(0, -2350), (90, -2250), (150, -2080), (120, -1960), (330, -1820), (520, -1500), (520, -1340), (400, -1260),
@@ -256,7 +257,7 @@ def hub():
     n = 24
     y = HUB_Y
     a.add("hub", spin([(HUB_R, y), (HUB_R - 90, y), (720, y), (420, y), (300, y)], n,
-                      [("plate", 3, 0, 0.6), ("dial", 1, 0, 1), "walnut", "brass"], start=7.5))
+                      [("band", 3, 0, 1), ("dial", 1, 0, 1), "walnut", "brass"], start=7.5))
     solid("hub_side", spin([(560, y - 150), (1100, y - 150), (1420, y - 130), (1500, y - 100), (1500, y)], n,
                            ["enamel", "enamel", "brass", ("mould", 3, 0, 1)], start=7.5), spin([(1300, y - 135), (1500, y - 100), (1500, y)], n, "brass", start=7.5))
     ribs = Mesh()
@@ -327,7 +328,7 @@ def wheel():
     top = Mesh()
     for name, d0, _ in SECTORS:
         top += spin([(WHEEL_R1, y), (WHEEL_R0 + 90, y)], n // 6, [("gear_" + name, 1, 0, 1)], start=d0, arc=60)
-    a.add("wheel", top + spin([(WHEEL_R0 + 90, y), (WHEEL_R0 + 90, y + 50), (WHEEL_R0, y + 50)], n, [("mould", 3, 0, 1), ("plate", 3, 0, 0.4)]), max_edge=1200)
+    a.add("wheel", top + spin([(WHEEL_R0 + 90, y), (WHEEL_R0 + 90, y + 50), (WHEEL_R0, y + 50)], n, [("mould", 3, 0, 1), ("band", 3, 0, 1)]), max_edge=1200)
     solid("wheel_side", spin([(WHEEL_R0, y + 50), (WHEEL_R0, y - 200), (WHEEL_R0 + 120, y - 260), (WHEEL_R1 - 100, y - 260), (WHEEL_R1, y - 180), (WHEEL_R1, y)], n,
                              [("panel", 1, 1, 0), "brass_dark", "brass_dark", "brass_dark", ("mould", 4, 0, 1)]),
           spin([(WHEEL_R0, y + 50), (WHEEL_R0, y - 200)], n, "brass"), max_edge=1200)
@@ -798,7 +799,7 @@ def towers():
         R = q["R"]
         h = y - WHEEL_Y
         deck = (spin([(150, y - 160), (R - 40, y - 100), (R, y - 80), (R, y), (R - 60, y), (0, y)], 16,
-                         ["brass", "brass", ("mould", 1, 0, 1), ("plate", 1, 0, 0.4), ("dial", 1, 0, 0.001)]).paint(mat="walnut", where=lambda n, c: n[1] > 0.9 and math.hypot(c[0], c[2]) < R - 62)).move(x, 0, z)
+                         ["brass", "brass", ("mould", 1, 0, 1), ("band", 2, 0, 1), ("dial", 1, 0, 0.001)]).paint(mat="walnut", where=lambda n, c: n[1] > 0.9 and math.hypot(c[0], c[2]) < R - 62)).move(x, 0, z)
         for f in deck.faces:
             if f.mat == "walnut":
                 f.uv = None                                     # boards run straight
@@ -814,7 +815,7 @@ def towers():
         a.add(name + "_rose", s.rot_y(q["a"]).move(x, y, z), col=False, ao=False)
     # somebody was sitting here: a deck chair, a small telescope, a cup
     x, y, z = centre(LOOKOUT)
-    M("canvas", tex=tg.stripes(16, 16, "#f6ecd8", "#d8404c", angle=0), tile=(90, 200), two_sided=True)
+    M("canvas", tex=tg.stripes(16, 16, "#f6ecd8", "#d8404c", angle=0), tile=(34, 200), two_sided=True)
     wood = Mesh()
     for s in (-1, 1):
         wood += tube([(s * 48, 0, 70), (s * 48, 150, -62)], 7, 4, "walnut") + tube([(s * 54, 0, -52), (s * 54, 92, 40)], 7, 4, "walnut")
@@ -904,7 +905,7 @@ def chart_place():
             f.mat = f"chart_{int(right) + 2 * int(low)}"
             f.uv = [(art.quv(p[0] / R + (0 if right else 1)), art.quv(-p[2] / R + (1 if low else 0))) for p in f.pts]
         top += s
-    body = spin([(260, -330), (700, -230), (R, -110), (R + 90, -90), (R + 90, 0), (R, 0)], n, ["enamel", "enamel", "brass", ("mould", 1, 0, 1), ("plate", 1, 0, 0.4)])
+    body = spin([(260, -330), (700, -230), (R, -110), (R + 90, -90), (R + 90, 0), (R, 0)], n, ["enamel", "enamel", "brass", ("mould", 1, 0, 1), ("band", 2, 0, 1)])
     solid("chart", at(top + body, q["a"], q["r"], y), at(top + body.remove(lambda n, c: n[1] < -0.1 or c[1] < -100), q["a"], q["r"], y))
     for px, _, pz in PADS:
         s = quad((-135, 2, 135), (135, 2, 135), (135, 2, -135), (-135, 2, -135), "socket")

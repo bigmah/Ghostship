@@ -121,7 +121,7 @@ def wall_gear():
     m.light(0, 300, 1500, (1.0, 0.80, 0.50), 4000, 0.9, shadow=False)
     n, R = 14, 400
     up = lambda g: g.rot_x(90)                                  # lying flat (axis y, top up) -> facing +z
-    g = spin([(R - 14, 0), (R - 14, 44), (R - 90, 44), (R - 90, 0)], n, ["gold", ("plate", 1, 0, 0.7), "gold"])
+    g = spin([(R - 14, 0), (R - 14, 44), (R - 90, 44), (R - 90, 0)], n, ["gold", ("band", 2, 0, 1), "gold"])
     for i in range(n):
         w = math.pi * R / n * 0.52
         g += prism([(-w, R - 26), (-w * 0.55, R + 58), (w * 0.55, R + 58), (w, R - 26)], 4, 40, {"top": "plate", "side": "gold", "bottom": "gold"}, bottom=False).remove(lambda nn, c: nn[2] < -0.5).rot_y(360 / n * i)
@@ -226,7 +226,7 @@ a.obj("MODEL_NONE", "bhvSloWorld", (0, 0, 0), note="camera, pond, net")
 a.obj("MODEL_SLO_SUN", "bhvSloSun", (0, SUN_Y, 0), note="the sun's head")
 LATER = "ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6"
 BB = lambda v, aa=0, dd=0: f"0x{aa:02X}{v:02X}00{dd:02X}"
-TURN = lambda speed, axis=0, size=0: f"0x{size:02X}{axis:02X}{speed & 0xFFFF:04X}"   # size / 40 of the model, axis 0 yaw 1 roll, angle per frame
+TURN = lambda speed, axis=0, size=0: f"0x{size:02X}{axis + (2 if speed < 0 else 0):02X}00{abs(speed) // 4:02X}"   # size / 10 of the model, axis 0 yaw 1 roll, angle per frame
 a.obj("MODEL_SLO_GEAR_RING", "bhvSloGearRing", (0, 0, 0), note="ring")
 a.obj("MODEL_SLO_GEAR_STEPS", "bhvSloGearSteps", (0, 0, 0), acts=LATER, note="ring")
 a.obj("MODEL_SLO_CLOCK_HAND", "bhvSloClockHand", (0, 0, 0), yaw=20, note="clock hand")
