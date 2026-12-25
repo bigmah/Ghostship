@@ -12,7 +12,8 @@ How to change this copy of Super Mario 64, from jump heights to textures. Run ev
 | Signs and character dialog | [Asset mod](#4-change-dialog) | No |
 | Music | [Asset mod](#5-replace-music) | No |
 | Something you can share as one file, on top of anyone's Ghostship | [C mod](#6-write-a-c-mod) | No |
-| Level geometry and 3D models | [Blender + fast64](#7-models-and-level-geometry) | Depends |
+| The added courses and castle rooms, or a new level of your own | [Level kit](#8-the-forgotten-wing-added-courses-and-rooms) | Yes |
+| The original levels' geometry | [Blender + fast64](#7-models-and-level-geometry) | Depends |
 
 For a personal hack, start with sections 1 and 2. This is your fork, so you can edit the game directly, which is simpler than any mod system.
 
@@ -208,9 +209,51 @@ After an edit, run the `cmake --build workspace/my-hack/build` line again and re
 
 ## 7. Models and level geometry
 
-This is the hardest part, and none of it was tested for this playbook.
+This section is about the *original* levels. For the added ones, or to build a new one, use [section 8](#8-the-forgotten-wing-added-courses-and-rooms), which is much easier. None of what follows was tested for this playbook.
 
 Geometry isn't in this repo as source; it lives in the extracted archive. Ghostship points to [its fork of fast64](https://github.com/HarbourMasters/fast64), a Blender add-on (Blender 3.2 to 5.1.2) that exports SM64 models and levels. Get comfortable with sections 1 and 2 first, then try one small prop before a whole level.
+
+## 8. The Forgotten Wing: added courses and rooms
+
+Five courses with seven stars each (155 stars in total), behind three new doors in the castle.
+
+| Room | Where | Stars | Course |
+|---|---|---|---|
+| Nursery | Forgotten Wing, through the new door in the lobby, left of the entrance | 0 | 16 Toybox Tumble (`tbt`) |
+| Conservatory | Forgotten Wing | 5 | 17 Windmill Hollow (`wmh`) |
+| Royal kitchen | Forgotten Wing | 10 | 18 Sweet, Sweet Summit (`sss`) |
+| Old cellar | basement, so you need Bowser's first key too | 15 | 19 Midnight Carnival (`mnc`) |
+| Observatory | second floor, so you need Bowser's second key too | 35 | 20 Starlight Orrery (`slo`) |
+
+**See everything without earning it:** turn on **Dev Tools > General > Debug Mode** (press Esc) and start the game. The level select lists the new courses as 15 to 19; Z and R choose the act, A starts. It plays on save file 4.
+
+**Saves:** old save files load with all their stars. Once this version has saved a file, an unmodified Ghostship refuses it, so keep a copy of `build-cmake/saves/` if you go back and forth.
+
+### Change something
+
+A level is a Python script that Blender runs. Objects, coins and enemies are in it as well.
+
+```sh
+open -e expansion/levels/tbt/build.py                       # edit
+blender -b --python expansion/levels/tbt/build.py           # build the level
+tools/harness/build.sh                                      # build the game
+tools/harness/run.py -c 'boot tbt 1; wait 60; shot a.png' --out /tmp/shots   # look at it
+```
+
+- **How the kit works, and how to add a level:** `expansion/README.md`
+- **What is where in each course, and what's left to do:** `expansion/levels/<name>/NOTES.md`
+- **Star names and signs:** `src/port/text/<name>.inc.h`
+- **How moving things and enemies behave:** the other `.c` files in `levels/<name>/`. Warps and areas are in its `script.c`
+- **Music:** scripts in `expansion/music/`, output in `src/audio/custom/`
+- **Never edit** `levels/<name>/<name>_assets.inc.c`. The next build overwrites it.
+
+### Test it without playing
+
+`tools/harness/run.py` plays the game from a script, hidden and fast, and takes screenshots. All commands are in `tools/harness/README.md`. Each course has tests that win every star with ordinary controls:
+
+```sh
+tools/harness/run.py expansion/levels/tbt/tests/<test>.txt --out /tmp/shots
+```
 
 ## Save and share
 
