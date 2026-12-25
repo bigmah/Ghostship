@@ -60,6 +60,7 @@ b.add("timber", timber, col=False, max_edge=900)
 
 # windows: sun from the west, lamps elsewhere
 WIN = [(270, 520), (292.5, 1420), (247.5, 2380), (270, 3560), (315, 2560), (225, 1500), (135, 1500), (45, 2700), (180, 3500), (22.5, 3640), (337.5, 640), (112.5, 480)]
+from mesh import polygon_normal  # noqa: E402
 wins, rays = Mesh(), Mesh()
 for deg, y in WIN:
     wins += H.opening(210, 250, "window", 30).rot_y(180).move(0, y, APO).rot_y(deg)
@@ -77,6 +78,8 @@ for deg, y in WIN:
                 A = [(p_[0], p_[1] + s_ * 120, p_[2]) for s_ in (-1, 1)]
                 B = [(p_[0] + d_[0] * 1700, p_[1] + d_[1] * 1700 + s_ * 180, p_[2] + d_[2] * 1700) for s_ in (-1, 1)]
             rays.face(A[0], A[1], B[1], B[0], mat="sunbeam", uv=[(0, 1), (1, 1), (1, 0), (0, 0)])
+# seen from outside, through the wall, the tops of the frames would float in the air as pale strips
+wins.faces = [f for f in wins.faces if abs(polygon_normal(f.pts)[1]) < .7]
 b.add("windows", wins, col=False)
 b.add("sunbeams", rays, col=False, ao=False, max_edge=1e9)
 

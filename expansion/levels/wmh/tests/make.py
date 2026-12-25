@@ -101,18 +101,20 @@ w.leg("teleport",-5500,450,6250,90).go(-5200,6300,r=30)("stop","wait 90","expect
 w.leg("teleport back",2450,400,-5900,0).go(2450,-6250,r=30)("stop","wait 90","expect z > 6000")
 w.write("warps.txt")
 
-# == signs of the valley: each one opens and closes again (0x1308 is ACT_READING_SIGN)
+# == signs of the valley: each one opens and closes again (264 = 0x1308 & 0x1FF is ACT_READING_SIGN)
 w = W("boot wmh 1", "wait 10")
 source = (HERE.parents[3] / "levels/wmh/wmh_assets.inc.c").read_text()
+texts = (HERE.parents[3] / "src/port/text/wmh.inc.h").read_text()
 for m in re.finditer(r"\(MODEL_WOODEN_SIGNPOST, (-?\d+), (-?\d+), (-?\d+), \d+, (-?\d+), \d+, DIALOG_(\d+)", source):
     x, y, z, yaw, d = map(int, m.groups())
     if d == 201:  # inside the windmill
         continue
     a = math.radians(yaw)
-    w.leg(f"dialog {d}", x + 130 * math.sin(a), y + 90, z + 130 * math.cos(a), (yaw + 180) % 360)("wait 12", "press B 2", "until action == 0x1308 30", "wait 30")
-    for k in range(16):
-        w("press A 2", "wait 14")
-    w("until action != 0x1308 10")
+    w.leg(f"dialog {d}", x + 130 * math.sin(a), y + 90, z + 130 * math.cos(a), (yaw + 180) % 360)("wait 12", "press B 2", "until action == 264 30", "wait 30")
+    lines = texts.split(f"DIALOG_{d}")[1].split("DIALOG_")[0].count("\\n") + 1
+    for k in range(math.ceil(lines / 4)):  # A turns the pages; one more would open the sign again
+        w("press A 2", "wait 24")
+    w("until action != 264 10")
 w.write("signs.txt")
 
 # == up through the windmill and out onto the gallery (the machines stand still)
