@@ -97,8 +97,8 @@ for x, z in ((-2900, 700), (2750, -4000), (3050, -3650)):
     goomba(x, z, EVEN)
 for c_, r_ in ((3, 4), (1, 1), (4, 1)):
     goomba(*centre(c_, r_))
-for deg, r_, ty in ((-95, 2560, 560), (-108, 2620, 560), (165, 1980, 900)):
-    goomba(*P.polar(deg, r_), y=ty)
+for deg, r_ in ((-95, 2560), (-108, 2620), (165, 1980)):
+    goomba(*P.polar(deg, r_))
 for deg, r_, ty, acts in ((-150, 2620, 560, "ALL_ACTS"), (70, 2020, 900, "ALL_ACTS"), (80, 1520, 1240, "ALL_ACTS"), (150, 900, 1560, EVEN)):
     foe("BLACK_BOBOMB", "bhvBobomb", *P.polar(deg, r_), acts, y=ty)
 foe("KOOPA_WITH_SHELL", "bhvKoopa", 1500, 4100, byte=1)

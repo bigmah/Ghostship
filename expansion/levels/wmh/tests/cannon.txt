@@ -22,15 +22,17 @@ press A 2
 wait 60
 expect bhvCannonBarrel:count == 1
 goto -1500 4990 50 150
-goto -1700 4960 50 150
-dir 180
-until y < 200 60
+goto -1700 4980 50 150
+stop
+wait 10
+dir 180 .35
+until y < 300 90
 stop
 until action == 369 200
 wait 130
 shot cannon_aim.png
 stick 0 -60
-wait 8
+wait 1
 stop
 press A 2
 wait 20

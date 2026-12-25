@@ -175,9 +175,12 @@ def meadow_height(x, z):
 
 
 def ground_height(x, z):
-    """The cannon stands on a mound of its own between the road and the river, high enough that its pit stays dry."""
-    d = math.hypot(max(abs(x - P.CANNON[0] - 60) - 270, 0), max(abs(z - P.CANNON[1]) - 190, 0))
-    return lerp(P.CANNON[2], valley_height(x, z), smoothstep(0, 330, d))
+    """The cannon stands on a platform of masonry in the river bank; the land comes down to it from the road."""
+    h = valley_height(x, z)
+    if z > P.CANNON[1]:
+        d = math.hypot(max(abs(x - P.CANNON[0] - 80) - 340, 0), max(z - P.CANNON[1] - 240, 0))
+        h = lerp(h, P.CANNON[2] - 4, (1 - smoothstep(0, 230, d)) * smoothstep(P.CANNON[1], P.CANNON[1] + 200, z))
+    return h
 
 
 def valley_height(x, z):
@@ -238,6 +241,8 @@ for i, (r, y) in enumerate(P.TERRACES):
     land.region(f"terrace{i}", P.terrace(i), y, "meadow", "drystone", longest=420)
 for i, (_, a0, a1, a2) in enumerate(P.RAMPS):
     land.region(f"ramp{i}", P.ramp_poly(i, a0, a2), P.ramp_height(i), "dirt", "drystone", longest=420)
+# exactly level, or the bob-omb slides off it into the river
+land.region("bastion", box4(P.CANNON[0] - 260, P.CANNON[1] - 230, P.CANNON[0] + 420, P.CANNON[1] + 240), P.CANNON[2], "meadow_close", "drystone")
 land.region("cannon", box4(P.CANNON[0] - 100, P.CANNON[1] - 100, P.CANNON[0] + 100, P.CANNON[1] + 100), P.CANNON[2] - 345, "dark_floor", "drystone", False)
 land.region("race", box4(*P.RACE), -430, "shore", "drystone", False)
 x0, z0, x1, z1 = P.WATERMILL
