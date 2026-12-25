@@ -134,6 +134,19 @@ expect y > 780
 goto 6743 -275 60 100
 stop
 expect redcoins == 7
+echo a goomba walks about below the third scoop: out of the way with it
+tp 3930 60 3500 180
+wait 20
+aimobj bhvGoomba 1
+until bhvGoomba:1:dist < 260 90
+hold A
+wait 9
+release A
+landon bhvGoomba 1
+until vy > 20 60
+until grounded == 1 60
+stop
+wait 40
 tp 3930 60 3300 180
 wait 20
 aim 3900 2350

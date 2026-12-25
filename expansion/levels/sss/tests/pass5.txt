@@ -1,0 +1,185 @@
+# act 5 in one go, without any tp: from the start round the east and the north of the plate to the burnt biscuit, three baths, star 5
+boot sss 5
+wait 60
+fast on
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+goto 80 5200 150 300
+goto 100 3100 150 300
+goto 1100 2700 150 300
+goto 2300 1700 150 300
+goto 3500 900 150 300
+goto 3700 -300 150 300
+goto 3600 -1500 150 300
+goto 4500 -2400 150 300
+goto 5250 -3150 150 300
+goto 5400 -4150 150 300
+goto 4950 -5100 150 300
+goto 3900 -5800 150 300
+goto 2600 -5850 150 300
+goto 1500 -5450 150 300
+goto 0 -5450 150 300
+goto -1300 -5600 150 300
+goto -2200 -5250 150 300
+goto -2640 -4880 150 300
+goto -2950 -4760 60 200
+stop
+fast off
+wait 5
+expect bhvSssBully:0:action == 0
+goto -3300 -4650 60 60
+stop
+until bhvSssBully:0:action == 110 20
+until bhvSssBully:0:action < 100 60
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 270 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 270 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 270 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 270 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 270 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 270 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 270 90
+press B 2
+wait 4
+stop
+wait 9
+until bhvSssBully:0:action > 110 60
+expect bhvSssBully:0:action > 110
+goto -4450 -5150 60 90
+stop
+until bhvSssBully:0:action < 100 150
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+stop
+wait 9
+until bhvSssBully:0:action > 110 60
+expect bhvSssBully:0:action > 110
+goto -4100 -3760 60 90
+stop
+until bhvSssBully:0:action < 100 150
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+wait 1
+wait 9
+aimobj bhvSssBully
+until bhvSssBully:0:dist < 285 90
+press B 2
+wait 4
+stop
+wait 9
+until bhvSssBully:count == 0 200
+wait 30
+wait 60
+wait 80
+goto -4150 -4550 50 100
+stop
+wait 6
+hold A
+wait 12
+release A
+until coursestars == 1 60
+expect coursestars == 1

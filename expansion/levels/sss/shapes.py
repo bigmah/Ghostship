@@ -197,8 +197,17 @@ def drips(path, y, mat, pitch=600, short=90, long=(180, 420), thick=42, seed=0, 
                 uv = [(v[1][0], 1 - v[1][1]) for v in q]
                 want = (-nx * .2, 1, -nz * .2) if sunk and k < 1 else (nx, .6 if k < 1 + sunk else 0, nz)
                 out += facing(pts, want, mat=mat, uv=uv, smooth=True)
+        if not closed and s in (cols[0][0], cols[-1][0]):                # closed at both ends, it has a thickness
+            e = 1 if s == cols[-1][0] else -1
+            out += facing([v[0] for v in cur], (-nz * e, 0, nx * e) if along(path) else (nz * e, 0, -nx * e), mat=mat, uv=[(v[1][0] + v[0][0] % 7, 1 - v[1][1]) for v in cur])
         prev = cur
     return out
+
+
+def along(path):
+    """Whether the edge lies to the right of who walks along the path, looking the way the icing runs down."""
+    (x0, z0, nx, nz), (x1, z1) = path[0], next(p[:2] for p in path[1:] if p[:2] != path[0][:2])
+    return -nz * (x1 - x0) + nx * (z1 - z0) > 0
 
 
 def arc_path(cx, cz, r, t0, t1, step=3.75):

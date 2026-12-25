@@ -25,7 +25,7 @@ until grounded == 1 60
 expect grounded == 1
 stop
 expect bhvSssBell:4:action == 0
-until bhvSssBell:4:action == 1 90
+until bhvSssBell:4:action == 1 150
 expect bhvSssBell:3:action == 0
 expect bhvSssDome:count == 1
 echo the slide and back

@@ -1,0 +1,186 @@
+# act 4 in one go, without any tp: from the start to all eight red coins of Ice Cream Peak and star 4
+boot sss 4
+wait 60
+fast on
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+goto 80 5200 150 300
+goto 1700 4500 150 300
+goto 4000 3900 150 300
+goto 5250 3300 150 300
+goto 5250 2550 60 200
+stop
+wait 15
+expect redcoins == 1
+goto 4300 2850 120 300
+goto 3400 2600 120 300
+goto 3300 1500 120 300
+goto 3700 1050 90 300
+goto 4250 1200 90 300
+goto 4328 1290 90 300
+goto 4563 1574 90 300
+goto 4876 1764 90 300
+goto 5059 1847 60 200
+expect redcoins == 2
+goto 5230 1838 90 300
+goto 5582 1792 90 300
+goto 5889 1634 90 300
+fast off
+stop
+wait 15
+aim 6490 2107
+wait 9
+hold A
+wait 16
+release A
+until grounded == 1 100
+stop
+wait 15
+expect y > 780
+goto 6490 2107 40 100 0.6
+stop
+wait 30
+expect redcoins == 3
+aim 6080 1430
+wait 9
+hold A
+wait 16
+release A
+until grounded == 1 100
+stop
+wait 15
+expect y > 600
+goto 6235 1094 90 300
+goto 6247 794 90 300
+goto 6260 588 60 300
+expect redcoins == 4
+goto 6285 470 40 100 0.5
+stop
+wait 25
+aim 6743 -275
+wait 9
+hold A
+wait 15
+release A
+until grounded == 1 100
+stop
+wait 15
+expect y > 780
+goto 6743 -275 40 100 0.6
+stop
+wait 30
+expect redcoins == 5
+aim 6300 440
+wait 9
+hold A
+wait 16
+release A
+until grounded == 1 100
+stop
+wait 15
+expect y > 800
+goto 6225 482 50 100
+stop
+wait 15
+expect y > 848
+aim 5868 266
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1048
+expect y < 1072
+aim 5929 751
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1248
+expect y < 1272
+expect redcoins == 6
+aim 5663 1073
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1448
+expect y < 1472
+aim 5316 1092
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1648
+expect y < 1672
+aim 5350 700
+wait 3
+hold A
+wait 14
+release A
+until grounded == 1 100
+stop
+wait 6
+stop
+wait 15
+expect y > 1888
+expect y < 1912
+expect redcoins == 7
+echo down again, over the edge of the sauce onto the lawn
+goto 4600 900 150 300
+goto 3500 1700 150 300
+goto 3300 3300 150 300
+echo the third scoop
+goto 3950 3500 60 300
+goto 3930 3320 25 200 0.5
+stop
+wait 25
+aim 3900 2350
+wait 14
+hold A
+wait 10
+release A
+until grounded == 1 60
+wait 1
+hold A
+wait 18
+release A
+until grounded == 1 160
+goto 3900 2350 60 60
+stop
+expect redcoins == 8
+wait 200
+goto 3450 1900 120 200
+goto 3450 1300 120 200
+goto 3700 1150 100 200
+goto 3960 1690 60 100
+stop
+wait 5
+hold A
+wait 12
+release A
+until coursestars == 1 60
+expect coursestars == 1

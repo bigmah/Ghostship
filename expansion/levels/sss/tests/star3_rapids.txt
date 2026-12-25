@@ -14,6 +14,7 @@ goto -5262 -1550 40 90
 stop
 wait 5
 expect y > 90
+until bhvSssRaft:17:z < -1700 1300
 until bhvSssRaft:17:z > -1600 300
 aimobj bhvSssRaft 17
 wait 3

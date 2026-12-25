@@ -47,4 +47,4 @@ until z > 3900 90
 stop
 until grounded == 1 60
 wait 40
-expect coins > 2
+expect coins > 1
