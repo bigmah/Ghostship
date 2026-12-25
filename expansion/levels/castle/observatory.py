@@ -12,9 +12,11 @@ from mesh import polygon_normal
 R, WALL_H = 1400, 760            # to the middle of a side; height of the walls
 CORNER = R / math.cos(math.radians(15))
 SIDE = 2 * R * math.tan(math.radians(15))
+OUTLINE = [(CORNER * math.sin(math.radians(t)), CORNER * math.cos(math.radians(t))) for t in range(15, 375, 30)]
 TOP = 1880
 SLIT_W, SLIT_LO, SLIT_R = 190, 905, 330   # half width of the slit, where it starts, radius where it ends near the top
 SCOPE = (560, 330)               # middle of the podium
+POD = 375                        # its radius: the ladder stands on it as well
 AIM = 21.4                       # the telescope is turned this much from due east, towards the slit
 NIGHT = (0.94, 0.96, 1.24)
 SCOPE_LIGHT = (1.50, 1.40, 1.36)  # objects get no light from the lamps of the room
@@ -27,7 +29,7 @@ def materials(L):
     L.material("walnut_plain", tex=tg.planks(32, 32, "#6a3f22", n=2, seed=3, nails=False), tile=180)
     L.material("books", tex=tx.books(), tile=(310, 270))
     L.material("marble", tex=tx.marble(), tile=520)
-    L.material("marble_pale", tex=tx.marble("#8a94b8", 5), tile=520)
+    L.material("night_checker", tex="checker", tile=205, tint=(0.55, 0.62, 0.95))
     L.material("dome_paint", tex=tx.night_vault(21, 0), tile=640)
     L.material("deep_sky", tex=tx.deep_sky(), tile=1500, shade=False, collide=False)
     L.material("brass", tex=tg.metal(32, 32, "#e6b04a"), envmap=True, tint=(1.0, 0.88, 0.62))
@@ -71,7 +73,7 @@ def models(L):
         g += tube([(0, y, -20), (0, y, -reach * 0.42)], 6, 5, "brass_flat") + sphere(0, y, -reach * 0.42, 22, 8, 6, "brass_flat")
         g += sphere(0, 0, reach, rad, 12, 8, mat)
         if extra == "moon":
-            g += tube([(0, 0, reach + 70), (0, 0, reach + 40)], 3, 4, "brass_flat") + sphere(0, 0, reach + 78, 13, 7, 5, "marble_pale")
+            g += tube([(0, 0, reach + 70), (0, 0, reach + 40)], 3, 4, "brass_flat") + sphere(0, 0, reach + 78, 13, 7, 5, "p_white")
         if extra == "ring":
             ring_ = lathe([(rad * 1.30, 0), (rad * 1.85, 0)], 22, "planet_rings").two_sided()
             g += ring_.rot_z(18).rot_x(12).move(0, 0, reach)
@@ -145,8 +147,26 @@ def dome(r):
     sill += tube([pt(SLIT_R * 0.985, ry[1] - 4, 90 - d + 2 * d * i / 6) for i in range(7)], 15, 6, "brass_flat")
     # a balcony in the foot of the slit
     r0, _ = at_y(SLIT_LO)
-    sill += box(r0 - 215, SLIT_LO - 26, -SLIT_W, r0 + 210, SLIT_LO, SLIT_W, "brass_dark") + box(r0 + 196, SLIT_LO, -SLIT_W, r0 + 210, SLIT_LO + 70, SLIT_W, "brass_flat")
+    sill += box(r0 - 215, SLIT_LO - 26, -SLIT_W, r0 + 210, SLIT_LO, SLIT_W, "walnut_plain")
+    sill += box(r0 - 222, SLIT_LO - 32, -SLIT_W - 7, r0 - 204, SLIT_LO + 2, SLIT_W + 7, "brass_flat")
+    see, _ = balustrade([(r0 + 202, SLIT_LO, -SLIT_W + 12), (r0 + 202, SLIT_LO, SLIT_W - 12)], 84, posts=(0, 1), post="walnut_plain", knob="brass_flat")
+    star = Mesh().face(*[(r0 - 20 + 92 * x, SLIT_LO + 1.5, 92 * z) for x, z in reversed(tg.star_points(0, 0, 1, 0.42, 8))], mat="brass_flat")
+    star = (star if polygon_up(star) else star.flip()) + ring(r0 - 20, SLIT_LO + 1, 0, 118, 128, 20, "brass_flat")
+    r.prop("balcony", see + star)  # what stops Mario is slit_pane()
     return shell_, frame_ + sill, r0
+
+
+def slit_pane(r0):
+    """What keeps Mario on the balcony: a wall at the parapet as high as the dome, and one on each side from the dome's edge to it."""
+    front, m = r0 + 190, Mesh()
+    m += quad((front, SLIT_LO - 26, SLIT_W + 40), (front, SLIT_LO - 26, -SLIT_W - 40), (front, TOP, -SLIT_W - 40), (front, TOP, SLIT_W + 40)).flip()
+    ys = [SLIT_LO - 26, SLIT_LO + 90, 1130, 1280, 1450, 1620, 1760, TOP - 25]
+    edge = lambda y: math.sqrt(max(0, (CORNER ** 2) * (1 - (max(0, y - WALL_H - 46) / (TOP - WALL_H - 46)) ** 2) - SLIT_W ** 2)) - 12
+    for y0, y1 in zip(ys, ys[1:]):
+        for z in (-SLIT_W, SLIT_W):
+            q = quad((edge(y0), y0, z), (front + 10, y0, z), (front + 10, y1, z), (edge(y1), y1, z))
+            m += q if z < 0 else q.flip()
+    return m
 
 
 def scope_axis():
@@ -193,18 +213,28 @@ def scope_models(L):
 
 def telescope(L, a, r):
     px, pz = SCOPE
-    pod = cylinder(px, 0, pz, 300, 90, 12, {"top": "walnut_plain", "side": "walnut", "bottom": None}, bottom=False) + lathe([(312, 0), (312, 14), (300, 20)], 12, "brass_flat", px, pz) + lathe([(300, 78), (312, 82), (312, 92), (296, 92)], 12, "brass_flat", px, pz)
+    pod = cylinder(px, 0, pz, POD, 90, 16, {"top": "walnut_plain", "side": "walnut", "bottom": None}, bottom=False) + lathe([(POD + 12, 0), (POD + 12, 14), (POD, 20)], 16, "brass_flat", px, pz) + lathe([(POD, 78), (POD + 12, 82), (POD + 12, 92), (POD - 4, 92)], 16, "brass_flat", px, pz)
     steps_ = Mesh()
     for i in range(3):
-        steps_ += box(px - 420 + i * 42, 0, pz - 90, px - 250, 26 + 26 * i, pz + 90, "walnut_plain", skip=("bottom",))
+        x, y = px - POD - 118 + i * 42, 26 + 26 * i
+        steps_ += box(x, 0, pz - 90, px - POD + 30, y, pz + 90, "walnut_plain", skip=("bottom",)) + box(x - 3, y - 6, pz - 92, x + 7, y + 1, pz + 92, "brass_flat", skip=("bottom",))
     turn = lambda m: m.move(-px, 0, -pz).rot_y(AIM).move(px, 0, pz)  # so that it looks out through the slit
     r.add("podium", pod + turn(steps_))
     a.obj("MODEL_WING_TELESCOPE", "bhvWingTelescope", (px, 0, pz), round(AIM), 0, note="turns with the sky, tooth by tooth")
-    # steps up to the eyepiece
-    stool = Mesh()
+    # a library ladder up to the eyepiece, on two wheels; it climbs towards +z
+    x0, x1, lad, solid = px - 292, px - 180, Mesh(), Mesh()
+    side_ = lambda x, path, w, d: sweep([(-w, -d), (-w, d), (w, d), (w, -d), (-w, -d)], [(x, y, z) for y, z in path], "brass_flat", caps=True)
     for i in range(3):
-        stool += box(px - 292 + 0, 90, pz - 200 + i * 60, px - 180, 160 + i * 70, pz - 140 + i * 60, "walnut_plain", skip=("bottom",))
-    r.add("ladder", turn(stool))
+        y, z = 160 + i * 70, pz - 200 + i * 60
+        lad += box(x0 - 2, y - 12, z, x1 + 2, y, z + 60, "walnut_plain") + box(x0 - 4, y - 14, z - 4, x1 + 4, y + 2, z + 3, "brass_flat")
+        solid += box(x0, 90, z, x1, y, z + 60, skip=("bottom",))
+    for x in (x0 - 4, x1 + 4):
+        lad += side_(x, [(112, pz - 222), (300, pz - 46)], 5, 9) + side_(x, [(300, pz - 26), (100, pz - 26)], 5, 7)   # stringer, and the leg at the back
+        lad += tube([(x, 176, pz - 176), (x, 262, pz - 176), (x, 392, pz - 54), (x, 300, pz - 30)], 6, 6, "brass_flat")
+        wheel_ = cylinder(0, -5, 0, 22, 10, 12, "brass_dark") + cylinder(0, -7, 0, 9, 14, 8, "brass_flat")
+        lad += wheel_.rot_z(90).move(x, 112, pz - 214) + sphere(x, 98, pz - 26, 9, 7, 5, "brass_dark")
+    r.add("ladder", turn(lad), col=False)
+    r.a.collision("ladder_solid", turn(solid), room=1)
     r.a.obj("MODEL_1UP", "bhv1Up", (CORNER - 60, SLIT_LO + 8, 0), 0, 0, note="balcony in the slit")
 
 
@@ -233,6 +263,7 @@ def build(L, a):
         if t in (30, 330, 150, 210):
             r.add(f"reveal_{t}", w.reveal(0, 260, 280, 440, 60, "column", 140, "column"))
             r.add(f"glass_{t}", w.put(Mesh().face((-140, 0, -60), (140, 0, -60), (140, 440, -60), (-140, 440, -60), mat="lattice", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]), 0, 260), mood=False, ao=False)
+            r.pane(f"window_{t}", w, 0, 260, 280, 440)
             x, y, z = w.at(0, 480, 120)
             a.light(x, y, z, (0.34, 0.48, 0.86), 700, 0.8, shadow=False)
     # pilasters in the corners
@@ -244,7 +275,18 @@ def build(L, a):
     shell_, frame_, r0 = dome(r)
     r.add("dome", shell_)
     r.add("slit", frame_)
-    r.a.collision("slit_glass", quad((r0 + 190, SLIT_LO, -SLIT_W - 300), (r0 + 190, SLIT_LO, SLIT_W + 300), (r0 - 500, TOP, SLIT_W + 300), (r0 - 500, TOP, -SLIT_W - 300)).two_sided(), room=1)
+    # The dome leans inwards from the start, so for Mario it is a ceiling, and a ceiling doesn't stop who comes from the side: upright walls do
+    foot, high = Mesh(), 1080
+    for t in range(0, 360, 30):
+        w, half = side(t), SIDE / 2 + 2
+        if t == 90:  # the slit is open above the balcony
+            foot += w.put(quad((-half, 700, 0), (half, 700, 0), (half, SLIT_LO - 26, 0), (-half, SLIT_LO - 26, 0)))
+            for u0, u1 in ((-half, -SLIT_W), (SLIT_W, half)):
+                foot += w.put(quad((u0, SLIT_LO - 26, 0), (u1, SLIT_LO - 26, 0), (u1, high, 0), (u0, high, 0)))
+        else:
+            foot += w.put(quad((-half, 700, 0), (half, 700, 0), (half, high, 0), (-half, high, 0)))
+    r.a.collision("dome_foot", foot, room=1)
+    r.a.collision("slit_pane", slit_pane(r0), room=1)
     ribs = Mesh()
     for t in range(15, 375, 30):
         if t in (75, 105):
@@ -270,12 +312,12 @@ def build(L, a):
             zc = pz + 102
             left, right = max(p, q), min(p, q)
             li, ri = max(pi, qi), min(pi, qi)
-            floor.face((ri[0], y, ri[1]), (li[0], y, li[1]), (307, y, zc), (-307, y, zc), mat="marble_pale")
-            floor.face((li[0], y, li[1]), (left[0], y, left[1]), (307, y, pz), (307, y, zc), mat="marble_pale")
-            floor.face((right[0], y, right[1]), (ri[0], y, ri[1]), (-307, y, zc), (-307, y, pz), mat="marble_pale")
+            floor.face((ri[0], y, ri[1]), (li[0], y, li[1]), (307, y, zc), (-307, y, zc), mat="night_checker")
+            floor.face((li[0], y, li[1]), (left[0], y, left[1]), (307, y, pz), (307, y, zc), mat="night_checker")
+            floor.face((right[0], y, right[1]), (ri[0], y, ri[1]), (-307, y, zc), (-307, y, pz), mat="night_checker")
             continue
-        floor.face((pi[0], 0, pi[1]), (p[0], 0, p[1]), (q[0], 0, q[1]), (qi[0], 0, qi[1]), mat="marble_pale")
-    floor.face(*[(x, 0, z) for x, z in inner], mat="marble_pale")
+        floor.face((pi[0], 0, pi[1]), (p[0], 0, p[1]), (q[0], 0, q[1]), (qi[0], 0, qi[1]), mat="night_checker")
+    floor.face(*[(x, 0, z) for x, z in inner], mat="night_checker")
     r.add("floor", floor)
     m = Mesh()
     for r0_, r1_ in ((628, 660), (438, 452), (246, 258)):
@@ -322,6 +364,7 @@ def build(L, a):
     for i, (y, m_, yaw) in enumerate(((0, "p_red", 8), (22, "p_blue", -12), (42, "p_green", 20))):
         desk += cbox(-140, 136 + y, -20, 74, 20, 100, m_, yaw=yaw)
     desk += lathe([(26, 0), (28, 6), (8, 14), (8, 26), (12, 30)], 8, "brass_flat").move(132, 136, 10) + cylinder(132, 164, 10, 9, 46, 7, "wax")
+    a.collision("r1_desk_camera", cbox(-1060, 150, 0, 230, 190, 420, skip=("top", "bottom")), "SURFACE_CAMERA_BOUNDARY", room=1)
     r.prop("desk", desk.rot_y(90).move(-1060, 0, 0), cbox(-1060, -10, 0, 200, 148, 390))
     a.obj("MODEL_WING_FLAME", "bhvWingFlicker", (-1050, 210, -132), 0, "0x24000000")
     a.light(-1030, 260, -132, (1.0, 0.62, 0.30), 620, 1.0, shadow=False)
@@ -351,5 +394,5 @@ def build(L, a):
         t = i / 3
         q = lerp(-40, 560, t)
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (SCOPE[0] + q * math.cos(math.radians(AIM)), lerp(300, 838, (150 + 600 * t) / 830) + 108, SCOPE[1] - q * math.sin(math.radians(AIM))), 0, 0, note="on the telescope")
-    r.painting(walls[180], 3, 0x32, 0x64, 0x1F, "LEVEL_SLO", floor_mat="marble")
+    r.painting(walls[180], 3, 0x32, 0x64, 0x1F, "LEVEL_SLO", floor_mat="night_checker")
     return walls[0]

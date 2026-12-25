@@ -14,16 +14,19 @@ NURSERY_Z, KITCHEN_Z = 850, -950
 SPRING, APEX = 850, 1180
 YS = (0, 256, 512, 700)
 MOON = (0.62, 0.74, 1.0)
+PICTURE = (2.4, 2.0, 1.6)          # the old pictures would be black in this light
 
 
 def materials(L):
     I = "textures/inside/inside_castle_textures."
     L.material("hills", tex=vanilla(I + "00000"), tile=(1088, 530))
     L.material("clouds", tex=vanilla(I + "01000"), tile=(1448, 881))
+    L.material("clouds_low", tex="clouds", tile=(920, 480))  # small enough for a whole cloud between the rail and the cornice
     L.material("cloud_brick", tex=vanilla(I + "0B800"), tile=(2119, 847))
     L.material("checker", tex=vanilla(I + "04000"), tile=205)
     L.material("carpet", tex=vanilla(I + "05000"), tile=205)
     L.material("wood", tex=vanilla(I + "03800"), tile=205)
+    L.material("baluster", tex=vanilla(I + "08800"), tile=(92, 92), layer="alpha", two_sided=True, collide=False)
     L.material("column", tex=vanilla(I + "07000"), tile=(424, 834))
     L.material("brick", tex=vanilla(I + "03000"), tile=(150, 150))
     L.material("hexstone", tex=vanilla(I + "0B000"), tile=205)
@@ -36,6 +39,8 @@ def materials(L):
     L.material("linen", tex=tx.linen(), tile=300)
     L.material("gilded", tex=tx.gilded(), tile=(180, 60))
     L.material("canvas_old", tex=tx.blank_canvas(), fit=True, collide=False)
+    for i, kind in enumerate(("mill", "cake", "moon", "cap")):
+        L.material("ghost_" + kind, tex=tx.ghost_canvas(kind, i + 1), fit=True, collide=False)
     L.material("portrait", tex=tx.portrait(), fit=True, collide=False)
     L.material("cobweb", tex=tx.cobweb(), fit=True, layer="transparent", alpha=0.55, shade=False, tint=(0.75, 0.82, 0.95), two_sided=True, collide=False)
     L.material("velvet", tex=tx.velvet(), tile=(160, 420), two_sided=True, collide=False)
@@ -99,13 +104,11 @@ def armour():
     return m + pole
 
 
-def window_beam(z, w=300, y0=230, y1=800):
-    """The light from a window at x = -X: two crossed sheets and the patch on the floor."""
+def window_beam(z, w=320, y0=230, y1=800):
+    """The light from a window at x = -X: a sheet as wide as the glass, two along its sides, and the patch on the floor."""
     reach, m = 780, Mesh()
     uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
-    for x_top, k in ((y1, 1.0), (y1 - 190, 0.72)):
-        x1 = -X + reach * k
-        m.face((x1, 6, z + w / 2), (x1, 6, z - w / 2), (-X + 8, x_top, z - w / 2), (-X + 8, x_top, z + w / 2), mat="moonbeam", uv=uv)
+    m.face((-X + reach, 6, z + w / 2), (-X + reach, 6, z - w / 2), (-X + 8, y1, z - w / 2), (-X + 8, y1, z + w / 2), mat="moonbeam", uv=uv)
     for s in (-1, 1):
         zz = z + s * w * 0.36
         m.face((-X + reach * 0.42, 6, zz), (-X + reach * 0.98, 6, zz), (-X + 8, y1 - 30, zz), (-X + 8, y0 + 40, zz), mat="moonbeam", uv=[(0.1, 0), (0.9, 0), (0.9, 1), (0.1, 1)])
@@ -145,11 +148,11 @@ def web(size, u=0, y=0):
 
 
 def build(L, a):
-    r = Room(L, a, 1, MOON)
+    r = Room(L, a, 1, MOON, moods={"clouds_low": (0.86, 0.94, 1.15)})
     west, east = Wall(-X, (SOUTH + NORTH) / 2, 90, SOUTH - NORTH), Wall(X, (SOUTH + NORTH) / 2, 270, SOUTH - NORTH)
     south, north = Wall(0, SOUTH, 180, 2 * X), Wall(0, NORTH, 0, 2 * X)
     mid = (SOUTH + NORTH) / 2
-    bands = [(-30, 512, "hills"), (512, SPRING, "clouds")]
+    bands = [(-30, 512, "hills"), (512, SPRING, "clouds_low", -44)]
     for z in WINDOWS:
         west.window(mid - z, 190, 320, 610, 150)
     east.door(NURSERY_Z - mid).door(KITCHEN_Z - mid)
@@ -160,7 +163,8 @@ def build(L, a):
     r.add("east", east.mesh(bands, us=[-u for u in grid_w], ys=YS))
     for w, n in ((south, "south"), (north, "north")):
         # the ends reach up into the vault
-        r.add(n, w.mesh(bands, ys=YS))
+        # shifted so that a cloud with eyes looks down over the middle of the door
+        r.add(n, w.mesh([bands[0]], ys=YS) + w.mesh([bands[1]], ys=YS, bottom=512, off=-40))
         lunette = Mesh()
         pts = [(X * math.cos(math.pi * i / 10), SPRING + (APEX - SPRING) * math.sin(math.pi * i / 10)) for i in range(11)]
         for p, q in zip(pts, pts[1:]):
@@ -173,7 +177,7 @@ def build(L, a):
         r.add(f"reveal_{i}", west.reveal(u, 190, 320, 610, 70, "column", 150, "column"))
         glass = Mesh().face((-160, 0, -70), (160, 0, -70), (160, 610, -70), (-160, 610, -70), mat="lattice_moon" if i == 2 else "lattice", uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
         r.add(f"glass_{i}", west.put(glass, u, 190), mood=False, col=False, ao=False)
-        r.a.collision(f"glass_{i}_solid", west.put(quad((-160, 0, -40), (160, 0, -40), (160, 610, -40), (-160, 610, -40)), u, 190), room=1)
+        r.pane(f"glass_{i}", west, u, 190, 320, 610, -40)
         r.add(f"sill_{i}", west.put(box(-190, -26, 0, 190, 0, 44, "column"), u, 190))
         beam, patch = window_beam(z)
         r.add(f"beam_{i}", beam, mood=False, ao=False)
@@ -195,7 +199,7 @@ def build(L, a):
     doors_e = [(-(mid - z) - 90, -(mid - z) + 90) for z in (KITCHEN_Z, NURSERY_Z)]
     for w, n, gaps in ((west, "west", []), (east, "east", doors_e), (south, "south", [(-90, 90)]), (north, "north", [(-90, 90)])):
         r.add("skirting_" + n, rail(w, 0, 34, 14, "wood", gaps=gaps), col=False)
-        r.add("dado_" + n, rail(w, 496, 26, 16, "wood"), col=False)
+        r.add("dado_" + n, rail(w, 496, 26, 16, "wood", gaps=[(mid - z - 190, mid - z + 190) for z in reversed(WINDOWS)] if n == "west" else []), col=False)
         r.add("cornice_" + n, rail(w, SPRING - 26, 26, 34, "wood") + rail(w, SPRING - 46, 20, 18, "wood"), col=False)
 
     # vault with an arch on every pair of piers
@@ -240,12 +244,13 @@ def build(L, a):
     r.prop("slipped_sheet", slipped.move(-430, 0, -1290), None)
     r.prop("chair", shroud(260, 240, 250, CHAIR, seed=11, folds=5).rot_y(250).move(500, 0, 1990), cbox(500, -10, 1990, 230, 240, 220))
     # empty frames on the east wall, one of them hanging crooked
-    for i, (z, w, h, y, turn, mat) in enumerate(((1750, 0, 0, 0, 0, None), (-50, 520, 400, 560, 0, "portrait"), (-1800, 340, 380, 640, -7, "canvas_old"))):
+    for i, (z, w, h, y, turn, mat) in enumerate(((1750, 0, 0, 0, 0, None), (-50, 520, 400, 560, 0, "portrait"), (-1800, 340, 380, 640, -7, "ghost_mill"), (610, 230, 230, 610, 0, "ghost_moon"))):
         if mat:
             pic = frame(w, h, 46, 34, "gilded") + Mesh().face((-w / 2, -h / 2, 8), (w / 2, -h / 2, 8), (w / 2, h / 2, 8), (-w / 2, h / 2, 8), mat=mat)
-            r.prop(f"frame_{i}", east.put(pic.rot_z(turn), z - mid, y, 12))  # 12: the canvas hangs in front of the dado rail
-    oval = frame(300, 380, 40, 30, "gilded") + Mesh().face((-150, -190, 8), (150, -190, 8), (150, 190, 8), (-150, 190, 8), mat="canvas_old")
-    r.prop("frame_s", east.put(oval, 1690 - mid, 600, 12))
+            r.prop(f"frame_{i}", tint(east.put(pic.rot_z(turn), z - mid, y, 12), PICTURE))  # 12: the canvas hangs in front of the dado rail
+    oval = frame(300, 380, 40, 30, "gilded") + Mesh().face((-150, -190, 8), (150, -190, 8), (150, 190, 8), (-150, 190, 8), mat="ghost_cap")
+    r.prop("frame_s", tint(east.put(oval, 1690 - mid, 600, 12), PICTURE))
+    a.light(560, 760, -50, (0.95, 0.70, 0.40), 520, 0.9, shadow=False)
     plaque = cbox(0, 0, 0, 150, 64, 10, "gilded") + cbox(0, 8, 4, 132, 48, 10, "brass_flat")
     for i in range(3):
         plaque += cbox(0, 18 + 11 * i, 9, (60, 104, 88)[i], 4, 2, "brass_dark")
@@ -253,8 +258,8 @@ def build(L, a):
     a.obj("MODEL_NONE", "bhvMessagePanel", (X - 26, 0, 1690), 270, "DIALOG_178 << 16", note="plaque under the oval frame")
     a.obj("MODEL_WING_HERO", "bhvWingHero", (X - 23, 600, 1690), 270, 0, note="the picture of Mario, when all 35 stars of the wing are found")
     a.obj("MODEL_TOAD", "bhvToadMessage", (-360, 0, 1720), 35, "DIALOG_170 << 24")
-    lean = frame(420, 300, 40, 26, "gilded") + Mesh().face((-210, -150, 8), (210, -150, 8), (210, 150, 8), (-210, 150, 8), mat="canvas_old")
-    r.prop("frame_floor", lean.rot_x(-14).rot_y(270).move(X - 62, 184, -1955), cbox(X - 45, -10, -1955, 90, 350, 470))
+    lean = frame(420, 300, 40, 26, "gilded") + Mesh().face((-210, -150, 8), (210, -150, 8), (210, 150, 8), (-210, 150, 8), mat="ghost_cake")
+    r.prop("frame_floor", tint(lean, PICTURE).rot_x(-14).rot_y(270).move(X - 62, 184, -1955), cbox(X - 45, -10, -1955, 90, 350, 470))
     # webs
     for n, (w, u, y, size, flip) in enumerate(((south, -X, SPRING - 46, 260, 0), (north, -X, SPRING - 46, 300, 0), (west, -SOUTH + mid + 170, SPRING - 46, 220, 0),
                                               (east, 1300 - mid + 62, SPRING - 70, 200, 0), (west, 500 + mid + 62, SPRING - 70, 190, 0))):
@@ -272,6 +277,7 @@ def build(L, a):
     for i, z in enumerate(WINDOWS):
         a.obj("MODEL_WING_DUST", "bhvWingSpin", (-330 + 30 * (i % 2), 430, z), 70 * i, f"0x3C{(3, 254, 2, 253, 4)[i]:02X}0000", note="dust in the moonlight")
     a.light(0, 420, SOUTH - 260, (0.95, 0.62, 0.34), 900, 0.7)
+    a.light(0, 60, NORTH + 60, (1.0, 0.60, 0.28), 420, 0.9, shadow=False)  # evening, under the conservatory's door
     return dict(south=south, north=north, east=east, west=west)
 
 

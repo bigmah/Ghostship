@@ -169,7 +169,10 @@ void bhv_wing_rocking_horse_loop(void) {
 
 // -- the sheet that moves ----------------------------------------------------------------------------------------------------
 
-#define oWingSheetSeen OBJECT_FIELD_S32(0x1B)
+#define oWingSheetWaits OBJECT_FIELD_S32(0x1B)
+
+#define SHEET_DOOR_DISTANCE 600.0f // it stays away from Mario when he is this close to a door
+#define SHEET_ASIDE 210.0f         // and this far beside the line from the camera to him
 
 enum { SHEET_STILL, SHEET_CREEPS, SHEET_GONE };
 
@@ -189,11 +192,59 @@ void bhv_wing_sheet_init(void) {
     obj_set_hitbox(o, &sSheetHitbox);
 }
 
+/** Does Mario face it, give or take `angle`? */
+static s32 sheet_is_faced(s16 angle) {
+    return abs_angle_diff(gMarioObject->oFaceAngleYaw, (s16) (o->oAngleToMario + 0x8000)) < angle;
+}
+
 /** Boos' rule: it only dares to move behind Mario's back. */
 static s32 sheet_is_seen(void) {
-    s16 toSheet = o->oAngleToMario + 0x8000;
+    return sheet_is_faced(0x4800);
+}
 
-    return abs_angle_diff(gMarioObject->oFaceAngleYaw, toSheet) < 0x4800;
+/** At a door, in a conversation or with a star in his hand Mario has the stage to himself. */
+static s32 sheet_has_to_go(void) {
+    const BehaviorScript *doors[] = { bhvDoor, bhvDoorWarp };
+    s32 i;
+
+    if ((gMarioState->action & ACT_GROUP_MASK) == ACT_GROUP_CUTSCENE) {
+        return TRUE;
+    }
+    for (i = 0; i < 2; i++) {
+        uintptr_t *script = segmented_to_virtual(doors[i]);
+        struct Object *list = (struct Object *) &gObjectLists[get_object_list_from_behavior(script)];
+        struct Object *door = (struct Object *) list->header.next;
+
+        for (; door != list; door = (struct Object *) door->header.next) {
+            if (door->behavior == script && door->activeFlags != ACTIVE_FLAG_DEACTIVATED
+                && lateral_dist_between_objects(door, gMarioObject) < SHEET_DOOR_DISTANCE) {
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
+/** The way from the camera to Mario stays free: the sheet slips past at the edge of the picture. */
+static void sheet_out_of_the_picture(void) {
+    f32 dx = gMarioObject->oPosX - gLakituState.pos[0];
+    f32 dz = gMarioObject->oPosZ - gLakituState.pos[2];
+    f32 length = sqrtf(dx * dx + dz * dz);
+    f32 along, aside, push;
+
+    if (length < 1.0f) {
+        return;
+    }
+    dx /= length;
+    dz /= length;
+    along = (o->oPosX - gLakituState.pos[0]) * dx + (o->oPosZ - gLakituState.pos[2]) * dz;
+    aside = (o->oPosX - gLakituState.pos[0]) * dz - (o->oPosZ - gLakituState.pos[2]) * dx;
+    if (along < -300.0f || along > length || absf(aside) > SHEET_ASIDE) {
+        return;
+    }
+    push = min(SHEET_ASIDE - absf(aside), 14.0f) * (aside < 0.0f ? -1.0f : 1.0f);
+    o->oPosX += push * dz;
+    o->oPosZ -= push * dx;
 }
 
 void bhv_wing_sheet_loop(void) {
@@ -212,7 +263,7 @@ void bhv_wing_sheet_loop(void) {
 
     switch (o->oAction) {
         case SHEET_STILL:
-            if (gMarioCurrentRoom != o->oRoom || sheet_is_seen() || o->oDistanceToMario > 1700.0f || o->oDistanceToMario < 420.0f) {
+            if (gMarioCurrentRoom != o->oRoom || sheet_is_seen() || o->oDistanceToMario > 1700.0f || o->oDistanceToMario < 420.0f || sheet_has_to_go()) {
                 o->oTimer = 0;
             } else if (o->oTimer > 25) {
                 o->oAction = SHEET_CREEPS;
@@ -221,6 +272,19 @@ void bhv_wing_sheet_loop(void) {
 
         case SHEET_CREEPS:
             if (gMarioCurrentRoom != o->oRoom) {
+                o->oAction = SHEET_GONE;
+                break;
+            }
+            if (sheet_has_to_go()) {
+                spawn_mist_particles();
+                o->oAction = SHEET_GONE;
+                break;
+            }
+            if (o->oDistanceToMario > SHEET_ASIDE + 60.0f || sheet_is_faced(0x3000)) {
+                o->oWingSheetWaits = 0;
+            } else if (++o->oWingSheetWaits > 45) { // it has stood beside him for a while, and he hasn't noticed
+                cur_obj_play_sound_2(SOUND_OBJ_BOO_LAUGH_SHORT);
+                spawn_mist_particles();
                 o->oAction = SHEET_GONE;
                 break;
             }
@@ -236,17 +300,17 @@ void bhv_wing_sheet_loop(void) {
             o->oFaceAngleYaw = o->oMoveAngleYaw;
             o->oPosX += o->oForwardVel * sins(o->oMoveAngleYaw);
             o->oPosZ += o->oForwardVel * coss(o->oMoveAngleYaw);
+            sheet_out_of_the_picture();
             o->oFaceAngleRoll = 0x280 * sins((s16) (o->oTimer * 0x600));
+            if (o->oDistanceToMario < 180.0f) { // close enough: no further into him
+                o->oPosX = x;
+                o->oPosZ = z;
+            }
             // down from the plinth, then a hand's breadth above the floor; not through the walls of the gallery
             o->oPosY = approach_f32(o->oPosY, find_floor_height(o->oPosX, o->oHomeY + 60.0f, o->oPosZ) + 12.0f + 8.0f * sins((s16) (o->oTimer * 0x500)), 8.0f, 8.0f);
             if (o->oPosX < -560.0f || o->oPosX > 560.0f || o->oPosZ < -2350.0f || o->oPosZ > 2250.0f) {
                 o->oPosX = x;
                 o->oPosZ = z;
-            }
-            if (o->oDistanceToMario < 190.0f) {
-                cur_obj_play_sound_2(SOUND_OBJ_BOO_LAUGH_SHORT);
-                spawn_mist_particles();
-                o->oAction = SHEET_GONE;
             }
             break;
 
@@ -519,13 +583,13 @@ void bhv_wing_fountain_loop(void) {
         return;
     }
     cur_obj_play_sound_1(SOUND_ENV_WATERFALL1);
-    if (o->oTimer % 5 == 0) { // ten streams come down 238 from the middle
+    if (o->oTimer % 5 == 0) { // ten streams come down 202 from the middle
         s16 where = random_u16() % 10 * 0x10000 / 10;
         struct Object *ring = spawn_object(o, MODEL_WING_WATER_RING, bhvWingRing);
 
-        ring->oPosX += 238.0f * sins(where);
+        ring->oPosX += 202.0f * sins(where);
         ring->oPosY += random_float();
-        ring->oPosZ += 238.0f * coss(where);
+        ring->oPosZ += 202.0f * coss(where);
         obj_scale(ring, 0.2f);
     }
 }

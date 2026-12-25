@@ -1,5 +1,7 @@
-"""Area 4, room 4: the royal kitchen. x 802..3002, z -1800..-100, 900 high. Stove and copper hood on the north wall, the cake on its table,
-counters and shelves of sweets on the south wall."""
+"""Area 4, room 4: the royal kitchen. x 802..3002, z -1800..-100, 900 high. It lies four steps lower than the gallery: Mario comes in on a landing
+and looks down on the cake. Stove and copper hood on the north wall, counters and shelves of sweets on the south wall.
+
+Everything here is written down with the kitchen's own floor at y = 0; Lowered() moves it to -102.4."""
 import math
 import random
 
@@ -9,10 +11,13 @@ from shell import *
 from sm64kit import *
 
 X0, X1, Z0, Z1, H = 802, 3002, -1800, -100, 900
-CAKE = (1490, -1330)
+DEEP = 4 * STEP                  # so much lower than the gallery
+LANDING = (802, 1060, -1200, -700)
+CAKE = (1610, -1390)
 TABLE_H = 110
-TIERS = [(330, 125), (262, 122), (196, 118), (130, 112), (66, 96)]  # radius, height
-STOVE = (2210, 860)              # middle, width
+TIERS = [(300, 125), (234, 122), (169, 118), (108, 112), (50, 96)]  # radius, height
+STOVE = (2370, 800)              # middle, width
+CORNER = 130                     # what the grey corner pieces cut off
 WARM = (1.40, 1.28, 1.12)
 
 
@@ -29,6 +34,7 @@ def materials(L):
     L.material("flame", tex=tx.flame(), fit=True, layer="transparent", shade=False, two_sided=True, collide=False)
     L.material("steam", tex=tx.steam(), tile=(150, 260), layer="transparent", alpha=0.42, shade=False, scroll=(0.0, -0.35), two_sided=True, collide=False)
     L.material("sack", tex=tx.sackcloth(), tile=140)
+    L.material("copper_plate", tex=tx.copper_plate(), fit=True, clamp=False)
     L.material("copper", tex=tg.metal(32, 32, "#e08850"), envmap=True, tint=(1.0, 0.80, 0.68))
     L.material("copper_dull", tint=(0.72, 0.36, 0.20))
     for i, (f, l) in enumerate((("#e8566a", "#c83a3a"), ("#3fa85a", "#2f62b8"), ("#f0a020", "#7a4a24"), ("#8a5ad0", "#c83a3a"))):
@@ -44,27 +50,28 @@ def materials(L):
 
 
 def models(L):
-    m = lathe([(0, 0), (62, 0), (84, 12), (90, 52), (96, 56), (92, 60)], 14, "copper") + lathe([(86, 56), (78, 16), (0, 8)], 14, "copper_dull")
+    m = lathe([(0, 0), (62, 0), (84, 12), (90, 52), (96, 56), (92, 60)], 14, "copper") + lathe([(92, 60), (78, 16), (0, 8)], 14, "copper_dull")
     pan = m.rot_x(90).move(0, -250, 14) + tube([(0, -160, 0), (0, -60, 0), (0, 0, 0)], 9, 6, "dark_iron", scales=[1.2, 0.8, 0.8]) + torus(0, 0, 0, 16, 4, 8, 5, "dark_iron").rot_x(90)
     L.model("pan", lit=False, cull=500).add("pan", tint(pan.scale(0.86), (1.3, 1.15, 1.0)), col=False)
     L.model("flame", lit=False, cull=200, billboard=True).add("flame", Mesh().face((-15, 0, 0), (15, 0, 0), (15, 40, 0), (-15, 40, 0), mat="flame", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]), col=False)
 
 
 def drips(r, y, h, mat, seed, n):
-    """Icing: a lid with a wavy, thick edge that has run down the side."""
+    """Icing: a lid with a thick edge, from which it has run down the side, long and short in turn, with round ends."""
     rng = random.Random(seed)
-    m = lathe([(r + 13, y - 20), (r + 15, y - 5), (r + 4, y + 7), (max(0, r - 16), y + 8)], n * 2, mat)
-    k = 2 * n
-    low = [rng.uniform(0.10, 0.26) * h if i % 2 else rng.uniform(0.40, 0.72) * h for i in range(k)]
-    for i in range(k):
-        a0, a1, am = TAU * i / k, TAU * (i + 1) / k, TAU * (i + 0.5) / k
-        p = lambda a, y_, e=13: ((r + e) * math.sin(a), y_, (r + e) * math.cos(a))
-        l0, l1 = (low[i] + low[i - 1]) / 2, (low[i] + low[(i + 1) % k]) / 2
-        mid = low[i]
-        m.face(p(a0, y - 18 - l0, 9), p(am, y - 18 - mid, 9), p(am, y - 18), p(a0, y - 18), mat=mat, smooth=True)
-        m.face(p(am, y - 18 - mid, 9), p(a1, y - 18 - l1, 9), p(a1, y - 18), p(am, y - 18), mat=mat, smooth=True)
-        m.face(p(a0, y - 18 - l0, 0), p(am, y - 18 - mid - 5, 0), p(am, y - 18 - mid, 9), p(a0, y - 18 - l0, 9), mat=mat)
-        m.face(p(am, y - 18 - mid - 5, 0), p(a1, y - 18 - l1, 0), p(a1, y - 18 - l1, 9), p(am, y - 18 - mid, 9), mat=mat)
+    lid = lathe([(r + 13, y - 20), (r + 15, y - 5), (r + 4, y + 7), (max(0, r - 16), y + 8)], n * 2, mat)
+    m = tint(lid, (1.12, 1.12, 1.12))
+    p = lambda a, y_, e: ((r + e) * math.sin(a), y_, (r + e) * math.cos(a))
+    for i in range(n):
+        mid, long_ = TAU * (i + rng.uniform(-0.08, 0.08)) / n, (0.66 if i % 2 else 0.32) * h * rng.uniform(0.88, 1.10)
+        half = TAU / n * (0.36 if i % 2 else 0.40)
+        top, end = y - 16, y - 16 - long_
+        q = min(half * r, long_ * 0.8)                       # height of the round end
+        edge = [(-1.0, top), (-0.92, end + q), (-0.66, end + q * 0.34), (0.0, end), (0.66, end + q * 0.34), (0.92, end + q), (1.0, top)]
+        face = [p(mid + k * half, yy, 11) for k, yy in edge]
+        m += tint(Mesh().face(*face, mat=mat), lambda c, end=end, top=top: (lerp(0.86, 1.0, min(1, max(0, (c[1] - end) / (top - end)))),) * 3)
+        for (k0, y0), (k1, y1) in zip(edge, edge[1:]):       # its edge
+            m += tint(Mesh().face(p(mid + k1 * half, y1, 11), p(mid + k0 * half, y0, 11), p(mid + k0 * half, y0, 0), p(mid + k1 * half, y1, 0), mat=mat), (0.80, 0.80, 0.80))
     return m
 
 
@@ -75,7 +82,7 @@ def cake():
     for i, (r, h) in enumerate(TIERS):
         n = [24, 20, 16, 12, 10][i]
         m += cylinder(0, y, 0, r, h, n, "sponge", bottom=False, top=False)
-        m += drips(r, y + h, h, ice[i], i * 7 + 2, [11, 9, 7, 5, 4][i]) + disc(0, y + h + 7.5, 0, r - 8, n, ice[i])
+        m += drips(r, y + h, h, ice[i], i * 7 + 2, [16, 13, 10, 8, 6][i]) + disc(0, y + h + 7.5, 0, r - 8, n, ice[i])
         for k in range([18, 15, 11, 8, 0][i]):  # a string of cream along the foot of the next tier
             a = TAU * k / [18, 15, 11, 8, 1][i]
             q = r - 14
@@ -90,8 +97,8 @@ def cake():
         y += h
     for k in range(5):
         a = TAU * k / 5
-        x, z = 40 * math.sin(a), 40 * math.cos(a)
-        m += cylinder(x, y + 4, z, 6, 62, 6, "mint_stripe")
+        x, z = 31 * math.sin(a), 31 * math.cos(a)
+        m += cylinder(x, y + 4, z, 5, 62, 6, "mint_stripe")
         flames.append((x, y + 64, z))
     return m, solid, flames, y
 
@@ -118,19 +125,26 @@ def sack(seed=0):
 
 
 def build(L, a):
+    a = Lowered(a, -DEEP)
     r = Room(L, a, 4, WARM)
     xc, zc = (X0 + X1) / 2, (Z0 + Z1) / 2
     west, east = Wall(X0, zc, 90, Z1 - Z0), Wall(X1, zc, 270, Z1 - Z0)
     north, south = Wall(xc, Z0, 0, X1 - X0), Wall(xc, Z1, 180, X1 - X0)
-    west.door()
+    west.hole(0, DEEP, DOOR_W, DOOR_H)
     east.painting()
     south.window(-60, 400, 340, 340, 0)
     bands = [(-30, 330, "delft"), (330, H, "cream_wall")]
     for n, w in dict(west=west, east=east, north=north, south=south).items():
-        gaps = [(-90, 90)] if n == "west" else []
         r.add(n, w.mesh(bands, us=steps(-w.w / 2, w.w / 2, 6), ys=(170, 600)))
-        r.add("skirt_" + n, rail(w, 0, 26, 12, "wood", gaps=gaps), col=False)
-        r.add("dado_" + n, rail(w, 322, 22, 18, "wood", gaps=[(-320, 320)] if n == "east" else []), col=False)
+        r.add("skirt_" + n, rail(w, 0, 26, 12, "wood"), col=False)
+        r.add("dado_" + n, rail(w, 322, 22, 18, "wood", gaps=[(-320, 320)] if n == "east" else [(-90, 90)] if n == "west" else []), col=False)
+    # grey corner pieces beside the painting
+    c = CORNER / 2
+    for z, yaw in ((Z0, 315), (Z1, 225)):
+        s = 1 if yaw == 315 else -1
+        w = Wall(X1 - c, z + s * c, yaw, CORNER * math.sqrt(2))
+        r.add(f"corner_{yaw}", w.mesh([(-30, H, "column")], ys=(300, 600)))
+        r.add(f"corner_trim_{yaw}", rail(w, 0, 44, 14, "column") + rail(w, H - 90, 34, 16, "column"), col=False)
     r.add("ceiling", slab(steps(X0, X1, 6), steps(Z0, Z1, 5), H, "beams", up=False))
     joists = Mesh()
     for i in range(6):
@@ -138,6 +152,7 @@ def build(L, a):
     r.add("joists", joists, col=False)
     r.add("window", south.reveal(-60, 400, 340, 340, 60, "column", 0, "column"))
     r.add("glass", south.put(Mesh().face((-170, 0, -60), (170, 0, -60), (170, 340, -60), (-170, 340, -60), mat="lattice", uv=[(0, 0.2), (1, 0.2), (1, 1), (0, 1)]), -60, 400), mood=False, ao=False)
+    r.pane("window", south, -60, 400, 340, 340)
     curtains = Mesh()
     for s in (-1, 1):
         for i in range(5):
@@ -150,37 +165,57 @@ def build(L, a):
     xs, zs = [*steps(X0, X1 - 102, 6), X1], sorted({*steps(Z0, Z1, 6), zc - 307, zc + 307, zc - 102, zc + 102})
     r.add("floor", slab(xs, zs, 0, "kitchen_floor", skip=lambda x, z: x > X1 - 102 and abs(z - zc) < 307))
 
+    # the landing behind the door and four steps down
+    x0, x1, z0, z1 = LANDING
+    r.add("landing", slab([x0, x1], steps(z0, z1, 3), DEEP, "kitchen_floor") + quad((x0, -10, z1), (x1, -10, z1), (x1, DEEP, z1), (x0, DEEP, z1), "delft") + quad((x1, -10, z0), (x0, -10, z0), (x0, DEEP, z0), (x1, DEEP, z0), "delft"))
+    stair = Mesh()
+    for i in range(4):
+        y1, x = DEEP - i * STEP, x1 + i * TREAD
+        y0 = y1 - STEP
+        stair += quad((x, y0 - (10 if i == 3 else 0), z1), (x, y0 - (10 if i == 3 else 0), z0), (x, y1, z0), (x, y1, z1), "carpet")
+        if i < 3:
+            stair += slab([x, x + TREAD], [z0, z0 + 60, z1 - 60, z1], y0, "carpet")
+            stair += quad((x, -10, z1), (x + TREAD, -10, z1), (x + TREAD, y0, z1), (x, y0, z1), "column") + quad((x + TREAD, -10, z0), (x, -10, z0), (x, y0, z0), (x + TREAD, y0, z0), "column")
+    r.add("stairs", stair)
+    r.add("landing_trim", slab([x0, x1], [z0 + 90, z1 - 90], DEEP + 1.5, "carpet") + box(x0, DEEP - 12, z1 - 4, x1, DEEP + 2, z1 + 6, "wood", skip=("left",)) + box(x0, DEEP - 12, z0 - 6, x1, DEEP + 2, z0 + 4, "wood", skip=("left",)), col=False, ao=False)
+    foot = x1 + 3 * TREAD + 20
+    for i, z in enumerate((z0 + 18, z1 - 18)):
+        see, stop = balustrade([(x0, DEEP, z), (x1 - 10, DEEP, z), (foot, 4, z)], 92, posts=(1, 2))
+        r.prop(f"balusters_{i}", see, stop, ao=False)
+
     # table and cake
     cx, cz = CAKE
     t = Mesh()
-    t += cbox(0, TABLE_H - 16, 0, 830, 16, 780, "wood") + cbox(0, TABLE_H, 0, 700, 2, 786, "gingham", skip=("bottom",))
+    t += cbox(0, TABLE_H - 16, 0, 730, 16, 680, "wood") + cbox(0, TABLE_H, 0, 610, 2, 686, "gingham", skip=("bottom",))
     for s in (-1, 1):
         n = 14
         for i in range(n):
-            x0, x1 = -350 + 700 * i / n, -350 + 700 * (i + 1) / n
+            x0, x1 = -305 + 610 * i / n, -305 + 610 * (i + 1) / n
             d0, d1 = 48 + 10 * (i % 2), 48 + 10 * ((i + 1) % 2)
-            q = [(x0, TABLE_H - d0, 398 * s), (x1, TABLE_H - d1, 398 * s), (x1, TABLE_H + 2, 393 * s), (x0, TABLE_H + 2, 393 * s)]
+            q = [(x0, TABLE_H - d0, 348 * s), (x1, TABLE_H - d1, 348 * s), (x1, TABLE_H + 2, 343 * s), (x0, TABLE_H + 2, 343 * s)]
             t.face(*(q if s > 0 else q[::-1]), mat="gingham")
-        for z in (-330, 330):
-            t += lathe([(30, 0), (34, 10), (22, 26), (30, 60), (24, 94)], 8, "wood", 370 * s, z)
-    r.prop("table", t.move(cx, 0, cz), cbox(cx, 0, cz, 830, TABLE_H + 2, 786))
-    plate = lathe([(350, 0), (372, 10), (372, 14), (330, 6), (0, 6)], 24, "p_white")
+        for z in (-290, 290):
+            t += lathe([(30, 0), (34, 10), (22, 26), (30, 60), (24, 94)], 8, "wood", 325 * s, z)
+    r.prop("table", t.move(cx, 0, cz), cbox(cx, 0, cz, 730, TABLE_H + 2, 686))
+    plate = lathe([(312, 0), (334, 10), (334, 14), (300, 6), (0, 6)], 24, "p_white")
     m, solid, flames, top = cake()
     r.prop("cake", (plate + m.move(0, 6, 0)).move(cx, TABLE_H + 2, cz), solid.move(cx, TABLE_H + 8, cz))
+    # the camera keeps its distance from all that icing
+    a.collision("r4_cake_camera", cylinder(cx, 60, cz, 400, 190, 12, top=False, bottom=False) + cylinder(cx, 250, cz, 330, 240, 12, top=False, bottom=False), "SURFACE_CAMERA_BOUNDARY", room=4)
     for i, (x, y, z) in enumerate(flames):
         a.obj("MODEL_WING_FLAME", "bhvWingFlicker", (cx + x, TABLE_H + 8 + y, cz + z), 0, "0x1C000000")
     a.obj("MODEL_1UP", "bhv1Up", (cx, TABLE_H + 8 + top + 12, cz), 0, 0, note="on top of the cake")
     a.light(cx, 860, cz + 60, (1.0, 0.78, 0.5), 620, 0.6, shadow=False)
     mess = Mesh()
-    for i, (x, z, yaw) in enumerate(((330, 350, 20), (-372, 300, 140), (372, -100, 70))):
-        mess += lathe([(30, 0), (44, 40), (40, 44)], 9, "p_white").move(x * 1.02, 0, z) if i < 2 else Mesh()
+    for x, z in ((318, 296),):
+        mess += lathe([(30, 0), (44, 40), (40, 44)], 9, "p_white").move(x, 0, z) + disc(x, 34, z, 38, 9, "i_pink")
     r.prop("bowls", mess.move(cx, TABLE_H + 2, cz))
 
     # stove, hood, pots
     sx, sw = STOVE
     sz = Z0 + 140
     st = cbox(0, 0, 0, sw, 190, 280, "stove_iron", skip=("bottom", "back", "top")) + cbox(0, 190, 6, sw + 24, 16, 300, "stove_iron", skip=("back",))
-    for x in (-270, 0, 270):
+    for x in (-255, 0, 255):
         w = 180
         st += box(x - w / 2 - 14, 44, 140, x + w / 2 + 14, 58, 152, "copper_dull") + box(x - w / 2 - 14, 144, 140, x + w / 2 + 14, 158, 152, "copper_dull")
         st += box(x - w / 2 - 14, 58, 140, x - w / 2, 144, 152, "copper_dull") + box(x + w / 2, 58, 140, x + w / 2 + 14, 144, 152, "copper_dull")
@@ -188,13 +223,13 @@ def build(L, a):
             st += box(x - w / 2 + w * i / 5 - 5, 58, 140, x - w / 2 + w * i / 5 + 5, 144, 149, "dark_iron")
     r.prop("stove", st.move(sx, 0, sz), cbox(sx, -10, sz, sw + 24, 216, 296))
     glow = Mesh()
-    for x in (-270, 0, 270):
+    for x in (-255, 0, 255):
         glow.face((sx + x - 90, 58, sz + 141), (sx + x + 90, 58, sz + 141), (sx + x + 90, 144, sz + 141), (sx + x - 90, 144, sz + 141), mat="embers")
         a.obj("MODEL_WING_STOVE_GLOW", "bhvWingStove", (sx + x, 5, sz + 150), 0, "0x16000000", note="light of the fire, sparks")
         a.light(sx + x, 90, sz + 230, (1.0, 0.46, 0.14), 640, 1.0, shadow=False)
     r.add("glow", glow, mood=False, ao=False)
     pots, steam = Mesh(), Mesh()
-    for x, s, lid in ((-280, 1.0, False), (-30, 1.25, True), (270, 0.9, False)):
+    for x, s, lid in ((-260, 1.0, False), (-25, 1.25, True), (255, 0.9, False)):
         p = lathe([(60, 0), (72, 10), (72, 90), (80, 94), (80, 100), (66, 100)], 14, "copper") + disc(0, 84, 0, 72, 14, "i_choc" if x < 0 else "i_pink")
         if lid:
             p += lathe([(80, 100), (60, 120), (14, 130), (14, 142), (22, 150), (0, 158)], 14, "copper")
@@ -206,30 +241,36 @@ def build(L, a):
                 steam += Mesh().face((-58, 0, 0), (58, 0, 0), (84, 250, 0), (-84, 250, 0), mat="steam", uv=[(0, 0), (150, 0), (150, 250), (0, 250)]).rot_y(t + 30).move(sx + x, 206 + 88 * s, sz + 20)
     r.prop("pots", pots, cbox(sx, 206, sz + 20, 700, 100, 130))
     r.add("steam", steam, mood=False, ao=False, col=False)
-    # the hood: copper, wide at the bottom, into the ceiling
+    # the hood: copper plates, wide at the bottom, into the ceiling, with a mantelshelf round its rim
     hood = Mesh()
-    lv = [(480, 450, 170), (450, 486, 160), (300, 640, 100), (160, 740, 62), (150, H, 58)]  # half width, y, half depth
+    lv = [(430, 446, 170, 0.0), (424, 500, 164, 0.22), (290, 650, 100, 1.0), (165, 750, 62, 0.45), (150, H, 58, 1.0)]  # half width, y, half depth, place on the plate
     pt = lambda k, sx_, sz_: (sx + sx_ * lv[k][0], lv[k][1], Z0 + 2 + (lv[k][2] * 2 if sz_ > 0 else 0))
     for k in range(len(lv) - 1):
-        hood.face(pt(k, -1, 1), pt(k, 1, 1), pt(k + 1, 1, 1), pt(k + 1, -1, 1), mat="copper")
-        hood.face(pt(k, 1, 1), pt(k, 1, -1), pt(k + 1, 1, -1), pt(k + 1, 1, 1), mat="copper")
-        hood.face(pt(k, -1, -1), pt(k, -1, 1), pt(k + 1, -1, 1), pt(k + 1, -1, -1), mat="copper")
+        v0, v1 = 0.0 if k == 2 else lv[k][3], lv[k + 1][3]
+        for p, q, n in (((-1, 1), (1, 1), 5 if k < 2 else 2), ((1, 1), (1, -1), 2 if k < 2 else 1), ((-1, -1), (-1, 1), 2 if k < 2 else 1)):
+            a0, b0, a1, b1 = pt(k, *p), pt(k, *q), pt(k + 1, *p), pt(k + 1, *q)
+            for i in range(n):
+                hood.face(lerp(a0, b0, i / n), lerp(a0, b0, (i + 1) / n), lerp(a1, b1, (i + 1) / n), lerp(a1, b1, i / n), mat="copper_plate", uv=[(0, v0), (1, v0), (1, v1), (0, v1)])
+    warm = lambda p: tuple(lerp(b, 1.0, min(1, max(0, (p[1] - 450) / 130))) for b in (1.75, 1.15, 0.80))  # the fire below it
+    hood = tint(hood, warm)
     hood.face(pt(0, -1, -1), pt(0, 1, -1), pt(0, 1, 1), pt(0, -1, 1), mat="copper_dull")
-    hood += box(sx - 492, 442, Z0 + 2, sx + 492, 462, Z0 + 356, "gilded", skip=("back",)) + box(sx - 312, 632, Z0 + 2, sx + 312, 650, Z0 + 212, "gilded", skip=("back",))
+    hood += box(sx - 480, 442, Z0 + 2, sx + 480, 462, Z0 + 410, "gilded", skip=("back",)) + box(sx - 302, 642, Z0 + 2, sx + 302, 660, Z0 + 212, "gilded", skip=("back",))
     r.add("hood", hood)
+    r.prop("mantel", lathe([(52, 0), (56, 6), (50, 60), (40, 66)], 10, "copper").move(sx - 400, 462, Z0 + 376) + jar(1, 0.9).move(sx + 400, 462, Z0 + 376) + jar(3, 0.8).move(sx + 322, 462, Z0 + 376))
     a.light(sx, 400, sz + 160, (1.0, 0.56, 0.24), 700, 0.6, shadow=False)
 
     # pans on their rail
-    rack = tube([(1980, 640, -1410), (2760, 640, -1410)], 9, 6, "dark_iron")
+    rack = tube([(1980, 640, -1330), (2760, 640, -1330)], 9, 6, "dark_iron")
     for x in (2000, 2740):
-        rack += tube([(x, 640, -1410), (x, H - 40, -1410)], 7, 5, "dark_iron")
+        rack += tube([(x, 640, -1330), (x, H - 40, -1330)], 7, 5, "dark_iron")
     r.prop("rack", rack, ao=False)
+    a.collision("r4_pans_camera", box(1960, 290, -1420, 2790, 690, -1240, skip=("top", "bottom")), "SURFACE_CAMERA_BOUNDARY", room=4)
     for i in range(4):
-        a.obj("MODEL_WING_PAN", "bhvWingDangle", (2070 + i * 200, 630, -1410), 0, "0x30010000", note="pan: jump against it")
+        a.obj("MODEL_WING_PAN", "bhvWingDangle", (2070 + i * 200, 630, -1330), 0, "0x30010000", note="pan: jump against it")
 
     # south side: counters, sink, shelves
     for i, (x, w, d) in enumerate(((1130, 420, 2), (1560, 420, 2), (1990, 420, 2), (2420, 420, 2))):
-        r.prop(f"unit_{i}", cupboard(w, 150, 190, d).rot_y(180).move(x, 0, Z1 - 96), cbox(x, -10, Z1 - 100, w + 14, 160, 204))
+        r.prop(f"unit_{i}", cupboard(w, 150, 190, d).rot_y(180).move(x, 0, Z1 - 96), box(x - w / 2 - (130 if i == 0 else 7), -10, Z1 - 202, x + w / 2 + 7, 150, Z1 + 10))
     shelf = Mesh()
     for y in (400, 560):
         for x0, x1 in ((940, 1660), (2200, 2720)):
@@ -263,8 +304,8 @@ def build(L, a):
     sink = box(1010, 152, Z1 - 176, 1250, 158, Z1 - 30, "p_white") + tube([(1130, 158, Z1 - 34), (1130, 226, Z1 - 34), (1130, 240, Z1 - 66), (1130, 214, Z1 - 92)], 9, 6, "gilded")
     r.prop("sink", sink + slab([1026, 1234], [Z1 - 162, Z1 - 46], 159, "fountain_water"), ao=False)
     # flour, candy canes, a barrel of them beside the painting
-    bags = sack(1).move(1010, 0, -1650) + sack(2).rot_y(80).scale(0.9).move(1010, 0, -1480) + sack(3).rot_y(200).scale(0.8).move(1130, 0, -1690)
-    r.prop("sacks", bags, cbox(1040, -10, -1600, 230, 140, 330))
+    bags = sack(1).move(900, 0, -1690) + sack(2).rot_y(80).scale(0.9).move(905, 0, -1520) + sack(3).rot_y(200).scale(0.8).move(1040, 0, -1705) + sack(4).scale(0.95).move(900, 0, -560) + sack(5).rot_y(150).scale(0.7).move(1010, 0, -590)
+    r.prop("sacks", bags, box(802, -10, -1800, 1100, 130, -1600) + box(802, -10, -1610, 985, 130, -1430) + box(802, -10, -690, 985, 130, -470) + cbox(1010, -10, -590, 110, 105, 110))
     barrel = lathe([(74, 0), (92, 60), (92, 100), (76, 158), (66, 158)], 12, "wood") + lathe([(88, 34), (92, 42), (93, 52)], 12, "gilded") + lathe([(93, 108), (92, 118), (88, 126)], 12, "gilded") + disc(0, 144, 0, 70, 12, "i_choc")
     canes = Mesh()
     rng = random.Random(4)
@@ -283,7 +324,7 @@ def build(L, a):
         lamp += tube([(x, 700, zc), (x, H, zc)], 5, 5, "dark_iron", caps=False) + lathe([(120, 640), (112, 650), (60, 700), (16, 716), (0, 720)], 14, "copper", x, zc) + disc(x, 652, zc, 104, 14, "lamp_white").flip() + sphere(x, 640, zc, 30, 8, 6, "lamp_white")
     r.prop("lamp", lamp, ao=False)
     for i in range(4):
-        a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (sx - 330 + 220 * i, 470, Z0 + 270), 0, 0, note="on the hood's rim")
+        a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (sx - 270 + 170 * i, 462, Z0 + 374), 0, 0, note="on the hood's mantelshelf: jump over from the cake")
     a.obj("MODEL_TOAD", "bhvToadMessage", (1900, 0, -480), 160, "DIALOG_175 << 24")
     r.painting(east, 2, 0x34, 0x66, 0x21, "LEVEL_SSS", floor_mat="kitchen_floor")
     return dict(door=west)

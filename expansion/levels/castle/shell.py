@@ -5,12 +5,14 @@ Holes, bands and lamps share one grid of vertices per wall, so there are no crac
 """
 import math
 
-from sm64kit import Mesh, box, cbox, quad, sweep, lerp
+from mesh import polygon_normal
+from sm64kit import Mesh, box, cbox, fence, quad, sphere, sweep, lerp
 
 DOOR_W, DOOR_H = 154, 256   # like every door of the castle
 WALL = 102                  # thickness of a wall with a door in it
 PAINTING = 614
 PAINTING_Y = 102            # painting above the floor: Mario has to jump in
+STEP, TREAD = 25.6, 51.2    # stairs of the castle
 
 
 def tint(mesh, color):
@@ -54,8 +56,15 @@ class Wall:
             self.arches.append((u, y + h - rise, w / 2, rise))
         return self
 
+    @staticmethod
+    def band(bands, y):
+        """Where the texture starts at height y, and its material."""
+        b = next((b for b in bands if b[0] <= y < b[1]), bands[0])
+        return b[0] + (b[3] if len(b) > 3 else 0), b[2]
+
     def mesh(self, bands, us=(), ys=(), bottom=-30, off=0):
-        """bands: (from y, to y, material) from bottom to top. The lowest one starts at `bottom` to close the seam with the floor."""
+        """bands: (from y, to y, material, shift of the texture upwards: optional) from bottom to top. The lowest one starts at `bottom`
+        to close the seam with the floor. off: shift of the texture to the right."""
         half = self.w / 2
         cu = sorted({-half, half, *us, *(h[0] for h in self.holes), *(h[1] for h in self.holes)})
         top = bands[-1][1]
@@ -65,7 +74,7 @@ class Wall:
         out = Mesh()
         for y0, y1 in zip(cy, cy[1:]):
             my = (y0 + y1) / 2
-            b0, _, mat = next((b for b in bands if b[0] <= my < b[1]), bands[0])
+            b0, mat = self.band(bands, my)
             for u0, u1 in zip(cu, cu[1:]):
                 mu = (u0 + u1) / 2
                 if any(h[0] < mu < h[1] and h[2] < my < h[3] for h in self.holes):
@@ -73,7 +82,7 @@ class Wall:
                 out.face((u0, y0, 0), (u1, y0, 0), (u1, y1, 0), (u0, y1, 0), mat=mat,
                          uv=[(u0 + half + off, y0 - b0), (u1 + half + off, y0 - b0), (u1 + half + off, y1 - b0), (u0 + half + off, y1 - b0)])
         for u, y, r, rise in self.arches:  # the two corners above a round window
-            b0, _, mat = next((b for b in bands if b[0] <= y + 1 < b[1]), bands[0])
+            b0, mat = self.band(bands, y + 1)
             n = 5
             for s in (-1, 1):
                 pts = [(u + s * r * math.cos(math.pi / 2 * i / n), y + rise * math.sin(math.pi / 2 * i / n)) for i in range(n + 1)]
@@ -165,14 +174,156 @@ def frame(w, h, t, d, mat, inner=None):
     return out
 
 
-class Room:
-    """Collects the parts of one room and gives them its colour of light."""
+def outward(mesh):
+    """Turns the faces of a convex body so that all of them look outwards."""
+    pts = [p for f in mesh.faces for p in f.pts]
+    mid, out = [sum(p[i] for p in pts) / len(pts) for i in range(3)], Mesh()
+    for f in mesh.faces:
+        n = polygon_normal(f.pts)
+        one = Mesh([f])
+        out += one if sum(n[i] * (f.pts[0][i] - mid[i]) for i in range(3)) >= 0 else one.flip()
+    return out
 
-    def __init__(self, level, area, index, mood=(1, 1, 1)):
-        self.L, self.a, self.index, self.mood = level, area, index, mood
+
+def balustrade(path, h=92, posts=(), post="column", knob=None):
+    """The castle's white balusters with their wooden rail along a path of (x, y, z). posts: which corners get a post (material `post`),
+    with a flat cap or a round `knob`.
+    Returns what one sees and what stops Mario."""
+    see, stop = fence(path, h, "baluster"), Mesh()
+    for (ax, ay, az), (bx, by, bz) in zip(path, path[1:]):
+        l = math.hypot(bx - ax, bz - az)
+        nx, nz = (bz - az) / l, -(bx - ax) / l
+        for w, y0, y1, out in ((7, h - 12, h + 2, see), (14, -10, h, stop)):
+            c = lambda x, y, z, s, k: (x + nx * w * s, y + k, z + nz * w * s)
+            a0, a1, b0, b1 = (lambda k: c(ax, ay, az, -1, k)), (lambda k: c(ax, ay, az, 1, k)), (lambda k: c(bx, by, bz, -1, k)), (lambda k: c(bx, by, bz, 1, k))
+            m = Mesh().face(a0(y1), a1(y1), b1(y1), b0(y1), mat="wood")  # top, two sides, both ends
+            m.face(a1(y0), b1(y0), b1(y1), a1(y1), mat="wood").face(b0(y0), a0(y0), a0(y1), b0(y1), mat="wood")
+            m.face(a0(y0), a1(y0), a1(y1), a0(y1), mat="wood").face(b1(y0), b0(y0), b0(y1), b1(y1), mat="wood")
+            out += outward(m)
+    for i in posts:
+        x, y, z = path[i]
+        see += cbox(x, y - 30, z, 30, h + 44, 30, post, skip=("bottom",)) + (sphere(x, y + h + 32, z, 23, 8, 6, knob) if knob else cbox(x, y + h + 14, z, 40, 10, 40, post))
+        stop += cbox(x, y - 30, z, 34, h + 50, 34)
+    return see, stop
+
+
+def clipped(pts, inside):
+    """The part of a polygon where every function of `inside` is at least 0 (Sutherland and Hodgman; straight edges only)."""
+    for f in inside:
+        out = []
+        for a, b in zip(pts, pts[1:] + pts[:1]):
+            fa, fb = f(a), f(b)
+            if fa >= 0:
+                out.append(a)
+            if (fa < 0) != (fb < 0) and abs(fa - fb) > 1e-9:
+                t = fa / (fa - fb)
+                out.append(tuple(p + (q - p) * t for p, q in zip(a, b)))
+        pts = out
+    return pts
+
+
+def inside_of(outline):
+    """One function per side of a convex room, outline: its corners (x, z). Each gives the distance of a point from that wall, > 0 inside."""
+    n = len(outline)
+    mx, mz = sum(p[0] for p in outline) / n, sum(p[1] for p in outline) / n
+    sides = []
+    for (ax, az), (bx, bz) in zip(outline, outline[1:] + outline[:1]):
+        l = math.hypot(bz - az, ax - bx)
+        nx, nz = (bz - az) / l, (ax - bx) / l
+        k = 1 if (mx - ax) * nx + (mz - az) * nz > 0 else -1
+        sides.append(lambda p, ax=ax, az=az, nx=nx * k, nz=nz * k: (p[0] - ax) * nx + (p[2] - az) * nz)
+    return sides
+
+
+def trim(area, room, outline):
+    """What every room needs in the end, so that nothing gets out through its walls:
+    - The floors of all invisible bodies end at the walls. Where there's no floor behind a wall Mario can't get through it, however thin
+      it is: the game takes the step back. Prints what is left behind the walls: that has to be a way on, or a sill
+      nobody can stand on.
+    - The backs of furniture that stands against a wall go: they push whoever comes near, Mario (50 units) or the camera (100 units), out
+      through the wall. Nobody sees them. An invisible body less than 102 away from a wall grows up to it first."""
+    sides = inside_of(outline)
+    away = [tuple(s((x, 0, z)) - s((0, 0, 0)) for x, z in ((1, 0), (0, 1))) for s in sides]  # which way is in
+    for part in area.parts:
+        if not part.col or part.room != room:
+            continue
+        lo, hi = part.mesh.bounds()
+        beside = any(s([(a + b) / 2 for a, b in zip(lo, hi)]) < -50 for s in sides)  # stands in a side room
+        if not beside:
+            if not part.vis and part.name.endswith("_solid"):
+                for s, (ix, iz) in zip(sides, away):
+                    near = {p for f in part.mesh.faces for n in [polygon_normal(f.pts)] if n[0] * ix + n[2] * iz < -0.7 and all(0 < s(p) < 102 for p in f.pts) for p in f.pts}
+                    for f in part.mesh.faces:
+                        f.pts = [(p[0] - s(p) * ix, p[1], p[2] - s(p) * iz) if p in near else p for p in f.pts]
+            back = lambda f, n: any(n[0] * ix + n[2] * iz < -0.7 and all(-260 < s(p) < 25 for p in f.pts) for s, (ix, iz) in zip(sides, away))
+            faces = [f for f in part.mesh.faces if not back(f, polygon_normal(f.pts))]
+            if len(faces) < len(part.mesh.faces):
+                print(f"  backs left out in area {area.index}, room {room}: {part.name}, {len(part.mesh.faces) - len(faces)} of {len(part.mesh.faces)}")
+            part.mesh.faces = faces
+        if not part.vis and part.name.endswith("_solid") and not beside:
+            faces = []
+            for f in part.mesh.faces:
+                if abs(polygon_normal(f.pts)[1]) > 0.01 and any(s(p) < 0 for s in sides for p in f.pts):
+                    pts = clipped(list(f.pts), sides)
+                    if len(pts) < 3:
+                        continue
+                    f.pts, f.uv, f.col = pts, None, None
+                faces.append(f)
+            part.mesh.faces = faces
+        out = [-min(s(p) for s in sides) for f in part.mesh.faces if polygon_normal(f.pts)[1] > 0.01 and (not part.vis or area.level.materials[f.mat]["collide"]) for p in f.pts]
+        if out and max(out) > 1 and not beside:
+            print(f"  floor behind the walls of area {area.index}, room {room}: {part.name}, {max(out):.0f} deep")
+
+
+class Lowered:
+    """An area whose things all go `dy` higher (lower, if negative): for a room with its floor at another height."""
+
+    def __init__(self, area, dy):
+        self.area, self.dy = area, dy
+
+    def add(self, name, mesh, *args, **kw):
+        self.area.add(name, mesh.move(0, self.dy, 0), *args, **kw)
+        return self
+
+    def collision(self, name, mesh, *args, **kw):
+        self.area.collision(name, mesh.move(0, self.dy, 0), *args, **kw)
+        return self
+
+    def obj(self, model, behavior, pos, *args, **kw):
+        self.area.obj(model, behavior, (pos[0], pos[1] + self.dy, pos[2]), *args, **kw)
+        return self
+
+    def light(self, x, y, z, *args, **kw):
+        self.area.light(x, y + self.dy, z, *args, **kw)
+        return self
+
+    def __getattr__(self, name):
+        return getattr(self.area, name)
+
+
+class Room:
+    """Collects the parts of one room and gives them its colour of light. moods: other colours for some materials."""
+
+    def __init__(self, level, area, index, mood=(1, 1, 1), moods=None):
+        self.L, self.a, self.index, self.mood, self.moods = level, area, index, mood, moods or {}
 
     def add(self, name, mesh, mood=True, **kw):
-        self.a.add(f"r{self.index}_{name}", tint(mesh, self.mood) if mood and self.mood != (1, 1, 1) else mesh, room=self.index, **kw)
+        if mood:
+            out = Mesh()
+            for f in mesh.faces:
+                out += tint(Mesh([f]), self.moods.get(f.mat, self.mood))
+            mesh = out
+        self.a.add(f"r{self.index}_{name}", mesh, room=self.index, **kw)
+        return self
+
+    def pane(self, name, wall, u, y, w, h, out=-30):
+        """What stops Mario in a window: the glass itself is only a picture. The camera stays in the room and out of the recess."""
+        self.a.collision(f"r{self.index}_{name}_pane", wall.put(quad((-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, h, 0), (-w / 2, h, 0)), u, y, out), room=self.index)
+        return self.no_camera(name, wall, u, y, w, h)
+
+    def no_camera(self, name, wall, u, y, w, h):
+        """Closes a hole in a wall for the camera and for nobody else."""
+        self.a.collision(f"r{self.index}_{name}_camera", wall.put(quad((-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, h, 0), (-w / 2, h, 0)), u, y), "SURFACE_CAMERA_BOUNDARY", room=self.index)
         return self
 
     def prop(self, name, mesh, solid=None, **kw):
@@ -183,8 +334,9 @@ class Room:
         return self
 
     def painting(self, wall, pid, node_star, node_death, exit_node, level_name, u=0, floor_mat="floor", size=PAINTING, y=PAINTING_Y,
-                 stand=520):
+                 stand=520, stand_y=0):
         """The floor strips, warps and markers of one painting. The wall needs wall.painting(u) before wall.mesh().
+        stand, stand_y: where Mario comes out after leaving the course from the pause menu.
         Returns the strip in front (u0, u1, depth) that the floor has to leave open."""
         s3 = [u - size / 2 + size * i / 3 for i in range(4)]
         for i in range(3):
@@ -194,12 +346,15 @@ class Room:
             self.a.collision(f"r{self.index}_warp_{pid}_{i}", wall.put(back), f"SURFACE_PAINTING_WARP_{0xD3 + pid * 3 + i:02X}", room=self.index)
         gap = quad((s3[0], 0, 0), (s3[3], 0, 0), (s3[3], 0, -31), (s3[0], 0, -31))
         self.a.collision(f"r{self.index}_gap_{pid}", wall.put(gap), room=self.index)
+        # the wall has a hole here: only for Mario, not for the camera behind him when he has come out
+        shut = quad((s3[0], y, 0), (s3[3], y, 0), (s3[3], y + size, 0), (s3[0], y + size, 0))
+        self.a.collision(f"r{self.index}_camera_{pid}", wall.put(shut), "SURFACE_CAMERA_BOUNDARY", room=self.index)
         x, my, z = wall.at(u, y + size / 2, -200)
         for node, bhv in ((node_star, "bhvPaintingStarCollectWarp"), (node_death, "bhvPaintingDeathWarp")):
             self.a.obj("MODEL_NONE", bhv, (x, my, z), wall.yaw + 180, f"0x00{node:02X}0000")
-        self.a.obj("MODEL_NONE", "bhvInstantActiveWarp", wall.at(u, 0, stand), wall.yaw, f"0x00{exit_node:02X}0000", note="exit course")
+        self.a.obj("MODEL_NONE", "bhvInstantActiveWarp", wall.at(u, stand_y, stand), wall.yaw, f"0x00{exit_node:02X}0000", note="exit course")
         px, py, pz = wall.at(u - size / 2, y, -1.4)
-        self.L.paintings.append((pid, wall.yaw % 360, px, py, pz, size))
+        self.L.paintings.append((pid, wall.yaw % 360, px, py + getattr(self.a, "dy", 0), pz, size))
         area, nodes = self.a.index, self.L.nodes.setdefault(self.a.index, [])
         nodes += [f"PAINTING_WARP_NODE(/*id*/ 0x{pid * 3 + i:02X}, /*destLevel*/ {level_name}, /*destArea*/ 0x01, /*destNode*/ 0x0A, /*flags*/ WARP_NO_CHECKPOINT)," for i in range(3)]
         nodes += [f"WARP_NODE(/*id*/ 0x{n:02X}, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x{area:02X}, /*destNode*/ 0x{n:02X}, /*flags*/ WARP_NO_CHECKPOINT)," for n in (exit_node, node_star, node_death)]

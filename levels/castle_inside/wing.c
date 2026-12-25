@@ -161,7 +161,7 @@ s32 castle_wing_dialog(s32 dialogId, s32 talked) {
 
 // -- models --------------------------------------------------------------------------------------------------------------
 
-// The castle's polished door with another sign on it.
+// The castle's polished door with another sign on it. The door's animation turns the second part, so the leaf hangs there.
 #define WING_STAR_DOOR(n)                                                                                              \
     static const GeoLayout wing_door_##n##_stars_geo[] = {                                                             \
         GEO_CULLING_RADIUS(400),                                                                                       \
@@ -172,10 +172,12 @@ s32 castle_wing_dialog(s32 dialogId, s32 talked) {
                 GEO_OPEN_NODE(),                                                                                       \
                     GEO_ANIMATED_PART(LAYER_OPAQUE, -300, 0, 0, NULL),                                                 \
                     GEO_OPEN_NODE(),                                                                                   \
-                        GEO_DISPLAY_LIST(LAYER_OPAQUE, door_seg3_dl_03013E28),                                         \
-                        GEO_DISPLAY_LIST(LAYER_ALPHA, wing_door_sign_##n##_alpha),                                     \
-                        GEO_ANIMATED_PART(LAYER_OPAQUE, 0, 0, 0, NULL),                                                \
+                        GEO_ANIMATED_PART(LAYER_OPAQUE, 0, 0, 0, door_seg3_dl_03013E28),                               \
+                        GEO_OPEN_NODE(),                                                                               \
+                            GEO_DISPLAY_LIST(LAYER_ALPHA, wing_door_sign_##n##_alpha),                                 \
+                        GEO_CLOSE_NODE(),                                                                              \
                     GEO_CLOSE_NODE(),                                                                                  \
+                    GEO_ANIMATED_PART(LAYER_OPAQUE, 0, 0, 0, NULL),                                                    \
                     GEO_ANIMATED_PART(LAYER_OPAQUE, 0, 0, 0, NULL),                                                    \
                 GEO_CLOSE_NODE(),                                                                                      \
             GEO_CLOSE_NODE(),                                                                                          \
@@ -190,14 +192,14 @@ WING_STAR_DOOR(35);
 
 // Mario's picture for the frame in the gallery, 300 x 380, in the same two halves as the paintings.
 static const Vtx wing_hero_vtx[] = {
-    {{{ -150.0f, -190.0f, 0.0f }, 0, {    0, 1008 }, { 0x00, 0x00, 0x7F, 0xFF }}},
-    {{{  150.0f, -190.0f, 0.0f }, 0, { 2032, 1008 }, { 0x00, 0x00, 0x7F, 0xFF }}},
+    {{{ -150.0f, -190.0f, 0.0f }, 0, {    0,  992 }, { 0x00, 0x00, 0x7F, 0xFF }}},
+    {{{  150.0f, -190.0f, 0.0f }, 0, { 2032,  992 }, { 0x00, 0x00, 0x7F, 0xFF }}},
     {{{  150.0f,    0.0f, 0.0f }, 0, { 2032,    0 }, { 0x00, 0x00, 0x7F, 0xFF }}},
     {{{ -150.0f,    0.0f, 0.0f }, 0, {    0,    0 }, { 0x00, 0x00, 0x7F, 0xFF }}},
     {{{  150.0f,  190.0f, 0.0f }, 0, { 2032,    0 }, { 0x00, 0x00, 0x7F, 0xFF }}},
     {{{ -150.0f,  190.0f, 0.0f }, 0, {    0,    0 }, { 0x00, 0x00, 0x7F, 0xFF }}},
-    {{{ -150.0f,    0.0f, 0.0f }, 0, {    0, 1008 }, { 0x00, 0x00, 0x7F, 0xFF }}},
-    {{{  150.0f,    0.0f, 0.0f }, 0, { 2032, 1008 }, { 0x00, 0x00, 0x7F, 0xFF }}},
+    {{{ -150.0f,    0.0f, 0.0f }, 0, {    0,  992 }, { 0x00, 0x00, 0x7F, 0xFF }}},
+    {{{  150.0f,    0.0f, 0.0f }, 0, { 2032,  992 }, { 0x00, 0x00, 0x7F, 0xFF }}},
 };
 
 static const Gfx wing_hero_dl[] = {

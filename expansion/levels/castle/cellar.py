@@ -20,6 +20,8 @@ DUSK = (1.02, 0.90, 0.96)
 
 def materials(L):
     L.material("damp_brick", tex=tx.damp_brick(), tile=420)
+    L.material("clean_brick", tex=tx.damp_brick(False), tile=420)
+    L.material("whitewash", tex=tx.whitewash(), fit=True, layer="transparent_decal", collide=False)
     L.material("cobbles", tex=tx.cobbles(), tile=470)
     L.material("canvas_red", tex=tx.canvas_stripes(), tile=(240, 240))
     L.material("canvas_blue", tex=tx.canvas_stripes("#3a4a8c", "#d8d0c0", 5), tile=(240, 240))
@@ -31,7 +33,7 @@ def materials(L):
     L.material("bulb_on", tint=(1.0, 0.84, 0.46), shade=False, collide=False)
     L.material("bulb_off", tint=(0.45, 0.42, 0.40), collide=False)
     L.material("glass_lamp", tint=(1.0, 0.93, 0.70), shade=False, collide=False)
-    L.material("lampcone", tex=tx.beam(), fit=True, layer="transparent", shade=False, alpha=0.30, tint=(1.0, 0.82, 0.48), two_sided=True, collide=False)
+    L.material("lampcone", tex=tx.cone_light(), fit=True, layer="transparent", shade=False, tint=(1.0, 0.82, 0.48), collide=False)
     L.material("lamppool", tex=tg.glow(32, 32, "#ffffff", 1.1), fit=True, layer="transparent_decal", shade=False, alpha=0.55, tint=(1.0, 0.76, 0.40), collide=False)
     L.material("violet", tex=tg.glow(32, 32, "#ffffff", 1.2), fit=True, layer="transparent_decal", shade=False, alpha=0.40, tint=(0.62, 0.36, 1.0), collide=False)
     L.material("grate_beam", tex=tx.beam(), fit=True, layer="transparent", shade=False, alpha=0.20, tint=(0.70, 0.66, 1.0), two_sided=True, collide=False)
@@ -43,8 +45,10 @@ def models(L):
     m = tube([(0, 0, 0), (0, rope + 60, 0)], 5, 5, "dark_iron", caps=False) + lathe([(96, rope - 4), (88, rope + 10), (40, rope + 44), (14, rope + 62), (0, rope + 66)], 12, "p_green")
     m += lathe([(90, rope - 2), (36, rope + 40), (0, rope + 44)], 12, "glass_lamp").flip() + sphere(0, rope + 6, 0, 24, 9, 6, "glass_lamp", 30)
     cone_ = Mesh()
-    for t in (0, 60, 120):
-        cone_ += Mesh().face((-330, rope - 330, 0), (330, rope - 330, 0), (80, rope, 0), (-80, rope, 0), mat="lampcone", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]).rot_y(t)
+    for k in range(12):  # an open cone of light, seen from outside only
+        a0, a1 = TAU * k / 12, TAU * (k + 1) / 12
+        p = lambda t, q, y: (q * math.sin(t), y, q * math.cos(t))
+        cone_.face(p(a0, 330, rope - 400), p(a1, 330, rope - 400), p(a1, 80, rope), p(a0, 80, rope), mat="lampcone", uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
     L.model("lamp", lit=False, cull=1200).add("lamp", m, col=False).add("cone", cone_, col=False)
     L.model("lamp_pool", lit=False, cull=900).add("pool", Mesh().face((-430, 0, 430), (430, 0, 430), (430, 0, -430), (-430, 0, -430), mat="lamppool", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]), col=False)
     b = sphere(0, 0, 0, 46, 12, 8, "p_red", 54) + cone(0, -66, 0, 9, 14, 6, "p_red") + tube([(0, -64, 0), (6, -120, 4), (-5, -180, -3), (4, -240, 0)], 2, 4, "p_white", caps=False)
@@ -152,12 +156,11 @@ def build(L, a):
     den_z = (DEN[2] + DEN[3]) / 2
     west.window(-den_z, 0, 170, 230, 85)
     east.window(-600, 330, 240, 150, 0)
-    brick = [(-30, 60, "garden_stone"), (60, SPRING, "damp_brick")]
-    aisle = [(-30, 60, "garden_stone"), (60, ASPRING, "damp_brick")]
+    aisle = [(-30, 60, "garden_stone"), (60, 260, "clean_brick"), (260, ASPRING, "damp_brick", -200)]
     r.add("west", west.mesh(aisle, us=steps(-Z, Z, 10), ys=(260,))).add("east", east.mesh(aisle, us=steps(-Z, Z, 10), ys=(260,)))
     ends = Mesh()
     for w, n in ((south, "south"), (north, "north")):
-        r.add(n, w.mesh([(-30, 60, "garden_stone"), (60, 720, "damp_brick")], us=(-NAVE, NAVE), ys=(260, SPRING)))
+        r.add(n, w.mesh([(-30, 60, "garden_stone"), (60, 260, "clean_brick"), (260, 720, "damp_brick", -200)], us=(-NAVE, NAVE), ys=(260, SPRING)))
         lun = Mesh()
         pts = [(NAVE * math.cos(math.pi * i / 12), SPRING + (APEX - SPRING) * math.sin(math.pi * i / 12)) for i in range(13)]
         for p, q in zip(pts, pts[1:]):
@@ -180,7 +183,7 @@ def build(L, a):
             for z in BAYS:
                 u = (z if w.yaw == 270 else -z)
                 w.window(u, 0, 440, 470, 190)
-            r.add(f"arcade_{s}_{k}", w.mesh([(-30, 60, "garden_stone"), (60, SPRING if k == 0 else ASPRING, "damp_brick")], us=[], ys=(140, 280)))
+            r.add(f"arcade_{s}_{k}", w.mesh([(-30, 60, "garden_stone"), (60, 260, "clean_brick"), (260, SPRING if k == 0 else ASPRING, "damp_brick", -200)], us=[], ys=(140, 280)))
         for i, z in enumerate(BAYS):
             w = faces[0]
             r.add(f"arch_{s}_{i}", w.reveal(z if w.yaw == 270 else -z, 0, 440, 470, PIER, "brick", 190))
@@ -226,7 +229,7 @@ def build(L, a):
     for i in range(1, 6):
         g += cbox(-120 + 40 * i, 0, -40, 9, 150, 9, "dark_iron", skip=("top", "bottom"))
     r.add("grate", east.put(g, -600, 330), mood=False, col=False)
-    r.a.collision("grate_solid", east.put(quad((-120, 0, -20), (120, 0, -20), (120, 150, -20), (-120, 150, -20)), -600, 330), room=1)
+    r.pane("grate", east, -600, 330, 240, 150, -20)
     shaft = Mesh().face((X - 520, 6, -600 - 150), (X - 520, 6, -600 + 150), (X - 14, 470, -600 + 118), (X - 14, 470, -600 - 118), mat="grate_beam", uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
     r.add("shaft", shaft, mood=False, ao=False, col=False)
     a.light(X - 260, 200, -600, (0.52, 0.46, 1.0), 620, 0.9, shadow=False)
@@ -234,6 +237,7 @@ def build(L, a):
     # the den behind the hole
     x0, x1, z0, z1 = DEN
     r.add("hole", west.reveal(-den_z, 0, 170, 230, 102, "brick", 85, "cobbles"))
+    r.no_camera("hole", west, -den_z, 0, 170, 230)
     dw = Wall(x0, den_z, 270, z1 - z0).window(0, 0, 170, 230, 85).mesh([(-10, 480, "damp_brick")], bottom=-10) + Wall(x1, den_z, 90, z1 - z0).mesh([(-10, 480, "damp_brick")], bottom=-10)
     dw += Wall((x0 + x1) / 2, z0, 0, x0 - x1).mesh([(-10, 480, "damp_brick")], bottom=-10) + Wall((x0 + x1) / 2, z1, 180, x0 - x1).mesh([(-10, 480, "damp_brick")], bottom=-10)
     r.add("den", dw + slab([x1, x0], [z0, den_z, z1], 0, "canvas_red") + slab([x1, x0], [z0, z1], 480, "wood", up=False))
@@ -264,6 +268,9 @@ def build(L, a):
     # what's left of the fair
     r.prop("booth", booth().rot_y(56).move(-540, 0, -1190), cbox(-540, -10, -1190, 300, 420, 262, yaw=56) + prism([(-160, -140), (160, -140), (160, 140), (-160, 140)], 390, 400).rot_y(56).move(-540, 0, -1190))
     r.prop("horse", carousel_horse().rot_y(215).move(390, 0, 520), cbox(390, -10, 520, 130, 350, 260, yaw=35) + cbox(390, -10, 520, 70, 60, 200, yaw=35))
+    # patches of old whitewash
+    patch = lambda w, h: Mesh().face((-w / 2, -h / 2, 0), (w / 2, -h / 2, 0), (w / 2, h / 2, 0), (-w / 2, h / 2, 0), mat="whitewash", uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    r.add("whitewash", north.put(patch(330, 220), -455, 590, 2) + north.put(patch(260, 170).rot_z(180), 480, 420, 2) + west.put(patch(300, 200), -1130, 330, 2) + south.put(patch(360, 230).rot_z(180), 330, 470, 2) + east.put(patch(320, 200), 1000, 360, 2), col=False, ao=False)
     # posters on the east wall and over the crates
     rng = random.Random(2)
     m = Mesh()

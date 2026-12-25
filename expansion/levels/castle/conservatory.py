@@ -33,9 +33,10 @@ def materials(L):
     L.material("soil", tex=tg.speckle(32, 32, "#4a3020", 0.4, 12, 2), tile=200)
     L.material("pane", tex=tx.pane(), tile=460, layer="transparent", alpha=0.34, shade=False, tint=(1.0, 0.86, 0.66), two_sided=True, collide=False)
     L.material("evening", shade=False, collide=False)
-    L.material("wood_far", tex=tx.autumn_wood(), tile=760, shade=False, collide=False)
+    L.material("wood_far", tex=tx.autumn_wood(0.55), tile=380, shade=False, collide=False)
+    L.material("wood_near", tex=tx.autumn_wood(0.04), tile=380, shade=False, collide=False)
     L.material("fountain_water", tex=tx.ripples(), tile=260, layer="transparent", alpha=0.80, shade=False, scroll=(0.05, 0.12), collide=False)
-    L.material("fountain_fall", tex=tx.ripples(5), tile=(120, 260), layer="transparent", alpha=0.62, shade=False, scroll=(0.0, 1.4), two_sided=True, collide=False, tint=(0.95, 1.0, 1.0))
+    L.material("fountain_fall", tex=tx.fall(), tile=(1, 240), layer="transparent", alpha=0.72, shade=False, scroll=(0.0, 1.4), two_sided=True, collide=False, tint=(0.95, 1.0, 1.0))
     L.material("sunbeam", tex=tx.beam(), fit=True, shade=False, layer="transparent", alpha=0.16, tint=(1.0, 0.76, 0.42), collide=False, two_sided=True)
     L.material("sunpatch", tex=tx.moon_patch(), fit=True, shade=False, layer="transparent_decal", alpha=0.38, tint=(1.0, 0.78, 0.44), collide=False)
     L.material("sun_glow", tex=tg.glow(32, 32, "#fff2c0", 1.4), fit=True, shade=False, layer="transparent", alpha=0.95, collide=False, two_sided=True, tint=(1.0, 0.92, 0.7))
@@ -147,19 +148,43 @@ def outside(r):
     r.a.add("r3_sky_south", side.paint(col=sky_colour), col=False, room=3, ao=False)
     r.a.add("r3_sky", sky.paint(col=sky_colour), col=False, room=3, ao=False, max_edge=520)
     hills = Mesh()
-    rng = random.Random(6)
-    for rad, base, amp, col, seed in ((2350, 330, 170, (0.86, 0.56, 0.60), 1.0), (2050, 170, 150, (1.0, 0.72, 0.56), 2.4)):
-        n = 40
-        top = lambda i: base + amp * (0.5 * math.sin(i * 0.9 + seed) + 0.3 * math.sin(i * 2.1 + seed * 2) + 0.35 * math.sin(i * 0.37 + seed)) + rng.random() * 0
+    ridges = ((2350, 330, 170, "wood_far", 1.0), (2050, 170, 150, "wood_near", 2.4))
+    n = 40
+    top = lambda i, base, amp, seed: base + amp * (0.5 * math.sin(i * 0.9 + seed) + 0.3 * math.sin(i * 2.1 + seed * 2) + 0.35 * math.sin(i * 0.37 + seed))
+    sink = lambda y, z: lerp(-120, y, min(1, max(0, (S - 40 - z) / 900)) ** 0.6)  # no cut edge where the hills meet the flat sky in the south
+    for rad, base, amp, mat, seed in ridges:
         for i in range(n):
             a0, a1 = TAU * i / n, TAU * (i + 1) / n
             p0, p1 = (rad * math.sin(a0), zc + rad * math.cos(a0)), (rad * math.sin(a1), zc + rad * math.cos(a1))
             if min(p0[1], p1[1]) > S + 60:
                 continue
-            f = Mesh().face((p1[0], -260, p1[1]), (p0[0], -260, p0[1]), (p0[0], top(i % n), p0[1]), (p1[0], top((i + 1) % n), p1[1]), mat="wood_far")
-            hills += f.paint(col=lambda p, col=col: tuple(c * lerp(0.62, 1.12, min(1, max(0, (p[1] + 100) / 480))) for c in col))
+            f = Mesh().face((p1[0], -260, p1[1]), (p0[0], -260, p0[1]), (p0[0], sink(top(i % n, base, amp, seed), p0[1]), p0[1]), (p1[0], sink(top((i + 1) % n, base, amp, seed), p1[1]), p1[1]), mat=mat)
+            hills += f.paint(col=lambda p: (lerp(0.74, 1.08, min(1, max(0, (p[1] + 60) / 420))),) * 3)
+    # single trees along the near ridge, lit by the low sun in the west
+    rng = random.Random(6)
+    rad, base, amp, _, seed = ridges[1]
+    for k in range(34):
+        i = rng.uniform(8, 32)
+        t, big = TAU * i / n, rng.uniform(56, 108)
+        x, z, y = (rad - 12) * math.sin(t), zc + (rad - 12) * math.cos(t), lerp(top(int(i), base, amp, seed), top(int(i) + 1, base, amp, seed), i % 1)
+        y = sink(y, z)
+        if z > S - 60 or math.hypot(x + 2000, z + 3300) < 300:
+            continue
+        col = [(0.90, 0.42, 0.18), (0.95, 0.56, 0.20), (0.80, 0.30, 0.18), (0.98, 0.68, 0.28)][k % 4]
+        tree = sphere(0, big * 0.10, 0, big, 9, 6, "evening", big * 0.80)
+        for t2 in range(3):  # lumps, like the trees in the course
+            tree += sphere(big * 0.62 * math.sin(k + t2 * 2.1), big * (0.30 + 0.16 * (t2 % 2)), big * 0.62 * math.cos(k + t2 * 2.1), big * 0.58, 7, 5, "evening")
+        hills += tree.move(x, y + big * 0.10, z).paint(
+            col=lambda p, x=x, y=y, big=big, col=col: tuple(min(1.0, c * lerp(0.62, 1.22, min(1, max(0, 0.5 + (p[1] - y - big * 0.30) / big * 0.42 - (p[0] - x) / big * 0.24)))) for c in col))
     r.a.add("r3_hills", hills, col=False, room=3, ao=False, max_edge=600)
-    r.a.add("r3_ground", slab(steps(-2700, 2700, 6), steps(-6700, S + 140, 6), -110, "wood_far").paint(col=(0.52, 0.42, 0.44)), col=False, room=3, ao=False)
+    # Windmill Hollow, a long way off
+    mill = cylinder(0, -120, 0, 190, 110, 10, "evening").paint(col=(0.55, 0.42, 0.42)) + cylinder(0, -10, 0, 130, 60, 10, "evening").paint(col=(0.62, 0.48, 0.46))
+    mill += cylinder(0, 50, 0, 62, 150, 8, "evening", r2=44).paint(col=(0.96, 0.78, 0.58)) + dome(0, 200, 0, 52, 46, 8, 3, "evening").paint(col=(0.68, 0.26, 0.18))
+    sails = Mesh()
+    for k in range(4):
+        sails += (box(-4, 0, 0, 4, 168, 6, "evening").paint(col=(0.38, 0.22, 0.16)) + box(4, 34, 0, 42, 164, 3, "evening").paint(col=(1.0, 0.90, 0.72))).rot_z(28 + 90 * k)
+    r.a.add("r3_mill", (mill + sails.move(0, 196, 62)).rot_y(78).move(-1930, 278, -3300) + cylinder(-1950, -120, -3300, 560, 330, 14, "wood_near", r2=170, top=False, bottom=False), col=False, room=3, ao=False)
+    r.a.add("r3_ground", slab(steps(-2700, 2700, 6), steps(-6700, S + 140, 6), -110, "wood_near").paint(col=(0.66, 0.56, 0.52)), col=False, room=3, ao=False)
     sun = Mesh().face((0, -330, 330), (0, -330, -330), (0, 330, -330), (0, 330, 330), mat="sun_glow", uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
     r.a.add("r3_sun", sun.move(-2420, 560, -4350), col=False, room=3, ao=False)
 
@@ -246,6 +271,7 @@ def build(L, a):
         x0, x1 = sorted((s * X, s * 1040))
         bed = box(x0, 0, N + 40, x1, 96, S - 260, "garden_stone", skip=("bottom", "top")) + box(min(s * 1040, s * 1072), 96, N + 40, max(s * 1040, s * 1072), 108, S - 260, "column")
         r.add(f"bed_{s}", bed + slab([min(s * 1072, s * X), max(s * 1072, s * X)], steps(N + 40, S - 260, 5), 98, "ferns"))
+        r.a.collision(f"r3_bed_end_{s}", box(x0, -10, N - 10, x1, 108, N + 40), room=3)  # no gap behind it that Mario could be pressed into
         rng = random.Random(3 + s)
         green = Mesh()
         for i in range(9):
@@ -286,35 +312,43 @@ def build(L, a):
     for i in range(5):
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (-480 + 240 * i, BEAM_Y, PALMS[0][1]), 0, 0, note="on the beam")
 
-    # fountain
-    f = lathe([(352, 0), (352, 26), (330, 34), (330, 78), (356, 90), (356, 112), (296, 112), (290, 30), (0, 30)], 16, "column", 0, FZ, smooth=False)
-    f += lathe([(92, 30), (74, 70), (52, 110), (48, 214), (70, 236)], 12, "column", 0, FZ)
-    f += lathe([(70, 236), (150, 262), (186, 296), (190, 312), (166, 312), (140, 288), (0, 280)], 14, "column", 0, FZ)
-    f += lathe([(34, 280), (24, 330), (42, 356), (30, 384), (0, 400)], 10, "iron_light", 0, FZ)
-    solid = lathe([(356, 0), (356, 112), (296, 112), (290, 30), (0, 30)], 12, None, 0, FZ) + lathe([(60, 30), (60, 236), (190, 300), (190, 312), (166, 312), (150, 284), (0, 284)], 10, None, 0, FZ)
+    # fountain. The camera stands 125 high at the door, so whatever is higher than about 120 here covers the painting: only water is
+    f = lathe([(352, 0), (352, 20), (332, 27), (332, 56), (356, 66), (356, 84), (298, 84), (292, 22), (0, 22)], 16, "column", 0, FZ, smooth=False)
+    f += lathe([(98, 22), (72, 40), (54, 58), (52, 74), (72, 88)], 12, "column", 0, FZ)
+    f += lathe([(72, 88), (134, 98), (160, 113), (165, 123), (143, 123), (120, 112), (0, 108)], 14, "column", 0, FZ)
+    f += lathe([(30, 108), (19, 122), (29, 132), (18, 143), (0, 148)], 10, "iron_light", 0, FZ)
+    solid = lathe([(356, 0), (356, 84), (296, 84), (290, 22), (0, 22)], 12, None, 0, FZ) + lathe([(152, 20), (165, 123), (143, 123), (122, 110), (0, 110)], 10, None, 0, FZ)
+    for k in range(4):  # frogs on the rim, spitting into the middle
+        t = 45 + 90 * k
+        frog = sphere(0, 24, 4, 34, 10, 6, "iron_light", 27) + sphere(0, 44, -16, 25, 9, 6, "iron_light", 19) + tube([(-15, 40, -35), (0, 36, -41), (15, 40, -35)], 4, 5, "iron")
+        for sx in (-1, 1):
+            frog += sphere(14 * sx, 62, -14, 9, 6, 4, "iron_light") + sphere(14 * sx, 64, -21, 5, 5, 3, "p_yellow")
+            frog += sphere(30 * sx, 13, 14, 15, 7, 5, "iron_light", 20) + tube([(20 * sx, 26, -18), (25 * sx, 5, -26)], 7, 5, "iron_light")
+        x, z = 327 * math.sin(math.radians(t)), FZ + 327 * math.cos(math.radians(t))
+        f += frog.scale(0.92).rot_y(t).move(x, 84, z)
+        solid += cylinder(x, 80, z, 30, 56, 6)
     r.prop("fountain", f, solid)
-    water = disc(0, 84, FZ, 294, 16, "fountain_water") + disc(0, 304, FZ, 166, 14, "fountain_water")
+    water = disc(0, 62, FZ, 294, 16, "fountain_water") + disc(0, 117, FZ, 146, 14, "fountain_water")
     falls = Mesh()
+    def stream(t, row, wide):
+        run = 0
+        for (r1, y1), (r0, y0) in zip(row, row[1:]):  # from the top down
+            l = math.hypot(r1 - r0, y1 - y0)
+            side_ = lambda q, y, s, w: (q * math.sin(t) + s * w * math.cos(t), y, FZ + q * math.cos(t) - s * w * math.sin(t))
+            w1, w0 = (lerp(*wide, k) for k in ((row.index((r1, y1))) / (len(row) - 1), (row.index((r0, y0))) / (len(row) - 1)))
+            falls.face(side_(r0, y0, -1, w0), side_(r0, y0, 1, w0), side_(r1, y1, 1, w1), side_(r1, y1, -1, w1), mat="fountain_fall", uv=[(0, -run - l), (1, -run - l), (1, -run), (0, -run)])
+            run += l
     for k in range(10):
-        t = TAU * k / 10
-        row = [(184, 310), (208, 296), (226, 230), (234, 150), (238, 86)]
-        for (r0, y0), (r1, y1) in zip(row, row[1:]):
-            for (ra, ya, rb, yb) in ((r1, y1, r0, y0),):
-                a0, a1 = t - 0.13, t + 0.13
-                falls.face((ra * math.sin(a0), ya, FZ + ra * math.cos(a0)), (ra * math.sin(a1), ya, FZ + ra * math.cos(a1)), (rb * math.sin(a1), yb, FZ + rb * math.cos(a1)), (rb * math.sin(a0), yb, FZ + rb * math.cos(a0)), mat="fountain_fall",
-                           uv=[(0, -ya), (60, -ya), (60, -yb), (0, -yb)])
+        stream(TAU * k / 10, [(157, 122), (175, 119), (190, 102), (198, 82), (202, 63)], (13, 17))
     for k in range(6):  # the jet on top
-        t = TAU * k / 6
-        row = [(4, 396), (26, 452), (62, 470), (98, 430), (118, 304)]
-        for (r0, y0), (r1, y1) in zip(row, row[1:]):
-            a0, a1 = t - 0.16, t + 0.16
-            falls.face((r0 * math.sin(a0), y0, FZ + r0 * math.cos(a0)), (r0 * math.sin(a1), y0, FZ + r0 * math.cos(a1)), (r1 * math.sin(a1), y1, FZ + r1 * math.cos(a1)), (r1 * math.sin(a0), y1, FZ + r1 * math.cos(a0)), mat="fountain_fall",
-                       uv=[(0, r0), (40, r0), (40, r1), (0, r1)])
+        stream(TAU * k / 6, [(3, 146), (12, 176), (28, 188), (52, 181), (74, 152), (90, 119)], (7, 11))
+    for k in range(4):
+        stream(TAU * (k + 0.5) / 4, [(286, 118), (270, 134), (250, 134), (230, 112), (218, 64)], (5, 9))
     r.add("water", water + falls, mood=False, ao=False)
-    a.obj("MODEL_NONE", "bhvWingFountain", (0, 88, FZ), 0, 0, note="sound, and rings where the water comes down")
-    a.obj("MODEL_1UP", "bhv1Up", (0, 312, FZ + 120), 0, 0, note="in the upper bowl")
+    a.obj("MODEL_NONE", "bhvWingFountain", (0, 66, FZ), 0, 0, note="sound, and rings where the water comes down")
+    a.obj("MODEL_1UP", "bhv1Up", (0, BEAM_Y - 74, PALMS[0][1] + 84), 0, 0, note="on the rim of the hanging basket: drop off the beam")
     for k in range(3):
-        a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (236 * math.sin(TAU * k / 3), 34, FZ + 236 * math.cos(TAU * k / 3)), 0, 0, note="wishes")
+        a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (236 * math.sin(TAU * k / 3), 24, FZ + 236 * math.cos(TAU * k / 3)), 0, 0, note="wishes")
 
     # benches, pots, a wheelbarrow of pumpkins, leaves on the floor
     bench = Mesh()

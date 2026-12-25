@@ -6243,8 +6243,28 @@ BAD_RETURN(s32) cam_castle_wing_nursery_den(struct Camera *c) {
     set_camera_mode_fixed(c, 3825, 290, 45); // y is the height above the floor
 }
 
+/**
+ * On the way out of a hideaway the camera waits in front of the hole: behind its wall it couldn't follow Mario.
+ */
+static void leave_wing_den(struct Camera *c, f32 x, f32 y, f32 z) {
+    if (c->mode == CAMERA_MODE_FIXED) {
+        set_camera_mode_close_cam(&c->mode);
+        vec3f_set(gLakituState.goalPos, x, y, z);
+        vec3f_copy(c->pos, gLakituState.goalPos);
+        sStatusFlags &= ~CAM_FLAG_SMOOTH_MOVEMENT;
+    }
+}
+
+BAD_RETURN(s32) cam_castle_wing_leave_nursery_den(struct Camera *c) {
+    leave_wing_den(c, 2480.f, 690.f, sMarioCamState->pos[2] < 850.f ? 430.f : 1270.f);
+}
+
 BAD_RETURN(s32) cam_castle_wing_cellar_den(struct Camera *c) {
     set_camera_mode_fixed(c, -1655, 330, 245);
+}
+
+BAD_RETURN(s32) cam_castle_wing_leave_cellar_den(struct Camera *c) {
+    leave_wing_den(c, -850.f, 310.f, -10.f);
 }
 
 /**
@@ -6650,10 +6670,12 @@ struct CameraTrigger sCamCastle[] = {
     { 1, cam_castle_lobby_entrance, -1023, 376, 1830, 300, 400, 300, 0 },
     { 3, cam_castle_hmc_start_pool_cutscene, 2485, -1689, -2659, 600, 50, 600, 0 },
     { 4, cam_castle_wing_nursery_den, 3640, 640, 850, 218, 215, 860, 0 },
+    { 4, cam_castle_wing_leave_nursery_den, 3110, 580, 96, 108, 160, 110, 0 },
+    { 4, cam_castle_wing_leave_nursery_den, 3110, 580, 1604, 108, 160, 110, 0 },
     { 4, cam_castle_close_mode, 2900, 540, 96, 100, 115, 120, 0 },
     { 4, cam_castle_close_mode, 2900, 540, 1604, 100, 115, 120, 0 },
     { 6, cam_castle_wing_cellar_den, -1452, 200, 480, 248, 250, 280, 0 },
-    { 6, cam_castle_close_mode, -1000, 150, 470, 95, 160, 140, 0 },
+    { 6, cam_castle_wing_leave_cellar_den, -1000, 150, 470, 95, 160, 140, 0 },
     NULL_TRIGGER
 };
 
