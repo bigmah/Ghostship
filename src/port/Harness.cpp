@@ -282,6 +282,10 @@ bool Value(const std::string& name, float* out) {
     else if (name == "grounded") *out = Grounded();
     else if (name == "action") *out = (float)(m->action & 0x1FF);
     else if (name == "redcoins") *out = gRedCoinsCollected;
+    else if (name == "camx") *out = gLakituState.pos[0];
+    else if (name == "camy") *out = gLakituState.pos[1];
+    else if (name == "camz") *out = gLakituState.pos[2];
+    else if (name == "cammode") *out = gCamera != nullptr ? gCamera->mode : 0;
     else if (name == "coursestars") {
         const u32 stars =
             gCurrCourseNum > 0 ? save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) : 0;
