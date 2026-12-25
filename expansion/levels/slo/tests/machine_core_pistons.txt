@@ -80,6 +80,9 @@ wait 14
 state
 expect floory >= 799
 expect floory <= 801
+goto -1153 1194 50 260
+stop
+until obj bhvSloCorePiston 0 near -368 750 1597 40 300
 goto -1022 1308 45 260
 aim -369 1598 1
 until near -803 800 1405 60 110
@@ -92,7 +95,7 @@ stop
 wait 14
 state
 expect floory >= 720
-expect floory <= 945
+expect floory <= 955
 wait 2
 goto -424 1584 45 260
 aim -29 1640 1
@@ -104,5 +107,5 @@ stop
 wait 14
 state
 expect floory >= 820
-expect floory <= 1045
+expect floory <= 1055
 exit

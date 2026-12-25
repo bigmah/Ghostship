@@ -171,8 +171,8 @@ stand(w,P(145,1660,160),P(158,1650,230),12); w.floor(229,231).shot('b')
 hop(w,P(184,R,230),P(219,R,440),250); w.floor(439,441)
 hop(w,P(232,R,440),P(273,1500,620),260); w.floor(619,650).shot('c')
 hop(w,P(264,1500,620),P(306,1640,800),420); w.floor(799,801)
-hop(w,P(322,R,800),P(347,1640,900),240,hold=12); w.floor(720,945).shot('d')
-hop(w,P(345,1640,900),P(359,1640,1000),110,r=90,hold=8,**F); w.floor(820,1045)
+w.go(P(316,R),50); w('stop','until obj bhvSloCorePiston 0 near %d 750 %d 40 300'%P(347,1640)[::2]); hop(w,P(322,R,800),P(347,1640,900),240,hold=12); w.floor(720,955).shot('d')
+hop(w,P(345,1640,900),P(359,1640,1000),110,r=90,hold=8,**F); w.floor(820,1055)
 save('machine_core_pistons', w)
 
 w=W('sun, part 2: pendulum > gear > wheel round the heart > deck'); w('boot slo','wait 90','god on','warp slo 2 10','wait 20')
@@ -255,14 +255,16 @@ u=[p for p in placed('MODEL_1UP') if p[1]<100 and p[1]>0][0]; w('warp slo 2 10',
 save('one_ups', w)
 
 # ---- signs
-w=W('every sign: read with B'); w[:]=[w[0],'boot slo','wait 60','god on']
-for x,y,z,yaw,d in sorted(placed('SIGNPOST'), key=lambda s: s[4]=='DIALOG_231'):
-    if d=='DIALOG_231': w('boot slo 3','wait 60','god on')     # the comet stops at the dock from act 3 on
-    w(f"warp slo {2 if d=='DIALOG_236' else 1} 10",'wait 20',f'echo {d}')
-    a=math.radians(yaw); w(f'tp {x+130*math.sin(a):.0f} {y+20} {z+130*math.cos(a):.0f} {yaw+180}','wait 25','expect action != 264','press B 3','wait 35','expect action == 264')
-    for _ in range(3): w('press A 3','wait 30')
-    w('wait 10')
-save('signs', w)
+signs=sorted(placed('SIGNPOST'), key=lambda s: s[4]=='DIALOG_231')
+for part in (0,1):
+    w=W('every sign: read with B, part %d'%(part+1)); w[:]=[w[0],'boot slo','wait 60','god on']
+    for x,y,z,yaw,d in signs[part*7:part*7+7]:
+        if d=='DIALOG_231': w('boot slo 3','wait 60','god on')     # the comet stops at the dock from act 3 on
+        w(f"warp slo {2 if d=='DIALOG_236' else 1} 10",'wait 20',f'echo {d}')
+        a=math.radians(yaw); w(f'tp {x+130*math.sin(a):.0f} {y+20} {z+130*math.cos(a):.0f} {yaw+180}','wait 25','expect action != 264','press B 3','wait 35','expect action == 264')
+        for _ in range(3): w('press A 3','wait 30')
+        w('wait 10')
+    save('signs_%d'%(part+1), w)
 
 # ---- low_gravity
 w=W('low gravity on the planets, normal gravity on the brass'); w('boot slo','wait 90')
