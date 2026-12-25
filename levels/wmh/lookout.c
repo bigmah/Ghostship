@@ -136,6 +136,8 @@ static const struct {
     // the west road along the patch: big pumpkins on the valley side
     { -3520, 100, 40, -2750, 430, 560, BESIDE, -560, 780, 440 },
     { -3790, 100, -2350, -3040, 430, 40, BESIDE, -80, 940, 470 },
+    // the pool: the valley's camera would stand in the waterfall; from here one looks at it
+    { 4230, -400, -6640, 6350, 800, -5120, BESIDE, 260, 940, 650 },
     // between the maze and the hill: behind Mario when he goes north, not in the corn
     { -3300, 100, -4860, -1300, 430, -2350, BESIDE, -330, 890, 480 },
     // the plank bridge: the valley's camera would fly through the water wheel; from here the wheel is in the picture

@@ -52,7 +52,7 @@ for deg in (-60, -90, -120, 150, 120):                                          
     x, z = P.polar(deg, 690)
     a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, P.TOP + 1180 + 60, z))
 
-REDS = [("shelf behind the waterfall", (5330, P.SHELF_Y + 80, -6850)), ("rock in the pool", (4560, 150 + 80, -5950)), ("in the wheel's race, under water", (4580, -260, -620)),
+REDS = [("shelf behind the waterfall", (5330, P.SHELF_Y + 80, -6850)), ("rock in the pool", (4810, 150 + 80, -5830)), ("in the wheel's race, under water", (4580, -260, -620)),
         ("ridge of the covered bridge", (700, 270 + 640 + 70, 2900)), ("stepping stone", (2330, 80 + 80, 2360)), ("under the covered bridge", (700, -10, 3150)),
         ("bottom of the millpond", (-4020, G(-4020, 4180) + 90, 4180)), ("under the west bridge", (-5650, -10, 4281))]
 for note, p_ in REDS:
