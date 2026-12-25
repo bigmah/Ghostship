@@ -44,7 +44,7 @@ World, machines, enemies, seven stars, warps, signs and tests are in. What a hum
 | Lost things on the wheel | teacup P(33, 5325), top hat P(198, 5150) | -1100 |
 | Secret planet with the rose | (6541, 240, 5118) R 420, long jump from the moss planet | 240 |
 | Far violet world | (-6300, 2200, -6300) R 520, **only the comet gets there** | 2200 |
-| Great wheel (second chance) | r 4450-5650 in twelve coloured sectors with golden arrows, gears under the planets, six catwalks to the closed hub (r < 820), net from the dial (r 3120-4490), net between the catwalks (r 790-3165, y -1170), net outside to r 7600 with a raised edge | -1100 |
+| Great wheel (second chance) | r 4450-5650 in six coloured sectors with golden arrows, gears under the planets, six catwalks to the closed hub (r < 820), net from the dial (r 3120-4490), net between the catwalks (r 790-3165, y -1170), net outside to r 7600 with a raised edge | -1100 |
 | Net under the violet world | (-6550, 1080, -6550), a fading warp in it leads back to the dock | |
 | Ways up from the wheel | two ramps to the dial (feet at 75 and 285 deg, red carpet and lamps), three launch stars to the dial (`LAUNCH`: 14, 157, 215 deg), poles beside moss, ice, desert | |
 | Death plane | | -4300 |
@@ -66,7 +66,7 @@ took off from until he lands. One zone per planet, rock, dock, lookout, crescent
 - The undersides of the stairs are `SURFACE_NO_CAM_COLLISION` (`over_camera()` in build.py): as normal ceilings they held the camera below the stairs while Mario stood at their foot.
 
 **Floors one above the other**: the game takes the first floor in a list sorted by each triangle's first corner, not the highest one. Until the kit took care of that,
-parts of the gears on the wheel and of the crater rims were hidden by the slopes below them, and Mario waded through them. The export says `area_1: 475 spots ... hides`: those are inside the sun and its rays, where nobody
+parts of the gears on the wheel and of the crater rims were hidden by the slopes below them, and Mario waded through them. The export says `area_1: 475 spots ... hides`: those are nearly all where the rays enter the sun, where nobody
 stands. If the number jumps, a big slope lies under a new floor: split it at the height of that floor, as `net()` does. Nets have no underside (`netting()`), or their edge stops Mario.
 Sides of hulls must be exactly upright (`plumb()`): a side that leans 1 to 10 degrees outwards counts as a floor, and Mario walks into the thing.
 
