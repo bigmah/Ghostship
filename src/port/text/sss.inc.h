@@ -60,14 +60,18 @@ DIALOG(DIALOG_207, 5, 30,
 // at the fudge river
 DIALOG(DIALOG_208, 5, 30,
        "FUDGE RIVER FERRY\n"
-       "Hop on a cookie and drift\n"
-       "along. Cookies go soft in\n"
-       "hot fudge, so don't stand\n"
-       "on one for too long.\n"
-       "Stand still and duck when\n"
-       "you pass the glass of the\n"
-       "Swiss roll. Get off in\n"
-       "there! The next stop is\n"
+       "Get on at the wafer pier,\n"
+       "above the bridge. Ring\n"
+       "all five sugar bells as\n"
+       "you drift below them!\n"
+       "Cookies go soft in fudge.\n"
+       "When yours cracks, hop to\n"
+       "the next. Get off in the\n"
+       "Swiss roll, where a star\n"
+       "waits under glass.\n"
+       "Missed your stop? There's\n"
+       "one more pier behind the\n"
+       "roll. After that comes\n"
        "the kitchen floor.")
 
 // at the foot of the ice cream

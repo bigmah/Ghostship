@@ -81,6 +81,8 @@ mat("sugar_white", tile=200, tint=(1.4, 1.36, 1.38), surface=STONE)
 for c in "rgypo":
     mat("gum_" + c, tile=150, tint=(1.12, 1.1, 1.1))
 L.material("cherry", tex=candy.gloss("#e0102c"), envmap=True)
+L.material("crown", tex=candy.gloss("#ffb818", "#fffbe0", "#c86a08"), envmap=True, collide=False)
+L.material("pearl", tex=candy.gloss("#fff2ee", "#ffffff", "#e0b8cc"), envmap=True, collide=False)
 L.material("silver", tint=(.92, .95, 1.05), surface=STONE)
 L.material("steel", tex=candy.steel(), fit=True, tint=(1.25, 1.25, 1.25), surface=STONE)
 L.material("fudge", tex="fudge", tile=(620, 900), surface="SURFACE_BURNING", scroll=(0, -0.16), fog=True, tint=(1.15, 1.1, 1.05))

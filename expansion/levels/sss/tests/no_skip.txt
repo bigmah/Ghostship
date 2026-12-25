@@ -1,22 +1,27 @@
-# the panes of the Swiss roll: the long jump from the bank that used to reach the star ends in the fudge
+# without the bells no star: from the bank before the Swiss roll one cookie leads to the ledge, but the glass dome stays shut, from the side and from above
 boot sss 3
 wait 60
-goto -900 6500 150 300
-goto -1900 6700 150 300
-goto -2300 6650 100 300
-goto -3070 6603 60 300
-stop
+tp -4959 -100 6079 340
 wait 20
-aim -5000 6160
-wait 16
-hold Z
-wait 1
-hold A
-wait 2
-release Z
-wait 40
-stop
-release A
+expect y > -170
+expect y < -150
+expect bhvSssDome:0:action == 0
+goto -4995 6210 30 60
+aim -5030 6383
 wait 60
 expect coursestars == 0
-expect hp < 8
+expect bhvSssDome:0:action == 0
+echo on top of it
+hold A
+wait 14
+release A
+wait 20
+expect coursestars == 0
+press Z
+wait 30
+expect coursestars == 0
+stop
+tp -5030 160 6383 0
+wait 20
+expect y > 90
+expect coursestars == 0

@@ -10,6 +10,7 @@
 #include "game/camera.h"
 #include "game/interaction.h"
 #include "game/level_update.h"
+#include "game/game_init.h"
 #include "game/mario.h"
 #include "game/obj_behaviors.h"
 #include "game/object_helpers.h"
@@ -486,6 +487,139 @@ void bhv_sss_jelly_loop(void) {
     }
 }
 
+/* -- sugar bells and the glass dome ---------------------------------------------------------------------------------- *
+ * Five bells hang over the river and ring when Mario comes through below them. The star in the Swiss roll lies under a *
+ * dome of glass that lifts when all of them have rung. A bell stays rung when Mario has to start again further up, and  *
+ * also while he is on the slide.                                                                                       */
+#define oBellSwing    OBJECT_FIELD_F32(0x1B) // angle
+#define oBellSwingVel OBJECT_FIELD_F32(0x1C)
+#define oBellSide     OBJECT_FIELD_F32(0x1D) // how far downstream of it Mario was a frame ago
+
+enum { BELL_WAITS, BELL_RUNG };
+enum { DOME_SHUT, DOME_LIFTS };
+
+#define DOME_LIFT_FRAMES 36
+
+/** How many bells haven't rung yet, and how many there are. */
+static s32 bells_left(s32 *all) {
+    struct ObjectNode *list = &gObjectLists[OBJ_LIST_DEFAULT], *node;
+    s32 left = 0;
+
+    *all = 0;
+    for (node = list->next; node != list; node = node->next) {
+        struct Object *bell = (struct Object *) node;
+
+        if (bell->behavior == segmented_to_virtual(bhvSssBell) && bell->activeFlags != ACTIVE_FLAG_DEACTIVATED) {
+            *all += 1;
+            left += bell->oAction == BELL_WAITS;
+        }
+    }
+    return left;
+}
+
+static void sparkle_at(f32 x, f32 y, f32 z) {
+    struct Object *sparkle = spawn_object(o, MODEL_NONE, bhvSparkleSpawn);
+
+    sparkle->oPosX += x;
+    sparkle->oPosY += y;
+    sparkle->oPosZ += z;
+}
+
+/** The orange number of the red coins, over Mario's head: the bells themselves hang too high for his camera. */
+static void number_over_mario(s32 number, f32 ahead) {
+    struct Object *digit = spawn_object_relative(number, 0, 0, 0, o, MODEL_NUMBER, bhvOrangeNumber);
+
+    digit->oPosX = gMarioState->pos[0] + ahead * sins(o->oMoveAngleYaw);
+    digit->oPosY = gMarioState->pos[1] + 90.0f;
+    digit->oPosZ = gMarioState->pos[2] + ahead * coss(o->oMoveAngleYaw);
+}
+
+void bhv_sss_bell_init(void) {
+    if ((o->oBehParams >> 8) & 1) { // has rung before Mario left the area
+        o->oAction = BELL_RUNG;
+        cur_obj_set_model(MODEL_SSS_BELL_GOLD);
+    }
+}
+
+void bhv_sss_bell_loop(void) {
+    struct MarioState *m = gMarioState;
+    f32 dx = m->pos[0] - o->oPosX, dz = m->pos[2] - o->oPosZ;
+    f32 s = sins(o->oMoveAngleYaw), c = coss(o->oMoveAngleYaw);
+    f32 side = dx * s + dz * c, across = dx * c - dz * s;
+    s32 i, all, left;
+
+    if (o->oTimer > 1 && side * o->oBellSide < 0.0f && ABS(side) < 200.0f && ABS(across) < 540.0f && m->pos[1] < o->oPosY + 100.0f) {
+        o->oBellSwingVel += side > 0.0f ? 1500.0f : -1500.0f;
+        if (o->oAction == BELL_WAITS) {
+            o->oAction = BELL_RUNG;
+            set_object_respawn_info_bits(o, 1);
+            cur_obj_set_model(MODEL_SSS_BELL_GOLD);
+            left = bells_left(&all);
+            number_over_mario(all - left, 170.0f); // where he will be in a moment
+            play_sound(SOUND_MENU_COLLECT_SECRET + ((u8) (all - left - 1) << 16), gGlobalSoundSource);
+            for (i = 0; i < 6; i++) {
+                sparkle_at(130.0f * sins(i * 0x2AAA), -120.0f + 90.0f * coss(i * 0x2AAA), 0.0f);
+            }
+            if (left == 0) {
+                play_puzzle_jingle();
+            }
+        }
+    }
+    o->oBellSide = side;
+    o->oBellSwingVel += -o->oBellSwing * 0.045f - o->oBellSwingVel * 0.025f;
+    o->oBellSwing += o->oBellSwingVel;
+    o->oFaceAnglePitch = (s32) CLAMP(o->oBellSwing, -9000.0f, 9000.0f) + (s32) (sins(gGlobalTimer * 0x1C0 + o->oBehParams2ndByte * 0x3000) * 500.0f);
+    if (o->oAction == BELL_WAITS && o->oDistanceToMario < 4500.0f && (o->oTimer + o->oBehParams2ndByte * 11) % 45 == 0) { // "here!"
+        sparkle_at(60.0f * (random_float() - 0.5f), -130.0f, 60.0f * (random_float() - 0.5f));
+    }
+}
+
+void bhv_sss_dome_loop(void) {
+    struct Object *star = cur_obj_nearest_object_with_behavior(bhvStar);
+    s32 all, left;
+    f32 t;
+
+    if (star != NULL && dist_between_objects(o, star) > 300.0f) {
+        star = NULL;
+    }
+    switch (o->oAction) {
+        case DOME_SHUT:
+            if (star != NULL) {
+                star->oIntangibleTimer = -1;
+            }
+            load_object_collision_model();
+            if (o->oDistanceToMario > 1700.0f || o->oTimer < 10) {
+                break;
+            }
+            left = bells_left(&all);
+            if (left == 0) { // where he can see it
+                cur_obj_play_sound_2(SOUND_GENERAL_SWISH_AIR);
+                o->oAction = DOME_LIFTS;
+            } else if (o->oDistanceToMario < 330.0f && !(gMarioState->action & ACT_FLAG_AIR) && o->oTimer > 90) { // so many are missing
+                number_over_mario(left, 0.0f);
+                play_sound(SOUND_MENU_CAMERA_BUZZ, gGlobalSoundSource);
+                o->oTimer = 0;
+            }
+            break;
+
+        case DOME_LIFTS:
+            t = (f32) o->oTimer / DOME_LIFT_FRAMES;
+            o->oPosY = o->oHomeY + 330.0f * t * t;
+            o->oFaceAngleYaw += 0x300 + o->oTimer * 0x60;
+            cur_obj_scale(t < 0.6f ? 1.0f : (1.0f - t) / 0.4f);
+            if (o->oTimer % 4 == 0) {
+                sparkle_at(120.0f * sins(o->oTimer * 0x1900), 40.0f, 120.0f * coss(o->oTimer * 0x1900));
+            }
+            if (o->oTimer >= DOME_LIFT_FRAMES) {
+                if (star != NULL) {
+                    star->oIntangibleTimer = 0;
+                }
+                obj_mark_for_deletion(o);
+            }
+            break;
+    }
+}
+
 /* -- jawbreaker ----------------------------------------------------------------------------------------------------- */
 #define oJawWay OBJECT_FIELD_F32(0x1B) // how far it has rolled
 
@@ -916,7 +1050,8 @@ void bhv_sss_bully_loop(void) {
 }
 
 /* -- the river itself ------------------------------------------------------------------------------------------------ */
-#define oFudgeAt OBJECT_FIELD_S32(0x1B) // point of the river that is nearest to Mario
+#define oFudgeAt     OBJECT_FIELD_S32(0x1B) // point of the river that is nearest to Mario
+#define oFudgeBounce OBJECT_FIELD_S32(0x1C) // Mario has just burnt his feet in the Swiss roll
 
 static void spawn_bubble(f32 x, f32 y, f32 z) {
     struct Object *bubble = spawn_object(o, MODEL_SSS_BUBBLE, bhvSssBubble);
@@ -928,11 +1063,48 @@ static void spawn_bubble(f32 x, f32 y, f32 z) {
     obj_scale(bubble, 0.01f);
 }
 
+/** Is Mario in the tunnel of the Swiss roll, 17 degrees from the z axis and 1990 long? */
+static s32 in_swiss_roll(f32 margin) {
+    f32 *pos = gMarioState->pos;
+    f32 x = pos[0] + 4589.0f, z = pos[2] - 5751.0f; // from its middle
+
+    return pos[1] < 650.0f && ABS(x * 0.292f + z * 0.956f) < 1000.0f + margin && ABS(x * 0.956f - z * 0.292f) < 720.0f;
+}
+
+#define TUNNEL_BOUNCE 48.0f
+
+/**
+ * Burnt feet throw Mario 1100 high. Below the roof of the Swiss roll that ended in the fudge again and again. In there he goes
+ * less high, sets off where the stick points once he is above the ledges, and comes down on what he flies over.
+ */
+static void tunnel_bounce(void) {
+    struct MarioState *m = gMarioState;
+
+    if (m->action != ACT_LAVA_BOOST || !in_swiss_roll(0.0f)) {
+        o->oFudgeBounce = FALSE;
+    } else if (m->vel[1] > TUNNEL_BOUNCE) {
+        m->vel[1] = TUNNEL_BOUNCE;
+        mario_set_forward_vel(m, 0.0f); // the side of a ledge would throw him back
+        o->oFudgeBounce = TRUE;
+    } else if (o->oFudgeBounce) {
+        if (m->vel[1] < 30.0f) {
+            o->oFudgeBounce = FALSE;
+            if (m->intendedMag > 8.0f) {
+                m->faceAngle[1] = m->intendedYaw;
+                mario_set_forward_vel(m, 16.0f);
+            }
+        }
+    } else if (m->floor != NULL && m->floor->type != SURFACE_BURNING) {
+        mario_set_forward_vel(m, m->forwardVel * 0.6f);
+    }
+}
+
 /** Sits in the river next to Mario: its sound, and slow bubbles between the rafts and the banks. */
 void bhv_sss_fudge_loop(void) {
     f32 *mario = gMarioState->pos, best = 1e12f;
     s32 i;
 
+    tunnel_bounce();
     if (o->oTimer % 8 == 0) {
         for (i = 0; i < sss_raft_path_count; i++) {
             f32 d = sqr(sss_raft_path[i][0] - mario[0]) + sqr(sss_raft_path[i][2] - mario[2]);
@@ -949,7 +1121,7 @@ void bhv_sss_fudge_loop(void) {
         return;
     }
     cur_obj_play_sound_1(o->oFudgeAt > sss_raft_path_count - 20 ? SOUND_ENV_WATERFALL2 : SOUND_ENV_MOVINGSAND);
-    if (o->oTimer % 5 == 0) { // steam, over as much of the river as one sees from here
+    if (o->oTimer % 5 == 0 && !in_swiss_roll(300.0f)) { // steam, over as much of the river as one sees from here
         struct Object *steam = throw_debris(MODEL_SMOKE, random_u16(), 1.5f, 5.0f, 0.0f, 4.5f + 3.0f * random_float(), 60);
 
         i = CLAMP(o->oFudgeAt + (s32) (random_float() * 260.0f) - 130, 0, sss_raft_path_count - 1);
@@ -1026,16 +1198,14 @@ static s32 camera_would_be_inside(f32 outX, f32 outZ, f32 margin) {
     return FALSE;
 }
 
-/** In the tunnel of the Swiss roll (17 degrees from the z axis, 1990 long) or on top of the cake, where every step over the
- *  middle would whirl the camera round. */
+/** In the tunnel of the Swiss roll or on top of the cake, where every step over the middle would whirl the camera round. */
 static s32 circling_is_no_good(f32 margin) {
     f32 *pos = gMarioState->pos;
-    f32 x = pos[0] + 4589.0f, z = pos[2] - 5751.0f; // from the middle of the roll
 
     if (pos[1] > 2750.0f - margin && sqr(pos[0]) + sqr(pos[2] + 2300.0f) < sqr(950.0f + margin)) {
         return TRUE;
     }
-    return pos[1] < 650.0f && ABS(x * 0.292f + z * 0.956f) < 1000.0f + margin && ABS(x * 0.956f - z * 0.292f) < 720.0f;
+    return in_swiss_roll(margin);
 }
 
 #define oLakituRide OBJECT_FIELD_S32(0x1B) // rises while Mario rides on rafts, falls when he has left them

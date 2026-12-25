@@ -15,6 +15,9 @@
 #define MODEL_SSS_RAFT_BIT     0x3D
 #define MODEL_SSS_SHARD        0x3E
 #define MODEL_SSS_BUBBLE       0x3F
+#define MODEL_SSS_BELL         0x40
+#define MODEL_SSS_BELL_GOLD    0x41
+#define MODEL_SSS_DOME         0x42
 
 // The burnt bully takes the places of models that no object of this level uses (they are loaded with the bullies and the piranha plants)
 #define MODEL_SSS_BOSS0        MODEL_BULLY_BOSS    // fresh from the oven
@@ -34,6 +37,8 @@ extern const BehaviorScript bhvSssRaft[];       // BB: which one, they leave 64 
 extern const BehaviorScript bhvSssMint[];       // turns; BB 1: the other way round
 extern const BehaviorScript bhvSssCandle[];     // AA: star for having all of them dark
 extern const BehaviorScript bhvSssJelly[];
+extern const BehaviorScript bhvSssBell[];       // over the river; BB: which one
+extern const BehaviorScript bhvSssDome[];       // AA: the star below it, which is free when all bells have rung
 extern const BehaviorScript bhvSssJawMaker[];   // hole in the cake; BB: seconds between two jawbreakers
 extern const BehaviorScript bhvSssBumper[];
 extern const BehaviorScript bhvSssDoughnut[];   // in its hole: rewards the first jump through
@@ -56,6 +61,9 @@ extern void bhv_sss_candle_loop(void);
 extern void bhv_sss_flame_loop(void);
 extern void bhv_sss_jelly_init(void);
 extern void bhv_sss_jelly_loop(void);
+extern void bhv_sss_bell_init(void);
+extern void bhv_sss_bell_loop(void);
+extern void bhv_sss_dome_loop(void);
 extern void bhv_sss_jaw_maker_loop(void);
 extern void bhv_sss_jawbreaker_loop(void);
 extern void bhv_sss_bumper_loop(void);

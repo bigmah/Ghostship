@@ -561,6 +561,13 @@ def boss_face(w=64, h=64):
     return img
 
 
+def glass(w=32, h=32):
+    """Clear glass with two gleams, for the dome."""
+    x, y = grid(w, h)
+    img = ramp(y, "#bfe4ff", "#d8f0ff", "#ffffff")
+    return mix(img, rgb("#ffffff"), np.clip(1 - np.abs(((x * 2) % 1) - .4) * 7, 0, 1) * .9)
+
+
 def heat(w=32, h=32):
     """Glow that rises from the hot fudge, fading upwards."""
     x, y = grid(w, h)

@@ -70,6 +70,28 @@ const BehaviorScript bhvSssJelly[] = {
     END_LOOP(),
 };
 
+const BehaviorScript bhvSssBell[] = {
+    BEGIN(OBJ_LIST_DEFAULT),
+    OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),
+    SET_FLOAT(oDrawingDistance, 16000),
+    CALL_NATIVE(bhv_sss_bell_init),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_sss_bell_loop),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvSssDome[] = {
+    BEGIN(OBJ_LIST_SURFACE),
+    OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),
+    LOAD_COLLISION_DATA(sss_dome_collision),
+    SET_FLOAT(oCollisionDistance, 1200),
+    SET_FLOAT(oDrawingDistance, 8000),
+    SET_HOME(),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_sss_dome_loop), // loads the collision itself
+    END_LOOP(),
+};
+
 const BehaviorScript bhvSssJawMaker[] = {
     BEGIN(OBJ_LIST_SPAWNER),
     OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),

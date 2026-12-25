@@ -140,13 +140,15 @@ DRIP_U = (0.0, 0.2, 0.4, 0.62, 0.82)
 DRIP_L = (0.0, 0.62, 1.0, 0.96, 0.55)
 
 
-def drips(path, y, mat, pitch=600, short=90, long=(180, 420), thick=42, seed=0, closed=False, flat=False, lite=False):
+def drips(path, y, mat, pitch=600, short=90, long=(180, 420), thick=42, seed=0, closed=False, flat=False, lite=False, corners=False, sunk=False):
     """Icing running over an edge, as real geometry. path: [(x, z, nx, nz)] along the edge with the outward direction
-    as third and fourth value. y: height of the edge, or a function of the path fraction. lite: half the triangles, for small ones."""
+    as third and fourth value. y: height of the edge, or a function of the path fraction. lite: half the triangles, for small ones.
+    corners: the path has corners, given as several points at the same place with different directions; the icing goes round them.
+    sunk: its back dives into the ground, for icing that is seen from there."""
     rng = random.Random(seed)
     dist = [0.0]
     for a, b in zip(path, path[1:]):
-        dist.append(dist[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+        dist.append(dist[-1] + (math.hypot(b[0] - a[0], b[1] - a[1]) or .5))
     total = dist[-1]
     n = max(1, round(total / pitch))
     p = total / n
@@ -157,6 +159,11 @@ def drips(path, y, mat, pitch=600, short=90, long=(180, 420), thick=42, seed=0, 
         for u, k in zip(DRIP_U, DRIP_L):
             cols.append(((i + min(.97, max(0, u + (jit if u else 0)))) * p, short + (L - short) * k))
     cols.append((total, cols[0][1] if closed else short))
+    if corners:
+        turns = [i for i in range(len(path)) if any(0 <= j < len(path) and path[i][:2] == path[j][:2] for j in (i - 1, i + 1))]
+        lo, hi = min(dist[i] for i in turns), max(dist[i] for i in turns)
+        run = lambda s: next(lerp(p[1], q[1], (s - p[0]) / max(1e-6, q[0] - p[0])) for p, q in zip(cols, cols[1:]) if p[0] <= s <= q[0])
+        cols = sorted([c for c in cols if not lo - 14 < c[0] < hi + 14] + [(dist[i], max(run(dist[i]), short * 1.5)) for i in turns])
 
     def at(s):
         s = min(max(s, 0), total)
@@ -178,6 +185,8 @@ def drips(path, y, mat, pitch=600, short=90, long=(180, 420), thick=42, seed=0, 
             prof[2], prof[3] = (thick, -L * .4, .26), (thick * .86, -L * .75, .84)
         if lite:
             prof = [(-8, 0, .06), (thick, -min(40, L * .4), .26), (4, -L, .985)]
+        if sunk:
+            prof.insert(0, (-38, -24, 0))
         prof[-1] = (*prof[-1][:2], .985)
         cur = [((x + nx * o, yy + d, z + nz * o), (s, v)) for o, d, v in prof]
         if prev:
@@ -186,7 +195,7 @@ def drips(path, y, mat, pitch=600, short=90, long=(180, 420), thick=42, seed=0, 
                 mid = ((prev[k][0][0] + cur[k][0][0]) / 2 - x + nx * 60, 0, 0)
                 pts = [v[0] for v in q]
                 uv = [(v[1][0], 1 - v[1][1]) for v in q]
-                want = (nx, .6 if k < 1 else 0, nz)
+                want = (-nx * .2, 1, -nz * .2) if sunk and k < 1 else (nx, .6 if k < 1 + sunk else 0, nz)
                 out += facing(pts, want, mat=mat, uv=uv, smooth=True)
         prev = cur
     return out

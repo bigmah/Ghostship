@@ -79,6 +79,7 @@ def build(L):
         L.material(f"jaw{i}", tint=c)
 
     L.material("cookie_crack", tex=candy.cracked(candy.cookie()), fit=True, surface="SURFACE_NOT_SLIPPERY")
+    L.material("glass", tex=candy.glass(), tile=(377, 252), layer="transparent", alpha=.42, two_sided=True, shade=False, collide=False)
     L.material("crumb_in", tint=(.80, .55, .30), collide=False)
     L.material("bubble", tex=candy.gloss("#5a2a12", "#ffe2c0", "#30120a"), envmap=True, collide=False)
 
@@ -118,6 +119,18 @@ def build(L):
         a0, a1 = -90 + 22.5 * i, -90 + 22.5 * (i + 1)
         ball += sphere(0, 0, 0, 170, 12, 1, f"jaw{(0, 1, 2, 1, 3, 1, 4, 0)[i]}", lo=a0, hi=a1)
     jaw.add("ball", ball, col=False)
+
+    # sugar bell, hanging from (0, 0, 0): white until it has been rung, then gold
+    for name, mt, clap in (("bell", "pearl", "red"), ("bell_gold", "crown", "red")):
+        b = lathe([(96, -206), (104, -196), (90, -172), (70, -122), (60, -76), (44, -48), (0, -38)], 12, [mt] * 6)
+        b += lathe([(0, -90), (84, -198), (96, -206)], 12, "dark") + sphere(0, -204, 0, 25, 8, 5, clap)
+        b += torus(0, -26, 0, 17, 6, 8, 4, "crown").rot_x(90).move(0, -26, -26) + lathe([(74, -132), (79, -128), (76, -118)], 12, "ic_pink")
+        L.model(name, cull=400).add("bell", b, col=False)
+    # glass dome over the star in the Swiss roll
+    dome = L.model("dome", cull=400)
+    dome.add("glass", lathe([(120, 0), (120, 132), (110, 186), (82, 226), (42, 246), (0, 252)], 14, "glass"), col=False)
+    dome.add("foot", lathe([(126, 0), (128, 9), (119, 14)], 14, "crown") + sphere(0, 268, 0, 24, 8, 6, "cherry"), col=False)
+    dome.collision("solid", solid_disc(128, 0, 250, None, 10), "SURFACE_NO_CAM_COLLISION")
 
     bump = L.model("bumper", cull=500)
     bump.add("drop", gumdrop(0, 0, 0, 150, "gum_y", 9), col=False)

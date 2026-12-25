@@ -1,0 +1,16 @@
+# the corner between lawn, rim and Swiss roll beside the jelly holds: this walk used to end in the void
+boot sss 3
+wait 60
+tp -5722 30 4770 0
+wait 15
+aim -5757 5055
+wait 60
+stop
+wait 40
+expect y > -60
+aim -5757 5075
+wait 30
+expect y > -60
+stop
+wait 20
+expect y > -60
