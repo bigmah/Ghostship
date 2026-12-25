@@ -83,8 +83,8 @@ that faces the hill. Where that isn't enough `lookout.c` helps (one `bhvWmhLooko
 - The water wheel has a shot of its own in `objects.c`: down on the race while Mario swims, further away while he rides.
 
 `tests/sight.py` measures it without pictures: from every standing place of a grid, or along any script with `trace 5`, is Mario hidden?
-Grid of 881 places: 128 hidden before this camera, 60 now, nearly all of them in the corn, in a bush or inside a house. Along the
-roads both ways and the high places: 15 of 1270 samples, never longer than half a second.
+Grid of 881 places: 128 hidden before this camera, 59 now, nearly all of them in the corn, in a bush or inside a house. Along the
+roads both ways and the high places: 12 of 1251 samples, never longer than half a second.
 
 Shadows on the ground are painted by `Shadows` in `land.py`: one layer, darkened once however many things overlap, with a soft rim.
 
