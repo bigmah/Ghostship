@@ -1,7 +1,8 @@
 # 19 Midnight Carnival (`mnc`)
 
-State: **playable from start to end.** World, machines, enemies, seven stars, both areas, warps and dialogs work, each with a test. Two critics went
-through it; every finding was worked on (section "After the critics"). Small things under "What is left".
+State: **playable from start to end.** World, machines, enemies, seven stars, both areas, warps and dialogs work, each with a test, and every act has a
+complete pass from the start to its star. Two rounds of critics went through it; every finding was worked on (sections "After the critics" and
+"The second critic"). Small things under "What is left".
 
 x = east, z = south, y = up. All numbers below are game units; everything comes from `layout.py`.
 
@@ -12,7 +13,7 @@ x = east, z = south, y = up. All numbers below are game units; everything comes 
 | `layout.py` | every coordinate; change places here |
 | `plan.py` | top view with heights: `python3 plan.py out.png` |
 | `land.py` | terrain out of zones (outline, height); later zones lie over earlier ones |
-| `tex.py`, `materials.py`, `props.py` | own textures, materials (`bulbs*` run by themselves: scrolling with steps), small builders |
+| `tex.py`, `materials.py`, `props.py` | own textures (`cut()` gives every cut-out a clean edge), materials (`bulbs*` run by themselves: scrolling with steps), small builders (`globe()` lamp glass, `spruce()` fir with a body, `beam_planes()` soft beams of light) |
 | `park.py` | class `Park` (`ground`, `put`, `glow`, `pool`, `lamp`), ground, cliffs (`fence_off`: invisible wall along their edge), entrance, midway with stalls, plaza, `halos` (list of all shines for `halos.c`) |
 | `rides.py` | coaster, station, boom, wheel, carousel, high striker, helter-skelter, ghost mountain, cannon, and their moving models; `rail_` = handrail, `upright` = wall that looks at a point |
 | `bigtop.py` | tent outside with the artists' back door; area 2 with its stands |
@@ -20,7 +21,7 @@ x = east, z = south, y = up. All numbers below are game units; everything comes 
 | `cast.py` | who and what is where in which act: stars, balloons, rewards at the machines, enemies, boxes, ghost guests (`guests`), and everything in area 2 (`big_top`) |
 | `count.py` | triangles per part, `blender -b --python expansion/levels/mnc/count.py < /dev/null` |
 | `floors.py` | `python3 floors.py 1 2`: places where the game would find a lower floor instead of the one Mario stands on |
-| `levels/mnc/` | `script.c`; `objects.h` (models, behaviors), `behaviors.c`; logic in `objects.c` (scenery, confetti, helpers), `rides.c` (wheel, carousel, teacups, trapezes, spotlights), `coaster.c` (cart, boom, tunnel spooks), `games.c` (striker, balloons, hoops, brass ring, show), `guests.c` (guests, ducks, camp fire, searchlights, alarm, opening view), `halos.c` (shine round the lamps); `mnc_assets.*` and `mnc_skybox.c` are generated |
+| `levels/mnc/` | `script.c`; `objects.h` (models, behaviors), `behaviors.c`; logic in `objects.c` (scenery, confetti, helpers), `rides.c` (wheel, carousel, teacups, trapezes, spotlights), `coaster.c` (cart, boom, tunnel spooks), `games.c` (striker, balloons, hoops, brass ring, show), `guests.c` (guests, ducks, camp fire, searchlights, alarm, Chuckya's keeper, slide camera, opening view), `halos.c` (shine round the lamps); `mnc_assets.*` and `mnc_skybox.c` are generated |
 
 ## Map, area 1
 
@@ -34,7 +35,7 @@ arch for 70 frames and then sinks down to Mario; stick or button ends it at once
 | carousel | (-1180,100), deck r 820 at y 164, canopy up to about 1390 | 150 |
 | high striker | (1500,-350), pad (1255,172,-298), climbing tower beside it | 150 |
 | giant wheel | hub (0,2080,-4250), turns in the x-y plane, boarding stage at z -3640..-3950 | stage 266 |
-| helter-skelter | (2700,-4150), balcony at 2700, plank to x 1520, slide ends near (1800,150,-3570) | 150 |
+| helter-skelter | (2700,-4150), balcony at 2700, plank to x 1430 (`PLANK_X`, also a define in `rides.c`), slide ends near (1800,150,-3570) | 150 |
 | big top on its hill | (-4050,-1250) r 1120; way in at (-2900,-1250); nest at y 2500, mast to 3060 | 700 |
 | east terrace: station, cannon | x 2880..6900, z -2100..2100; platform (4340,605,280); cannon (3480,-1190) | 450 |
 | coaster yard, east of the station | shed (5960,0) with two parked carts, sidings, heap of coal (5940,730) as the way up to the 1-up on the shed's roof (y 1000) | 450 |
@@ -70,7 +71,7 @@ Castle area 6 is in another branch: until it is merged, a star exit or a death e
 | Id | Model | Origin |
 |---|---|---|
 | 0x03 | wheel (rim, spokes, star) | hub |
-| 0x04, 0x05 | gondola red, blue | the pin; the floor hangs 380 below, r 224 |
+| 0x04, 0x05 | gondola red, blue; the parasol has no collision, it once cut off the leap | the pin; the floor hangs 380 below, r 224 |
 | 0x06 | carousel | middle of the deck |
 | 0x07, 0x0F | horse white, dark | belly pole at deck height |
 | 0x08, 0x09, 0x0A | puck, bell, pad (46 high, r 162) | middle, middle, underside |
@@ -99,11 +100,11 @@ button gives the camera back until Mario gets off.
 | Behavior | What it does | Parameters |
 |---|---|---|
 | `bhvMncScenery` | stands still, solid | BB = model id, picks the collision in `objects.c` |
-| `bhvMncWheel` | one turn in 60 s, bottom towards +x, so the **east side rises**. Makes eight `bhvMncGondola`, which sway when Mario lands. Camera west of the gondola between the rims, over the top a view across the park; none near the stage | none |
+| `bhvMncWheel` | one turn in 60 s, bottom towards +x, so the **east side rises**. Makes eight `bhvMncGondola`, which sway when Mario lands. Camera west of the gondola between the rims, over the top a view across the park; none near the stage. When Mario leaps off, the gondola's camera looks steeply down over the parasol at him, the gap and the plank until he lands (110 frames at most) | none |
 | `bhvMncCarousel` | one turn in 20 s, makes eight `bhvMncHorse` that rise and fall | none |
 | `bhvMncBrassRing` | (-315,730,100), only from the back of a horse; 1-up, once per visit | none |
-| `bhvMncTeacups` | dish (2450,-2150) with five `bhvMncCup`. A cup with Mario in it spins up for 75 frames, then throws him up spinning, high enough for the coins above | none |
-| `bhvMncCart` | waits at (4735,618,258). Mario steps in: bell, lift hill with chain, leap over the gap, brakes at the signal box, plunge, tunnel, station. Full lap: 1-up, once per visit. Empty it hurts whoever stands in front of it; when Mario is lost it waits in the dark of the tunnel (index 346) and rolls into the station when he comes back. **Act 4: it never stops.** It rolls through the station at walking pace, empty or not, and has to be boarded with a jump | none |
+| `bhvMncTeacups` | dish (2450,-2150) with five `bhvMncCup`. A cup with Mario in it spins up for 75 frames, then throws him up spinning, high enough for the ten coins above | none |
+| `bhvMncCart` | waits at (4735,618,258). Mario steps in: bell, lift hill with chain, leap over the gap, brakes at the signal box, plunge, tunnel, station. Full lap: 1-up, once per visit. On steep track its collision is up to 80 higher than the model (`cart_lift`), or Mario would slide out on the plunge. Empty it hurts whoever stands in front of it; when Mario is lost it waits in the dark of the tunnel (index 346) and rolls into the station when he comes back. **Act 4: it never stops.** It rolls through the station at walking pace, empty or not, and has to be boarded with a jump | none |
 | `bhvMncGate` | the boom before the plunge: closed for walkers, opens for the cart | BB = its track index (163) |
 | `bhvMncSpook` | leaps out in the tunnel as the cart comes | BB = 1 laughs |
 | `bhvMncStrikerPad` | makes puck and bell. A ground pound from height h: puck rises in proportion, `PUCK_FULL` 940 rings the bell. The first ring drops the star, later ones five coins | AA = star index |
@@ -112,9 +113,11 @@ button gives the camera back until Mario gets off.
 | `bhvMncSpotlight` | area 2, lamps at y 2290 | BB 0 follows Mario, 1 and 2 wander, or light Big Boo and his star |
 | `bhvMncHoop` | area 2: jump through for five coins, through both for a 1-up | none |
 | `bhvMncGuest` | ghost of the public: floats, looks at Mario, melts away when he comes within 300 and returns later | AA = mood: 0 queue, 1 stall keeper (never melts), 2 cheers when the striker's bell rings, 3 worried. BB = 0-3 kind |
-| `bhvMncDuck` | glides on the counter of the DUCKS stall (900,3440); a touch gives a coin, the fifth a 1-up | BB = 0-4 |
+| `bhvMncDuck` | glides on the counter of the DUCKS stall (900,3440); a touch gives a coin, the fifth a 1-up. The count is five minus the ducks still there, so a visit to the big top in between loses nothing | BB = 0-4 |
 | `bhvMncCampfire` | the flames and sparks; `bhvFlame` in the same place burns Mario | none |
 | `bhvMncSearchlight`, `bhvMncAlarm` | act 2 beside the tent; act 4 on the station's roof | BB = 0 / 1 |
+| `bhvMncKeeper` | holds Chuckya near it (away from the cliff), and while he carries Mario draws Mario back towards him until there is a floor below, at the edge right over his head. Chuckya's throw looks for a floor, but wriggling free with A does not | BB = reach / 50 |
+| `bhvMncSlideView` | placed on the helter-skelter's axis: camera outside the spiral while Mario slides, so that the tower never comes between | none |
 | `bhvMncOpening` | the first look at the park | none |
 | `bhvCannon` | the barrel looks to BB * 256 + 0x4000 and turns 90 degrees each way; the placed yaw does nothing | BB = 0xAB: looks to 330, range 240..60 |
 | `bhvMncRingmaster` | act 2: when Mario enters the ring Big Boo appears on the tub (0,190,-760), dialog 227, boss music, confetti at the end | AA = star index |
@@ -126,22 +129,22 @@ Dialogs (`src/port/text/mnc.inc.h`): 216 start, 217 wheel, 218 high striker, 219
 
 | Index | Name | Place and way | Act |
 |---|---|---|---|
-| 0 | RIDE THE GIANT WHEEL | (2700,2830,-3600), balcony of the helter-skelter. Ride up on the east side, jump to the plank (end x 1520, y 2700) when the gondola's floor is a little above it. Down again by the slide | all |
+| 0 | RIDE THE GIANT WHEEL | (2700,2830,-3600), balcony of the helter-skelter. Ride up on the east side, jump to the plank (end x 1430, y 2700) from a gondola whose floor is up to about 200 below or above it (tried at five heights, 8 to 20 frames of run-up). Down again by the slide | all |
 | 1 | BIG BOO UNDER THE BIG TOP | area 2, three ground pounds; the star comes to the marker (0,210,300) | 2 |
 | 2 | RING THE HIGH STRIKER | climb crate 190, boards 240 / 440 / 660 / 890 above the ground, ground pound from the top one onto the pad | all |
 | 3 | RUNAWAY GHOST COASTER | signal box (-2560,1590,-5830). Hop off to the left (south) after the leap, while the cart brakes | all |
 | 4 | RED COINS AFTER DARK | beside the camp fire (-3900,400,3000), its marker lies on the ground there; all eight coins in the back lot | all |
 | 5 | POP THE FIVE BALLOONS | appears at (120,450,-150). Balloons: (0,1010,4250) over the arch, (-1180,1560,100) carousel roof, (4500,2090,4210) Mount Boo, (-4050,3010,-1250) nest, by cannon, (-3330,1010,-6110) pier mast | 6 |
-| 6 | 100 coins | 195 counted in area 1 and 27 in the big top, without enemies and boxes, in every act | all |
+| 6 | 100 coins | 199 counted in area 1 and 27 in the big top, without enemies and boxes, in every act | all |
 
 Every act looks different, the public stands where tonight's star is: 1 a queue at the wheel; 2 a crowd and two searchlights at the big top, inside Big
 Boo's show (in the other acts four Boos rehearse in the ring); 3 a crowd round the high striker that jumps for joy when the bell rings; 4 the runaway cart, alarm
-lamps and worried guests on the platform; 5 four more Boos in the back lot and a round at the camp fire; 6 balloons, guests at the fountain and the balloon man
+lamps and worried guests on the platform; 5 two more Boos in the back lot and a round at the camp fire; 6 balloons, guests at the fountain and the balloon man
 at (-480,1700).
 
 ## Enemies and secrets
 
-Area 1: 4 Goombas and 2 triplets (plaza, Mount Boo), 3 Bob-ombs, 3-8 Boos (back lot, Mount Boo; the washing poles are quiet except in act 5), 3 Fly Guys, 2 Amps (cannon, pier),
+Area 1: 4 Goombas and 2 triplets (plaza, Mount Boo), 3 Bob-ombs, 3-5 Boos (back lot, Mount Boo; the washing poles are quiet except in act 5), 2 Fly Guys (they go for Mario within 2000: none near the wheel or the pier's mast), 2 Amps (cannon, pier),
 Chuckya (scrapyard), 2 Scuttlebugs and Mr. I (grove). Area 2: Boos or Big Boo, mad piano on the organ stage.
 
 1-ups: top of the wheel (0,3190,-4250), brass ring, full lap, both hoops, between the trapezes, dead-end alley under the ramp bridge (4500,2190),
@@ -152,20 +155,24 @@ Koopa shell in the box on the jetty (3150,-5200), good for surfing the lake. Coi
 
 `tools/harness/run.py expansion/levels/mnc/tests/<name>.txt`. All pass.
 
+- **Complete passes**, `pass_act1` .. `pass_act6`: from the start point to the act's star, no `tp`, no god mode, nothing given. The ways, waits and jumps are
+  one possible play; when something is moved, expect to correct them.
 - Stars, each ends with the star collected: `star0_giant_wheel`, `star1_big_boo`, `star2_high_striker`, `star3_ghost_coaster`,
   `star4_red_coins`, `star5_balloons`, `star6_hundred_coins` (99 coins are given, the hundredth is real).
 - Machines: `machine_wheel` (full turn), `machine_carousel`, `machine_teacups`, `machine_trapeze`, `machine_hoops`, `machine_coaster`
-  (full lap), `machine_coaster_runaway` (act 4), `machine_empty_cart`, `balloon_man`.
-- Places and secrets: `ducks`, `shed`, `stands` (hop up the rows, 1-up, and down again).
+  (full lap, and Mario sits still on the plunge), `machine_coaster_runaway` (act 4), `machine_empty_cart`, `balloon_man`, `leap_short` and `leap_long` (wheel to plank: a jump with hardly any run-up, a long jump).
+- Places and secrets: `ducks`, `ducks_tent` (two ducks, big top and back, three ducks, 1-up), `shed`, `stands` (hop up the rows, 1-up, and down again).
 - Traps and edges: `safe_rails` (11 handrails, 110 frames against each), `safe_traps` (foot of the slide, all caravans), `safe_low_track` (under the lowest
-  stretches of the coaster), `safe_edges` (cliffs, plunge), `cannon_limits` (range of the barrel).
+  stretches of the coaster), `safe_edges` (cliffs, plunge), `cannon_limits` (range of the barrel),
+  `safe_chuckya` (lured to the cliff, wriggling free, thrown).
 - Warps and ways: `warp_tent`, `warp_rings`, `cannon_nest`, `big_top_inside`, `route_park`, `route_east`, `route_alley`, `route_coaster` (on foot along the
   rails), `poles`, `signs_switch`, `water`.
 
 `tp` brings Mario near in many of them; the climb, jump, ride or walk itself is real input. The star tests stop as soon as the star counts,
 because the exit leads to the castle (see Warps). Wheel, carousel and
 trapezes count from the start of the level, so the waits at the beginning of their tests are part of the choreography. Only one `boot` per script: with two, the last act holds for the whole script. `expect hp`
-counts wedges, 8 is full. `god on` also sets 99 lives: a test for a 1-up must do without it.
+counts wedges, 8 is full; `action` is only the lowest nine bits (1 idle, 368 in Chuckya's hands). `press A 1` needs `wait 2` behind it, or it is one long press;
+the magnitude of `aim` and `goto` goes from 0 to 1. `god on` also sets 99 lives: a test for a 1-up must do without it.
 
 ## Good to know
 
@@ -179,6 +186,8 @@ counts wedges, 8 is full. `god on` also sets 99 lives: a test for a 1-up must do
 - The cannon needs a turn to the right for the nest (sign 223 says so).
 - `halos.c` draws all shines of an area in one go. They fade when the camera is nearer than about four times their radius, gone at one and a half.
 - Guests of the high striker carry `ACTIVE_FLAG_INITIATED_TIME_STOP`, so they go on cheering while the star's cutscene stops time.
+- One object can only play one sound of a bank at a time: two looping ones in the same frame cut each other off for good. So the cart plays the chain *or* the rolling.
+- Firs that can't be climbed carry an invisible cylinder that only the camera feels (`SURFACE_CAMERA_BOUNDARY`), or it would sit inside them.
 - Running along the coaster past the gap drops Mario into the lake; jetty, boat landing and both beaches lead out.
 
 ## After the critics
@@ -197,16 +206,36 @@ Where I did it differently:
 - Mount Boo got no nightcap: the MOUNT BOO sign with its lamps sits on the head, both together were a muddle.
 - Of the stalls only DUCKS can be played; the others have their own goods and a keeper.
 
+## The second critic
+
+| Finding | What was done |
+|---|---|
+| Chuckya can throw Mario out of the world | he stays within 800 of his place, some 700 short of the cliff; the keeper also catches Mario at an edge. Trial build with Chuckya living right at the cliff, 136 times wriggled free or thrown there: 4 falls without the keeper, none with it |
+| the gondola's roof cuts off the leap | parasol higher and without collision, plank 90 longer |
+| Mario hidden during the leap | own camera, see `bhvMncWheel` |
+| Fly Guy hits the wheel's rider | gone from there; the others stay asleep while the gondola passes the west side, a full turn costs no health |
+| Mario slides out of the cart on the plunge | `cart_lift` |
+| duck 1-up lost after a visit to the big top | counted anew each time |
+| cannon's sign covered | posts and flags moved |
+| dark flat firs, hard beams, lattice, lamp globes | `spruce`, `beam_planes`, `cut`, `globe` |
+| six Boos in act 5 trail Mario as a clump | four in the lot, wider apart |
+| no hint at the back lot | in the start sign (216) |
+| the tower hides Mario on the slide | `bhvMncSlideView` |
+
+Found on the way: the board under the slide's foot stood across the slide; the chain and the rolling of the cart cut each other off, the bell and the striker's
+pad had sounds that nobody could hear; a throw from the teacups could pass between the coins (now 25 of 26 throws get one without steering); a bench stood end-on
+before the cannon's ramp; a Fly Guy pestered whoever climbed the pier's mast.
+
 ## What is left
 
 1. Star exit and death need castle area 6 from the other branch; try both after the merge.
-2. Area 1 has 29600 visible and 7900 collision triangles and 297 objects, area 2 4700, 2200 and 52. The guideline is 9000, 5000 and 250. It costs under 5 ms of
-   processor time a frame on this Mac and runs at the same pace in the harness as Bob-omb Battlefield (600 frames in 23.7 s against 23.6 s); other machines were not
+2. Area 1 has 32300 visible and 8140 collision triangles and 300 objects, area 2 5080, 2240 and 52. The guideline is 9000, 5000 and 250. It costs under 5 ms of
+   processor time a frame on this Mac and runs at the same pace in the harness as Bob-omb Battlefield (660 frames in 27.4 and 27.7 s against 27.8 and 28.1 s, both held at 30 frames a second; game logic alone about 0.7 ms a frame against 0.3); other machines were not
    tried. If it has to shrink, start with trestle, arch, stall goods and the pools of light.
-3. Nobody has listened to the music or the machines' sounds; the harness plays no sound. Volumes may need a hand.
+3. Nobody has listened to the music or the machines' sounds, they were only chosen and sorted by reading the code; the harness plays no sound. Volumes may need a hand.
 4. In the lowest eighth of the wheel's way up, a brace of its frame passes in front of the camera for a moment, and the rim crosses the upper corner at the top.
 5. Nobody has played it with a real controller. Boarding the runaway cart in act 4 is timed for a player who waits for it; that may want tuning.
-6. The star 0 test depends on fixed waits, because the wheel counts from the start of the level.
+6. `star0_giant_wheel`, `leap_*` and `pass_act1` depend on fixed waits, because the wheel counts from the start of the level.
 7. `floors.py` still lists 37 sample points at a foot of the wheel and at the edge of Mount Boo, off by 20-150 units. Harmless when tried.
 
 Shared changes made for this course: `hold_camera` in `src/game/camera.*`, harness values `star0`..`star6` and `yaw`.
