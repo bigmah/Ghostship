@@ -24,7 +24,7 @@ Yaw is in degrees: 0 faces +z, 90 faces +x, 180 faces -z.
 | `aim <x> <z> [mag]` / `dir <yaw> [mag]` / `stick <x> <y>` | Keep running towards a point, in a direction, or with a raw stick; doesn't block |
 | `press <button> [frames]` | A B Z START L R CU CD CL CR DU DD DL DR; doesn't block |
 | `hold <button>` / `release <button>` / `stop` | `stop` lets go of everything |
-| `until <value> <op> <n> [timeout]` | Wait until true. Values: x y z vy fvel floory hp coins stars lives level area act room grounded action redcoins coursestars (how many of this course) star0..star6 (1 if that one is collected) |
+| `until <value> <op> <n> [timeout]` | Wait until true. Values: x y z vy fvel yaw (degrees, -180..180) floory hp coins stars lives level area act room grounded action redcoins coursestars (how many of this course) star0..star6 (1 if that one is collected) |
 | `until near <x> <y> <z> <radius> [timeout]` | |
 | `expect ...` | Like `until`, checked right now; prints PASS or FAIL |
 | `cam <ex ey ez> <fx fy fz>` / `cam off` | Place the camera |

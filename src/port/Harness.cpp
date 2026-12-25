@@ -270,6 +270,7 @@ bool Value(const std::string& name, float* out) {
     else if (name == "z") *out = m->pos[2];
     else if (name == "vy") *out = m->vel[1];
     else if (name == "fvel") *out = m->forwardVel;
+    else if (name == "yaw") *out = m->faceAngle[1] * 180.0f / 32768.0f;
     else if (name == "floory") *out = m->floorHeight;
     else if (name == "hp") *out = (float)(m->health >> 8);
     else if (name == "coins") *out = m->numCoins;
