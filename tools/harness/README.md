@@ -25,7 +25,7 @@ Yaw is in degrees: 0 faces +z, 90 faces +x, 180 faces -z.
 | `aim <x> <z> [mag]` / `dir <yaw> [mag]` / `stick <x> <y>` | Keep running towards a point, in a direction, or with a raw stick; doesn't block |
 | `press <button> [frames]` | A B Z START L R CU CD CL CR DU DD DL DR; doesn't block |
 | `hold <button>` / `release <button>` / `stop` | `stop` lets go of everything |
-| `until <value> <op> <n> [timeout]` | Wait until true. Values: x y z vy fvel floory hp coins stars lives level area act room grounded action redcoins coursestars |
+| `until <value> <op> <n> [timeout]` | Wait until true. Values: x y z vy fvel floory hp coins stars lives level area act room grounded action redcoins coursestars, and music (id of the level's music) loops dropped, see `music` |
 | `until near <x> <y> <z> <radius> [timeout]` | |
 | `until <behavior>:<index>:<x\|y\|z\|dist\|action\|timer> <op> <n>`, `<behavior>:count` | The same for an object, counted as in `tpobj`: `until WmhLift:0:y > 900`, `expect bhvGoomba:count == 3` |
 | `expect ...` | Like `until`, checked right now; prints PASS or FAIL |
@@ -34,7 +34,9 @@ Yaw is in degrees: 0 faces +z, 90 faces +x, 180 faces -z.
 | `hud off\|on`, `god on`, `fast on\|off` | Hide the HUD, infinite health, run without drawing as fast as possible |
 | `cap wing\|metal\|vanish [frames]`, `coins <n>`, `stars <n>`, `star <i>`, `flags <hex>` | Change state. `stars` fills the save from course 1 |
 | `vel <forward> [y]`, `face <yaw>`, `action <hex> [arg]` | Mario's state |
-| `state`, `trace <every n frames>`, `objects [filter]`, `floor <x y z>`, `surfaces`, `music` | Print |
+| `state`, `trace <every n frames>`, `objects [filter]`, `floor <x y z>`, `surfaces` | Print |
+| `music` | Print the music's id and tempo, the voices sounding now, and since the last `music`: the most voices at once (the engine has 16), how long notes were missing a voice (`dropped`, in audio buffers of 1/60 s) and how often the music looped |
+| `record <name.wav>` / `record off` | Write what the game sounds like, music and effects, before the master volume (which is 0 in the harness) |
 | `actselect on` | Show the star select screen on the next warp. `warp` then returns while it is open: `press A`, then `wait 90` |
 | `cvar <name> <int>`, `echo <text>`, `exit` | |
 

@@ -14,6 +14,7 @@
 #include <deque>
 #include <fstream>
 #include <map>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -100,6 +101,45 @@ Vec3f sCamPos, sCamFocus;
 std::string sShotPath;
 int sShotStage = 0;
 std::vector<uint16_t> sShotPixels;
+
+// Sound, filled in by the audio thread
+std::mutex sAudioMutex;
+struct {
+    int maxNotes, dropped, loops;
+    u8* lastPc;
+    u8 lastSeq;
+} sHeard;
+bool sRecording = false;
+std::string sRecordPath;
+std::vector<s16> sRecorded;
+
+void WriteRecording() {
+    std::lock_guard<std::mutex> lock(sAudioMutex);
+    if (!sRecording) {
+        return;
+    }
+    sRecording = false;
+    FILE* out = fopen(sRecordPath.c_str(), "wb");
+    if (out == nullptr) {
+        printf("RECORD failed to open %s\n", sRecordPath.c_str());
+        return;
+    }
+    const uint32_t bytes = (uint32_t)(sRecorded.size() * sizeof(s16));
+    const uint32_t riff = bytes + 36, format = 16, rate = 32000, byteRate = rate * 4;
+    const uint16_t pcm = 1, channels = 2, align = 4, bits = 16;
+    const std::pair<const void*, size_t> parts[] = {
+        { "RIFF", 4 },     { &riff, 4 },     { "WAVEfmt ", 8 }, { &format, 4 }, { &pcm, 2 },  { &channels, 2 },
+        { &rate, 4 },      { &byteRate, 4 }, { &align, 2 },     { &bits, 2 },   { "data", 4 }, { &bytes, 4 },
+        { sRecorded.data(), bytes },
+    };
+    for (const auto& part : parts) {
+        fwrite(part.first, 1, part.second, out);
+    }
+    fclose(out);
+    printf("RECORD %s %.1f s\n", sRecordPath.c_str(), sRecorded.size() / 64000.0);
+    fflush(stdout);
+    sRecorded.clear();
+}
 
 // Tracing
 int sTraceEvery = 0;
@@ -287,6 +327,9 @@ bool Value(const std::string& name, float* out) {
     else if (name == "grounded") *out = Grounded();
     else if (name == "action") *out = (float)(m->action & 0x1FF);
     else if (name == "redcoins") *out = gRedCoinsCollected;
+    else if (name == "music") *out = gSequencePlayers[0].enabled ? gSequencePlayers[0].seqId : 0;
+    else if (name == "loops") *out = sHeard.loops;
+    else if (name == "dropped") *out = sHeard.dropped;
     else if (name == "coursestars") {
         const u32 stars =
             gCurrCourseNum > 0 ? save_file_get_star_flags(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(gCurrCourseNum)) : 0;
@@ -326,6 +369,7 @@ bool Run(const Command& c) {
         for (size_t i = 1; i < c.args.size(); i++) text += c.args[i] + " ";
         Out("ECHO %s\n", text.c_str());
     } else if (op == "exit") {
+        WriteRecording();
         Out("HARNESS done frames=%d failures=%d\n", sFrame, sFailures);
         fflush(stdout);
         _exit(sFailures > 0 ? 3 : 0);
@@ -538,8 +582,18 @@ bool Run(const Command& c) {
         for (int i = 0; i < gMaxSimultaneousNotes; i++) {
             notes += gNotes[i].enabled;
         }
-        Out("MUSIC playing=%d seq=0x%02X tempo=%d notes=%d\n", gSequencePlayers[0].enabled, gSequencePlayers[0].seqId,
-            gSequencePlayers[0].tempo / 48, notes);
+        std::lock_guard<std::mutex> lock(sAudioMutex);
+        Out("MUSIC playing=%d seq=0x%02X tempo=%d notes=%d max=%d dropped=%d loops=%d\n", gSequencePlayers[0].enabled,
+            gSequencePlayers[0].seqId, gSequencePlayers[0].tempo / 48, notes, sHeard.maxNotes, sHeard.dropped,
+            sHeard.loops);
+        sHeard.maxNotes = sHeard.dropped = sHeard.loops = 0;
+    } else if (op == "record") {
+        WriteRecording();
+        if (S(c, 1) != "off") {
+            std::lock_guard<std::mutex> lock(sAudioMutex);
+            sRecordPath = S(c, 1, "sound.wav");
+            sRecording = true;
+        }
     } else if (op == "surfaces") {
         Out("SURFACES static=%d nodes=%d\n", gNumStaticSurfaces, gNumStaticSurfaceNodes);
     } else {
@@ -573,7 +627,7 @@ void Tick() {
                 return;
             }
             if (op != "wait" && op != "shot" && op != "echo" && op != "fast" && op != "exit" && op != "press" &&
-                op != "stick" && op != "stop" && op != "cam" && op != "actselect" && op != "hud") {
+                op != "stick" && op != "stop" && op != "cam" && op != "actselect" && op != "hud" && op != "record") {
                 return;
             }
             if (!sInLevel && sBootLevel != 0) {
@@ -708,6 +762,46 @@ void Harness_PostRender() {
     }
     fclose(out);
     Out("SHOT %s %ux%u\n", sShotPath.c_str(), width, height);
+}
+
+void Harness_Audio(const s16* samples, size_t count) {
+    if (!sActive) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(sAudioMutex);
+    if (sRecording) {
+        sRecorded.insert(sRecorded.end(), samples, samples + count);
+    }
+    int notes = 0;
+    for (int i = 0; i < gMaxSimultaneousNotes; i++) {
+        notes += gNotes[i].enabled;
+    }
+    sHeard.maxNotes = max(sHeard.maxNotes, notes);
+    const SequencePlayer& music = gSequencePlayers[SEQ_PLAYER_LEVEL];
+    if (!music.enabled) {
+        sHeard.lastPc = nullptr;
+        return;
+    }
+    // A sequence that runs backwards has jumped to its loop point.
+    if (sHeard.lastPc != nullptr && music.seqId == sHeard.lastSeq && music.scriptState.pc < sHeard.lastPc) {
+        sHeard.loops++;
+    }
+    sHeard.lastPc = music.scriptState.pc;
+    sHeard.lastSeq = music.seqId;
+    if (music.muted) { // the pause menu silences notes on purpose
+        return;
+    }
+    for (SequenceChannel* channel : music.channels) {
+        if (channel == &gSequenceChannelNone || !channel->enabled) {
+            continue;
+        }
+        for (const SequenceChannelLayer* layer : channel->layers) {
+            // Should be sounding, but has no voice: it never got one or a sound effect took it.
+            if (layer != nullptr && layer->enabled && !layer->stopSomething && layer->note == nullptr && layer->delay > 1) {
+                sHeard.dropped++;
+            }
+        }
+    }
 }
 
 extern "C" s32 Harness_IsActive(void) {

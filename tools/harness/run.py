@@ -66,6 +66,7 @@ def main():
             return f"shot {path}"
 
         text = re.sub(r"(?m)^\s*shot\s+(\S+)", raw, text)
+        text = re.sub(r"(?m)^\s*record\s+(\S+\.wav)", lambda match: f"record {out / match.group(1)}", text)
         script = home / "script.txt"
         script.write_text(text)
         env = dict(os.environ, SM64_HARNESS=str(script))
@@ -84,7 +85,7 @@ def main():
             stdout, _ = proc.communicate()
             print(f"TIMEOUT after {args.timeout:.0f}s")
             code = 124
-        keep = re.compile(r"^(STATE|TRACE|OBJ|FLOOR|SHOT|ECHO|PASS|FAIL|HARNESS|SURFACES|MUSIC|DBG|  at)")
+        keep = re.compile(r"^(STATE|TRACE|OBJ|FLOOR|SHOT|ECHO|PASS|FAIL|HARNESS|SURFACES|MUSIC|RECORD|DBG|  at)")
         for line in stdout.decode("utf-8", "replace").splitlines():
             if keep.match(line):
                 for path, final in shots:

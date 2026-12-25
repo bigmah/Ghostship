@@ -1,0 +1,43 @@
+# Every new course plays its own track to the end and round again without losing a note, while Mario makes noise.
+# Needs level scripts that play SEQ_LEVEL_TBT, _WMH, _SSS, _MNC and _SLO in area 1. Takes about a minute.
+#   tools/harness/run.py expansion/music/tests/courses.txt --timeout 400
+boot tbt
+god on
+fast on
+wait 60
+expect music == 0x23
+press A 2
+until loops >= 1 4300
+expect dropped == 0
+music
+warp wmh 1 0x0A
+wait 60
+expect music == 0x24
+press B 2
+until loops >= 1 4300
+expect dropped == 0
+music
+warp sss 1 0x0A
+wait 60
+expect music == 0x25
+press A 2
+until loops >= 1 4300
+expect dropped == 0
+music
+warp mnc 1 0x0A
+wait 60
+expect music == 0x26
+press B 2
+until loops >= 1 4300
+expect dropped == 0
+music
+warp slo 1 0x0A
+wait 60
+expect music == 0x27
+press A 2
+until loops >= 1 4300
+expect dropped == 0
+music
+warp tbt 1 0x0A
+wait 60
+expect music == 0x23
