@@ -1,0 +1,132 @@
+# star 2: hop from the rosette to each candle and back until all five are dark at once, then take the star over the rosette
+boot sss 2
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+stop
+tp 0 2960 -2300 0
+wait 20
+expect bhvSssFlame:count == 5
+aim 359 -1806
+wait 10
+hold A
+wait 14
+release A
+landon bhvSssCandle 4
+until grounded == 1 60
+until bhvSssCandle:4:action >= 1 40
+stop
+expect y > 3080
+expect bhvSssCandle:4:action >= 1
+wait 22
+landon bhvCcStarMarker
+wait 5
+hold A
+wait 12
+release A
+until grounded == 1 60
+wait 4
+goto 0 -2300 45 40 0.5
+stop
+wait 10
+aim 580 -2489
+wait 10
+hold A
+wait 14
+release A
+landon bhvSssCandle 3
+until grounded == 1 60
+until bhvSssCandle:3:action >= 1 40
+stop
+expect y > 3080
+expect bhvSssCandle:3:action >= 1
+wait 22
+landon bhvCcStarMarker
+wait 5
+hold A
+wait 12
+release A
+until grounded == 1 60
+wait 4
+goto 0 -2300 45 40 0.5
+stop
+wait 10
+aim 0 -2910
+wait 10
+hold A
+wait 14
+release A
+landon bhvSssCandle 2
+until grounded == 1 60
+until bhvSssCandle:2:action >= 1 40
+stop
+expect y > 3080
+expect bhvSssCandle:2:action >= 1
+wait 22
+landon bhvCcStarMarker
+wait 5
+hold A
+wait 12
+release A
+until grounded == 1 60
+wait 4
+goto 0 -2300 45 40 0.5
+stop
+wait 10
+aim -580 -2489
+wait 10
+hold A
+wait 14
+release A
+landon bhvSssCandle 1
+until grounded == 1 60
+until bhvSssCandle:1:action >= 1 40
+stop
+expect y > 3080
+expect bhvSssCandle:1:action >= 1
+wait 22
+landon bhvCcStarMarker
+wait 5
+hold A
+wait 12
+release A
+until grounded == 1 60
+wait 4
+goto 0 -2300 45 40 0.5
+stop
+wait 10
+aim -359 -1806
+wait 10
+hold A
+wait 14
+release A
+landon bhvSssCandle 0
+until grounded == 1 60
+until bhvSssCandle:0:action >= 1 40
+stop
+expect y > 3080
+expect bhvSssCandle:0:action >= 1
+wait 22
+wait 20
+wait 60
+wait 60
+wait 60
+landon bhvCcStarMarker
+wait 5
+hold A
+wait 12
+release A
+until grounded == 1 60
+wait 8
+stop
+wait 30
+hold A
+wait 12
+release A
+until coursestars == 1 60
+expect coursestars == 1
+wait 20

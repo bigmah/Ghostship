@@ -88,9 +88,9 @@ def place(L, a, info):
 
     # -- stars
     LATER = "ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6"
-    a.obj("MODEL_STAR", "bhvStar", (CX, W.Y4 + 300, CZ), 0, "0x00000000", "ACT_1", note="star 1, on top")
+    a.obj("MODEL_STAR", "bhvStar", (CX, W.Y4 + 320, CZ), 0, "0x00000000", "ACT_1", note="star 1, on top")
     a.obj("MODEL_NONE", "bhvCcStarMarker", C(420, 0, W.Y4 + 260), 0, "0x01000000", "ACT_1", note="star 2 lands here")
-    a.obj("MODEL_NONE", "bhvCcStarMarker", (CX, W.Y4 + 300, CZ), 0, "0x01000000", LATER, note="star 2 lands here")
+    a.obj("MODEL_NONE", "bhvCcStarMarker", (CX, W.Y4 + 320, CZ), 0, "0x01000000", LATER, note="star 2 lands here")
     a.obj("MODEL_STAR", "bhvStar", (LEDGE[0], 60, LEDGE[2]), 0, "0x02000000", note="star 3, inside the Swiss roll")
     a.obj("MODEL_NONE", "bhvHiddenRedCoinStar", (4650, 550, 1700), 0, "0x03000000", note="star 4, red coins")
     lx, lz = W.LAKE

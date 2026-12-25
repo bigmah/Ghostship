@@ -268,10 +268,11 @@ void bhv_sss_mint_loop(void) {
 /* -- trick candles -------------------------------------------------------------------------------------------------- */
 #define oCandleLeft  OBJECT_FIELD_S32(0x1B) // frames until it lights up again
 #define oCandleFlame OBJECT_FIELD_F32(0x1C) // size of its flame
+#define oCandleLast  OBJECT_FIELD_S32(0x1D) // the one that brings the star
 
 enum { CANDLE_LIT, CANDLE_DARK, CANDLE_WISHED };
 
-#define CANDLE_DARK_FRAMES (16 * 30)
+#define CANDLE_DARK_FRAMES (20 * 30)
 
 /** Looks at all candles: how many burn, how long until the next one does again. With `wish` they stay dark. */
 static s32 candles_burning(s32 *soonest, s32 wish) {
@@ -304,7 +305,7 @@ void bhv_sss_candle_init(void) {
 }
 
 void bhv_sss_candle_loop(void) {
-    s32 soonest, onIt = gMarioObject->platform == o;
+    s32 soonest, onIt = gMarioObject->platform == o && gMarioState->action != ACT_LEDGE_GRAB;
 
     switch (o->oAction) {
         case CANDLE_LIT:
@@ -316,8 +317,8 @@ void bhv_sss_candle_loop(void) {
                 spawn_mist_particles_variable(6, 120, 9.0f);
                 if (candles_burning(&soonest, FALSE) == 0) {
                     candles_burning(&soonest, TRUE);
+                    o->oCandleLast = TRUE;
                     burst(MODEL_SSS_SHARD, 14, 26.0f, 0.3f);
-                    spawn_default_star(o->oPosX, o->oPosY + 500.0f, o->oPosZ); // flies to the marker in the level
                 }
             }
             break;
@@ -344,6 +345,9 @@ void bhv_sss_candle_loop(void) {
 
         case CANDLE_WISHED:
             o->oCandleFlame = approach_f32(o->oCandleFlame, 0.0f, 0.25f, 0.25f);
+            if (o->oCandleLast && o->oTimer == 20) { // the star stops the time, so first the flame goes out and the smoke rises
+                spawn_default_star(o->oPosX, o->oPosY + 500.0f, o->oPosZ); // flies to the marker in the level
+            }
             break;
     }
     if (o->oAction != CANDLE_LIT && o->oCandleFlame < 0.05f && o->oTimer % 9 == 0) {
@@ -824,7 +828,7 @@ void bhv_sss_bubble_loop(void) {
 /**
  * The camera of area 1 circles outside Mario and looks at the cake. Behind something big (between it and the cake) it would
  * sit inside that thing, so there it follows Mario instead, until he comes out on the other side. The same on a raft, where
- * one wants to see what comes next.
+ * one wants to see what comes next, and on top of the cake.
  */
 static const struct {
     f32 x, z, radius, top;
@@ -855,11 +859,16 @@ static s32 camera_would_be_inside(f32 outX, f32 outZ, f32 margin) {
     return FALSE;
 }
 
-/** In the tunnel of the Swiss roll: 17 degrees from the z axis, 1990 long. */
-static s32 mario_is_in_swiss_roll(f32 margin) {
-    f32 x = gMarioState->pos[0] + 4589.0f, z = gMarioState->pos[2] - 5751.0f; // from its middle
+/** In the tunnel of the Swiss roll (17 degrees from the z axis, 1990 long) or on top of the cake, where every step over the
+ *  middle would whirl the camera round. */
+static s32 circling_is_no_good(f32 margin) {
+    f32 *pos = gMarioState->pos;
+    f32 x = pos[0] + 4589.0f, z = pos[2] - 5751.0f; // from the middle of the roll
 
-    return gMarioState->pos[1] < 650.0f && ABS(x * 0.292f + z * 0.956f) < 1000.0f + margin && ABS(x * 0.956f - z * 0.292f) < 720.0f;
+    if (pos[1] > 2750.0f - margin && sqr(pos[0]) + sqr(pos[2] + 2300.0f) < sqr(950.0f + margin)) {
+        return TRUE;
+    }
+    return pos[1] < 650.0f && ABS(x * 0.292f + z * 0.956f) < 1000.0f + margin && ABS(x * 0.956f - z * 0.292f) < 720.0f;
 }
 
 #define oLakituRide OBJECT_FIELD_S32(0x1B) // rises while Mario rides on rafts, falls when he has left them
@@ -878,7 +887,7 @@ void bhv_sss_lakitu_loop(void) {
 
     // Only the area's own mode is changed; swimming, cannons and C-up have theirs, and camera_course_processing does the rest.
     if (gCamera->defMode == CAMERA_MODE_RADIAL) {
-        if (o->oLakituRide > 45 || mario_is_in_swiss_roll(0.0f) || camera_would_be_inside(sins(outward), coss(outward), 70.0f)
+        if (o->oLakituRide > 45 || circling_is_no_good(0.0f) || camera_would_be_inside(sins(outward), coss(outward), 70.0f)
             || (o->oTimer > 60 && camera_would_be_inside(sins(yaw), coss(yaw), 0.0f))) {
             gCamera->defMode = gLakituState.defMode = CAMERA_MODE_FREE_ROAM;
             if (gCamera->mode == CAMERA_MODE_RADIAL && gCamera->cutscene == 0) {
@@ -886,7 +895,7 @@ void bhv_sss_lakitu_loop(void) {
             }
             o->oTimer = 0;
         }
-    } else if (o->oTimer > 45 && o->oLakituRide == 0 && !mario_is_in_swiss_roll(150.0f) && !camera_would_be_inside(sins(outward), coss(outward), 220.0f)
+    } else if (o->oTimer > 45 && o->oLakituRide == 0 && !circling_is_no_good(150.0f) && !camera_would_be_inside(sins(outward), coss(outward), 220.0f)
                && !camera_would_be_inside(sins(outward + DEGREES(35)), coss(outward + DEGREES(35)), 0.0f)
                && !camera_would_be_inside(sins(outward - DEGREES(35)), coss(outward - DEGREES(35)), 0.0f)) {
         gCamera->defMode = gLakituState.defMode = CAMERA_MODE_RADIAL;

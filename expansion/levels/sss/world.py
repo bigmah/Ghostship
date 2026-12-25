@@ -387,8 +387,8 @@ CANDLES = [(610, 36 + 72 * i) for i in range(5)]
 
 
 def top(a, R):
-    a.add("rosette", dollop(CX, Y4 - 4, CZ, 330, 60, "cream", 12) + cylinder(CX, Y4 - 10, CZ, 236, 70, 14, "ic_pink_s"), col=False)
-    a.collision("rosette_solid", prism(circle(CX, CZ, 244, 10), Y4 - 40, Y4 + 60, None), GRASS)
+    a.add("rosette", dollop(CX, Y4 - 4, CZ, 335, 96, "cream", 12) + cylinder(CX, Y4 - 10, CZ, 236, 115, 14, "ic_pink_s"), col=False)
+    a.collision("rosette_solid", prism(circle(CX, CZ, 244, 10), Y4 - 40, Y4 + 105, None), GRASS)
     m = Mesh()
     for i in range(5):
         x, y, z = C(790, 72 * i, Y4 - 4)
