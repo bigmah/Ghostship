@@ -216,7 +216,7 @@ def interior(L):
     for i, x in enumerate((-420, 420)):
         a.obj("MODEL_MNC_TRAPEZE", "bhvMncTrapeze", (x, deck + 40, 0), 90, f"{i} << 16", note="trapeze")
         a.add("rig", strut((x, deck + 930, -160), (x, deck + 930, 160), 16, "iron") + strut((x, deck + 930, -130), (x, 2700, -130), 8, "iron", n=3) + strut((x, deck + 930, 130), (x, 2700, 130), 8, "iron", n=3), col=False)
-    a.obj("MODEL_NONE", "bhvCcStarMarker", (0, 320, 300), param="0x01000000", note="star of Big Boo")
+    a.obj("MODEL_NONE", "bhvCcStarMarker", (0, 210, 300), param="0x01000000", note="star of Big Boo")
     a.obj("MODEL_WOODEN_SIGNPOST", "bhvMessagePanel", (330, 0, 1560), 0, "DIALOG_226 << 16", note="sign 226")
     a.obj("MODEL_NONE", "bhvWarp", (0, 0, ze - 60), 180, "0x0C0B0000", note="out of the big top")
     a.camera("CAMERA_MODE_FREE_ROAM").sky((0.03, 0.02, 0.08))

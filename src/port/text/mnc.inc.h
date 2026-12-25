@@ -42,5 +42,5 @@ DIALOG(DIALOG_225, 5, 30, "THE CAROUSEL\nHorses go up, horses go\ndown. Jump on 
 // inside the big top
 DIALOG(DIALOG_226, 5, 30, "ARTISTS' ENTRANCE\nThe poles beside the great\nmasts lead up to the high\nwire. There is no net.\nIt is scared of heights.")
 // Big Boo announces himself (act 2)
-DIALOG(DIALOG_227, 5, 30, "LADIES AND GENTLEGHOSTS!\nAfter a hundred years, a\nliving guest! Please don't\nclap, it goes right through\nyour hands.\n"
+DIALOG(DIALOG_227, 5, 30, "LADIES AND GHOSTLEMEN!\nAfter a hundred years, a\nliving guest! Please don't\nclap, it goes right through\nyour hands.\n"
                           "I, the great Big Boo, will\nnow make a plumber\ndisappear. Watch closely!\nAnd you there: whatever\nyou do, don't turn round...")

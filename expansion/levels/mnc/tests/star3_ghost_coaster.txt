@@ -1,0 +1,32 @@
+# Star 4: hop into the cart at the station, up the lift hill, over the gap, and at the brakes off to the left onto the signal box.
+boot mnc
+wait 100
+god on
+tp 4300 640 290 90
+wait 10
+aim 4735 290
+wait 8
+press A 10
+until x > 4700 40
+stop
+wait 60
+expect y > 660
+wait 60
+shot coaster_lift.png
+fast on
+until x < 200 900
+fast off
+shot coaster_leap.png
+expect y > 2300
+until x < -2180 400
+shot coaster_brakes.png
+aim -2560 -5830
+wait 2
+press A 4
+until y < 1620 60
+until grounded == 1 60
+aim -2560 -5830
+until star3 == 1 60
+stop
+expect star3 == 1
+shot coaster_star.png

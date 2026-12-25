@@ -67,6 +67,23 @@ s32 mnc_mario_on(void) {
     return gMarioObject != NULL && gMarioObject->platform == o;
 }
 
+/** The camera of a ride. A C button gives it back to the player until he gets off. */
+void mnc_ride_camera(Vec3f eye, Vec3f focus, f32 speed) {
+    static u32 sLastFrame = 0;
+    static s32 sReleased = FALSE;
+
+    if (gGlobalTimer - sLastFrame > 15) {
+        sReleased = FALSE;
+    }
+    sLastFrame = gGlobalTimer;
+    if (gPlayer1Controller->buttonPressed & (L_CBUTTONS | R_CBUTTONS | U_CBUTTONS | D_CBUTTONS)) {
+        sReleased = TRUE;
+    }
+    if (!sReleased) {
+        hold_camera(eye, focus, speed);
+    }
+}
+
 // ---- scenery: stands still, solid if its model has collision. BB = model id ----
 void bhv_mnc_scenery_init(void) {
     mnc_set_collision(o->oBehParams2ndByte);

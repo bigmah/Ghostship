@@ -1,0 +1,97 @@
+# Star 6 (act 6): the five balloons, each reached the way it is meant (pole, hill, ramps, cannon, mast), then the star by the moon fountain.
+boot mnc 6
+wait 100
+god on
+fast on
+echo == over the gate: up the arch pole, jump to the walk behind the letters
+tp -620 60 3800 0
+wait 30
+aim -620 4020
+wait 3
+press A 8
+wait 12
+stick 0 80
+wait 160
+stop
+press A 3
+aim -400 3500
+wait 34
+stop
+wait 20
+expect y > 750
+goto -300 4190 50
+goto -60 4190 30
+stop
+fast off
+wait 3
+shot balloon_pop.png
+fast on
+echo == on the carousel: from the hill onto its roof
+tp -2800 720 100 90
+wait 10
+aim -1180 100
+until x > -2400 60
+press A 12
+until grounded == 1 5
+wait 45
+goto -1180 100 60 90
+stop
+wait 20
+objects bhvMncBalloon
+echo == Mount Boo: up its second ramp, a backflip onto the peak
+tp 3130 1000 3780 60
+wait 20
+goto 3960 4230 60
+stop
+expect y > 1380
+tp 4110 1440 4190 270
+wait 20
+hold Z
+wait 4
+press A 12
+release Z
+wait 14
+aim 4500 4210
+wait 14
+stop
+wait 20
+expect y > 1800
+goto 4490 4210 50
+stop
+wait 3
+echo == above the big top: cannon to the nest, up its mast
+tp 3480 480 -500 180
+wait 20
+aim 3480 -1190
+wait 90
+stop
+wait 160
+stick 0 -40
+wait 3
+stop
+wait 3
+press A 3
+wait 220
+expect y > 2400
+echo == the last one: the mast on the pier
+tp -3330 160 -5950 180
+wait 5
+aim -3330 -6110
+press A 8
+wait 12
+stick 0 80
+wait 130
+stop
+fast off
+wait 60
+shot balloon_star.png
+wait 100
+echo == the star by the moon fountain
+tp 120 170 250 180
+wait 20
+aim 120 -150
+wait 5
+press A 12
+until star5 == 1 60
+stop
+expect star5 == 1

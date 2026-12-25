@@ -357,10 +357,10 @@ def wheel(k):
     k.a.add("stage_bulbs", p.ribbon([(x0, 0), (x1, 0)], 60, 0).move(0, top - 70, z1 + 4), col=False)
     for s in (-1, 1):
         rail_(k, [(s * 418, top, z0 + 20), (s * 418, top, z1 - 12), (s * 320, top, z1 - 12)])
-        k.a.add("gate_post", p.post(s * 330, z1 + 40, 22, 130, 640, "gold") + sphere(s * 330, 660, z1 + 40, 36, 6, 4, "lamp"), col=False)
-        k.a.collision("gate_post_solid", p.post(s * 330, z1 + 40, 28, 130, 640, None))
-        k.glow(s * 330, 660, z1 + 40, "glow", WARM, 1000, 1.0)
-    k.a.add("wheel_sign", p.sign_board("sign_wheel", 560, 230).move(0, 440, z1 + 52), col=False)
+        k.a.add("gate_post", p.post(s * 330, z1 + 40, 22, 130, 880, "gold") + sphere(s * 330, 900, z1 + 40, 36, 6, 4, "lamp"), col=False)
+        k.a.collision("gate_post_solid", p.post(s * 330, z1 + 40, 28, 130, 880, None))
+        k.glow(s * 330, 900, z1 + 40, "glow", WARM, 1000, 1.0)
+    k.a.add("wheel_sign", p.sign_board("sign_wheel", 560, 230).move(0, 640, z1 + 52), col=False)
     k.pool(0, z1 + 480, 620)
     k.glow(x, y, z + 420, "glow_big", WARM, 2400, 0.5)
 

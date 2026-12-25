@@ -1,7 +1,18 @@
-# High striker: crate, four boards with single jumps, and a ground pound from the top board that lands on the pad.
+# High striker: crate, four boards with single jumps, a ground pound from the top board onto the pad:
+# the bell rings and drops star 3. Before that a pound from the ground: the puck climbs a little and falls back.
 boot mnc
 wait 100
 god on
+echo == from the ground: not enough
+tp 1255 230 -298 -78
+wait 20
+press A 12
+wait 6
+press Z 4
+wait 20
+shot striker_low.png
+wait 100
+expect near 1255 218 -298 170
 fast on
 echo == ground to crate
 tp 860 180 389 102
@@ -54,6 +65,7 @@ stop
 wait 25
 expect y > 1030
 echo == ground pound
+fast off
 tp 1308 1070 -2 -170
 wait 20
 aim 1255 -298
@@ -62,6 +74,19 @@ press A 12
 wait 11
 stop
 press Z 4
-wait 60
+until y < 260 60
 expect near 1255 218 -298 170
-expect y > 210
+wait 18
+shot striker_up.png
+wait 24
+shot striker_bell.png
+wait 40
+shot striker_star.png
+wait 100
+echo == the star
+aim 1255 -298
+wait 2
+press A 10
+until star2 == 1 60
+stop
+expect star2 == 1

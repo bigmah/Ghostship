@@ -92,14 +92,14 @@ static void cart_camera(void) {
     if (at > AT_LEAP - 3.0f && at < AT_LANDING - 7.0f) {
         vec3f_set(eye, o->oPosX * 0.55f - 250.0f, 2330.0f, -7560.0f);
         vec3f_set(focus, o->oPosX, o->oPosY + 60.0f, o->oPosZ);
-        hold_camera(eye, focus, 0.35f);
+        mnc_ride_camera(eye, focus, 0.35f);
         return;
     }
     track_point(at - 6.6f, eye);
     track_point(at + 2.6f, focus);
     eye[1] += (at > AT_TUNNEL && at < AT_ARRIVING + 4.0f) ? 330.0f : 430.0f; // the tunnel is low
     focus[1] += 150.0f;
-    hold_camera(eye, focus, o->oAction == CART_LEAVES ? 0.25f : 0.4f);
+    mnc_ride_camera(eye, focus, o->oAction == CART_LEAVES ? 0.25f : 0.4f);
 }
 
 #define SEAT_BACK 36.0f // the seat is behind the middle of the cart

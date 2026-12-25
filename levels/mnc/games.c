@@ -111,7 +111,7 @@ static void striker_camera(f32 puckY) {
     Vec3f eye, focus;
     f32 s = sins(o->oFaceAngleYaw), c = coss(o->oFaceAngleYaw);
 
-    vec3f_set(eye, sStrikerFoot[0] + 1500.0f * s - 420.0f * c, sStrikerFoot[1] + 420.0f, sStrikerFoot[2] + 1500.0f * c + 420.0f * s);
+    vec3f_set(eye, sStrikerFoot[0] + 1500.0f * s + 720.0f * c, sStrikerFoot[1] + 420.0f, sStrikerFoot[2] + 1500.0f * c - 720.0f * s);
     vec3f_set(focus, sStrikerFoot[0], sStrikerFoot[1] + 330.0f + puckY * 0.55f, sStrikerFoot[2]);
     hold_camera(eye, focus, 0.22f);
 }
@@ -353,9 +353,15 @@ void bhv_mnc_ringmaster_loop(void) {
             break;
         case 2:
             show_camera();
-            if (cur_obj_update_dialog_with_cutscene(MARIO_DIALOG_LOOK_FRONT, DIALOG_FLAG_NONE, CUTSCENE_DIALOG, DIALOG_227)) {
+            if (cur_obj_update_dialog(MARIO_DIALOG_LOOK_FRONT, DIALOG_FLAG_TEXT_DEFAULT, DIALOG_227, 0)) {
                 play_music(SEQ_PLAYER_LEVEL, SEQUENCE_ARGS(4, SEQ_EVENT_BOSS), 0);
                 gMncShowState = 2;
+                boo = mnc_find(bhvBalconyBigBoo);
+                if (boo != NULL) { // he goes 1500 from home: from the middle that's the whole ring
+                    boo->oHomeX = 0.0f;
+                    boo->oHomeY = 40.0f;
+                    boo->oHomeZ = 0.0f;
+                }
                 o->oAction = 3;
             }
             break;

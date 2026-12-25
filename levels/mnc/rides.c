@@ -51,6 +51,15 @@ void bhv_mnc_gondola_loop(void) {
     mnc_move_to(x, y, wheel->oPosZ);
 
     // It swings a little on its pin when Mario lands on it. Only what is seen swings, the floor stays level.
+    if (on && !(absf(o->oPosX - wheel->oPosX) < 420.0f && o->oPosY < wheel->oPosY)) {
+        // seen from the south, outside the wheel's legs; on the way up the plank and its star come into view
+        Vec3f eye, focus;
+        f32 east = 200.0f * sins(angle);
+
+        vec3f_set(eye, o->oPosX - 330.0f - east, o->oPosY + 150.0f, o->oPosZ + 1250.0f);
+        vec3f_set(focus, o->oPosX + 140.0f + east, o->oPosY - 230.0f, o->oPosZ);
+        mnc_ride_camera(eye, focus, 0.12f);
+    }
     if (on && !o->oWasOn) {
         o->oSwayVel += (gMarioState->pos[0] < o->oPosX) ? -90.0f : 90.0f;
         cur_obj_play_sound_2(SOUND_GENERAL_BOAT_TILT2);

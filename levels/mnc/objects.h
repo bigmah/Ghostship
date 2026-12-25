@@ -86,6 +86,7 @@ void mnc_move_to(f32 x, f32 y, f32 z);                              // moves o a
 void mnc_draw_tilted(s16 pitch, s16 yaw, s16 roll);                 // after the collision was loaded: tilts what is seen only
 void mnc_confetti(struct Object *at, f32 up, s32 count, f32 speed); // a burst of paper
 struct Object *mnc_find(const BehaviorScript *behavior);            // the first object with this behavior, or NULL
+void mnc_ride_camera(Vec3f eye, Vec3f focus, f32 speed);            // hold_camera until the player presses a C button
 s32 mnc_mario_on(void);                                             // is Mario standing on o?
 extern s32 gMncShowState;                                           // big top: 0 before the show, 1 announced, 2 fight, 3 over
 

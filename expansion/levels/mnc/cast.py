@@ -12,7 +12,7 @@ WARM = (1.0, 0.72, 0.38)
 
 def stars(k):
     a = k.a
-    a.obj("MODEL_STAR", "bhvStar", (2700, l.HELTER_TOP + 170, -3600), param="0x00000000", note="star 1: balcony of the helter-skelter")
+    a.obj("MODEL_STAR", "bhvStar", (2700, l.HELTER_TOP + 130, -3600), param="0x00000000", note="star 1: balcony of the helter-skelter")
     # star 2 is the big top's (bigtop.py), star 3 falls out of the high striker (its pad has the index)
     a.obj("MODEL_STAR", "bhvStar", (-2560, 1590, -5830), param="0x03000000", note="star 4: signal box")
     a.obj("MODEL_NONE", "bhvHiddenRedCoinStar", (l.FIRE[0], 400, l.FIRE[1]), param="0x04000000", note="star 5: over the camp fire")
@@ -74,7 +74,7 @@ def enemies(k):
     put("MODEL_BOO", "bhvBoo", 5000, 4300, y=l.STEP_1)
     put("MODEL_BOO", "bhvBoo", 4450, 3000, acts="ACT_1 | ACT_4 | ACT_6", y=l.STEP_1)
     # flying and buzzing
-    for x, y, z in ((-900, 330, -5200), (2300, 330, -5200), (0, 1080, 4650)):
+    for x, y, z in ((-2250, 330, -5450), (3350, 330, -5450), (0, 1080, 4650)):
         put("MODEL_FLYGUY", "bhvFlyGuy", x, z, y=y)
     put("MODEL_AMP", "bhvCirclingAmp", 3480, -1190, 130, "1 << 16")
     put("MODEL_AMP", "bhvCirclingAmp", -3330, -5300, 90, "0 << 16", y=140)

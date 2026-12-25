@@ -1,0 +1,101 @@
+# Star 5: all eight red coins of the back lot (each adds two coins; the wait lets one collected in passing be counted), then the
+# star over the camp fire.
+boot mnc
+wait 100
+god on
+fast on
+echo == behind the fortune teller
+tp -5260 200 3100 180
+wait 20
+goto -5260 2860 40
+echo == behind the caravans
+tp -3950 200 4700 0
+wait 20
+goto -3950 4830 40
+tp -5250 200 3600 -120
+wait 20
+goto -5450 3500 40
+echo == under the cage wagon
+tp -2010 200 3100 -20
+wait 20
+goto -2130 3420 40
+stop
+wait 5
+expect coins == 8
+echo == on the crates
+tp -3190 200 4330 270
+wait 20
+aim -3330 4260
+wait 2
+press A 12
+wait 10
+stop
+wait 20
+expect coins == 10
+echo == washing pole, and from its top to the roof of the green caravan
+tp -2280 200 4000 0
+wait 20
+aim -2280 4150
+wait 4
+press A 8
+wait 12
+stick 0 80
+wait 90
+stop
+wait 10
+stick 0 80
+wait 30
+stop
+wait 10
+expect coins == 12
+press Z
+wait 60
+tp -3010 200 4050 0
+wait 20
+aim -3010 4180
+wait 4
+press A 8
+wait 12
+stick 0 80
+wait 90
+stop
+wait 10
+stick 0 80
+wait 30
+stop
+wait 20
+stick 60 0
+wait 13
+stop
+wait 5
+press A 12
+wait 25
+stop
+wait 40
+expect y > 500
+expect coins == 14
+echo == on the coaster, from the roof of the next caravan
+tp -3330 640 3090 180
+wait 30
+aim -3700 2700
+wait 6
+press A 12
+wait 24
+stop
+wait 20
+expect y > 600
+goto -3960 2723 60
+wait 5
+expect coins == 16
+expect redcoins == 8
+echo == the star over the camp fire
+wait 200
+shot red_star.png
+tp -3900 140 3750 180
+wait 20
+aim -3900 3350
+wait 7
+press A 12
+until star4 == 1 40
+stop
+expect star4 == 1
