@@ -1,0 +1,38 @@
+# Star 4: up the marble run against the marbles (act 4 has two more of them), then the hopper on top of the bookcase.
+boot tbt 4
+wait 60
+tp 3500 10 4180 90
+wait 5
+goto 5450 4180 80 200
+goto 6130 3500 80 200
+goto 5450 2820 90 200
+goto 4770 3500 90 200
+goto 5450 4180 90 200
+goto 6130 3500 90 200
+goto 5450 2820 90 200
+goto 4770 3500 90 200
+goto 5450 4180 90 200
+goto 6130 3500 90 200
+goto 5450 2820 90 200
+goto 4770 3500 90 200
+goto 5450 4180 90 200
+goto 6100 3400 90 200
+goto 6130 2350 90 200
+stop
+wait 25
+aim 6130 1800
+wait 8
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 6130 1800
+wait 4
+stop
+wait 40
+aim 6130 1800
+wait 20
+press A 20
+until coursestars == 1 60
+expect coursestars == 1

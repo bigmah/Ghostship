@@ -1,0 +1,45 @@
+# Star 3: hit the first domino, wait for the wave, walk up the fallen ones into the toy chest.
+boot tbt 3
+wait 40
+tp -2130 5 5760 90
+wait 5
+goto -1900 5710 20 60
+stop
+wait 5
+aim -1700 5700
+wait 6
+press B 5
+wait 6
+stop
+wait 420
+goto -1688 5699 25 90 0.4
+goto -1592 5699 25 90 0.4
+goto -1573 5677 25 90 0.4
+goto -1464 5659 25 90 0.4
+goto -1448 5629 25 90 0.4
+goto -1328 5587 25 90 0.4
+goto -1313 5553 25 90 0.4
+goto -1184 5485 25 90 0.4
+goto -1170 5447 25 90 0.4
+goto -1033 5351 25 90 0.4
+goto -1015 5315 25 90 0.4
+goto -867 5191 25 90 0.4
+goto -844 5155 25 90 0.4
+goto -680 5005 25 90 0.4
+goto -599 4929 45 90
+goto -349 4730 45 90
+goto -11 4576 45 90
+goto 434 4640 45 90
+goto 829 4998 45 90
+goto 1213 5416 45 90
+goto 1718 5814 45 90
+goto 2520 5705 45 90
+aim 3300 5700
+until x > 3420 120
+until grounded == 1 60
+goto 4500 5650 60 200
+aim 4800 5650
+wait 4
+press A 20
+until coursestars == 1 60
+expect coursestars == 1

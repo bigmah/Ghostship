@@ -1,0 +1,150 @@
+# Up the open drawers, over the ruler, onto the third board.
+boot tbt
+wait 60
+tp 5050 50 -3300 -100
+stop
+wait 25
+aim 4560 -3496
+wait 10
+press A 12
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 4560 -3496
+wait 4
+stop
+until action < 16 200
+expect floory > 170
+aim 4250 -3496
+wait 2
+press A 16
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 4250 -3496
+wait 4
+stop
+until action < 16 200
+expect floory > 350
+aim 4300 -3880
+wait 2
+press A 22
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 4300 -3880
+wait 4
+stop
+until action < 16 200
+expect floory > 500
+goto 5250 -3890 50 250
+stop
+wait 25
+aim 5680 -3910
+wait 3
+press A 14
+wait 9
+until grounded == 1 120
+stop
+wait 25
+expect floory > 700
+aim 5600 -4240
+wait 2
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 5600 -4240
+wait 4
+stop
+until action < 16 200
+expect floory > 900
+goto 4550 -4240 50 250
+stop
+wait 25
+aim 4120 -4260
+wait 3
+press A 14
+wait 9
+until grounded == 1 120
+stop
+wait 25
+expect floory > 1100
+aim 4200 -4590
+wait 2
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 4200 -4590
+wait 4
+stop
+until action < 16 200
+expect floory > 1300
+goto 5250 -4590 50 250
+stop
+wait 25
+aim 5680 -4610
+wait 3
+press A 14
+wait 9
+until grounded == 1 120
+stop
+wait 25
+expect floory > 1500
+aim 5600 -4950
+wait 2
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 5600 -4950
+wait 4
+stop
+until action < 16 200
+expect floory > 1700
+goto 4550 -4940 40 250
+stop
+wait 25
+aim 4120 -4960
+wait 3
+press A 14
+wait 9
+until grounded == 1 120
+stop
+wait 25
+expect floory > 1900
+aim 4200 -5270
+wait 2
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 4200 -5270
+wait 4
+stop
+until action < 16 200
+expect floory > 2100
+aim 4300 -5500
+wait 2
+press A 22
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 4300 -5500
+wait 4
+stop
+until action < 16 200
+expect floory > 2190
+goto 5560 -5480 60 250
+goto 5560 -3500 40 250
+goto 5560 -2600 60 250
+expect floory > 2540

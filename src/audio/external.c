@@ -328,6 +328,8 @@ u8 sBackgroundMusicDefaultVolume[] = {
     73,  // SEQ_LEVEL_SSS
     71,  // SEQ_LEVEL_MNC
     75,  // SEQ_LEVEL_SLO
+    100, // SEQ_TBT_NOTE
+    100, // SEQ_TBT_WHISTLE
 };
 
 STATIC_ASSERT(ARRAY_COUNT(sBackgroundMusicDefaultVolume) == SEQ_COUNT,

@@ -1,0 +1,36 @@
+# Star 6: bricks, Jack's lid, wait for the tune, up with the clown, land on the moon of the turning mobile.
+boot tbt 6
+wait 40
+tp -3700 5 5300 -140
+wait 20
+aim -3978 4903
+wait 2
+press A 20
+wait 9
+until grounded == 1 60
+stop
+wait 10
+expect floory == 170
+aim -4259 4591
+wait 3
+press A 20
+wait 9
+until grounded == 1 60
+stop
+wait 10
+expect floory == 340
+goto -4259 4591 40 60
+stop
+# the moon has to come by first
+wait 510
+aim -3880 4250
+wait 5
+press A 25
+wait 9
+until grounded == 1 60
+stop
+until vy > 100 200
+wait 45
+aim -4180 4060
+until coursestars == 1 120
+expect coursestars == 1

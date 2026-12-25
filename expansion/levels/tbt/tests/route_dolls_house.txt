@@ -1,0 +1,27 @@
+# Inside: hall, stairs, bathroom, bedroom. Then the hidden stair (tp behind the closed fire), attic, hatch down to the bedroom.
+boot tbt
+wait 60
+warp tbt 2 0x0E
+wait 20
+goto -330 700 40 250
+goto -330 -900 60 250
+expect floory > 790
+goto -330 -1050 50 250
+goto -900 -1050 60 250
+goto -900 300 60 250
+goto -900 -1050 60 250
+goto -330 -1050 60 250
+goto 900 -1050 60 250
+goto 1100 0 60 250
+goto 1500 700 60 250
+tp 1500 10 -1650 -90
+wait 10
+goto 1100 -1700 60 100
+goto -1250 -1700 60 500
+expect floory > 1590
+goto -1250 -1000 60 200
+goto 0 0 60 200
+goto 900 900 60 200
+goto 1350 900 60 200
+wait 40
+expect floory < 810

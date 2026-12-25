@@ -1,0 +1,17 @@
+# Blue coin switch on the bed and its six coins.
+boot tbt
+wait 60
+tp -3900 1900 1750 180
+wait 40
+press A 8
+wait 8
+press Z 4
+wait 50
+goto -4300 1000 60 200
+goto -4400 200 60 200
+goto -4300 -600 60 200
+goto -4700 -1300 60 200
+goto -5400 -1350 60 200
+goto -5900 -800 50 200
+wait 5
+expect coins == 30

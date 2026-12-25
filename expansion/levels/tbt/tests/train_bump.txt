@@ -1,0 +1,9 @@
+# Who stands on the rails is tossed aside, not run over or carried through a wall.
+boot tbt
+wait 40
+tp 1700 40 3480 0
+wait 60
+expect hp < 8
+until grounded == 1 60
+expect floory >= 0
+expect floory < 230

@@ -1,0 +1,18 @@
+# The clockwork guard at the gate: he hits when Mario stands still, and three coins jump out when Mario lands on him.
+boot tbt 1
+wait 40
+tp 1300 20 1880 -90
+wait 14
+goto 850 1880 20 60
+stop
+wait 40
+expect hp < 8
+# now he has run down: jump on him
+wait 20
+aim -500 1880
+wait 5
+press A 14
+wait 20
+aim 700 1880
+wait 60
+expect coins > 0
