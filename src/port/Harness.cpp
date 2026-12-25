@@ -421,6 +421,17 @@ bool Run(const Command& c) {
             const float dx = m->pos[0] - F(c, 2), dy = m->pos[1] - F(c, 3), dz = m->pos[2] - F(c, 4);
             ok = sqrtf(dx * dx + dy * dy + dz * dz) < F(c, 5, 100);
             timeout = I(c, 6, 300);
+        } else if (S(c, 1) == "obj") {
+            // until obj <behavior> <index> near <x> <y> <z> <radius> [timeout] | ... yaw <degrees> <tolerance> [timeout]
+            Object* o = FindObject(S(c, 2), I(c, 3, 0));
+            const bool near = S(c, 4) == "near";
+            if (o != nullptr && near) {
+                const float dx = o->oPosX - F(c, 5), dy = o->oPosY - F(c, 6), dz = o->oPosZ - F(c, 7);
+                ok = sqrtf(dx * dx + dy * dy + dz * dz) < F(c, 8, 100);
+            } else if (o != nullptr) {
+                ok = fabsf(remainderf(o->oFaceAngleYaw * 360.0f / 65536.0f - F(c, 5), 360.0f)) < F(c, 6, 3);
+            }
+            timeout = I(c, near ? 9 : 7, 300);
         } else {
             float value = 0;
             if (!Value(S(c, 1), &value)) {
