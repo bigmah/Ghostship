@@ -68,6 +68,19 @@ def ramp_height(i):
     return h
 
 
+# what breaks the walls (nooks.py). Alcoves: ring, degrees, width, depth
+NOOKS = {"cellar": (0, -50, 340, 290), "cider": (0, 119, 340, 280), "logs": (2, -62, 330, 230), "oven": (3, -38, 330, 230)}
+HILL_HOUSE = (1, 33)        # ring, degrees: the round door in the earth bank, seen from the start
+SPRING = 88                 # degrees: a little stream runs down over all terraces here
+
+
+def nook(ring, deg, w, d):
+    """Its hole: the four corners, from a little in front of the wall."""
+    a, r = math.radians(deg), wobble(deg, TERRACES[ring][0])
+    s, c = math.sin(a), math.cos(a)
+    return [(MILL[0] + x * c + z * s, MILL[1] - x * s + z * c) for x, z in ((-w / 2, r + 46), (w / 2, r + 46), (w / 2, r - d), (-w / 2, r - d))]
+
+
 # -- water
 RIVER = [(5330, -6500), (5330, -5700), (5150, -4600), (4750, -3300), (4430, -2300), (4350, -1300), (4250, -400), (3850, 550), (3100, 1550), (2050, 2450),
          (700, 2950), (-900, 3150), (-2300, 3500), (-3400, 3700), (-4700, 3900), (-5700, 3980), (-7000, 4050)]
@@ -82,6 +95,7 @@ FLUME = [(4560, -2740, 1200), (4640, -3500, 1215), (4600, -4500, 1240), (4380, -
 HANGING = ((4110, 1200, -2560), (1720, 1240, -1880))  # the hanging bridge from the deck to the third terrace
 WHEEL = (4565, 510, -1400, 740, 340)    # centre, radius of the pins its boards hang on, width (along x) of the water wheel
 RACE = (4365, -2330, 4790, -470)        # deep channel under the wheel (x0, z0, x1, z1)
+RACE_STILL = -760                       # south of this the river stands still in it: whoever drifts stops where the boards come up
 
 # -- houses and yards: centre x, z, half sizes, height, softness of the slope around
 WATERMILL = (4790, -2150, 6150, -650)   # footprint; the first 270 units are only one storey: a terrace at LOFT_Y
@@ -98,7 +112,7 @@ PATCH_Y = 210
 MAZE = (-6600, -6500, 580, 6)           # corner, size of a cell, cells
 MAZE_Y = 190
 CANNON = (-1700, 4720, 440)             # x, z, ground
-LODGE = (-4060, -720, 300)              # x, z, radius of the pumpkin in which the Wiggler lives
+LODGE = (-4210, -590, 400)              # x, z, radius of the pumpkin in which the Wiggler lives
 STONE = (-380, -5980, 400, 2350)        # the Old Stone: x, z, radius, height
 BRIDGE = (700, 2160, 3740, 270, 560)    # covered bridge: x, z from, z to, deck height, width
 PLANK_BRIDGE = (3420, 5080, -120, 235)  # x from, x to, z, deck height

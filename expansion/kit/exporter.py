@@ -15,7 +15,7 @@ from sm64kit import LAYERS, GBI_FORMATS, REPO, SCALE, to_blender, Area, Model
 
 FORCE_SURFACES = {"SURFACE_0004", "SURFACE_FLOWING_WATER", "SURFACE_DEEP_MOVING_QUICKSAND", "SURFACE_SHALLOW_MOVING_QUICKSAND",
                   "SURFACE_MOVING_QUICKSAND", "SURFACE_HORIZONTAL_WIND", "SURFACE_INSTANT_MOVING_QUICKSAND"}
-LAYER_ORDER = ["opaque", "decal", "alpha", "transparent", "transparent_decal"]
+LAYER_ORDER = ["opaque", "decal", "alpha", "transparent", "transparent_decal", "transparent_late"]
 COINS = {"bhvYellowCoin": 1, "bhvOneCoin": 1, "bhvRedCoin": 2, "bhvThreeCoinsSpawn": 3, "bhvTenCoinsSpawn": 10,
          "bhvHiddenBlueCoin": 5, "bhvGoomba": 1, "bhvBobomb": 1}
 
@@ -287,7 +287,7 @@ def words(data):
 
 
 def combiner(m):
-    if m["layer"] in ("transparent", "transparent_decal"):
+    if m["layer"].startswith("transparent"):
         # opacity from the primitive colour: it survives fog, which takes over the vertex alpha
         return ("gsDPSetCombineLERP(TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0)"
                 if m["tex"] else "gsDPSetCombineLERP(0, 0, 0, SHADE, 0, 0, 0, PRIMITIVE, 0, 0, 0, SHADE, 0, 0, 0, PRIMITIVE)")
@@ -383,13 +383,17 @@ class Writer:
         end = ["gsDPPipeSync()"]
         comb = combiner(m)
         mode = LAYERS[layer][1]
+        own = next(q for name, q in LAYERS.values() if name == LAYERS[layer][0])  # what the layer's next list expects
         if fog:
             c, a, b = self.level.fog_def
             r, g, bl = (int(round(x * 255)) for x in c)
             begin += ["gsDPSetCycleType(G_CYC_2CYCLE)", f"gsDPSetRenderMode(G_RM_FOG_SHADE_A, {mode}2)",
                       f"gsDPSetFogColor({r}, {g}, {bl}, 255)", f"gsSPFogPosition({a}, {b})", "gsSPSetGeometryMode(G_FOG)"]
-            end += ["gsDPSetCycleType(G_CYC_1CYCLE)", f"gsDPSetRenderMode({mode}, {mode}2)", "gsSPClearGeometryMode(G_FOG)"]
+            end += ["gsDPSetCycleType(G_CYC_1CYCLE)", f"gsDPSetRenderMode({own}, {own}2)", "gsSPClearGeometryMode(G_FOG)"]
             comb = second_cycle(comb)
+        elif mode != own:
+            begin.append(f"gsDPSetRenderMode({mode}, {mode}2)")
+            end.append(f"gsDPSetRenderMode({own}, {own}2)")
         if clear:
             begin.append(f"gsSPClearGeometryMode({' | '.join(clear)})")
             end.append(f"gsSPSetGeometryMode({' | '.join(clear)})")

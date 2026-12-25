@@ -355,8 +355,8 @@ void bhv_wmh_hay_bale_loop(void) {
 }
 
 /* ---- the pumpkin with the lodger -------------------------------------------------------------------------------------------------- *
- * In the first acts it only grumbles. In the fifth it bursts when Mario comes into the patch and lets the Wiggler out; the Wiggler's
- * own dialog isn't used, because it speaks of a flooded cave. Afterwards the shell stays.                                              */
+ * In the first acts it only grumbles. In the fifth it bursts when Mario comes into the patch and lets the Wiggler out. This object speaks
+ * for him, because his own words are about a flooded cave, and because his own camera ends up in the wall. Afterwards the shell stays.   */
 enum { PUMPKIN_STILL, PUMPKIN_SHAKE, PUMPKIN_BURST, PUMPKIN_TALK, PUMPKIN_FIGHT, PUMPKIN_SHELL };
 #define oLodger  OBJECT_FIELD_OBJ(0x1B)
 #define oWait    OBJECT_FIELD_S32(0x1C)
@@ -379,6 +379,70 @@ static void pumpkin_solid(const Collision *shape) {
     o->oCollisionDistance = 1600.0f;
     o->collisionData = (void *) shape;
     load_object_collision_model();
+}
+
+/* Behind Mario and above him, with the Wiggler's head in the middle. */
+static void talk_camera(struct Object *w) {
+    f32 *p = gMarioState->pos;
+    f32 dx = p[0] - w->oPosX, dz = p[2] - w->oPosZ, l = sqrtf(dx * dx + dz * dz) + 1.0f;
+
+    cc_camera_hold(p[0] + 450.0f * dx / l + 130.0f * dz / l, p[1] + 260.0f, p[2] + 450.0f * dz / l - 130.0f * dx / l, w->oPosX, w->oPosY + 130.0f, w->oPosZ, 30);
+}
+
+/* The whole patch, from its south-western corner. It follows Mario only a little and slowly, so that one sees both of them. */
+static void arena_camera(void) {
+    f32 fx = PATCH_X + 0.6f * (gMarioState->pos[0] - PATCH_X), fz = PATCH_Z + 0.6f * (gMarioState->pos[2] - PATCH_Z);
+
+    cc_camera_hold(fx - 960.0f, o->oPosY + 850.0f, fz + 1150.0f, fx, o->oPosY + 110.0f, fz, 30);
+}
+
+/* Both of them from the side on which the patch is wide, so that no wall and no pumpkin gets in between. */
+static void hurt_camera(struct Object *w) {
+    f32 *p = gMarioState->pos;
+    f32 mx = (p[0] + w->oPosX) * 0.5f, mz = (p[2] + w->oPosZ) * 0.5f;
+    f32 cx = PATCH_X - 100.0f - mx, cz = PATCH_Z + 150.0f - mz, l = sqrtf(cx * cx + cz * cz) + 1.0f;
+    f32 sx = -(w->oPosZ - p[2]), sz = w->oPosX - p[0], k = sqrtf(sx * sx + sz * sz) + 1.0f;
+
+    if (sx * cx + sz * cz < 0.0f) {
+        k = -k;
+    }
+    cx = 0.45f * cx / l + 0.55f * sx / k;
+    cz = 0.45f * cz / l + 0.55f * sz / k;
+    l = sqrtf(cx * cx + cz * cz) + 0.01f;
+    cc_camera_hold(mx + 690.0f * cx / l, o->oPosY + 400.0f, mz + 690.0f * cz / l, mx, o->oPosY + 135.0f, mz, 24);
+}
+
+/* After each of the three hits he says something. What he does then is as in wiggler_act_jumped_on(). */
+static void lodger_hurt(struct Object *w) {
+    static const s16 words[3] = { DIALOG_152, DIALOG_168, DIALOG_199 };
+
+    w->oTimer = 0; // keeps him from speaking himself
+    if (w->header.gfx.scale[1] < 4.0f || w->oHealth < 2 || w->oHealth > 4) {
+        o->oWait = 0;
+        return;
+    }
+    if (++o->oWait < 22) {
+        return;
+    }
+    hurt_camera(w);
+    if (o->oWait == 22) {
+        cur_obj_play_sound_2(SOUND_OBJ_WIGGLER_TALK);
+    }
+    if (cur_obj_update_dialog(MARIO_DIALOG_LOOK_UP, DIALOG_FLAG_TEXT_DEFAULT, words[w->oHealth - 2], 0)) {
+        o->oWait = 0;
+        if (--w->oHealth == 1) {
+            w->oAction = WIGGLER_ACT_SHRINK;
+            w->oIntangibleTimer = -1;
+        } else {
+            w->oAction = WIGGLER_ACT_WALK;
+            w->oMoveAngleYaw = w->oFaceAngleYaw;
+            if (w->oHealth == 2) {
+                play_sound(SOUND_OBJ_WIGGLER_JUMP, w->header.gfx.cameraToObject);
+                w->oForwardVel = 10.0f;
+                w->oVelY = 70.0f;
+            }
+        }
+    }
 }
 
 static void lodger_leaves(void) {
@@ -439,7 +503,7 @@ void bhv_wmh_pumpkin_loop(void) {
             break;
 
         case PUMPKIN_SHAKE:
-            cc_camera_hold(o->oPosX - 200.0f, o->oPosY + 430.0f, o->oPosZ + 1350.0f, o->oPosX, o->oPosY + 190.0f, o->oPosZ, 0);
+            cc_camera_hold(o->oPosX - 520.0f, o->oPosY + 470.0f, o->oPosZ + 1400.0f, o->oPosX, o->oPosY + 220.0f, o->oPosZ, 0);
             pumpkin_wobble(0.4f + o->oTimer / 45.0f);
             if (o->oTimer % 12 == 4) {
                 play_sound(SOUND_OBJ_MAD_PIANO_CHOMPING, gGlobalSoundSource);
@@ -466,7 +530,7 @@ void bhv_wmh_pumpkin_loop(void) {
             w->oWigglerTargetYaw = atan2s(dz, dx);
             w->oWigglerTimeUntilRandomTurn = 2;
             if (o->oTimer < 55) {
-                cc_camera_hold(o->oPosX - 200.0f, o->oPosY + 430.0f, o->oPosZ + 1350.0f, o->oPosX - 120.0f, o->oPosY + 170.0f, o->oPosZ + 100.0f, 0);
+                cc_camera_hold(o->oPosX - 520.0f, o->oPosY + 470.0f, o->oPosZ + 1400.0f, o->oPosX - 120.0f, o->oPosY + 180.0f, o->oPosZ + 100.0f, 0);
             } else if (o->oTimer > 58 && !(gMarioState->action & ACT_FLAG_AIR)) {
                 o->oAction = PUMPKIN_TALK;
             }
@@ -477,7 +541,8 @@ void bhv_wmh_pumpkin_loop(void) {
             if (o->oTimer == 0) {
                 cur_obj_play_sound_2(SOUND_OBJ_WIGGLER_TALK);
             }
-            if (cur_obj_update_dialog_with_cutscene(MARIO_DIALOG_LOOK_UP, DIALOG_FLAG_NONE, CUTSCENE_DIALOG, DIALOG_202)) {
+            talk_camera(w);
+            if (cur_obj_update_dialog(MARIO_DIALOG_LOOK_UP, DIALOG_FLAG_TEXT_DEFAULT, DIALOG_202, 0)) {
                 o->oAction = PUMPKIN_FIGHT;
             }
             break;
@@ -486,6 +551,12 @@ void bhv_wmh_pumpkin_loop(void) {
             // its home is the middle of the patch
             w->oHomeX = PATCH_X;
             w->oHomeZ = PATCH_Z;
+            if (absf(gMarioState->pos[0] - PATCH_X) < 1500.0f && absf(gMarioState->pos[2] - PATCH_Z) < 1420.0f) {
+                arena_camera();
+            }
+            if (w->oAction == WIGGLER_ACT_JUMPED_ON) {
+                lodger_hurt(w);
+            }
             if (w->oAction == WIGGLER_ACT_FALL_THROUGH_FLOOR) {
                 // at home it would fall back into its cave; here it is gone in a puff
                 if (w->oTimer > 30) {

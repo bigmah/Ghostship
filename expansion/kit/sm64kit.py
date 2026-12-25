@@ -45,6 +45,7 @@ LAYERS = {
     "alpha": ("LAYER_ALPHA", "G_RM_AA_ZB_TEX_EDGE"),
     "transparent": ("LAYER_TRANSPARENT", "G_RM_AA_ZB_XLU_SURF"),
     "transparent_decal": ("LAYER_TRANSPARENT_DECAL", "G_RM_AA_ZB_XLU_DECAL"),
+    "transparent_late": ("LAYER_TRANSPARENT_DECAL", "G_RM_AA_ZB_XLU_SURF"),
 }
 
 
@@ -354,7 +355,8 @@ class Level:
                  alpha=1.0, fit=False, clamp=False, mirror=False, scroll=None, step=0, two_sided=False, collide=True, envmap=False,
                  force=None, fog=True, rot=0, foliage=False):
         """tex: texture name, image or vanilla(...); None is plain colour. tile: units covered by one repeat, or (u, v).
-        layer: opaque, alpha (cut-out), transparent, decal, transparent_decal. shade=False: glows, ignoring light.
+        layer: opaque, alpha (cut-out), transparent, decal, transparent_decal, transparent_late (drawn after the decals: a waterfall in
+        front of shadows and pools of light, which would otherwise shine through it). shade=False: glows, ignoring light.
         fit: faces carry 0..1 UVs of the whole image. scroll: (u, v) repeats per second, in jumps of `step` repeats if given:
         a row of four bulbs with step=0.25 becomes a running light. envmap: shiny metal.
         foliage: lit from above whichever way it faces. rot: turns the texture, in degrees. collide=False: no collision. force: parameter of surfaces that take one (wind, quicksand, flowing water)."""

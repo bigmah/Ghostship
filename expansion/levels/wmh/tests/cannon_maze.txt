@@ -1,0 +1,174 @@
+boot wmh 3
+fast on
+wait 20
+tp -1410 800 5030 180
+until grounded == 1 60
+wait 30
+goto -1410 4850 40 60
+stop
+aimobj BobombBuddy 0 .3
+wait 6
+stop
+press B 2
+wait 40
+press A 2
+wait 40
+press A 2
+wait 200
+press A 2
+wait 40
+press A 2
+wait 60
+echo == shot 1
+god on
+tp -1500 460 4990 180
+wait 10
+goto -1700 4980 50 150
+stop
+wait 10
+dir 180 .35
+until y < 300 90
+stop
+until action == 369 200
+wait 130
+stick -80 0
+wait 45
+stop
+wait 2
+press A 2
+wait 25
+expect vy != 0
+until grounded == 1 500
+wait 5
+state
+expect x > -4200
+echo == shot 2
+god on
+tp -1500 460 4990 180
+wait 10
+goto -1700 4980 50 150
+stop
+wait 10
+dir 180 .35
+until y < 300 90
+stop
+until action == 369 200
+wait 130
+stick -80 0
+wait 45
+stop
+stick 0 60
+wait 6
+stop
+wait 2
+press A 2
+wait 25
+expect vy != 0
+until grounded == 1 500
+wait 5
+state
+expect x > -4200
+echo == shot 3
+god on
+tp -1500 460 4990 180
+wait 10
+goto -1700 4980 50 150
+stop
+wait 10
+dir 180 .35
+until y < 300 90
+stop
+until action == 369 200
+wait 130
+stick -80 0
+wait 45
+stop
+stick 0 60
+wait 11
+stop
+wait 2
+press A 2
+wait 25
+expect vy != 0
+until grounded == 1 500
+wait 5
+state
+expect x > -4200
+echo == shot 4
+god on
+tp -1500 460 4990 180
+wait 10
+goto -1700 4980 50 150
+stop
+wait 10
+dir 180 .35
+until y < 300 90
+stop
+until action == 369 200
+wait 130
+stick -80 0
+wait 45
+stop
+stick 0 60
+wait 16
+stop
+wait 2
+press A 2
+wait 25
+expect vy != 0
+until grounded == 1 500
+wait 5
+state
+expect x > -4200
+echo == shot 5
+god on
+tp -1500 460 4990 180
+wait 10
+goto -1700 4980 50 150
+stop
+wait 10
+dir 180 .35
+until y < 300 90
+stop
+until action == 369 200
+wait 130
+stick -80 0
+wait 45
+stop
+stick 0 60
+wait 21
+stop
+wait 2
+press A 2
+wait 25
+expect vy != 0
+until grounded == 1 500
+wait 5
+state
+expect x > -4200
+echo == shot 6
+god on
+tp -1500 460 4990 180
+wait 10
+goto -1700 4980 50 150
+stop
+wait 10
+dir 180 .35
+until y < 300 90
+stop
+until action == 369 200
+wait 130
+stick -80 0
+wait 45
+stop
+stick 0 -60
+wait 8
+stop
+wait 2
+press A 2
+wait 25
+expect vy != 0
+until grounded == 1 500
+wait 5
+state
+expect x > -4200

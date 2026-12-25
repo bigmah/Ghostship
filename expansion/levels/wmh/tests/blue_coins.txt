@@ -10,8 +10,14 @@ wait 12
 press Z 5
 wait 40
 echo == six blue coins, five each
+goto 2480 3130 50 150
+goto 2230 3720 60 150
 goto 2720 3640 50 150
-goto 2900 3950 50 150
-goto 2760 4350 50 150
-until coins >= 15 30
+goto 2900 3950 60 150
+goto 2760 4350 60 150
+goto 3000 4200 90 150
+goto 3340 3800 90 150
+goto 3300 3400 90 150
+goto 3130 3300 50 150
+until coins >= 30 30
 stop

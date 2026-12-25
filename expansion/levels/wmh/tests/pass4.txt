@@ -1,0 +1,202 @@
+boot wmh 4
+fast on
+wait 20
+expect y > 900
+expect coursestars == 0
+echo == down the road, over the bridge
+goto 470 5200 70 150
+goto 340 4900 70 150
+goto 480 4500 70 150
+goto 690 4100 70 150
+goto 700 3500 70 150
+goto 700 2600 70 150
+goto 700 2050 70 150
+goto 520 1800 70 150
+echo == east to the plank bridge
+goto 700 1800 70 150
+goto 1500 1560 70 150
+goto 2500 700 70 150
+goto 3050 80 70 150
+goto 3400 -120 70 150
+goto 4200 -120 70 150
+goto 4560 -120 40 150
+stop
+wait 5
+echo == into the race
+face 180
+aim 4580 -500
+press A 12
+wait 30
+stop
+wait 10
+stick 0 60
+press A 2
+wait 14
+press A 2
+wait 14
+press A 2
+wait 14
+stop
+until redcoins == 1 200
+echo == up by the wheel
+until grounded == 1 700
+until y > 1130 500
+aim 5200 -900
+wait 14
+stop
+wait 40
+expect y > 1140
+echo == over the flume behind the waterfall
+goto 4950 -1500 70 150
+goto 4950 -1700 70 150
+goto 4910 -2050 70 150
+goto 4905 -2500 70 150
+goto 4600 -2560 50 150
+goto 4600 -2900 50 150
+goto 4630 -3500 50 150
+goto 4600 -4500 60 150
+goto 4400 -5350 60 150
+goto 4270 -6050 60 150
+goto 4270 -6500 70 150
+goto 4600 -6860 70 150
+goto 5000 -6850 70 150
+goto 5330 -6850 60 150
+expect y > 1280
+until redcoins == 2 30
+stop
+echo == through the waterfall onto the rock in the pool
+aim 5000 -5900
+wait 6
+press A 10
+until y < 1200 200
+aim 4850 -5760
+until grounded == 1 200
+stop
+wait 30
+goto 4810 -5830 50 150
+stop
+until redcoins == 3 30
+echo == back to the covered bridge
+aim 4440 -5580
+wait 4
+press A 10
+wait 4
+until grounded == 1 90
+stop
+wait 10
+state
+goto 3950 -5150 70 150
+goto 3300 -4600 70 150
+goto 3250 -3200 70 150
+goto 3380 -1900 70 150
+goto 3300 -800 70 150
+goto 3300 -120 70 150
+goto 3050 80 70 150
+goto 2500 700 70 150
+goto 1500 1560 70 150
+goto 1290 1690 40 150
+stop
+wait 5
+face 0
+echo == over the tree onto the bridge's roof
+aim 1290 2060
+wait 5
+press A 12
+wait 13
+stop
+stick 0 80
+wait 80
+stop
+wait 5
+stick -80 0
+wait 15
+stop
+wait 2
+press A 10
+wait 3
+aim 800 2350
+wait 50
+stop
+wait 20
+expect y > 680
+goto 700 2950 70 150
+expect y > 900
+stop
+until redcoins == 4 30
+echo == down again and to the stepping stone
+goto 700 2300 60 150
+aim 1000 1900
+until y < 400 200
+until grounded == 1 60
+stop
+wait 20
+goto 1500 1650 70 150
+goto 2000 1880 40 150
+stop
+wait 5
+aim 2330 2360
+wait 3
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 10
+aim 2330 2360
+wait 6
+stop
+until redcoins == 5 30
+echo == swims down under the bridge
+aim 1900 2700
+until y < -60 60
+swim 1800 2800
+swim 1250 3150
+swim 800 3150 -100
+swim 690 3150 -90 60
+until redcoins == 6 60
+echo == out on the north bank and to the pond
+swim 420 2450
+until grounded == 1 60
+stop
+goto 290 2150 70 150
+goto -300 1960 70 150
+goto -1500 1700 70 150
+goto -2300 2250 70 150
+goto -3000 2560 50 150
+aim -3300 3000
+until y < -60 90
+swim -3700 3600
+swim -4020 4180 -300 60
+until redcoins == 7 60
+echo == on to the west bridge
+swim -4700 4000
+swim -5300 4230
+swim -5650 4260 -90 110
+until redcoins == 8 90
+expect redcoins == 8
+stop
+wait 190
+echo == out, along the road and over to the island
+swim -5980 4350
+swim -5920 4680 -80 90 400
+stop
+goto -5100 5030 70 250
+goto -4000 5300 70 150
+goto -3800 5050 70 150
+goto -3720 4800 50 150
+expect coursestars == 0
+aim -3500 4500
+until y < -40 90
+swim -3250 3950
+aim -3250 3700
+press A 3
+until grounded == 1 60
+stop
+wait 10
+aim -3250 3700
+wait 2
+press A 14
+wait 4
+until grounded == 1 90
+stop
+wait 1
+until coursestars == 1 90

@@ -142,9 +142,16 @@ def densify(poly, longest=330, closed=True):
     return out if closed else out + [tuple(poly[-1])]
 
 
+# What hangs from the upper edge of a wall, or stands on it: material, from, to (from the edge), v there, distance from the wall
+GRASS_EDGE = (("fringe", -95, 3, 8, 90, 7),)
+
+
 class Region:
-    def __init__(self, name, poly, height, mat=None, wall="cliff", fringe=True, uv=None):
-        self.name, self.poly, self.height, self.mat, self.wall, self.fringe, self.uv = name, poly, height, mat, wall, fringe, uv
+    """wall: material of its sides. foot: the height where that picture begins. fringe: True for grass, or a list like GRASS_EDGE.
+    bare: walls that go down to it get no fringe."""
+    def __init__(self, name, poly, height, mat=None, wall="cliff", fringe=True, uv=None, foot=0, bare=False):
+        self.name, self.poly, self.height, self.mat, self.wall, self.uv, self.foot, self.bare = name, poly, height, mat, wall, uv, foot, bare
+        self.fringe = GRASS_EDGE if fringe is True else fringe or ()
 
 
 class Land:
@@ -156,10 +163,10 @@ class Land:
         self.tris = []
         self.holes = []
 
-    def region(self, name, poly, height, mat=None, wall="cliff", fringe=True, longest=330):
+    def region(self, name, poly, height, mat=None, wall="cliff", fringe=True, longest=330, **more):
         """height: number or f(x, z). mat None keeps the paint below. wall: material of the wall down to lower neighbours."""
         h = height if callable(height) else (lambda x, z, y=height: y)
-        self.regions.append(Region(name, densify(poly, longest), h, mat, wall, fringe))
+        self.regions.append(Region(name, densify(poly, longest), h, mat, wall, fringe, **more))
         return self
 
     def paint(self, poly, mat, uv=None, longest=330, over=()):
@@ -288,7 +295,7 @@ class Land:
             out.face(*pts, mat=mat, uv=uv, smooth=True)
         return out
 
-    def walls(self, fringe_mat="fringe", fringe_h=95, min_fringe=110, cap=None):
+    def walls(self, min_fringe=110):
         """-> (walls, fringe). u runs along the wall without breaks, v is the height."""
         edge = defaultdict(list)
         for i, (t, r) in enumerate(zip(self.T, self.reg)):
@@ -320,12 +327,12 @@ class Land:
                     e = (min(k, n), max(k, n))
                     left.discard(e)
                     l = math.dist(self.P[k], self.P[n])
-                    self._wall(walls, fringe, k, n, run, l, es[e], fringe_mat, fringe_h, min_fringe)
+                    self._wall(walls, fringe, k, n, run, l, es[e], min_fringe)
                     run += l
                     k = n
         return walls, fringe
 
-    def _wall(self, walls, fringe, a, b, run, l, info, fringe_mat, fringe_h, min_fringe):
+    def _wall(self, walls, fringe, a, b, run, l, info, min_fringe):
         t1, r1, t2, r2 = info
         ha, hb = (self.H[(a, r1)], self.H[(a, r2)]), (self.H[(b, r1)], self.H[(b, r2)])
         up1 = (ha[0] + hb[0]) >= (ha[1] + hb[1])
@@ -352,23 +359,149 @@ class Land:
             else:
                 pts, uv = [pts[0], m, pts[3]], [uv[0], um, uv[3]]
                 back = [m, (B[0], yb, B[1]), (B[0], Yb, B[1])], [um, (u1, yb), (u1, Yb)]
-            walls.face(*reversed(back[0]), mat=region.wall, uv=back[1][::-1], smooth=True)
+            walls.face(*reversed(back[0]), mat=region.wall, uv=[(u, v - region.foot) for u, v in back[1][::-1]], smooth=True)
         else:
             keep = [i for i in range(4) if not ((i == 3 and Ya == ya) or (i == 2 and Yb == yb))]
             pts, uv = [pts[i] for i in keep], [uv[i] for i in keep]
         if len(pts) >= 3:
-            walls.face(*pts, mat=region.wall, uv=uv, smooth=True)
-        if region.fringe and fringe_mat and Ya - ya > min_fringe and Yb - yb > min_fringe:
+            walls.face(*pts, mat=region.wall, uv=[(u, v - region.foot) for u, v in uv], smooth=True)
+        ta, tb = Ya - ya, Yb - yb
+        if max(ta, tb) > min_fringe and min(ta, tb) > -1 and not self.regs[lo].bare:
             n = norm((-(B[1] - A[1]), 0, B[0] - A[0]))
-            o = 7
-            f = [(A[0] + n[0] * o, Ya - fringe_h, A[1] + n[2] * o), (B[0] + n[0] * o, Yb - fringe_h, B[1] + n[2] * o),
-                 (B[0] + n[0] * o, Yb + 3, B[1] + n[2] * o), (A[0] + n[0] * o, Ya + 3, A[1] + n[2] * o)]
-            fringe.face(*f, mat=fringe_mat, uv=[(u0, 8), (u1, 8), (u1, 90), (u0, 90)], smooth=True)
+            for mat, y0, y1, v0, v1, o in region.fringe:
+                ka, kb = (min(1, max(.02, t / 1.25 / max(-y0, y1))) for t in (ta, tb))  # it gets lower where the wall does
+                f = [(A[0] + n[0] * o, Ya + y0 * ka, A[1] + n[2] * o), (B[0] + n[0] * o, Yb + y0 * kb, B[1] + n[2] * o),
+                     (B[0] + n[0] * o, Yb + y1 * kb, B[1] + n[2] * o), (A[0] + n[0] * o, Ya + y1 * ka, A[1] + n[2] * o)]
+                fringe.face(*f, mat=mat, uv=[(u0, v0), (u1, v0), (u1, v1), (u0, v1)], smooth=True)
 
 
-# -- painted shadows ----------------------------------------------------------------------------------------------
+def convex_hull(pts):
+    pts = sorted(set(pts))
+    def half(seq):
+        h = []
+        for p in seq:
+            while len(h) > 1 and (h[-1][0] - h[-2][0]) * (p[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0]) <= 0:
+                h.pop()
+            h.append(p)
+        return h[:-1]
+    return half(pts) + half(pts[::-1])
+
+
+def clip(p, poly):
+    """The part of the convex polygon p inside the convex polygon poly (both counter-clockwise)."""
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        side = lambda q: (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])
+        r = []
+        for c, d in zip(p, p[1:] + p[:1]):
+            sc, sd = side(c), side(d)
+            if sc >= 0:
+                r.append(c)
+            if (sc > 0 > sd) or (sc < 0 < sd):
+                t = sc / (sc - sd)
+                r.append((c[0] + (d[0] - c[0]) * t, c[1] + (d[1] - c[1]) * t))
+        p = r
+        if len(p) < 3:
+            return []
+    return p
+
+
+def area2(p):
+    return sum(p[k][0] * p[(k + 1) % len(p)][1] - p[(k + 1) % len(p)][0] * p[k][1] for k in range(len(p)))
+
+
+def rim(ground, outline, width, mat, on, rep=420):
+    """Hides the hard edge of a painted place under a ragged band, cut out of the ground's own triangles. u runs across: 0 inside, 1 outside.
+    rep: length of one picture, the same as in the material."""
+    p = Path([tuple(q) for q in outline], 1e9, closed=True)
+    n = len(p.p)
+    area = area2([tuple(q) for q in p.p])
+    out_ = p.right * (1 if area2([tuple(q) for q in p.p + p.right * 10]) * (1 if area > 0 else -1) > abs(area) else -1)
+    total = float(p.len.sum())
+    tile = total / max(1, round(total / rep)) / rep  # the picture closes where the line does
+    tris = [f for f in ground.faces if f.mat in on]
+    lo = np.array([[min(q[i] for q in f.pts) for i in (0, 2)] for f in tris])
+    hi = np.array([[max(q[i] for q in f.pts) for i in (0, 2)] for f in tris])
+    res = Mesh()
+    for i in range(n):
+        k = (i + 1) % n
+        a0, a1 = p.p[i] - out_[i] * width / 2, p.p[i] + out_[i] * width / 2
+        b0, b1 = p.p[k] - out_[k] * width / 2, p.p[k] + out_[k] * width / 2
+        quad = [tuple(map(float, q)) for q in (a0, a1, b1, b0)]
+        if area2(quad) < 0:
+            quad.reverse()
+        x0, x1, z0, z1 = min(q[0] for q in quad), max(q[0] for q in quad), min(q[1] for q in quad), max(q[1] for q in quad)
+        m, d = (a0 + a1) / 2, (b0 + b1) / 2 - (a0 + a1) / 2
+        l = float(np.hypot(*d))
+        for j in np.where((lo[:, 0] < x1) & (hi[:, 0] > x0) & (lo[:, 1] < z1) & (hi[:, 1] > z0))[0]:
+            f = tris[int(j)]
+            t = [(q[0], q[2]) for q in f.pts]
+            c = clip(t if area2(t) > 0 else t[::-1], quad)
+            if len(c) < 3 or area2(c) < 30:
+                continue
+            nx, ny, nz = polygon_normal(f.pts)
+            ox, oy, oz = f.pts[0]
+            pts, uv = [], []
+            for x, z in c:
+                w = max(0, min(1, ((x - m[0]) * d[0] + (z - m[1]) * d[1]) / l / l))
+                o = out_[i] * (1 - w) + out_[k] * w
+                q = m + d * w
+                pts.append((x, oy - (nx * (x - ox) + nz * (z - oz)) / ny, z))
+                uv.append((min(.985, max(.015, .5 + float((x - q[0]) * o[0] + (z - q[1]) * o[1]) / width)), (float(p.s[i]) + l * w) / tile))
+            if polygon_normal(pts)[1] < 0:
+                pts.reverse()
+                uv.reverse()
+            for h in range(1, len(pts) - 1):
+                res.face(pts[0], pts[h], pts[h + 1], mat=mat, uv=[uv[0], uv[h], uv[h + 1]], smooth=True)
+    return res
+
+
+def distance(p, poly):
+    """From a point to a convex polygon (counter-clockwise), 0 inside."""
+    best, out = 1e9, False
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        out |= dx * (p[1] - a[1]) - dy * (p[0] - a[0]) < 0
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / max(1e-9, dx * dx + dy * dy)))
+        best = min(best, math.hypot(a[0] + dx * t - p[0], a[1] + dy * t - p[1]))
+    return best if out else 0.0
+
+
+def outline(polys):
+    """Edges round several convex polygons taken together."""
+    pts, faces = [], []
+    for p in polys:
+        faces.append(list(range(len(pts), len(pts) + len(p))))
+        pts += [Vector(q) for q in p]
+    if not pts:
+        return []
+    v, _, f, *_ = delaunay_2d_cdt(pts, [], faces, 1, .02, False)
+    count = defaultdict(int)
+    for t in f:
+        for a, b in zip(t, t[1:] + t[:1]):
+            count[(min(a, b), max(a, b))] += 1
+    return [(v[a], v[b]) for (a, b), k in count.items() if k == 1]
+
+
+def union(outer, inner):
+    """Triangles that cover several convex polygons once, without cracks; the outlines of the inner ones are edges among them."""
+    pts, edges = [], []
+    for a, b in outline(outer) + outline(inner):
+        edges.append((len(pts), len(pts) + 1))
+        pts += [a, b]
+    v, _, f, *_ = delaunay_2d_cdt(pts, edges, [], 0, .05, False)
+    out = []
+    for t in f:
+        q = [tuple(v[k]) for k in t]
+        c = (sum(p[0] for p in q) / 3, sum(p[1] for p in q) / 3)
+        if abs(area2(q)) > 8 and any(distance(c, p) < 1e-3 for p in outer):
+            out.append(q)
+    return out
+
+
 class Shadows:
-    """Crisp evening shadows: outlines are projected along the sunlight onto the ground's own triangles, so the pieces lie exactly in them."""
+    """Evening shadows: outlines are projected along the sunlight onto the ground's own triangles, so the pieces lie exactly in them.
+    Where several things cast a shadow on the same spot it is darkened only once. Round it runs a rim in which it fades out: the material's
+    texture goes from clear (u = 0) to dark (u = 1)."""
 
     def __init__(self, sun):
         self.s = norm(sun)
@@ -379,67 +512,54 @@ class Shadows:
     def to2(self, p):
         return dot(p, self.u), dot(p, self.v), dot(p, self.s)
 
-    def hull(self, mesh, mat="shadow", grow=0):
+    def hull(self, mesh):
         """Shadow of a solid shape: the outline of all its points (so use one call per convex part)."""
         q = [self.to2(p) for f in mesh.faces for p in f.pts]
-        pts = sorted({(round(a, 1), round(b, 1)) for a, b, _ in q})
-        def half(seq):
-            h = []
-            for p in seq:
-                while len(h) > 1 and (h[-1][0] - h[-2][0]) * (p[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0]) <= 0:
-                    h.pop()
-                h.append(p)
-            return h[:-1]
-        self.casters.append((half(pts) + half(pts[::-1]), max(t for *_, t in q), min(t for *_, t in q), mat, None))
+        self.casters.append((convex_hull([(round(a, 1), round(b, 1)) for a, b, _ in q]), max(t for *_, t in q), min(t for *_, t in q)))
         return self
 
-    def picture(self, x, y, z, w, h, mat):
-        """Shadow of an upright picture that faces the sun (a tree)."""
+    def tree(self, x, y, z, w, h):
+        """Shadow of a round tree: the crown and the trunk of its picture, which stands upright and faces the sun."""
         cu, cv, t = self.to2((x, y, z))
-        k = math.hypot(self.v[0], self.v[2]) and self.v[1]  # height as seen from the sun
-        poly = [(cu - w / 2, cv), (cu + w / 2, cv), (cu + w / 2, cv + h * k), (cu - w / 2, cv + h * k)]
-        self.casters.append((poly, t + h, t - 40, mat, (cu - w / 2, cv, w, h * k)))
+        k = self.v[1]  # height as seen from the sun
+        crown = [(cu + w * .43 * math.sin(math.tau * i / 12) * (1 + .05 * math.sin(i * 2.6)), cv + h * k * (.58 + .40 * math.cos(math.tau * i / 12))) for i in range(12)]
+        trunk = [(cu - w * .055, cv - 10), (cu + w * .055, cv - 10), (cu + w * .045, cv + h * k * .4), (cu - w * .045, cv + h * k * .4)]
+        for p in (crown, trunk):
+            self.casters.append((convex_hull(p), t + h, t - 40))
         return self
 
-    def cast(self, ground, max_len=4200, skip=()):
-        out = Mesh()
+    def cast(self, ground, mat="shadow", rim=42, max_len=4200, skip=()):
         tris = [f for f in ground.faces if f.mat not in skip and dot(polygon_normal(f.pts), self.s) > 0.05]
         proj = [[self.to2(p) for p in f.pts] for f in tris]
         lo = np.array([[min(q[i] for q in t) for i in range(3)] for t in proj])
         hi = np.array([[max(q[i] for q in t) for i in range(3)] for t in proj])
-        for poly, top, bottom, mat, box in self.casters:
-            x0, x1 = min(p[0] for p in poly), max(p[0] for p in poly)
-            y0, y1 = min(p[1] for p in poly), max(p[1] for p in poly)
+        laid = defaultdict(list)
+        for poly, top, bottom in self.casters:
+            wide = convex_hull([(p[0] + rim * math.sin(a), p[1] + rim * math.cos(a)) for p in poly for a in (.39, 1.18, 1.96, 2.75, 3.53, 4.32, 5.11, 5.89)])
+            x0, x1 = min(p[0] for p in wide), max(p[0] for p in wide)
+            y0, y1 = min(p[1] for p in wide), max(p[1] for p in wide)
             hit = np.where((lo[:, 0] < x1) & (hi[:, 0] > x0) & (lo[:, 1] < y1) & (hi[:, 1] > y0) & (lo[:, 2] < bottom + 30) & (hi[:, 2] > bottom - max_len))[0]
             for i in hit:
                 p = [q[:2] for q in proj[i]]
-                if (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]) < 0:
-                    p.reverse()
-                for a, b in zip(poly, poly[1:] + poly[:1]):
-                    r = []
-                    side = lambda q: (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])
-                    for c, d in zip(p, p[1:] + p[:1]):
-                        sc, sd = side(c), side(d)
-                        if sc >= 0:
-                            r.append(c)
-                        if (sc > 0 > sd) or (sc < 0 < sd):
-                            t = sc / (sc - sd)
-                            r.append((c[0] + (d[0] - c[0]) * t, c[1] + (d[1] - c[1]) * t))
-                    p = r
-                    if len(p) < 3:
-                        break
-                if len(p) < 3 or abs(sum(p[k][0] * p[(k + 1) % len(p)][1] - p[(k + 1) % len(p)][0] * p[k][1] for k in range(len(p)))) < 1400:
+                p = p if area2(p) > 0 else p[::-1]
+                a, b = clip(p, wide), clip(p, poly)
+                if len(a) >= 3 and area2(a) > 60:
+                    laid[int(i)].append((a, b if len(b) >= 3 and area2(b) > 8 else None, poly))
+        out = Mesh()
+        for i, polys in laid.items():
+            n = polygon_normal(tris[i].pts)
+            o, ns = tris[i].pts[0], dot(n, self.s)
+            for tri in union([a for a, _, _ in polys], [b for _, b, _ in polys if b]):
+                dark = [1 - min(1, min(distance(q, p) for *_, p in polys) / rim) for q in tri]
+                if max(dark) < .02:
                     continue
-                n = polygon_normal(tris[i].pts)
-                o, ns = tris[i].pts[0], dot(n, self.s)
                 pts = []
-                for q in p:
+                for q in tri:
                     base = tuple(self.u[k] * q[0] + self.v[k] * q[1] for k in range(3))
                     t = dot(n, tuple(o[k] - base[k] for k in range(3))) / ns
                     pts.append(tuple(base[k] + self.s[k] * t for k in range(3)))
                 if dot(polygon_normal(pts), n) < 0:
                     pts.reverse()
-                    p.reverse()
-                uv = [((q[0] - box[0]) / box[2], (q[1] - box[1]) / box[3]) for q in p] if box else None
-                out.face(*pts, mat=mat, uv=uv, smooth=True)
+                    dark.reverse()
+                out.face(*pts, mat=mat, uv=[(.02 + .96 * d, .5) for d in dark])
         return out

@@ -99,7 +99,7 @@ def wheel_board(w=360, d=230):
 
 
 # -- the balloon
-def balloon_door(b=190, h=120, t=20):
+def balloon_door(b=190, h=84, t=20):
     """The fourth wall of the basket: slides up when it starts."""
     m = box(-b + t, 0, -t, b - t, h - 12, 0, "wicker") + beam((-b + t, h - 6, -t / 2), (b - t, h - 6, -t / 2), 24, "red", caps=True)
     return m, Mesh()
@@ -127,11 +127,33 @@ def flame():
 
 
 # -- the patch: a pumpkin with a lodger
-def big_pumpkin(r=300):
-    return pumpkin(0, -20, 0, r, 20), pumpkin_hull(0, -20, 0, r)
+DOOR = -46          # degrees: the lodger's door looks to the middle of the patch
 
 
-def shell(r=300, squash=.76, n=16):
+def big_pumpkin(r=400):
+    """The lodger has made himself at home: a gnawed door, two windows, a stovepipe."""
+    m = pumpkin(0, -20, 0, r, 20)
+    h = Mesh()
+    n, y0, z0, z1 = 14, 106, r * .62, r * 1.02
+    gnaw = [1 + .10 * math.sin(i * 2.4) + .06 * math.sin(i * 5.1) for i in range(n)]
+    ring_ = lambda rad, z, k=1: [(rad * (1 + (gnaw[i] - 1) * k) * math.sin(TAU * i / n), max(4, y0 + rad * (1 + (gnaw[i] - 1) * k) * math.cos(TAU * i / n)), z) for i in range(n)]
+    rows = [(ring_(126, z0), "pumpkin_dark"), (ring_(116, z1 - 10), "pumpkin_flesh"), (ring_(94, z1), "pumpkin_flesh"), (ring_(84, z1 - 9), None)]
+    for (p, mat), (q, _) in zip(rows, rows[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            h.face(p[i], q[i], q[j], p[j], mat=mat)
+    h.face(*rows[-1][0][::-1], mat="lodge_dark")
+    if polygon_normal(h.faces[-1].pts)[2] < 0:
+        h = h.flip()
+    for s in (-1, 1):
+        h += round_pane("round_window", 0, 262, 46, r * .985, 14, 15, "pumpkin_dark", r * .90).rot_y(s * 40)
+    h += tube([(70, r * .98, -90), (70, r * 1.42, -90), (104, r * 1.52, -90), (104, r * 1.78, -90)], 27, 8, "iron") + cone(104, r * 1.80, -90, 50, 36, 8, "iron")
+    m += h.rot_y(DOOR)
+    m += pumpkin(150, r * 1.235, 60, 26, 0, ribs=6, rows=3, stem=False)  # a stolen one, on the roof
+    return m, pumpkin_hull(0, -20, 0, r)
+
+
+def shell(r=400, squash=.76, n=16):
     """What is left of it: the lower half with a ragged edge, dark inside."""
     ry = r * squash
     m = Mesh()
@@ -206,3 +228,32 @@ def lift(w=250):
 
 def lift_rope():
     return beam((0, 0, 0), (0, 1000, 0), 14, "rope"), Mesh()
+
+
+# -- small life (garden.c)
+def eyes():
+    """Two of them, in the dark. Facing +z."""
+    m = Mesh()
+    for s in (-1, 1):
+        for r, z, mat in ((21, 0, "eye"), (9, 2, "black")):
+            m.face(*[(s * 27 + r * math.sin(-TAU * i / 8) * .82 + (3 if mat == "black" else 0), r * math.cos(TAU * i / 8), z) for i in range(8)][::-1], mat=mat)
+    if polygon_normal(m.faces[0].pts)[2] < 0:
+        m = m.flip()
+    return m, Mesh()
+
+
+def apple(r=24):
+    m = lathe([(r * .30, 2), (r * .86, r * .55), (r, r * 1.15), (r * .72, r * 1.75), (r * .16, r * 1.62)], 7, "red", smooth=True)
+    m += beam((0, r * 1.55, 0), (5, r * 2.25, 3), 5, "bark") + Mesh().face((2, r * 1.9, 0), (22, r * 2.2, 8), (30, r * 2.0, -4), (12, r * 1.8, -8), mat="stem").two_sided()
+    return m, Mesh()
+
+
+def stage_gate(w=404, h=112):
+    """A bar with a warning: the edge of the landing stage while the balloon is away."""
+    m = Mesh()
+    for y in (34, 86):
+        m += beam((-w / 2, y, 0), (w / 2, y, 0), 20, "red", caps=True)
+    for k in range(5):
+        x = -w / 2 + 30 + k * (w - 60) / 4
+        m += box(x - 11, 0, -7, x + 11, h, 7, "white", skip=("bottom",))
+    return m, box(-w / 2, -20, -12, w / 2, h + 60, 12, "wood", skip=("bottom",))

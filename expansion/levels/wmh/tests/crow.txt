@@ -2,8 +2,8 @@ boot wmh 1
 fast on
 wait 20
 echo == the crow on the scarecrow drops its coins
-tp -4900 230 -250 0
-goto -4500 -450 70 150
+tp -5300 230 -100 0
+goto -5230 -420 70 150
 stop
 until WmhCrow:5:action == 1 60
 wait 3

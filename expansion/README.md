@@ -60,7 +60,8 @@ L.export()
 - `material(name, tex, tile, surface, layer, tint, shade, alpha, fit, clamp, mirror, scroll, two_sided, collide, envmap, force, fog, rot, foliage)`
   - `tex`: a numpy image, `vanilla(path)`, a PNG path, a name from `texture()`, or None for plain colour. Up to 64x64 (or 128x32).
   - `tile`: units per repeat, or `(u, v)`. Characters read well at 200-600 units per 32-pixel repeat, like the original.
-  - `layer`: `opaque`, `alpha` (cut-out), `transparent` (with `alpha=0.6`), `decal`, `transparent_decal` (coplanar details).
+  - `layer`: `opaque`, `alpha` (cut-out), `transparent` (with `alpha=0.6`), `decal`, `transparent_decal` (coplanar details),
+    `transparent_late` (drawn after those: a waterfall in front of shadows).
   - `surface`: any `SURFACE_*`; `force`: 4th value for wind, currents, moving sand. `collide=False`: look only.
   - `shade=False`: full bright, for lamps and signs. `foliage=True`: lit from above, for crossed planes. `envmap=True`: shiny.
   - `fit=True`: the face shows the whole image once (`picture()`, signs, windows). `scroll=(u, v)`: repeats per second; with

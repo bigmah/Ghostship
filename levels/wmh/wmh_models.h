@@ -31,3 +31,23 @@
 #define MODEL_WMH_CROW_DOWN    0x3C
 #define MODEL_WMH_STRAW        0x3D // a wisp of straw
 #define MODEL_WMH_ROPE         0x3E // of the lift: 1000 long, stands on the origin
+// the trees, half and mostly transparent, for lookout.c
+#define MODEL_WMH_TREE_ORANGE_A  0x3F
+#define MODEL_WMH_TREE_ORANGE_B  0x40
+#define MODEL_WMH_TREE_CRIMSON_A 0x41
+#define MODEL_WMH_TREE_CRIMSON_B 0x42
+#define MODEL_WMH_TREE_GOLD_A    0x43
+#define MODEL_WMH_TREE_GOLD_B    0x44
+#define MODEL_WMH_POPLAR_A       0x45
+#define MODEL_WMH_POPLAR_B       0x46
+// garden.c
+#define MODEL_WMH_GLOW         0x47 // light round a lamp
+#define MODEL_WMH_PUFF         0x48 // smoke, spray
+#define MODEL_WMH_PUFF_THIN    0x49
+#define MODEL_WMH_FOAM_RING    0x4A // lies flat
+#define MODEL_WMH_EYES         0x4B
+#define MODEL_WMH_APPLE_TREE   0x4C
+#define MODEL_WMH_APPLE        0x4D
+#define MODEL_WMH_STAGE_GATE   0x4E // along x, foot at the origin
+#define MODEL_WMH_APPLE_TREE_A 0x4F // half and mostly transparent, for lookout.c
+#define MODEL_WMH_APPLE_TREE_B 0x50

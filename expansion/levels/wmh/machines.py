@@ -35,6 +35,23 @@ machine("straw", V.straw_tuft(), cull=150, shadow=None)
 machine("lift", V.lift(), cull=600)
 machine("rope", V.lift_rope(), cull=4600, shadow=None)
 
+# small life (garden.c)
+def flat_picture(name, size, mat, y0, **kw):
+    """A picture that always faces the camera, its lower edge at y0."""
+    L.model(name, billboard=True, **kw).add(name, picture(0, y0 + size / 2, 0, size, size, mat))
+
+
+flat_picture("glow", 300, "glow", -150, cull=300)
+flat_picture("puff", 200, "puff", -100, cull=400)
+flat_picture("puff_thin", 200, "puff_thin", -100, cull=400)
+for k_ in ("apple_tree", "apple_tree_a", "apple_tree_b"):  # the last two for lookout.c
+    flat_picture(k_, 460, k_, -10, cull=600)
+q_ = 620
+L.model("foam_ring", cull=900).add("foam_ring", Mesh().face((-q_, 0, q_), (q_, 0, q_), (q_, 0, -q_), (-q_, 0, -q_), mat="foam_ring", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]))
+machine("eyes", V.eyes(), cull=100, shadow=None)
+machine("apple", V.apple(), lit=True, cull=100)
+machine("stage_gate", V.stage_gate(), cull=400)
+
 LATER = "ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6"
 
 
@@ -75,6 +92,13 @@ LODGE_ = (P.LODGE[0], P.PATCH_Y, P.LODGE[1])
 thing(a, "big_pumpkin", "bhvWmhPumpkin", LODGE_, "it munches and grumbles", acts="ACT_1 | ACT_2 | ACT_3 | ACT_4", star=5, byte=0)
 thing(a, "big_pumpkin", "bhvWmhPumpkin", LODGE_, "it bursts: Wiggler", acts="ACT_5", star=5, byte=1)
 thing(a, "shell", "bhvWmhPumpkin", LODGE_, "its shell", acts="ACT_6", star=5, byte=2)
+HOME = "ACT_1 | ACT_2 | ACT_3 | ACT_4"
+d_ = math.radians(V.DOOR)
+thing(a, "eyes", "bhvWmhEyes", (LODGE_[0] + (P.LODGE[2] * 1.02 + 4) * math.sin(d_), P.PATCH_Y + 112, LODGE_[2] + (P.LODGE[2] * 1.02 + 4) * math.cos(d_)), "somebody looks out of the door", V.DOOR, acts=HOME)
+qx, qz = 104, -90  # the stovepipe, see big_pumpkin()
+thing(a, None, "bhvWmhSmoke", (LODGE_[0] + qx * math.cos(d_) + qz * math.sin(d_), P.PATCH_Y + P.LODGE[2] * 1.95, LODGE_[2] - qx * math.sin(d_) + qz * math.cos(d_)), "smoke of the lodger's stove", acts=HOME)
+for p_ in SMOKE:
+    thing(a, None, "bhvWmhSmoke", p_, "smoke of a chimney")
 thing(a, None, "bhvCcStarMarker", P.STARS[5][1], "the Wiggler's star appears here", star=5)
 
 # -- coins in the sky: the balloon's way as in balloon_at() of objects.c, at the height of whoever stands in the basket
@@ -85,21 +109,34 @@ def balloon_at(s):
     return sum(k * w[0] for k, w in zip(q, way)), 1476 + (2350 - 1476) * ease(s * 1.6) + 640 * ease(s * 4.5) * ease((1 - s) * 3), sum(k * w[1] for k, w in zip(q, way))
 
 
-for k in range(7):
-    x, y, z = balloon_at(.2 + .1 * k)
-    a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, y + 60, z), note="on the balloon's way")
+# a wave: the lower ones are met by whoever just stands there, the upper ones take a tug at the burner (BOOST_HIGH in objects.c)
+for s_, up_ in ((.13, 0), (.18, 0), (.23, 0), (.36, 1), (.40, 1), (.53, 0), (.57, 0), (.68, 1), (.72, 1), (.84, 0), (.89, 0)):
+    x, y, z = balloon_at(s_)
+    a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, y + 60 + 235 * up_, z), note="on the balloon's way" + (", high" if up_ else ""))
+thing(a, "stage_gate", "bhvWmhStageGate", (P.BALLOON[0], P.BALLOON[1], P.BALLOON[2] + 206), "bar of the landing stage, down while the balloon is there")
 
 # -- hay
 thing(a, "hay_bale", "bhvWmhHayBale", (2560, G(2560, 4100), 4100), "bale to push and to ride", 90, byte=6)
 thing(a, "hay_bale", "bhvWmhHayBale", (1480, G(1480, -5700), -5700), "bale to push and to ride", 0, byte=8)
 thing(a, None, "bhvWmhBaleCart", (1600, G(1600, 5520) + 150, 5520), "bales come loose here and roll down the yard road", acts=LATER)
-put(H.cart(0, 0, 0, load="hay"), 1530, G(1530, 5850), 5850, yaw=70, name="hay_cart")
+put(H.cart(0, 0, 0, load="hay"), 1480, G(1480, 5190), 5190, yaw=20, name="hay_cart", big=True)  # on the hill's side of the road
+
+thing(a, None, "bhvWmhLookout", (0, 0, 0), "the camera's helper: thins out trees, holds shots on some roads")
+thing(b, None, "bhvWmhLookout", (0, 0, 0), "the same inside the mill", byte=1)
+
+# -- the wild orchard on the hill's side of the north road
+for k, (x, z) in enumerate(ORCHARD):
+    thing(a, "apple_tree", "bhvWmhAppleTree", (x, G(x, z), z), "apple tree: punch it, or stamp on the ground", byte=(1, 4, 2, 3, 1, 2)[k])
+
+# -- lamps shine
+for p_ in glows:
+    thing(a, "glow", "bhvWmhGlow", p_, "light round a lamp")
 
 # -- wind, leaves, crows
 thing(a, None, "bhvWmhWind", (P.STONE[0], P.STONE[3], P.STONE[1]), "gusts on the Old Stone, to the east", 90, byte=10)
 thing(a, None, "bhvWmhWind", (2900, 1080, -2220), "gusts across the hanging bridge", 0, byte=11)
 thing(a, None, "bhvWmhLeafFall", (0, 1600, 0), "leaves in the air")
-for x, y, z, n_ in ((-4417, P.PATCH_Y + 433, -696, 5), (MID[0] + 183, P.MAZE_Y + 50 + 562, MID[1] - 187, 0), (P.BARN[0], P.BARN_RIDGE + 4, 3840, 3), (-165, P.START_Y - 60 + 452, 4880, 0), (P.CANNON[0] - 700, G(P.CANNON[0] - 700, 4900), 4900, 2),
+for x, y, z, n_ in ((-5267, P.PATCH_Y + 433, -776, 5), (CROW_MAN[0] + 183, P.MAZE_Y + 6 + 562, CROW_MAN[1] - 187, 0), (P.BARN[0], P.BARN_RIDGE + 4, 3840, 3), (-165, P.START_Y - 60 + 452, 4880, 0), (P.CANNON[0] - 700, G(P.CANNON[0] - 700, 4900), 4900, 2),
                     (P.STONE[0] + 560, G(P.STONE[0] + 560, -5500), -5500, 0)):
     thing(a, "crow_down", "bhvWmhCrow", (x, y, z), "crow", 180, byte=n_)
 
@@ -108,10 +145,11 @@ a.obj("MODEL_NONE", "bhvWaterfallSoundLoop", (P.FALLS_X, 500, -6400), note="wate
 for k, (x, z) in enumerate(((-2650, 1750), (1500, -6300), (3500, 5250), (-4750, 6300), (6300, -3500))):
     a.obj("MODEL_NONE", "bhvBirdsSoundLoop", (x, G(x, z) + 450, z), param=f"0x{k % 3:04X}0000", note="birds")
 
-# -- the cannon south of the river, with its bob-omb
-a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (P.CANNON[0], P.CANNON[2] - 2, P.CANNON[1]), 90, "0x00350000", acts=LATER, note="cannon")
+# -- the cannon south of the river, with its bob-omb. It can turn a quarter to each side of (parameter << 8) + 90 degrees: from the south-east
+# by the barn, where it looks at first, to just past the windmill. The heart of the maze stays out of its reach
+a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (P.CANNON[0], P.CANNON[2] - 2, P.CANNON[1]), 90, "0x00070000", acts=LATER, note="cannon")
 a.obj("MODEL_BOBOMB_BUDDY", "bhvBobombBuddyOpensCannon", (P.CANNON[0] + 290, P.CANNON[2], P.CANNON[1] + 40), 20, acts=LATER, note="opens the cannon")
-a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (P.CANNON[0], P.CANNON[2] - 2, P.CANNON[1]), 90, "0x00350000", acts="ACT_1", note="cannon, stays shut")
+a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (P.CANNON[0], P.CANNON[2] - 2, P.CANNON[1]), 90, "0x00070000", acts="ACT_1", note="cannon, stays shut")
 
 # -- inside the mill
 for k, (name, pos, note) in enumerate((("gear_mid", (GEARS["mid"][0][0], GEARS["mid"][1], GEARS["mid"][0][2]), "gear"), ("gear_great", (0, GEARS["great"][1], 0), "great wheel on the axle"),
