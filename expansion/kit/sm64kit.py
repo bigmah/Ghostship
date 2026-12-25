@@ -327,6 +327,7 @@ class Level:
         self.ambient, self.ground = (0.52, 0.54, 0.60), (0.40, 0.38, 0.36)
         self.ao, self.ao_dist, self.shadow = 0.55, 900, 0.45
         self.max_edge = 700
+        self.ceiling_inset = 0                                  # units by which ceilings end before the floor above them (see README)
         self.fog_def = None
         self.skyboxes = {}
         self.raw_c = []

@@ -66,6 +66,8 @@ L.export()
   - `fit=True`: the face shows the whole image once (`picture()`, signs, windows). `scroll=(u, v)`: repeats per second.
 - `sun(direction, color, ambient, ground, ao, ao_dist, shadow, max_edge)`: light baked into the vertices. Lower `max_edge` (default 700) gives
   finer shadows and more triangles; `area.add(..., max_edge=300)` does it for one part.
+- `level.ceiling_inset = 4` lets the collision of all ceilings end 4 units before their outline. Without it a slab has spots beside its edge where
+  rounding leaves the ceiling but not the floor, and Mario now and then bumps into thin air when he jumps off (default 0: off).
 - `fog(color, start, end)`: 0..1000, very non-linear: 980 starts around 4300 units when far is 20000. `area.fog = False` switches it off.
 - `skybox(name, image)`: use with `area.sky(name)` -> `BACKGROUND_<LEVEL>`. The horizon is at half height, it wraps around.
 - `area(index)`, `model(name, shadow=, cull=, billboard=, scale=, lit=)`, `c(text)` for extra C.
