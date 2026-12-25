@@ -235,6 +235,12 @@ for l in (-300,0,300,600,860): w.go(pt(l),45,140)
 w('wait 20','state').shot('b'); w('expect lives == 5')
 # the ring under the hub
 w.tp(P(120,2500,WHEEL_Y+20)); w.go(P(120,640)); w.go(P(150,630)); w.go(P(180,620),40); w('wait 20','state','expect lives == 6')
+# the secret planet: long jump from the moss planet
+m=centre(MOSS); b=B612["c"]; w.tp(edge(560,m,b,420)); e=edge(1000,m,b,150)
+w(f'aim {b[0]:.0f} {b[2]:.0f} 1',f'until near {e[0]:.0f} 150 {e[2]:.0f} 45 90','hold Z','wait 1','press A 6','wait 6','release Z','until x > 6330 60','dir 220 1','until grounded == 1 60','stop','wait 32')
+u=[p for p in placed('MODEL_1UP') if p[0]>6000][0]; w.go((u[0],0,u[2]),45); w('wait 20','state','expect lives == 7')
+# inside the sun
+u=[p for p in placed('MODEL_1UP') if p[1]<100 and p[1]>0][0]; w('warp slo 2 10','wait 20'); w.go(P(90,1300)); w.go((u[0],0,u[2]),45); w('wait 20','state','expect lives == 8')
 save('one_ups', w)
 
 # ---- signs

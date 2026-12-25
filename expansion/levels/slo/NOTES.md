@@ -23,7 +23,7 @@ six stars, the 100-coin star's check, meteors, cannon (optional). See "What is l
 
 | Place | Where | Height |
 |---|---|---|
-| Balcony (start) | (0, 800, 6200) R 1250; stairs south to the dial | 800 |
+| Balcony (start) | (0, 800, 6200) R 1250; stairs north to the dial, stairs west to the star chart | 800 |
 | Dial with the hours | r 2350-3150, railing outside | 0 |
 | Toothed ring (machine) | r 1150-2170, teeth to 2320 | 150 |
 | Hub | r 1500 | 800 |
@@ -88,7 +88,7 @@ took off from until he lands. One zone per planet, rock, dock, lookout, crescent
 Free: 0x0F-0x16, 0x35-0x53. Dialogs: 228 balcony, 229 moss, 230 chart, 231 dock, 232 ringed, 233 dial, 234 moon, 235 wheel, 236 core, 237 ice; **238, 239 free**.
 
 Coins that count: 163 in area 1 (117 yellow, 8 red, 6 blue), 20 in area 2, the same in every act. Blue coin switch on the ice lake, its coins down the chute.
-1-ups: tip of the telescope (stool, barrel), secret planet, lookout, ring under the hub (0, -1040, -640), area 2 at P(20, 1780).
+1-ups: tip of the telescope (stool, barrel), secret planet, lookout, ring under the hub (0, -1040, -640), area 2 at P(20, 1780). All but the lookout's are picked up in `tests/one_ups.txt`.
 
 ## Stars: places are built, objects are missing
 
