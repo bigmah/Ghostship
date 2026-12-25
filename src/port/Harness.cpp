@@ -271,6 +271,7 @@ bool Value(const std::string& name, float* out) {
     else if (name == "vy") *out = m->vel[1];
     else if (name == "fvel") *out = m->forwardVel;
     else if (name == "floory") *out = m->floorHeight;
+    else if (name == "ceil") *out = m->ceilHeight;
     else if (name == "hp") *out = (float)(m->health >> 8);
     else if (name == "coins") *out = m->numCoins;
     else if (name == "stars") *out = m->numStars;

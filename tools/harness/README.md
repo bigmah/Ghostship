@@ -24,7 +24,7 @@ Yaw is in degrees: 0 faces +z, 90 faces +x, 180 faces -z.
 | `aim <x> <z> [mag]` / `dir <yaw> [mag]` / `stick <x> <y>` | Keep running towards a point, in a direction, or with a raw stick; doesn't block |
 | `press <button> [frames]` | A B Z START L R CU CD CL CR DU DD DL DR; doesn't block |
 | `hold <button>` / `release <button>` / `stop` | `stop` lets go of everything |
-| `until <value> <op> <n> [timeout]` | Wait until true. Values: x y z vy fvel floory hp coins stars lives level area act room grounded action redcoins coursestars star1 ... star7 (1 = collected, star7 is for 100 coins) camx camy camz cammode (the game's camera) |
+| `until <value> <op> <n> [timeout]` | Wait until true. Values: x y z vy fvel floory ceil hp coins stars lives level area act room grounded action redcoins coursestars star1 ... star7 (1 = collected, star7 is for 100 coins) camx camy camz cammode (the game's camera) |
 | `until near <x> <y> <z> <radius> [timeout]` | |
 | `until obj <behavior> <index> near <x> <y> <z> <radius> [timeout]`, `... yaw <degrees> <tolerance> [timeout]` | Wait for a moving object; `... exists [timeout]` and `... gone [timeout]` wait until there is (no) such object. Works with `expect` too |
 | `expect ...` | Like `until`, checked right now; prints PASS or FAIL |
