@@ -1,4 +1,4 @@
-// The camera of Windmill Hollow. The valley's own (radial round the mill, 1000 behind Mario) does most of the work; this object helps
+// Looks after the camera of Windmill Hollow, and after one enemy. The valley's own (radial round the mill, 1000 behind Mario) does most of the work; this object helps
 // where something stands in its way: it thins out trees, and holds a better shot on a few stretches of road. Script: behaviors.c.
 #include "sm64.h"
 #include "model_ids.h"
@@ -22,6 +22,8 @@
 
 #define MILL_X 0.0f
 #define MILL_Z -1300.0f
+#define STONE_X -380.0f
+#define STONE_Z -5980.0f
 
 /* ---- trees --------------------------------------------------------------------------------------------------------------------------- *
  * All trees are bhvTree: one billboard that Mario can climb. When a crown stands between the camera and him, or fills the picture, it
@@ -225,7 +227,35 @@ static void arrival(void) {
     cc_camera_hold(480.0f, 1500.0f, 7000.0f, 0.0f, 2200.0f, -1300.0f, o->oTimer < 60 ? 0 : 45);
 }
 
+/* Whoever Chuckya holds is moved without regard to walls: next to a cliff he would hold Mario inside of it and let him drop out of the
+ * world. So he keeps his distance from the cliffs, the hill and the Old Stone.                                                          */
+static void keep_chuckya(void) {
+    struct Object *c = cur_obj_nearest_object_with_behavior(bhvChuckya);
+    f32 dx, dz, l;
+
+    if (c == NULL) {
+        return;
+    }
+    c->oPosX = CLAMP(c->oPosX, -1500.0f, 2300.0f);
+    c->oPosZ = CLAMP(c->oPosZ, -6550.0f, -4300.0f);
+    dx = c->oPosX - MILL_X;
+    dz = c->oPosZ - MILL_Z;
+    l = sqrtf(dx * dx + dz * dz);
+    if (l < 3260.0f) {
+        c->oPosX = MILL_X + dx / l * 3260.0f;
+        c->oPosZ = MILL_Z + dz / l * 3260.0f;
+    }
+    dx = c->oPosX - STONE_X;
+    dz = c->oPosZ - STONE_Z;
+    l = sqrtf(dx * dx + dz * dz) + 0.01f;
+    if (l < 860.0f) {
+        c->oPosX = STONE_X + dx / l * 860.0f;
+        c->oPosZ = STONE_Z + dz / l * 860.0f;
+    }
+}
+
 void bhv_wmh_lookout_loop(void) {
+    keep_chuckya();
     look_after_trees();
     hold_shots();
     arrival();

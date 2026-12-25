@@ -26,9 +26,26 @@ extern const BehaviorScript bhvWmhLeafFall[];     // leaves in the air round Mar
 extern const BehaviorScript bhvWmhLeaf[];         // spawned
 extern const BehaviorScript bhvWmhCrow[];         // [coins it drops the first time]
 
+extern const BehaviorScript bhvWmhSmoke[];        // [0] a chimney, [1] spray of the waterfall (garden.c)
+extern const BehaviorScript bhvWmhPuff[];         // spawned
+extern const BehaviorScript bhvWmhFoam[];         // [0-2] rings of foam in the pool
+extern const BehaviorScript bhvWmhGlow[];         // light round a lamp
+extern const BehaviorScript bhvWmhEyes[];         // in the door of the pumpkin
+extern const BehaviorScript bhvWmhAppleTree[];    // [1-3] coins or [4] a goomba, the first time it is shaken
+extern const BehaviorScript bhvWmhApple[];        // spawned
+extern const BehaviorScript bhvWmhStageGate[];    // bar of the landing stage, down only while the balloon is there
+
 extern const BehaviorScript bhvWmhLookout[];      // the camera's helper in area 1: see-through trees, shots, the first picture (lookout.c)
 
 void bhv_wmh_lookout_loop(void);
+void bhv_wmh_smoke_loop(void);
+void bhv_wmh_puff_loop(void);
+void bhv_wmh_foam_loop(void);
+void bhv_wmh_glow_loop(void);
+void bhv_wmh_eyes_loop(void);
+void bhv_wmh_apple_tree_loop(void);
+void bhv_wmh_apple_loop(void);
+void bhv_wmh_stage_gate_loop(void);
 void bhv_wmh_sails_loop(void);
 void bhv_wmh_sail_board_loop(void);
 void bhv_wmh_bell_loop(void);

@@ -39,6 +39,14 @@ const BehaviorScript name[] = { \
     END_LOOP(), \
 }
 
+THING(bhvWmhSmoke, OBJ_LIST_DEFAULT, 100, bhv_wmh_smoke_loop);
+THING(bhvWmhFoam, OBJ_LIST_DEFAULT, 12000, bhv_wmh_foam_loop);
+THING(bhvWmhEyes, OBJ_LIST_DEFAULT, 5000, bhv_wmh_eyes_loop);
+THING(bhvWmhApple, OBJ_LIST_UNIMPORTANT, 5000, bhv_wmh_apple_loop);
+THING(bhvWmhPuff, OBJ_LIST_UNIMPORTANT, 9000, bhv_wmh_puff_loop);
+THING(bhvWmhGlow, OBJ_LIST_DEFAULT, 7000, bhv_wmh_glow_loop);
+THING(bhvWmhAppleTree, OBJ_LIST_DEFAULT, 14000, bhv_wmh_apple_tree_loop);
+PLATFORM(bhvWmhStageGate, wmh_stage_gate_collision, 900, 7000, bhv_wmh_stage_gate_loop);
 THING(bhvWmhLookout, OBJ_LIST_SPAWNER, 100, bhv_wmh_lookout_loop); // before the machines: their shots win
 THING(bhvWmhSails, OBJ_LIST_SURFACE, 25000, bhv_wmh_sails_loop);
 PLATFORM(bhvWmhSailBoard, wmh_sail_board_collision, 1500, 20000, bhv_wmh_sail_board_loop);

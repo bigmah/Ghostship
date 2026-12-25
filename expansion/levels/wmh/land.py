@@ -142,9 +142,16 @@ def densify(poly, longest=330, closed=True):
     return out if closed else out + [tuple(poly[-1])]
 
 
+# What hangs from the upper edge of a wall, or stands on it: material, from, to (from the edge), v there, distance from the wall
+GRASS_EDGE = (("fringe", -95, 3, 8, 90, 7),)
+
+
 class Region:
-    def __init__(self, name, poly, height, mat=None, wall="cliff", fringe=True, uv=None):
-        self.name, self.poly, self.height, self.mat, self.wall, self.fringe, self.uv = name, poly, height, mat, wall, fringe, uv
+    """wall: material of its sides. foot: the height where that picture begins. fringe: True for grass, or a list like GRASS_EDGE.
+    bare: walls that go down to it get no fringe."""
+    def __init__(self, name, poly, height, mat=None, wall="cliff", fringe=True, uv=None, foot=0, bare=False):
+        self.name, self.poly, self.height, self.mat, self.wall, self.uv, self.foot, self.bare = name, poly, height, mat, wall, uv, foot, bare
+        self.fringe = GRASS_EDGE if fringe is True else fringe or ()
 
 
 class Land:
@@ -156,10 +163,10 @@ class Land:
         self.tris = []
         self.holes = []
 
-    def region(self, name, poly, height, mat=None, wall="cliff", fringe=True, longest=330):
+    def region(self, name, poly, height, mat=None, wall="cliff", fringe=True, longest=330, **more):
         """height: number or f(x, z). mat None keeps the paint below. wall: material of the wall down to lower neighbours."""
         h = height if callable(height) else (lambda x, z, y=height: y)
-        self.regions.append(Region(name, densify(poly, longest), h, mat, wall, fringe))
+        self.regions.append(Region(name, densify(poly, longest), h, mat, wall, fringe, **more))
         return self
 
     def paint(self, poly, mat, uv=None, longest=330, over=()):
@@ -288,7 +295,7 @@ class Land:
             out.face(*pts, mat=mat, uv=uv, smooth=True)
         return out
 
-    def walls(self, fringe_mat="fringe", fringe_h=95, min_fringe=110, cap=None):
+    def walls(self, min_fringe=110):
         """-> (walls, fringe). u runs along the wall without breaks, v is the height."""
         edge = defaultdict(list)
         for i, (t, r) in enumerate(zip(self.T, self.reg)):
@@ -320,12 +327,12 @@ class Land:
                     e = (min(k, n), max(k, n))
                     left.discard(e)
                     l = math.dist(self.P[k], self.P[n])
-                    self._wall(walls, fringe, k, n, run, l, es[e], fringe_mat, fringe_h, min_fringe)
+                    self._wall(walls, fringe, k, n, run, l, es[e], min_fringe)
                     run += l
                     k = n
         return walls, fringe
 
-    def _wall(self, walls, fringe, a, b, run, l, info, fringe_mat, fringe_h, min_fringe):
+    def _wall(self, walls, fringe, a, b, run, l, info, min_fringe):
         t1, r1, t2, r2 = info
         ha, hb = (self.H[(a, r1)], self.H[(a, r2)]), (self.H[(b, r1)], self.H[(b, r2)])
         up1 = (ha[0] + hb[0]) >= (ha[1] + hb[1])
@@ -352,21 +359,22 @@ class Land:
             else:
                 pts, uv = [pts[0], m, pts[3]], [uv[0], um, uv[3]]
                 back = [m, (B[0], yb, B[1]), (B[0], Yb, B[1])], [um, (u1, yb), (u1, Yb)]
-            walls.face(*reversed(back[0]), mat=region.wall, uv=back[1][::-1], smooth=True)
+            walls.face(*reversed(back[0]), mat=region.wall, uv=[(u, v - region.foot) for u, v in back[1][::-1]], smooth=True)
         else:
             keep = [i for i in range(4) if not ((i == 3 and Ya == ya) or (i == 2 and Yb == yb))]
             pts, uv = [pts[i] for i in keep], [uv[i] for i in keep]
         if len(pts) >= 3:
-            walls.face(*pts, mat=region.wall, uv=uv, smooth=True)
-        if region.fringe and fringe_mat and Ya - ya > min_fringe and Yb - yb > min_fringe:
+            walls.face(*pts, mat=region.wall, uv=[(u, v - region.foot) for u, v in uv], smooth=True)
+        ta, tb = Ya - ya, Yb - yb
+        if max(ta, tb) > min_fringe and min(ta, tb) > -1 and not self.regs[lo].bare:
             n = norm((-(B[1] - A[1]), 0, B[0] - A[0]))
-            o = 7
-            f = [(A[0] + n[0] * o, Ya - fringe_h, A[1] + n[2] * o), (B[0] + n[0] * o, Yb - fringe_h, B[1] + n[2] * o),
-                 (B[0] + n[0] * o, Yb + 3, B[1] + n[2] * o), (A[0] + n[0] * o, Ya + 3, A[1] + n[2] * o)]
-            fringe.face(*f, mat=fringe_mat, uv=[(u0, 8), (u1, 8), (u1, 90), (u0, 90)], smooth=True)
+            for mat, y0, y1, v0, v1, o in region.fringe:
+                ka, kb = (min(1, max(.02, t / 1.25 / max(-y0, y1))) for t in (ta, tb))  # it gets lower where the wall does
+                f = [(A[0] + n[0] * o, Ya + y0 * ka, A[1] + n[2] * o), (B[0] + n[0] * o, Yb + y0 * kb, B[1] + n[2] * o),
+                     (B[0] + n[0] * o, Yb + y1 * kb, B[1] + n[2] * o), (A[0] + n[0] * o, Ya + y1 * ka, A[1] + n[2] * o)]
+                fringe.face(*f, mat=mat, uv=[(u0, v0), (u1, v0), (u1, v1), (u0, v1)], smooth=True)
 
 
-# -- painted shadows ----------------------------------------------------------------------------------------------
 def convex_hull(pts):
     pts = sorted(set(pts))
     def half(seq):

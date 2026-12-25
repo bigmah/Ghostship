@@ -8,7 +8,6 @@ M("gearface", "gearface", fit=True, surface="SURFACE_NOT_SLIPPERY")
 M("millstone", "millstone", fit=True, surface="SURFACE_NOT_SLIPPERY")
 M("gear_wood", "gear_wood", 300, surface="SURFACE_NOT_SLIPPERY")
 M("sunbeam", L.texture("sunbeam", art.sunbeam()), (1, 1), layer="transparent", alpha=.42, tint=(1, .80, .46), shade=False, two_sided=True, **LOOK)
-M("fade", shade=False, **LOOK)
 M("wall_low", "drystone", 560)
 M("wall_mid", "plaster", 520, tint=(1, .93, .86))
 M("rafters", "planks", 420, tint=(.80, .70, .72))
@@ -27,14 +26,48 @@ def wall_ring(y0, y1, mat, r0=R2, r1=R2):
     return m
 
 
-# the ground fades into the dark outside, where only the camera goes
+# The camera looks in from outside, through the wall. What it sees there is the mill's outer jacket: planks, beams, a few dim windows, a floor of boards.
+# Nobody gets there, nothing is solid.
 BACK = (.16, .10, .14)
-fade = Mesh()
-for (ra, ca), (rb, cb) in (((R2 + 2, (.34, .23, .22)), (R2 + 260, (.22, .14, .17))), ((R2 + 260, (.22, .14, .17)), (R2 + 900, BACK))):
+R3, Y3 = 2700, -200
+JACKET = (.30, .22, .28)
+M("jacket", "planks", 640, tint=(1, 1, 1), shade=False, **LOOK)
+M("jacket_beam", "gear_wood", 420, shade=False, **LOOK)
+M("jacket_floor", "planks", 560, rot=90, shade=False, **LOOK)
+M("jacket_window", "window", fit=True, shade=False, tint=(.60, .45, .25), **LOOK)
+
+
+def dusk(p):
+    """Darker towards the top and the floor; a little light around the windows."""
+    k = .55 + .45 * smoothstep(-200, 700, p[1]) * (1 - .55 * smoothstep(2200, 4300, p[1]))
+    near = max(max(0, 1 - math.dist(p, w_) / 900) for w_ in JACKET_WINDOWS)
+    return tuple(min(1, c * k + g * near * .5) for c, g in zip(JACKET, (.55, .36, .16)))
+
+
+JACKET_WINDOWS = [pol(22.5 + 45 * k, R3 * math.cos(math.pi / N2), (900, 2250, 1500, 3050, 1100, 2600, 1700, 3300)[k]) for k in range(8)]
+jacket = wall_ring(Y3, 4300, "jacket", R3, R3)
+for f in list(jacket.faces):  # in storeys, so that the light on it can change with the height
+    (x0_, _, z0_), (x1_, _, z1_) = f.pts[0], f.pts[1]
+    (ua, _), (ub, _) = f.uv[0], f.uv[1]
+    jacket.faces.remove(f)
+    for ya, yb in zip((Y3, 300, 900, 1500, 2100, 2700, 3300), (300, 900, 1500, 2100, 2700, 3300, 4300)):
+        jacket.face((x0_, ya, z0_), (x1_, ya, z1_), (x1_, yb, z1_), (x0_, yb, z0_), mat="jacket", uv=[(ua, ya), (ub, ya), (ub, yb), (ua, yb)])
+for y in (820, 1800, 2860, 3950):
     for k in range(N2):
         a0, a1 = v2[k], v2[(k + 1) % N2]
-        fade.face(pol(a0, ra, -4), pol(a0, rb, -4), pol(a1, rb, -4), pol(a1, ra, -4), mat="fade", col=[ca, cb, cb, ca])
-b.add("fade", fade, col=False, ao=False, max_edge=1e9)
+        jacket.face(pol(a1, R3 - 60, y - 40), pol(a0, R3 - 60, y - 40), pol(a0, R3 - 60, y + 70), pol(a1, R3 - 60, y + 70), mat="jacket_beam", uv=[(1050, 0), (0, 0), (0, 110), (1050, 110)])
+        jacket.face(pol(a1, R3, y + 70), pol(a1, R3 - 60, y + 70), pol(a0, R3 - 60, y + 70), pol(a0, R3, y + 70), mat="jacket_beam", uv=[(1050, 0), (1050, 60), (0, 60), (0, 0)])
+for k in range(0, N2, 2):
+    jacket += Mesh().face((60, Y3, R3 - 40), (-60, Y3, R3 - 40), (-60, 4300, R3 - 40), (60, 4300, R3 - 40), mat="jacket_beam", uv=[(0, 0), (0, 120), (4500, 120), (4500, 0)]).rot_y(v2[k])
+for k in range(N2):  # roof and floor
+    a0, a1 = v2[k], v2[(k + 1) % N2]
+    jacket.face(pol(a1, R3, 4300), pol(a0, R3, 4300), pol(a0, 1700, 4900), pol(a1, 1700, 4900), mat="jacket", uv=[(1050, 0), (0, 0), (200, 1150), (850, 1150)])
+    for ra, rb in ((R2 + 2, 2050), (2050, R3)):
+        jacket.face(pol(a0, ra, -4), pol(a0, rb, -4), pol(a1, rb, -4), pol(a1, ra, -4), mat="jacket_floor")
+jacket = jacket.paint(col=dusk)
+for w_, k in zip(JACKET_WINDOWS, range(8)):
+    jacket += picture(0, 0, 0, 230, 280, "jacket_window").rot_y(180 + 22.5 + 45 * k).move(w_[0] * .985, w_[1], w_[2] * .985)
+b.add("jacket", jacket, col=False, ao=False, max_edge=1e9)
 floor2 = Mesh().face(*[pol(a_, R2 + 4, 0) for a_ in v2], mat="cellar")
 b.add("floor", floor2, max_edge=520)
 b.add("wall_low", wall_ring(-10, 820, "wall_low"), max_edge=640, surface="SURFACE_NO_CAM_COLLISION")
@@ -63,23 +96,23 @@ WIN = [(270, 520), (292.5, 1420), (247.5, 2380), (270, 3560), (315, 2560), (225,
 from mesh import polygon_normal  # noqa: E402
 wins, rays = Mesh(), Mesh()
 for deg, y in WIN:
-    wins += H.opening(210, 250, "window", 30).rot_y(180).move(0, y, APO).rot_y(deg)
+    wins += H.flat_opening(210, 250, "window", 30).rot_y(180).move(0, y, APO).rot_y(deg)
     west = 200 < deg < 330
     p_ = pol(deg, APO - 60, y)
     b.light(*pol(deg, APO - 230, y - 40), (1.0, .66, .32) if west else (.95, .72, .60), 1500 if west else 900, .95 if west else .45, shadow=False)
     if west:  # a shaft of evening light, slanting down to the east
         d_ = norm((.80, -.50, -.36))
-        q_ = [tuple(p_[i] + d_[i] * 1900 for i in range(3))]
+        qb = p_[0] * d_[0] + p_[2] * d_[2]  # it ends where it would come out through the opposite wall, or at the floor
+        qa, qc = d_[0] ** 2 + d_[2] ** 2, p_[0] ** 2 + p_[2] ** 2 - 1290 ** 2
+        reach_ = min(1700, (-qb + math.sqrt(max(0, qb * qb - qa * qc))) / qa, p_[1] / -d_[1])
         side_ = pol(deg + 90, 1)
         for o_, w_ in ((0, 100), (0, 150)):
             A = [tuple(p_[i] + side_[i] * s_ * w_ + (0, h_, 0)[i] for i in range(3)) for s_, h_ in ((-1, 0), (1, 0))]
-            B = [tuple(p_[i] + side_[i] * s_ * w_ * 1.5 + d_[i] * 1700 for i in range(3)) for s_ in (-1, 1)]
+            B = [tuple(p_[i] + side_[i] * s_ * w_ * 1.5 + d_[i] * reach_ for i in range(3)) for s_ in (-1, 1)]
             if o_ == 0 and w_ == 150:
                 A = [(p_[0], p_[1] + s_ * 120, p_[2]) for s_ in (-1, 1)]
-                B = [(p_[0] + d_[0] * 1700, p_[1] + d_[1] * 1700 + s_ * 180, p_[2] + d_[2] * 1700) for s_ in (-1, 1)]
+                B = [(p_[0] + d_[0] * reach_, p_[1] + d_[1] * reach_ + s_ * 180, p_[2] + d_[2] * reach_) for s_ in (-1, 1)]
             rays.face(A[0], A[1], B[1], B[0], mat="sunbeam", uv=[(0, 1), (1, 1), (1, 0), (0, 0)])
-# seen from outside, through the wall, the tops of the frames would float in the air as pale strips
-wins.faces = [f for f in wins.faces if abs(polygon_normal(f.pts)[1]) < .7]
 b.add("windows", wins, col=False)
 b.add("sunbeams", rays, col=False, ao=False, max_edge=1e9)
 
@@ -116,6 +149,18 @@ def stair2(name, *args):
 
 WALL = 1370
 stair2("stairs1", 1010, WALL, 34, 128, 0, 900)
+# the low end of the space below is boarded up: too low to stand in, and one got stuck there
+cup = Mesh()
+under = lambda t: lerp(0, 900, (t - 34) / 94) - 40
+for k in range(4):
+    t0, t1 = lerp(38, 62, k / 4), lerp(38, 62, (k + 1) / 4)
+    cup.face(pol(t0, 1016, 0), pol(t1, 1016, 0), pol(t1, 1016, under(t1)), pol(t0, 1016, max(2, under(t0))), mat="planks")
+cup.face(pol(62, 1016, 0), pol(62, WALL + 8, 0), pol(62, WALL + 8, under(62)), pol(62, 1016, under(62)), mat="planks")
+if polygon_normal(cup.faces[0].pts)[0] * pol(45, 1)[0] + polygon_normal(cup.faces[0].pts)[2] * pol(45, 1)[2] > 0:
+    cup.faces[:4] = cup.flip().faces[:4]
+if polygon_normal(cup.faces[-1].pts)[0] * pol(152, 1)[0] + polygon_normal(cup.faces[-1].pts)[2] * pol(152, 1)[2] < 0:
+    cup.faces[-1:] = cup.flip().faces[-1:]
+b.add("cupboard", cup, max_edge=700)
 deck2("landing1", 960, WALL, 128, 212, 900)
 stair2("stairs2", 1010, WALL, 212, 250, 900, 1220)
 deck2("stub2", 1010, WALL, 250, 254, 1220, n=1)
@@ -167,6 +212,7 @@ def lay(parts, deg, r_, y=0, yaw=0):
 
 sacks = lambda s_=1.2: total(H.sack(0, 0, 0, s_), H.sack(140, 0, 40, s_, 50), H.sack(40, 0, 150, s_ * .95, 90))
 lay(sacks(), 330, 1130, yaw=20)
+lay(total(H.sack(0, 0, 0, 1.1), H.sack(120, 0, 30, .9, 40)), 68, 1240, yaw=60)
 lay(sacks(1.1), 200, 1150, yaw=70)
 lay(H.sack(0, 0, 0, 1.1), 146, 1285, 900)
 lay(H.sack(0, 0, 0, .95), 153, 1290, 900)

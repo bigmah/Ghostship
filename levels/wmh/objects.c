@@ -297,6 +297,24 @@ static const Vec3f sBalloonPath[3] = { { 5250, 1476, 1520 }, { 4600, 0, -3300 },
 #define oAway  OBJECT_FIELD_S32(0x21) // frames since Mario was in the basket
 #define oBurn  OBJECT_FIELD_S32(0x22) // the burner burns
 #define oWasIn OBJECT_FIELD_S32(0x49) // counts how long Mario has been in the basket
+#define oBoost OBJECT_FIELD_F32(0x4A) // how much higher than its way: Mario works the burner
+#define oGas   OBJECT_FIELD_S32(0x48) // frames for which the burner still roars
+#define BOOST_HIGH 250.0f
+
+/* The bar at the edge of the landing stage. Without the balloon behind it there is nothing but air. */
+void bhv_wmh_stage_gate_loop(void) {
+    struct Object *b = cur_obj_nearest_object_with_behavior(bhvWmhBalloon);
+    s32 open = b != NULL && b->oS < 0.004f && b->oDoor < 0.5f;
+
+    if (o->oTimer == 0) {
+        o->oPosY = o->oHomeY - 116.0f;
+    }
+    if (o->oAction != open && o->oDistanceToMario < 3000.0f) {
+        cur_obj_play_sound_2(open ? SOUND_GENERAL_OPEN_WOOD_DOOR : SOUND_GENERAL_CLOSE_WOOD_DOOR);
+    }
+    o->oAction = open;
+    o->oPosY = approach_f32_symmetric(o->oPosY, o->oHomeY - (open ? 116.0f : 0.0f), 12.0f);
+}
 
 static f32 ease(f32 t) {
     t = CLAMP(t, 0.0f, 1.0f);
@@ -406,6 +424,12 @@ void bhv_wmh_balloon_loop(void) {
             o->oDoor = 1.0f;
             o->oBurn = t < 170 || t % 120 < 34;
             balloon_fly(o->oAction == BALLOON_OUT);
+            // a stamp on the floor or a tug at the burner, and it jumps
+            if (o->oAway < 12 && o->oGas == 0 && t > 40 && (gMarioState->action == ACT_GROUND_POUND_LAND || (gPlayer1Controller->buttonPressed & B_BUTTON))) {
+                o->oGas = 60;
+                cur_obj_play_sound_2(SOUND_GENERAL_LOUD_POUND);
+            }
+            o->oBurn |= o->oGas > 0;
             if (o->oAction == BALLOON_OUT && o->oAway > 45) { // he jumped off: back to the barn
                 o->oAction = BALLOON_BACK;
                 o->oSpeed = 0.0f;
@@ -442,6 +466,9 @@ void bhv_wmh_balloon_loop(void) {
             break;
     }
 
+    o->oGas = MAX(o->oGas - 1, 0);
+    o->oBoost += CLAMP(((o->oGas > 0 ? BOOST_HIGH * MIN(1.0f, 5.0f * MIN(o->oS, 1.0f - o->oS)) : 0.0f) - o->oBoost) * 0.09f, -7.0f, 14.0f);
+
     if (o->oAway >= 8 && mario_in(-1000, 2250, -6600, 300, 3400, -5300)) {
         // on top of the Old Stone the cliffs behind it would be in the way of the valley's camera: seen from the valley instead
         cc_camera_hold(-1450.0f, 3000.0f, -4350.0f, gMarioState->pos[0] * 0.6f - 100.0f, gMarioState->pos[1] + 130.0f, gMarioState->pos[2] * 0.6f - 2350.0f, 40);
@@ -451,7 +478,7 @@ void bhv_wmh_balloon_loop(void) {
     }
     balloon_at(o->oS, p);
     bob = 7.0f * sins(gGlobalTimer * 0x1A0);
-    wmh_place(p[0], p[1] + bob + o->oDip, p[2]);
+    wmh_place(p[0], p[1] + bob + o->oDip + o->oBoost, p[2]);
     yaw = DEG(BALLOON_TURN * ease((o->oS - 0.08f) / 0.84f));
     o->oAngleVelYaw = (s16) (yaw - o->oFaceAngleYaw);
     o->oFaceAngleYaw = yaw;
@@ -491,6 +518,9 @@ void bhv_wmh_part_loop(void) {
     } else if (o->oBehParams2ndByte == 1) { // the pilot nods when it goes up
         o->oFaceAngleRoll = 0x200 * sins(gGlobalTimer * 0x500);
         o->oFaceAnglePitch = (b->oAction == BALLOON_DOOR ? 0x700 : 0x100) * sins(gGlobalTimer * 0x900);
+        if (b->oGas > 30) { // that gave him a start
+            y += 46.0f * absf(sins((60 - b->oGas) * 0x888));
+        }
     } else {
         f32 size = b->oBurn ? 1.0f + 0.25f * random_float() : 0.16f + 0.05f * random_float();
         obj_scale_xyz(o, b->oBurn ? 0.9f : 0.4f, size, b->oBurn ? 0.9f : 0.4f);

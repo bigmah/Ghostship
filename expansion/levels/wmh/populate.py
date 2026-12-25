@@ -64,7 +64,7 @@ for x, z in ((2230, 3720), (2760, 4350), (2900, 3950), (3130, 3300), (2480, 3130
 
 a.obj("MODEL_1UP", "bhv1Up", (P.SILO[0], 235 + 1420 + 296 + 60, P.SILO[1]), note="on the silo")
 a.obj("MODEL_1UP", "bhv1Up", (6420, P.SHELF_Y + 60, -6880), note="shelf beyond the waterfall")
-a.obj("MODEL_1UP", "bhv1Up", on(-4900, 5950, 100), note="in the hollow log")
+a.obj("MODEL_1UP", "bhv1Up", (LOG[0], G(*LOG[:2]) + 100, LOG[1]), note="in the hollow log")
 a.obj("MODEL_HEART", "bhvRecoveryHeart", (-3800, P.PATCH_Y + 100, 1050), note="heart at the pumpkin patch")
 a.obj("MODEL_HEART", "bhvRecoveryHeart", on(3050, -1750, 100), note="heart on the east side")
 px, pz = P.SILO[0] + 440 * math.sin(math.radians(P.SILO_LADDER)), P.SILO[1] + 440 * math.cos(math.radians(P.SILO_LADDER))
@@ -107,15 +107,15 @@ foe("KOOPA_WITH_SHELL", "bhvKoopa", 5650, 700, EVEN, byte=1)
 for x, y, z, acts in ((2900, 420, 1750, "ALL_ACTS"), (3950, 420, 300, "ALL_ACTS"), (-2100, 420, 2250, "ALL_ACTS"), (700, 700, -5150, EVEN)):
     foe("FLYGUY", "bhvFlyGuy", x, z, acts, y=y)
 foe("HEAVE_HO", "bhvHeaveHo", 5000, 1350, "ACT_2 | ACT_3 | ACT_6")
-foe("CHUCKYA", "bhvChuckya", 250, -5600, "ACT_3 | ACT_6")
+foe("CHUCKYA", "bhvChuckya", 900, -5350, "ACT_3 | ACT_6")  # lookout.c keeps him away from the cliff
 # moles in the pumpkin patch, whenever nobody fights there
 MOLES = "ACT_1 | ACT_2 | ACT_3 | ACT_4 | ACT_6"
 for x, z in ((-5500, -250), (-4900, 150), (-5650, 500), (-5050, 850), (-4500, 450), (-5300, 200)):
     foe("DL_MONTY_MOLE_HOLE", "bhvMontyMoleHole", x, z, MOLES, y=P.PATCH_Y + 9)  # above the vines
 for byte in (0, 1):
     foe("MONTY_MOLE", "bhvMontyMole", -5150, 330, MOLES if byte == 0 else "ACT_4 | ACT_6", y=P.PATCH_Y, byte=byte)
-for x, z in ((-4200, -500), (-4230, -850), (-4380, -700), (-3950, -470), (-4060, -720)):  # what the lodger left behind
-    a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, P.PATCH_Y + (60 if x != -4060 else 190), z), acts="ACT_6")
+for x, z in ((-190, 330), (-520, -120), (-420, 190), (60, 460), (0, 0)):  # what the lodger left behind
+    a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (P.LODGE[0] + x, P.PATCH_Y + (60 if x else 190), P.LODGE[1] + z), acts="ACT_6")
 
 # -- area 2
 for deg, r_ in ((112, 960), (175, 760), (325, 1000)):

@@ -245,6 +245,23 @@ def opening(w, h, mat, t=20):
     return picture(0, 0, 13, w, h, mat) + frame(w, h, t)
 
 
+def flat_opening(w, h, mat, t=20):
+    """The same without sides, for walls behind which the camera may stand: from there one would see the sides float in the air."""
+    a, b = w / 2 + t, h / 2 + t
+    return picture(0, 0, 13, w, h, mat) + quad((-a, -b, 6), (a, -b, 6), (a, b, 6), (-a, b, 6), "white")
+
+
+def round_pane(mat, x, y, r, z, k=14, rim=16, rimmat="beam", wall=0):
+    """A round window or door facing +z: its picture at z, a rim that reaches back to the wall."""
+    ang = [-TAU * i / k for i in range(k + 1)]
+    q = Mesh().face(*[(x + r * math.sin(t), y + r * math.cos(t), z) for t in ang[:-1]], mat=mat, uv=[(.5 + .5 * math.sin(t), .5 + .5 * math.cos(t)) for t in ang[:-1]])
+    e = lambda t, rr, zz: (x + rr * math.sin(t), y + rr * math.cos(t), zz)
+    for t0, t1 in zip(ang, ang[1:]):
+        q.face(e(t0, r, z), e(t0, r + rim * .4, z + 14), e(t1, r + rim * .4, z + 14), e(t1, r, z), mat=rimmat)
+        q.face(e(t0, r + rim * .4, z + 14), e(t0, r + rim, wall), e(t1, r + rim, wall), e(t1, r + rim * .4, z + 14), mat=rimmat)
+    return q
+
+
 def doorway(w=190, h=215, d=70):
     """Timber porch around a warp door. The door object stands at z = 0, facing +z."""
     a = w / 2
@@ -294,16 +311,16 @@ def watermill(x0, z0, x1, z1, y0, loft, wheel):
     # windows, doors
     for z in (z0 + 330, (z0 + z1) / 2, z1 - 330):
         if z != (z0 + z1) / 2:
-            deco += (opening(170, 190, "window", 20)).rot_y(-90).move(xm, loft + 270, z)
-        deco += (opening(170, 190, "window", 20)).rot_y(90).move(x1 - 20, loft + 270, z)
-        deco += (opening(160, 160, "window", 20)).rot_y(90).move(x1, y0 + 560, z)
-    deco += (opening(190, 330, "door", 26)).rot_y(-90).move(xm, loft + 165, (z0 + z1) / 2)
+            deco += (flat_opening(170, 190, "window", 20)).rot_y(-90).move(xm, loft + 270, z)
+        deco += (flat_opening(170, 190, "window", 20)).rot_y(90).move(x1 - 20, loft + 270, z)
+        deco += (flat_opening(160, 160, "window", 20)).rot_y(90).move(x1, y0 + 560, z)
+    deco += (flat_opening(190, 330, "door", 26)).rot_y(-90).move(xm, loft + 165, (z0 + z1) / 2)
     xc = (x0 + x1) / 2
-    deco += (opening(230, 380, "door", 30)).move(xc + 60, y0 + 190, z1)
+    deco += (flat_opening(230, 380, "door", 30)).move(xc + 60, y0 + 190, z1)
     for x in (xc - 400, xc + 450):
-        deco += (opening(170, 170, "window", 20)).move(x, y0 + 470, z1)
-    deco += (opening(200, 230, "window", 20)).move(xr, loft + 300, z1 - 40)
-    deco += (opening(200, 230, "window", 20)).rot_y(180).move(xr, loft + 300, z0 + 40)
+        deco += (flat_opening(170, 170, "window", 20)).move(x, y0 + 470, z1)
+    deco += (flat_opening(200, 230, "window", 20)).move(xr, loft + 300, z1 - 40)
+    deco += (flat_opening(200, 230, "window", 20)).rot_y(180).move(xr, loft + 300, z0 + 40)
     # hoist beam and sack over the yard
     deco += beam((xr, yr - 130, z1 - 60), (xr, yr - 130, z1 + 260), 44, "darkwood") + beam((xr, yr - 150, z1 + 220), (xr, y0 + 640, z1 + 220), 12, "rope")
     deco += sack(xr, y0 + 520, z1 + 220, 1.2)[1]
@@ -581,7 +598,7 @@ def scarecrow(h=1.0, yaw=0):
 def balloon():
     """The floor of the basket is y = 0. -> (picture, collision: basket)"""
     m = Mesh()
-    b, h, t = 190, 120, 20
+    b, h, t = 190, 84, 20
     m += box(-b, -26, -b, b, 0, b, {"top": "deck", "side": "beam", "bottom": "dark"})
     walls = box(-b, 0, -b, b, h, -b + t, "wicker") + box(-b, 0, -b + t, -b + t, h, b, "wicker") + box(b - t, 0, -b + t, b, h, b, "wicker")
     m += walls  # the front stays open to step in
@@ -607,7 +624,7 @@ def balloon():
             f.mat = "balloon" if j not in (4,) else "balloon_band"
     m += out + lathe([(0, 640), (330, 721)], n, "dark", smooth=True)  # dark mouth
     m += lathe([(646, 1290), (654, 1300), (648, 1312)], n, "brass")
-    col = box(-b, -26, -b, b, 0, b, "wood") + walls
+    col = box(-b, -26, -b, b, 0, b, "wood") + walls.warp(lambda p: (p[0], 120 if p[1] > 0 else 0, p[2]))  # higher than it looks: Mario must not trip out of it
     return m, col
 
 
@@ -651,7 +668,7 @@ def old_stone(r, h, seed=4):
         c = lambda p: (p[0] * 1.02, p[1], p[2] * 1.02)
         l = math.dist(a, b)
         A, B = c(a), c(b)
-        fr.face((A[0], h - 100, A[2]), (B[0], h - 100, B[2]), (B[0], h + 3, B[2]), (A[0], h + 3, A[2]), mat="fringe", uv=[(run, 3), (run + l, 3), (run + l, 92), (run, 92)])
+        fr.face((A[0], h - 100, A[2]), (B[0], h - 100, B[2]), (B[0], h + 3, B[2]), (A[0], h + 3, A[2]), mat="fringe", uv=[(run, 8), (run + l, 8), (run + l, 90), (run, 90)])
         run += l
     return out, fr
 
@@ -670,6 +687,11 @@ def log(x, y, z, l=520, r=120, yaw=0):
     n = 10
     m = lathe([(r, -l / 2), (r, l / 2), (r * .80, l / 2), (r * .80, -l / 2), (r, -l / 2)], n, ["bark", "endgrain_plain", "dark", "endgrain_plain"], smooth=True).rot_x(90)
     m += beam((r * .6, r * .5, 60), (r * 1.8, r * 1.2, 100), 50, "bark")
+    # moss on its back
+    for i in range(3):
+        a0, a1 = -.62 + .42 * i, -.20 + .42 * i
+        p = lambda t, z: ((r + 5) * math.sin(t), (r + 5) * math.cos(t), z)
+        m.face(p(a0, l * .40 - 30 * i), p(a1, l * .44 - 30 * i), p(a1, -l * .22 + 60 * i), p(a0, -l * .30 + 70 * i), mat="moss", smooth=True)
     return m.rot_y(yaw).move(x, y + r * .8, z)
 
 
@@ -769,7 +791,7 @@ def maze_gate(w=430, h=330):
         m += box(x - 24, 0, -24, x + 24, h, 24, "white", skip=("bottom",))
     for s in (-1, 1):
         m += beam((-w / 2 + 40, 40, s * 20), (w / 2 - 40, h - 60, s * 20), 26, "white", 14)
-    m += box(-60, 226, -30, 60, 330, 30, "purple", skip=())
+    m += box(-66, 196, -30, 66, 328, 30, "purple", skip=("front", "back")) + picture(0, 262, 30, 132, 132, "lock") + picture(0, 262, -30, 132, 132, "lock", 180)
     return m, box(-w / 2, 0, -30, w / 2, h + 330, 30, "wood", skip=("bottom", "top"))
 
 

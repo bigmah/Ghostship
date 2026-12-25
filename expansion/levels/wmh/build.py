@@ -15,7 +15,7 @@ import art  # noqa: E402
 import texgen as tg  # noqa: E402
 import props as H  # noqa: E402
 import plan as P  # noqa: E402
-from land import Land, Path, Shadows, contour, inside  # noqa: E402
+from land import GRASS_EDGE, Land, Path, Shadows, contour, inside  # noqa: E402
 
 L = Level("wmh")
 L.sun(P.SUN, color=(0.98, 0.70, 0.36), ambient=(0.58, 0.51, 0.70), ground=(0.42, 0.31, 0.36), ao=0.5, ao_dist=700, shadow=0.0, max_edge=1500)
@@ -43,6 +43,12 @@ for k in range(16):  # the river bed carries Mario along, gently
 M("cliff", "cliff", 1000)
 M("drystone", "drystone", 560)
 M("fringe", "fringe", (640, 95), **CUT)
+M("earthbank", "earthbank", (640, 340))
+M("fringe_red", "fringe_red", (620, 200), **CUT)
+M("palisade", "palisade", (500, 340))
+M("logtips", "logtips", (500, 80), two_sided=True, **CUT)
+M("whitestone", "whitestone", (600, 320))
+M("fringe_ivy", "fringe_ivy", (560, 170), **CUT)
 M("water", "water", 760, layer="transparent", alpha=.80, scroll=(.05, .03), two_sided=True, tint=(1.0, .95, .92), shade=False, **LOOK)
 M("shadow", L.texture("shade_edge", art.shade_edge()), fit=True, clamp=True, tint=(.20, .11, .30), layer="transparent_decal", alpha=.44, shade=False, **LOOK)
 # stone, wood, metal
@@ -57,6 +63,7 @@ M("beam", "gear_wood", 300, tint=(.86, .74, .70))
 M("wood", "gear_wood", 260, **THIN)
 M("darkwood", "darkwood", 300, tint=(1, .92, .92), **THIN)
 M("bark", L.texture("bark", tg.bark(32, 32, "#7c5236", 4)), 240, **THIN)
+M("moss", "meadow", 420, tint=(.62, .78, .40), **LOOK)
 M("endgrain", "endgrain", fit=True)
 M("endgrain_plain", tint=(.86, .66, .46))
 M("crate", "crate", fit=True)
@@ -72,7 +79,13 @@ M("dark", tint=(.34, .24, .30))
 M("iron", tint=(.40, .37, .42), **THIN)
 M("brass", L.texture("brass", tg.metal(32, 32, "#d89c30")), 200, tint=(1, .95, .8), shade=False, **LOOK)
 M("red", tint=(.86, .22, .16))
-M("lamp", tint=(1.0, .86, .46), shade=False)
+M("lamp", "lampface", fit=True, shade=False)
+M("embers", L.texture("embers", art.embers()), fit=True, shade=False, **LOOK)
+M("round_door", "round_door", fit=True, **LOOK)
+M("round_window", "round_window", fit=True, shade=False, **LOOK)
+M("apple_gold", tint=(1.0, .78, .22))
+M("bread", tint=(.86, .54, .24))
+M("bread_dark", tint=(.66, .36, .15))
 M("rope", tint=(.84, .66, .42), **LOOK)
 M("purple", tint=(.62, .30, .82))
 M("leaf", "leaf", fit=True, shade=False, **CUT)
@@ -111,6 +124,7 @@ M("tassels", "tassels", (330, 112), two_sided=True, foliage=True, **CUT)
 FOL = dict(fit=True, two_sided=True, foliage=True, **CUT)
 for k in ("tuft", "reeds", "bush_red", "bush_gold"):
     M(k, k, **FOL)
+M("stalks", "stalks", **FOL)
 M("lily", "lily", fit=True, **CUT)
 M("vine", "vine", 210, two_sided=True, **CUT)
 M("treeline", "treeline", (900, 900), two_sided=True, foliage=True, **CUT)
@@ -118,15 +132,23 @@ for k in ("tree_orange", "tree_crimson", "tree_gold", "poplar"):
     M(k, k, fit=True, clamp=True, shade=False, layer="alpha", collide=False, tint=(1, .96, .94))
     for x_, alpha_ in (("a", .62), ("b", .26)):  # for lookout.c, when they stand in front of Mario
         M(f"{k}_{x_}", k, fit=True, clamp=True, shade=False, layer="transparent", alpha=alpha_, collide=False, tint=(1, .96, .94))
+M("apple_tree", "apple_tree", fit=True, clamp=True, shade=False, layer="alpha", collide=False, tint=(1, .97, .92))
 M("mush_red", "mushcap", (1, 1), **LOOK)
 M("mush_gold", "mushcap", (1, 1), tint=(1, .95, .35), **LOOK)
 M("mush_stem", tint=(1, .92, .80), **LOOK)
 # water
-M("falls", "falls", (420, 900), layer="transparent", alpha=.86, scroll=(0, -1.1), two_sided=True, shade=False, tint=(1, .95, .95), **LOOK)
+M("falls", "falls", (520, 1000), layer="transparent", alpha=.80, scroll=(0, -1.1), two_sided=True, shade=False, tint=(1, .95, .95), **LOOK)
+M("strand", "strand", (1, 760), layer="transparent", alpha=.95, scroll=(0, -1.7), two_sided=True, shade=False, tint=(1, .97, .95), **LOOK)
+M("foam_ring", "foam_ring", fit=True, clamp=True, layer="transparent", alpha=.62, shade=False, tint=(1, .95, .92), **LOOK)
+M("puff", "puff", fit=True, clamp=True, layer="transparent", alpha=.55, shade=False, tint=(1, .96, .94), **LOOK)
+M("puff_thin", "puff", fit=True, clamp=True, layer="transparent", alpha=.26, shade=False, tint=(1, .96, .94), **LOOK)
+M("rill", "water", 200, layer="transparent", alpha=.80, scroll=(0, .75), shade=False, tint=(1, 1, 1), **LOOK)
+M("rill_fall", "falls", (200, 420), layer="transparent", alpha=.84, scroll=(0, -1.6), two_sided=True, shade=False, tint=(1, .97, .96), **LOOK)
 M("foam", L.texture("foam", art.foam()), fit=True, layer="transparent", alpha=.9, shade=False, two_sided=True, **LOOK)
 M("flume_water", "water", 320, layer="transparent", alpha=.85, scroll=(0, .5), shade=False, tint=(1, 1, 1), **LOOK)
 M("well_water", "water", 200, tint=(.6, .7, .8), shade=False, **LOOK)
-M("glow", L.texture("glow", tg.glow(32, 32, "#ffc860", 2.2)), fit=True, layer="transparent", alpha=.55, shade=False, two_sided=True, fog=False, **LOOK)
+M("pool", L.texture("glow", tg.glow(32, 32, "#ffae48", 1.5)), fit=True, clamp=True, layer="transparent_decal", alpha=.42, shade=False, **LOOK)
+M("glow", "glow", fit=True, clamp=True, layer="transparent", alpha=.80, shade=False, two_sided=True, fog=False, **LOOK)
 # the balloon
 M("wicker", "wicker", 160)
 M("balloon", "balloon", (1, 1))
@@ -136,6 +158,9 @@ M("burner", L.texture("burner", art.burner()), fit=True, clamp=True, layer="tran
 # machines and animals
 M("canvas", "sack", 240, tint=(1.0, .95, .86), **LOOK)
 M("brass_bell", "brass", 120, tint=(1.0, .92, .66), **LOOK)
+M("lodge_dark", tint=(.16, .07, .08), shade=False, **LOOK)
+M("eye", tint=(1.0, .90, .42), shade=False, **LOOK)
+M("lock", "lock", fit=True)
 M("pumpkin_flesh", tint=(1.0, .68, .24), **LOOK)
 M("crow", tint=(.17, .15, .27), **LOOK)
 M("crow_wing", tint=(.11, .10, .20), **LOOK)
@@ -238,10 +263,14 @@ outside("crest", RIM_OUT, P.crest_height, "litter", "cliff")
 land.region("shelf", P.SHELF, P.SHELF_Y, "meadow_close", "cliff")
 SPRING_Y = P.crest_height(P.FALLS_X, -7200) - 110
 land.region("spring", box4(P.FALLS_X - 290, -8100, P.FALLS_X + 290, -7050), SPRING_Y, "shore", "cliff")
+# every terrace has a face of its own: field stones, a cut bank of red earth, a palisade, whitewash
+RING_FACES = [("drystone", GRASS_EDGE), ("earthbank", (("fringe_red", -196, 3, 4, 196, 7),)), ("palisade", (("logtips", -5, 76, 1, 78, 3),)), ("whitestone", (("fringe_ivy", -166, 3, 4, 166, 7),))]
 for i, (r, y) in enumerate(P.TERRACES):
-    land.region(f"terrace{i}", P.terrace(i), y, "meadow", "drystone", longest=420)
+    land.region(f"terrace{i}", P.terrace(i), y, "meadow", *RING_FACES[i], longest=420, foot=P.ramp_low(i))
 for i, (_, a0, a1, a2) in enumerate(P.RAMPS):
-    land.region(f"ramp{i}", P.ramp_poly(i, a0, a2), P.ramp_height(i), "dirt", "drystone", longest=420)
+    land.region(f"ramp{i}", P.ramp_poly(i, a0, a2), P.ramp_height(i), "dirt", *RING_FACES[i], longest=420, foot=P.ramp_low(i))
+for k, (i, deg, w, d) in P.NOOKS.items():
+    land.region("nook_" + k, P.nook(i, deg, w, d), P.ramp_low(i), "cobble", "drystone", bare=True)
 # exactly level, or the bob-omb slides off it into the river
 land.region("bastion", box4(P.CANNON[0] - 260, P.CANNON[1] - 230, P.CANNON[0] + 420, P.CANNON[1] + 240), P.CANNON[2], "meadow_close", "drystone")
 land.region("cannon", box4(P.CANNON[0] - 100, P.CANNON[1] - 100, P.CANNON[0] + 100, P.CANNON[1] + 100), P.CANNON[2] - 345, "dark_floor", "drystone", False)
@@ -317,7 +346,13 @@ def tint(p):
 
 floors = floors.paint(col=tint)
 a.add("land", floors)
-a.add("walls", walls)
+def wet(p):
+    """The rock behind the waterfall is dark and wet."""
+    k = max(0, 1 - abs(p[0] - P.FALLS_X) / 620) * smoothstep(-6300, -6480, p[2]) * (1 - smoothstep(SPRING_Y - 60, SPRING_Y + 200, p[1]))
+    return lerp((1.0, 1.0, 1.0), (.50, .56, .72), min(1, 1.6 * k))
+
+
+a.add("walls", walls.paint(col=wet))
 a.add("fringe", fringe, col=False, ao=False)
 
 # -- water: one sheet at y = 0, laid out wherever ground nearby dips below it
