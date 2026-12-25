@@ -431,15 +431,23 @@ bool Run(const Command& c) {
         } else if (S(c, 1) == "obj") {
             // until obj <behavior> <index> near <x> <y> <z> <radius> [timeout] | ... yaw <degrees> <tolerance> [timeout]
             // until obj <behavior> <index> exists|gone [timeout]
-            Object* o = FindObject(S(c, 2), I(c, 3, 0));
+            // With `any` as the index every object of that behavior is looked at: which one has which index depends on what ran before
+            const bool any = S(c, 3) == "any";
             const std::string what = S(c, 4);
             if (what == "exists" || what == "gone") {
-                ok = (o != nullptr) == (what == "exists");
-            } else if (o != nullptr && what == "near") {
-                const float dx = o->oPosX - F(c, 5), dy = o->oPosY - F(c, 6), dz = o->oPosZ - F(c, 7);
-                ok = sqrtf(dx * dx + dy * dy + dz * dz) < F(c, 8, 100);
-            } else if (o != nullptr) {
-                ok = fabsf(remainderf(o->oFaceAngleYaw * 360.0f / 65536.0f - F(c, 5), 360.0f)) < F(c, 6, 3);
+                ok = (FindObject(S(c, 2), any ? 0 : I(c, 3, 0)) != nullptr) == (what == "exists");
+            } else {
+                for (int i = any ? 0 : I(c, 3, 0); !ok; i++) {
+                    Object* o = FindObject(S(c, 2), i);
+                    if (o == nullptr) break;
+                    if (what == "near") {
+                        const float dx = o->oPosX - F(c, 5), dy = o->oPosY - F(c, 6), dz = o->oPosZ - F(c, 7);
+                        ok = sqrtf(dx * dx + dy * dy + dz * dz) < F(c, 8, 100);
+                    } else {
+                        ok = fabsf(remainderf(o->oFaceAngleYaw * 360.0f / 65536.0f - F(c, 5), 360.0f)) < F(c, 6, 3);
+                    }
+                    if (!any) break;
+                }
             }
             timeout = I(c, what == "near" ? 9 : what == "yaw" ? 7 : 5, 300);
         } else {
