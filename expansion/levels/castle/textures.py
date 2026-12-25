@@ -98,6 +98,12 @@ def beam(w=32, h=32):
     return with_alpha(solid(w, h, "#ffffff"), a)
 
 
+def cone_light():
+    """The light under a lamp, seen from the side: 18 % at the shade, nothing at the bottom."""
+    x, y = grid(32, 32)
+    return with_alpha(solid(32, 32, "#ffffff"), 0.18 * np.clip(1 - y, 0, 1) ** 0.8)
+
+
 def linen(seed=3):
     """Dust sheets: greyish white with soft creases and yellowed patches."""
     w = h = 32
@@ -236,28 +242,42 @@ def water_ring():
     return img
 
 
+DIGITS = {  # 6 x 13, strokes three wide where the shape allows it, like the 1 and the 3 on the castle's own doors
+    "1": ("..###.", ".####.", "#####.", "..###.", "..###.", "..###.", "..###.", "..###.", "..###.", "..###.", "..###.", "######", "######"),
+    "3": (".####.", "######", "##.###", "...###", "...###", "..###.", "..###.", "...###", "...###", "...###", "##.###", "######", ".####."),
+    "5": ("######", "######", "###...", "###...", "#####.", "######", "...###", "...###", "...###", "...###", "##.###", "######", ".####."),
+    "0": (".####.", "######", "###.##", "###.##", "###.##", "###.##", "###.##", "###.##", "###.##", "###.##", "###.##", "######", ".####."),
+}
+
+
 def star_sign(number):
-    """The star on a door that asks for more than three of them."""
+    """The star on a door that asks for more than three of them: dull gold with a bright and a dark edge, dark red figures."""
+    pts = star_points(0.5, 0.535, 0.535, 0.62)
     def big(W, H):
         x, y = grid(W, H)
         img = np.zeros((H, W, 4), np.float32)
-        outer, inner = star_points(0.5, 0.53, 0.53, 0.50), star_points(0.5, 0.53, 0.43, 0.50)
-        lit = np.clip(0.62 + 0.75 * (1 - y) + 0.25 * (0.5 - x), 0, 1.25)
-        img[..., :3] = rgb("#e79a16") * lit[..., None]
-        img[..., 3] = mask_poly(W, H, outer) > 0.5
-        img = draw(img, mask_poly(W, H, inner), ramp(np.clip((y - 0.2) * 1.5, 0, 1), "#fff27a", "#ffd62a", "#f0a818"))
+        m = mask_poly(W, H, pts) > 0.5
+        img[..., :3] = shade(solid(W, H, "#cdb414"), 1.12 - 0.26 * y + 0.06 * (0.5 - x))
+        k = W * 2 // 32
+        inside = lambda dx, dy: np.roll(np.roll(m, dy * k, 0), dx * k, 1)
+        light = m & ~(inside(1, 1) & inside(1, 0))   # the two pixels that look to the top left
+        dark = m & ~(inside(-1, -1) & inside(-1, 0))
+        img[..., :3][dark] = rgb("#5a4a08")
+        img[..., :3][light] = rgb("#f0ecd0")
+        img[..., 3] = m
         return img
     img = supersample(big, 32, 32)
-    img[..., 3] = img[..., 3] > 0.5
-    img[..., :3] = np.clip(img[..., :3] / np.maximum(0.25, supersample(lambda W, H: np.repeat(mask_poly(W, H, star_points(0.5, 0.53, 0.53, 0.50))[..., None], 3, 2), 32, 32)), 0, 1)
-    x = 16 - 3 * len(number)
-    out = img.copy()
-    for ox, oy in ((0, 1), (1, 0), (1, 1), (-1, 0), (0, -1), (-1, -1), (1, -1), (-1, 1)):
-        out = tg.text(out, number, x + ox, 13 + oy, "#ffe98c")
-    out = tg.text(out, number, x, 13, "#c81410")
-    out = tg.text(out, number, x + 1, 13, "#c81410") if len(number) == 1 else out
-    out[..., 3] = img[..., 3]
-    return out
+    alpha = img[..., 3] > 0.5
+    img[..., :3] = np.clip(img[..., :3] / np.maximum(0.3, img[..., 3:]) if img[..., :3].max() < 0 else img[..., :3], 0, 1)
+    x0 = 16 - (6 * len(number) + (len(number) - 1)) // 2
+    for i, d in enumerate(number):
+        for j, row in enumerate(DIGITS[d]):
+            for k, c in enumerate(row):
+                if c == "#":
+                    below = j + 1 >= len(DIGITS[d]) or DIGITS[d][j + 1][k] != "#"
+                    img[11 + j, x0 + i * 7 + k, :3] = rgb("#7a0808" if below else "#b80c0c")
+    img[..., 3] = alpha
+    return img
 
 
 # -- nursery --------------------------------------------------------------------------------------------------------
@@ -875,11 +895,25 @@ def barrel_wood(seed=5):
     return tg.planks(32, 32, "#8a5a34", n=4, vertical=True, seed=seed, gap=0.55, nails=False)
 
 
-def damp_brick(seed=6):
-    """Whitewash that has come off a brick wall."""
-    img = tg.bricks(64, 64, "#8a5442", "#5a4640", rows=8, cols=4, joint=1, seed=seed, vary=0.28, bevel=0.2)
+def damp_brick(patched=True, seed=6):
+    """Old brick; patched: with a trace of whitewash."""
+    img = tg.bricks(64, 64, "#836250", "#5c4c46", rows=8, cols=4, joint=1, seed=seed, vary=0.24, bevel=0.2)
+    if not patched:
+        return img
     n = fbm(64, 64, 3, 4, seed + 2)
-    return np.clip(mix(img, shade(solid(64, 64, "#b8a898"), 0.86 + 0.3 * noise(64, 64, 20, 2)), np.clip((n - 0.60) * 9, 0, 1) * 0.8), 0, 1)
+    return np.clip(mix(img, shade(solid(64, 64, "#9a7c68"), 0.86 + 0.3 * noise(64, 64, 20, 2)), np.clip((n - 0.60) * 3, 0, 1) * 0.3), 0, 1)
+
+
+def whitewash(seed=3):
+    """One big patch of whitewash that is still on the wall, crumbling at its edge."""
+    def big(W, H):
+        x, y = grid(W, H)
+        n = fbm(W, H, 7, 4, seed)
+        d = (np.abs((x - 0.5) * 2.0) ** 4 + np.abs((y - 0.5) * 2.0) ** 4) ** 0.25  # nearly a rectangle
+        a = np.clip((0.86 - d + (n - 0.5) * 1.1) * 9, 0, 1)
+        img = shade(solid(W, H, "#d8c6aa"), 0.78 + 0.32 * fbm(W, H, 6, 3, seed + 3) + 0.06 * (0.5 - y))
+        return with_alpha(mix(img, solid(W, H, "#8a7260"), np.clip(1 - a, 0, 1) * 0.8), a)
+    return supersample(big, 64, 32)
 
 
 if __name__ == "__main__":
@@ -889,7 +923,7 @@ if __name__ == "__main__":
            terracotta(), garden_stone(), frond(), ivy(), fern_bed(), flowers(), flowers("#e8566a", "#fff0a0", 4), autumn_wood(), autumn_leaf(), pane(), ripples(), pumpkin(),
            kitchen_floor(), delft(), sponge(), gingham(), stove_iron(), embers(), flame(), steam(), sackcloth(), jar(), jar("#3fa85a", "#2f62b8", 3), ginger(), beams(),
            deep_sky(), books(), walnut(), marble(), star_chart(), planet("moss"), planet("desert"), planet("ice"), planet("rings"),
-           poster("wheel", 1), poster("tent", 2), poster("ghost", 3), poster("strong", 4), cobbles(), canvas_stripes(), ticket_sign(), barrel_wood(), damp_brick()]
+           poster("wheel", 1), poster("tent", 2), poster("ghost", 3), poster("strong", 4), whitewash(), cobbles(), canvas_stripes(), ticket_sign(), barrel_wood(), damp_brick()]
     if len(sys.argv) > 2:
         own = own[int(sys.argv[2]):]
     big = []

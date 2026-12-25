@@ -151,13 +151,14 @@ def outside(r):
     ridges = ((2350, 330, 170, "wood_far", 1.0), (2050, 170, 150, "wood_near", 2.4))
     n = 40
     top = lambda i, base, amp, seed: base + amp * (0.5 * math.sin(i * 0.9 + seed) + 0.3 * math.sin(i * 2.1 + seed * 2) + 0.35 * math.sin(i * 0.37 + seed))
+    sink = lambda y, z: lerp(-120, y, min(1, max(0, (S - 40 - z) / 900)) ** 0.6)  # no cut edge where the hills meet the flat sky in the south
     for rad, base, amp, mat, seed in ridges:
         for i in range(n):
             a0, a1 = TAU * i / n, TAU * (i + 1) / n
             p0, p1 = (rad * math.sin(a0), zc + rad * math.cos(a0)), (rad * math.sin(a1), zc + rad * math.cos(a1))
             if min(p0[1], p1[1]) > S + 60:
                 continue
-            f = Mesh().face((p1[0], -260, p1[1]), (p0[0], -260, p0[1]), (p0[0], top(i % n, base, amp, seed), p0[1]), (p1[0], top((i + 1) % n, base, amp, seed), p1[1]), mat=mat)
+            f = Mesh().face((p1[0], -260, p1[1]), (p0[0], -260, p0[1]), (p0[0], sink(top(i % n, base, amp, seed), p0[1]), p0[1]), (p1[0], sink(top((i + 1) % n, base, amp, seed), p1[1]), p1[1]), mat=mat)
             hills += f.paint(col=lambda p: (lerp(0.74, 1.08, min(1, max(0, (p[1] + 60) / 420))),) * 3)
     # single trees along the near ridge, lit by the low sun in the west
     rng = random.Random(6)
@@ -166,6 +167,7 @@ def outside(r):
         i = rng.uniform(8, 32)
         t, big = TAU * i / n, rng.uniform(56, 108)
         x, z, y = (rad - 12) * math.sin(t), zc + (rad - 12) * math.cos(t), lerp(top(int(i), base, amp, seed), top(int(i) + 1, base, amp, seed), i % 1)
+        y = sink(y, z)
         if z > S - 60 or math.hypot(x + 2000, z + 3300) < 300:
             continue
         col = [(0.90, 0.42, 0.18), (0.95, 0.56, 0.20), (0.80, 0.30, 0.18), (0.98, 0.68, 0.28)][k % 4]
