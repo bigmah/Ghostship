@@ -6,7 +6,9 @@
 #include "types.h"
 #include "memory.h"
 
-#define GFX_POOL_SIZE 6400 // Size of how large the master display list (gDisplayListHead) can be
+// Size of how large the master display list (gDisplayListHead) can be. The original has 6400, but the added courses use up to 6800
+// with "Disable Draw Distance" on. Past the end, the list overwrites the memory behind it and the game hangs.
+#define GFX_POOL_SIZE 65536
 
 struct GfxPool {
     Gfx buffer[GFX_POOL_SIZE];
