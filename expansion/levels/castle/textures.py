@@ -167,6 +167,34 @@ def velvet(color="#5c2550", seed=2):
     return shade(solid(w, h, color), 0.62 + 0.62 * n)
 
 
+def door_spill(near, far):
+    """Light that falls out under a door, brightest at the sill: v = 1 is the door's side."""
+    x, y = grid(32, 32)
+    img = np.zeros((32, 32, 4), np.float32)
+    d = 1 - y                                      # 0 at the door
+    img[..., :3] = np.array(near) * (1 - d[..., None]) + np.array(far) * d[..., None]
+    side = np.clip((0.5 - np.abs(x - 0.5)) * (2.6 + 5 * (1 - d)), 0, 1)
+    img[..., 3] = np.clip((0.86 * (1 - d) ** 1.8 + 0.5 * np.exp(-(d / 0.07) ** 2)) * side * np.clip((1 - d) * 5, 0, 1), 0, 1)
+    return img
+
+
+def shadow_blot():
+    """Somebody's feet in front of the light."""
+    x, y = grid(32, 32)
+    img = np.zeros((32, 32, 4), np.float32)
+    img[..., :3] = 0.05
+    img[..., 3] = 0.8 * np.clip((0.5 - np.abs(x - 0.5)) * 6, 0, 1) * np.clip(y * 1.4, 0, 1)
+    return img
+
+
+def water_ring():
+    x, y = grid(32, 32)
+    d = np.hypot(x - 0.5, y - 0.5) * 2
+    img = np.ones((32, 32, 4), np.float32)
+    img[..., 3] = np.clip(1 - np.abs(d - 0.78) * 7, 0, 1) * 0.75 + np.clip(1 - np.abs(d - 0.40) * 8, 0, 1) * 0.35
+    return img
+
+
 def star_sign(number):
     """The star on a door that asks for more than three of them."""
     def big(W, H):

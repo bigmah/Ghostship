@@ -11,6 +11,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / "kit")]
 from sm64kit import *  # noqa: E402,F403
 import texgen as tg  # noqa: E402
+import textures as tx  # noqa: E402
 import cellar  # noqa: E402
 import conservatory  # noqa: E402
 import gallery  # noqa: E402
@@ -88,13 +89,27 @@ stub("lobby", (-2072, 999), 135, 0, "hills", "carpet", "vault", (0.55, 0.66, 0.9
 stub("upstairs", (-2432, 938), 60, 1203, "wood", "carpet", "wood", (0.7, 0.75, 1.0))
 stub("basement", (-814, 2816), 180, -1279, "brick", "hexstone", "brick", (0.8, 0.62, 0.45))
 
-L.material("sign_5", tex=__import__("textures").star_sign("5"), fit=True, layer="alpha", collide=False)
-L.material("sign_10", tex=__import__("textures").star_sign("10"), fit=True, layer="alpha", collide=False)
-for n in (5, 10):  # the emblem on a door, in the door model's own space (a quarter of the size)
+for n in (5, 10, 15, 35):  # the emblem on a door, in the door model's own space (a quarter of the size)
+    L.material(f"sign_{n}", tex=tx.star_sign(str(n)), fit=True, layer="alpha", collide=False)
     m = L.model(f"door_sign_{n}", lit=True)
     q = [(141, 550, 64), (441, 550, 64), (441, 850, 64), (141, 850, 64)]
     m.add("front", Mesh().face(*q, mat=f"sign_{n}", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]))
     m.add("back", Mesh().face(*[(p[0], p[1], -64) for p in (q[1], q[0], q[3], q[2])], mat=f"sign_{n}", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]))
+
+# Light under the doors in the original rooms, in front of a door that faces +z; the object stands in its middle, 40 behind the wall
+for name, near, far, reach in (("moonlight", (0.86, 0.95, 1.0), (0.45, 0.60, 1.0), 270), ("starlight", (1.0, 0.92, 0.62), (0.80, 0.62, 1.0), 220), ("emberlight", (1.0, 0.72, 0.34), (1.0, 0.42, 0.16), 230)):
+    L.material(f"spill_{name}", tex=tx.door_spill(near, far), fit=True, layer="transparent", shade=False, collide=False)
+    m = Mesh()
+    rows = [(8, 72, 0.0), (44, 76, 0.13), (150, 104, 0.5), (reach + 40, 140, 1.0)]  # distance from the door, half width, place in the picture
+    for (z0, w0, v0), (z1, w1, v1) in zip(rows, rows[1:]):
+        m.face((-w1, 5, z1), (w1, 5, z1), (w0, 5, z0), (-w0, 5, z0), mat=f"spill_{name}", uv=[(0, v1), (1, v1), (1, v0), (0, v0)])
+    L.model(name, cull=600).add("spill", m, col=False, ao=False)
+L.material("steps", tex=tx.shadow_blot(), fit=True, layer="transparent", shade=False, collide=False)
+L.material("ring", tex=tx.water_ring(), fit=True, layer="transparent", shade=False, collide=False)
+L.model("water_ring", cull=200).add("ring", Mesh().face((-50, 0, 50), (50, 0, 50), (50, 0, -50), (-50, 0, -50), mat="ring", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]), col=False, ao=False)
+L.model("stove_glow", cull=400).add("glow", Mesh().face((-190, 0, 230), (190, 0, 230), (190, 0, -40), (-190, 0, -40), mat="fire_glow", uv=[(0, 0.1), (1, 0.1), (1, 0.62), (0, 0.62)]), col=False, ao=False)
+L.model("spark", cull=100, billboard=True).add("spark", Mesh().face((-9, -9, 0), (9, -9, 0), (9, 9, 0), (-9, 9, 0), mat="fire_glow", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]), col=False, ao=False)
+L.model("footsteps", cull=300).add("shadow", Mesh().face((-34, 7, 150), (34, 7, 150), (22, 7, 8), (-22, 7, 8), mat="steps", uv=[(0, 1), (1, 1), (1, 0), (0, 0)]), col=False, ao=False)
 
 # models of the objects: name -> MODEL_WING_<NAME>, ids in wing_objects.h
 OWN = [n for n in L.models if not n.startswith(("stub_", "door_sign_"))]

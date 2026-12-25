@@ -3,6 +3,7 @@
 #include "sm64.h"
 #include "types.h"
 #include "behavior_data.h"
+#include "dialog_ids.h"
 #include "model_ids.h"
 #include "object_constants.h"
 #include "object_fields.h"
@@ -20,6 +21,7 @@
 #include "game/spawn_sound.h"
 #include "sounds.h"
 
+#include "wing.h"
 #include "wing_objects.h"
 
 #define o gCurrentObject
@@ -376,4 +378,175 @@ void bhv_wing_flicker_loop(void) {
 
     o->header.gfx.scale[0] = o->header.gfx.scale[2] = 1.0f - 0.5f * much * beat;
     o->header.gfx.scale[1] = 1.0f + much * beat;
+}
+
+/** The light of the stove on the floor. Now and then a spark flies out between the bars. */
+void bhv_wing_stove_loop(void) {
+    bhv_wing_flicker_loop();
+    if (gMarioCurrentRoom == o->oRoom && random_float() < 0.014f) {
+        s32 i;
+
+        for (i = 0; i < 3; i++) {
+            struct Object *spark = spawn_object(o, MODEL_WING_SPARK, bhvWingSpark);
+
+            spark->oPosX += (random_float() - 0.5f) * 150.0f;
+            spark->oPosY += 70.0f + random_float() * 40.0f;
+            spark->oVelX = (random_float() - 0.5f) * 5.0f;
+            spark->oVelY = 6.0f + random_float() * 7.0f;
+            spark->oVelZ = 4.0f + random_float() * 6.0f;
+        }
+        if (o->oDistanceToMario < 900.0f) {
+            cur_obj_play_sound_2(SOUND_GENERAL_FLAME_OUT);
+        }
+    }
+}
+
+void bhv_wing_spark_loop(void) {
+    f32 size = 1.0f - o->oTimer / 34.0f;
+
+    o->oVelY -= 0.9f;
+    o->oPosX += o->oVelX;
+    o->oPosY += o->oVelY;
+    o->oPosZ += o->oVelZ;
+    if (o->oPosY < o->oHomeY + 4.0f) { // on the floor
+        o->oPosY = o->oHomeY + 4.0f;
+        o->oVelX = o->oVelY = o->oVelZ = 0.0f;
+    }
+    if (size <= 0.0f) {
+        obj_mark_for_deletion(o);
+    } else {
+        cur_obj_scale(size * (0.8f + 0.4f * random_float()));
+    }
+}
+
+// -- light under the doors ------------------------------------------------------------------------------------------------------------
+
+#define oWingStepsWay OBJECT_FIELD_F32(0x1B)
+#define oWingStepsYaw OBJECT_FIELD_S32(0x1C)
+
+void bhv_wing_door_light_loop(void) {
+    f32 breath = sins((s16) (o->oTimer * 0x140));
+
+    o->header.gfx.scale[0] = 1.0f + 0.03f * breath;
+    o->header.gfx.scale[2] = 0.96f + 0.09f * breath;
+    if (gMarioCurrentRoom == o->oRoom && o->oDistanceToMario < 2600.0f && o->oTimer % 420 == 150) {
+        struct Object *steps = spawn_object(o, MODEL_WING_FOOTSTEPS, bhvWingFootsteps);
+
+        steps->oWingStepsWay = (o->oTimer / 420 & 1) ? 1.0f : -1.0f;
+    }
+}
+
+/** Somebody small walks past on the other side, stops in the middle, and goes on. */
+void bhv_wing_footsteps_loop(void) {
+    f32 way, side;
+
+    if (o->oTimer < 40) {
+        way = -1.0f + o->oTimer / 40.0f;
+    } else if (o->oTimer < 95) {
+        way = 0.0f;
+    } else {
+        way = (o->oTimer - 95) / 40.0f;
+    }
+    if (way >= 1.0f) {
+        obj_mark_for_deletion(o);
+        return;
+    }
+    side = way * o->oWingStepsWay * 62.0f;
+    o->oPosX = o->oHomeX + side * coss(o->oFaceAngleYaw);
+    o->oPosZ = o->oHomeZ - side * sins(o->oFaceAngleYaw);
+    // narrow at the edges, where the door frame hides it, and with a little spring in the step
+    o->header.gfx.scale[0] = (1.0f - way * way) * (way == 0.0f ? 1.0f : 0.85f + 0.15f * sins((s16) (o->oTimer * 0x1800)));
+    o->header.gfx.scale[2] = 1.0f - 0.25f * way * way;
+}
+
+// -- telescope --------------------------------------------------------------------------------------------------------------------------
+
+#define SCOPE_AIM 0x0F38      // 21.4 degrees, see AIM in expansion/levels/castle/observatory.py
+#define SCOPE_TOOTH 0x60      // what a tooth of the wheel turns the telescope by
+#define SCOPE_TEETH 6         // to either side
+#define WHEEL_TOOTH 0x0CCD    // a twentieth of a turn
+#define SCOPE_PAUSE 48        // frames between two teeth
+#define SCOPE_MOVE 10         // frames that one takes
+
+#define oWingScopeTurned OBJECT_FIELD_S32(0x1B)
+#define oWingScopeTooth OBJECT_FIELD_S32(0x1C)
+#define oWingScopeWay OBJECT_FIELD_S32(0x1D)
+
+void bhv_wing_telescope_init(void) {
+    o->oFaceAngleYaw = SCOPE_AIM;
+    o->oWingScopeWay = 1;
+    spawn_object(o, MODEL_WING_SCOPE_WHEEL, bhvWingScopeWheel);
+}
+
+void bhv_wing_telescope_loop(void) {
+    s32 step = o->oTimer % SCOPE_PAUSE;
+    s32 before = o->oWingScopeTurned;
+
+    if (step == 0 && o->oTimer != 0) {
+        if (o->oWingScopeTooth * o->oWingScopeWay >= SCOPE_TEETH) {
+            o->oWingScopeWay = -o->oWingScopeWay;
+        }
+        o->oWingScopeTooth += o->oWingScopeWay;
+        if (gMarioCurrentRoom == o->oRoom) {
+            cur_obj_play_sound_2(SOUND_GENERAL_BIG_CLOCK);
+        }
+    }
+    o->oWingScopeTurned = o->oWingScopeTooth * SCOPE_MOVE;
+    if (step < SCOPE_MOVE && o->oTimer >= SCOPE_PAUSE) {
+        o->oWingScopeTurned -= o->oWingScopeWay * (SCOPE_MOVE - 1 - step);
+    }
+    o->oFaceAngleYaw = SCOPE_AIM + o->oWingScopeTurned * SCOPE_TOOTH / SCOPE_MOVE;
+    o->oAngleVelYaw = (s16) (o->oFaceAngleYaw - (SCOPE_AIM + before * SCOPE_TOOTH / SCOPE_MOVE));
+}
+
+void bhv_wing_scope_wheel_loop(void) {
+    struct Object *scope = o->parentObj;
+    f32 s = sins(scope->oFaceAngleYaw);
+    f32 c = coss(scope->oFaceAngleYaw);
+
+    // beside the mount, 90 along the tube and 136 across
+    o->oPosX = scope->oPosX + 90.0f * c + 136.0f * s;
+    o->oPosY = scope->oPosY + 300.0f;
+    o->oPosZ = scope->oPosZ - 90.0f * s + 136.0f * c;
+    o->oFaceAngleYaw = scope->oFaceAngleYaw;
+    o->oFaceAngleRoll = scope->oWingScopeTurned * WHEEL_TOOTH / SCOPE_MOVE;
+}
+
+// -- fountain -----------------------------------------------------------------------------------------------------------------------------
+
+void bhv_wing_fountain_loop(void) {
+    if (gMarioCurrentRoom != o->oRoom) {
+        return;
+    }
+    cur_obj_play_sound_1(SOUND_ENV_WATERFALL1);
+    if (o->oTimer % 5 == 0) { // ten streams come down 238 from the middle
+        s16 where = random_u16() % 10 * 0x10000 / 10;
+        struct Object *ring = spawn_object(o, MODEL_WING_WATER_RING, bhvWingRing);
+
+        ring->oPosX += 238.0f * sins(where);
+        ring->oPosY += random_float();
+        ring->oPosZ += 238.0f * coss(where);
+        obj_scale(ring, 0.2f);
+    }
+}
+
+void bhv_wing_ring_loop(void) {
+    f32 t = o->oTimer / 26.0f;
+
+    cur_obj_scale(0.2f + 1.0f * t * (2.0f - t));
+    if (o->oTimer >= 26) {
+        obj_mark_for_deletion(o);
+    }
+}
+
+// -- the picture at the end -------------------------------------------------------------------------------------------------------------------
+
+void bhv_wing_hero_init(void) {
+    struct Object *plaque = cur_obj_nearest_object_with_behavior(bhvMessagePanel);
+
+    if (!castle_wing_all_stars()) {
+        cur_obj_hide();
+    } else if (plaque != NULL) {
+        plaque->oBehParams2ndByte = DIALOG_244;
+    }
 }

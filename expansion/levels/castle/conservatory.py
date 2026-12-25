@@ -311,6 +311,7 @@ def build(L, a):
             falls.face((r0 * math.sin(a0), y0, FZ + r0 * math.cos(a0)), (r0 * math.sin(a1), y0, FZ + r0 * math.cos(a1)), (r1 * math.sin(a1), y1, FZ + r1 * math.cos(a1)), (r1 * math.sin(a0), y1, FZ + r1 * math.cos(a0)), mat="fountain_fall",
                        uv=[(0, r0), (40, r0), (40, r1), (0, r1)])
     r.add("water", water + falls, mood=False, ao=False)
+    a.obj("MODEL_NONE", "bhvWingFountain", (0, 88, FZ), 0, 0, note="sound, and rings where the water comes down")
     a.obj("MODEL_1UP", "bhv1Up", (0, 312, FZ + 120), 0, 0, note="in the upper bowl")
     for k in range(3):
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (236 * math.sin(TAU * k / 3), 34, FZ + 236 * math.cos(TAU * k / 3)), 0, 0, note="wishes")

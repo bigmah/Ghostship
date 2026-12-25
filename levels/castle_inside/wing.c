@@ -21,6 +21,7 @@
 #include "game/level_update.h"
 #include "game/object_helpers.h"
 #include "game/paintings.h"
+#include "game/save_file.h"
 #include "game/screen_transition.h"
 #include "game/scrolling_material.h"
 
@@ -130,6 +131,34 @@ void castle_wing_exit_course(s16 levelNum, s32 *area, s32 *node) {
     }
 }
 
+// -- stars and what the Toads know of them ---------------------------------------------------------------------------------
+
+s32 castle_wing_all_stars(void) {
+    s32 course;
+
+    for (course = COURSE_TBT; course <= COURSE_SLO; course++) {
+        if (save_file_get_course_star_count(gCurrSaveFileNum - 1, COURSE_NUM_TO_INDEX(course)) < 7) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+s32 castle_wing_dialog(s32 dialogId, s32 talked) {
+    if (gCurrLevelNum != LEVEL_CASTLE) {
+        return dialogId;
+    }
+    switch (dialogId) {
+        case DIALOG_133: // the Toad in the lobby: from the first star on he also talks about the door behind him
+            return save_file_get_total_star_count(gCurrSaveFileNum - 1, COURSE_MIN - 1, COURSE_MAX - 1) > 0 ? DIALOG_179 : DIALOG_133;
+        case DIALOG_179:
+            return talked ? DIALOG_133 : DIALOG_179;
+        case DIALOG_170: // the Toad in the gallery
+            return castle_wing_all_stars() ? DIALOG_245 : DIALOG_170;
+    }
+    return dialogId;
+}
+
 // -- models --------------------------------------------------------------------------------------------------------------
 
 // The castle's polished door with another sign on it.
@@ -156,11 +185,55 @@ void castle_wing_exit_course(s16 levelNum, s32 *area, s32 *node) {
 
 WING_STAR_DOOR(5);
 WING_STAR_DOOR(10);
+WING_STAR_DOOR(15);
+WING_STAR_DOOR(35);
+
+// Mario's picture for the frame in the gallery, 300 x 380, in the same two halves as the paintings.
+static const Vtx wing_hero_vtx[] = {
+    {{{ -150.0f, -190.0f, 0.0f }, 0, {    0, 1008 }, { 0x00, 0x00, 0x7F, 0xFF }}},
+    {{{  150.0f, -190.0f, 0.0f }, 0, { 2032, 1008 }, { 0x00, 0x00, 0x7F, 0xFF }}},
+    {{{  150.0f,    0.0f, 0.0f }, 0, { 2032,    0 }, { 0x00, 0x00, 0x7F, 0xFF }}},
+    {{{ -150.0f,    0.0f, 0.0f }, 0, {    0,    0 }, { 0x00, 0x00, 0x7F, 0xFF }}},
+    {{{  150.0f,  190.0f, 0.0f }, 0, { 2032,    0 }, { 0x00, 0x00, 0x7F, 0xFF }}},
+    {{{ -150.0f,  190.0f, 0.0f }, 0, {    0,    0 }, { 0x00, 0x00, 0x7F, 0xFF }}},
+    {{{ -150.0f,    0.0f, 0.0f }, 0, {    0, 1008 }, { 0x00, 0x00, 0x7F, 0xFF }}},
+    {{{  150.0f,    0.0f, 0.0f }, 0, { 2032, 1008 }, { 0x00, 0x00, 0x7F, 0xFF }}},
+};
+
+static const Gfx wing_hero_dl[] = {
+    gsDPPipeSync(),
+    gsDPSetCombineMode(G_CC_MODULATERGB, G_CC_MODULATERGB),
+    gsSPLight(&wing_painting_lights.l[0], 1),
+    gsSPLight(&wing_painting_lights.a, 2),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsSPVertex(wing_hero_vtx, 8, 0),
+    gsDPLoadTextureBlock(wing_picture_5_bottom, G_IM_FMT_RGBA, G_IM_SIZ_16b, 64, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 6, 5,
+                         G_TX_NOLOD, G_TX_NOLOD),
+    gsSP2Triangles(0, 1, 2, 0, 0, 2, 3, 0),
+    gsDPLoadTextureBlock(wing_picture_5_top, G_IM_FMT_RGBA, G_IM_SIZ_16b, 64, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 6, 5,
+                         G_TX_NOLOD, G_TX_NOLOD),
+    gsSP2Triangles(6, 7, 4, 0, 6, 4, 5, 0),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_OFF),
+    gsDPPipeSync(),
+    gsDPSetCombineMode(G_CC_SHADE, G_CC_SHADE),
+    gsSPEndDisplayList(),
+};
+
+static const GeoLayout wing_hero_geo[] = {
+    GEO_CULLING_RADIUS(400),
+    GEO_OPEN_NODE(),
+        GEO_DISPLAY_LIST(LAYER_OPAQUE, wing_hero_dl),
+    GEO_CLOSE_NODE(),
+    GEO_END(),
+};
 
 const LevelScript castle_wing_models[] = {
     JUMP_LINK(wing_object_models),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_DOOR_5_STARS,  /*geo*/ wing_door_5_stars_geo),
     LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_DOOR_10_STARS, /*geo*/ wing_door_10_stars_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_DOOR_15_STARS, /*geo*/ wing_door_15_stars_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_DOOR_35_STARS, /*geo*/ wing_door_35_stars_geo),
+    LOAD_MODEL_FROM_GEO(/*model*/ MODEL_WING_HERO,          /*geo*/ wing_hero_geo),
     RETURN(),
 };
 

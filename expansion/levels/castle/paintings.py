@@ -1,4 +1,4 @@
-"""Paints the five pictures of the new courses: blender -b --python expansion/levels/castle/paintings.py [-- folder for previews] [names]
+"""Paints the five pictures of the new courses and the one in the gallery that appears at the end: blender -b --python expansion/levels/castle/paintings.py [-- folder for previews] [names]
 
 The paintings of the original are little rendered scenes with a painted moulding, 64 x 64. These are made the same way: a scene per
 course, rendered large, scaled down to 54 x 54, sharpened, framed and written to levels/castle_inside/wing_pictures.inc.c as two halves of 64 x 32.
@@ -620,7 +620,63 @@ def carnival():
     return dict(frame="#7a3cc0", sat=1.12, contrast=1.10, gain=1.08)
 
 
-SCENES = [("tbt", toybox), ("wmh", windmill), ("sss", summit), ("slo", orrery), ("mnc", carnival)]
+def hero():
+    """Mario, painted for the empty frame in the gallery, which is 300 wide and 380 high."""
+    begin("#7a6a5a", 0.75, eye=(1.6, -14, 3.0), look=(0.16, 0, 2.72), lens=88)
+    bpy.context.scene.render.pixel_aspect_y = 380 / 300
+    x, y = tg.grid(256, 256)
+    d = np.hypot(x - 0.42, y - 0.42)
+    wall = tg.ramp(np.clip(d * 1.9, 0, 1), (0, "#7f9a5a"), (0.45, "#4c6a48"), (1, "#1c2c2e"))
+    wall = tg.shade(wall, 0.85 + 0.3 * tg.fbm(256, 256, 7, 4, 3))
+    backdrop(wall, 6, 3, 14)
+    red, blue, skin = mat("#e0201c", 0.45), mat("#2448d8", 0.5), mat("#ffb888", 0.5)
+    hair, black, white, gold = mat("#4a2410", 0.6), mat("#1c1014", 0.4), mat("#fbfaf4", 0.4), mat("#ffc41c", 0.3, emit=0.15)
+    # shoulders, overalls
+    ball(0, 0.35, 0.55, 1.5, red, (1.18, 0.72, 1.0))
+    for s in (-1, 1):
+        ball(1.55 * s, 0.35, 0.35, 0.72, red, (0.9, 0.9, 1.3))
+        between((0.98 * s, -0.40, 1.55), (0.66 * s, -0.95, 0.2), 0.24, blue)
+        ball(0.70 * s, -1.02, 0.50, 0.24, gold, (1, 0.5, 1))
+    ball(0, 0.0, -0.55, 1.35, blue, (1.12, 0.85, 1.0))
+    # head
+    ball(0, 0, 3.0, 1.18, skin, (1.0, 0.95, 1.0))
+    ball(0, -0.10, 2.52, 0.98, skin, (1.0, 0.95, 0.78))
+    for s in (-1, 1):
+        ball(1.17 * s, 0.10, 2.95, 0.34, skin, (0.5, 0.8, 1.05))
+        ball(1.02 * s, 0.05, 2.62, 0.36, hair, (0.55, 0.9, 1.25))
+        ball(0.33 * s, -0.98, 3.20, 0.30, white, (0.78, 0.42, 1.25))
+        ball(0.27 * s, -1.10, 3.17, 0.175, mat("#2f8ae8", 0.3), (0.85, 0.35, 1.25))
+        ball(0.25 * s, -1.165, 3.17, 0.10, black, (0.85, 0.35, 1.3))
+        ball(0.23 * s, -1.21, 3.26, 0.04, white)
+        curve([(0.16 * s, -1.10, 3.62), (0.38 * s, -1.08, 3.78), (0.64 * s, -0.92, 3.60)], 0.085, black)
+        for k, (px, pz, r) in enumerate(((0.20, 2.45, 0.27), (0.48, 2.42, 0.26), (0.74, 2.50, 0.21))):  # moustache
+            ball(px * s, -1.12 + 0.11 * k, pz, r, black, (1.05, 0.55, 0.82))
+    ball(0, -1.30, 2.86, 0.43, mat("#ffa878", 0.38), (1.08, 0.95, 0.94))
+    curve([(-0.50, -0.86, 2.22), (-0.28, -1.02, 1.98), (0, -1.06, 1.90), (0.28, -1.02, 1.98), (0.50, -0.86, 2.22)], 0.10, mat("#9c1a22", 0.4))
+    # cap
+    ball(0, 0.16, 4.02, 1.32, red, (1.03, 0.98, 0.68), (-12, 0, 0))
+    ball(0, -0.66, 3.90, 0.98, red, (1.08, 0.90, 0.16), (4, 0, 0))
+    cyl(0, -1.05, 4.36, 0.44, 0.10, white, rot=(66, 0, 0), bevel=0.03)
+    text("M", 0, -1.13, 4.38, 0.74, red, (66, 0, 0), 0.04)
+    # what he found
+    star = [(0.56 * math.cos(TAU * k / 10 + math.pi / 2) * (1 if k % 2 == 0 else 0.46), 0.56 * math.sin(TAU * k / 10 + math.pi / 2) * (1 if k % 2 == 0 else 0.46)) for k in range(10)]
+    me = bpy.data.meshes.new("star")
+    sx, sy, sz = 1.62, -1.3, 1.72
+    vs = [(sx + a, sy, sz + b) for a, b in star] + [(sx, sy - 0.22, sz), (sx, sy + 0.22, sz)]
+    me.from_pydata(vs, [], [(k, (k + 1) % 10, 10) for k in range(10)] + [((k + 1) % 10, k, 11) for k in range(10)])
+    ob = bpy.data.objects.new("star", me)
+    bpy.context.collection.objects.link(ob)
+    me.materials.append(mat("#ffd21c", 0.3, emit=0.55))
+    for s in (-1, 1):
+        ball(sx + 0.10 * s, sy - 0.20, sz + 0.02, 0.05, black, (0.8, 0.5, 1.7))
+    ball(1.72, -0.75, 1.10, 0.42, white, (1.1, 0.8, 0.85))
+    lamp("AREA", (-5, -8, 8), 1050, "#ffe2b8", 2.5, (0, 0, 3))
+    lamp("AREA", (6, -4, 3), 260, "#8fb0ff", 3, (0, 0, 2.6))
+    lamp("AREA", (2, 5, 8), 500, "#ffd090", 3, (0, 0, 3.6))
+    return dict(frame=None, sat=1.10, contrast=1.10, gain=1.03)
+
+
+SCENES = [("tbt", toybox), ("wmh", windmill), ("sss", summit), ("slo", orrery), ("mnc", carnival), ("hero", hero)]
 
 
 # -- from the render to the picture -----------------------------------------------------------------------------------
@@ -642,13 +698,17 @@ def moulding(color):
 
 
 def finish(big, frame, sat=1.1, contrast=1.05, gain=1.0):
-    """big: the render, SIZE x SIZE. 54 x 54 with a little extra bite."""
-    k = SIZE // 54
-    small = (big[:54 * k, :54 * k].reshape(54, k, 54, k, 3) ** 2.2).mean((1, 3)) ** (1 / 2.2)
+    """big: the render, SIZE x SIZE. 54 x 54 with a little extra bite, inside a painted moulding; 64 x 64 without one."""
+    n = 54 if frame else 64
+    k = SIZE // n
+    cut = (SIZE - n * k) // 2
+    small = (big[cut:cut + n * k, cut:cut + n * k].reshape(n, k, n, k, 3) ** 2.2).mean((1, 3)) ** (1 / 2.2)
     soft = (small + np.roll(small, 1, 0) + np.roll(small, -1, 0) + np.roll(small, 1, 1) + np.roll(small, -1, 1)) / 5
     small[1:-1, 1:-1] += (small - soft)[1:-1, 1:-1] * 0.55
     grey = small.mean(2, keepdims=True)
     small = (grey + (small - grey) * sat - 0.5) * contrast + 0.5
+    if not frame:
+        return np.clip(small * gain, 0, 1)
     img = moulding(frame)
     img[5:59, 5:59] = np.clip(small * gain, 0, 1)
     return img

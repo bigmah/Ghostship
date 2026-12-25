@@ -108,3 +108,90 @@ const BehaviorScript bhvWingFlicker[] = {
         CALL_NATIVE(bhv_wing_flicker_loop),
     END_LOOP(),
 };
+
+const BehaviorScript bhvWingStove[] = {
+    BEGIN(OBJ_LIST_DEFAULT),
+    OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),
+    SET_FLOAT(oDrawingDistance, 8000),
+    CALL_NATIVE(bhv_init_room),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_wing_stove_loop),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvWingSpark[] = {
+    BEGIN(OBJ_LIST_UNIMPORTANT),
+    OR_INT(oFlags, OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE),
+    BILLBOARD(),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_wing_spark_loop),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvWingDoorLight[] = {
+    BEGIN(OBJ_LIST_DEFAULT),
+    OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),
+    SET_FLOAT(oDrawingDistance, 8000),
+    CALL_NATIVE(bhv_init_room),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_wing_door_light_loop),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvWingFootsteps[] = {
+    BEGIN(OBJ_LIST_UNIMPORTANT),
+    OR_INT(oFlags, OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE),
+    SET_HOME(),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_wing_footsteps_loop),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvWingTelescope[] = {
+    BEGIN(OBJ_LIST_SURFACE),
+    OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),
+    LOAD_COLLISION_DATA(wing_telescope_collision),
+    SET_FLOAT(oCollisionDistance, 1600),
+    SET_FLOAT(oDrawingDistance, 8000),
+    CALL_NATIVE(bhv_init_room),
+    CALL_NATIVE(bhv_wing_telescope_init),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_wing_telescope_loop),
+        CALL_NATIVE(load_object_collision_model),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvWingScopeWheel[] = {
+    BEGIN(OBJ_LIST_DEFAULT),
+    OR_INT(oFlags, OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE),
+    SET_FLOAT(oDrawingDistance, 8000),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_wing_scope_wheel_loop),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvWingHero[] = {
+    BEGIN(OBJ_LIST_DEFAULT),
+    OR_INT(oFlags, OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE),
+    SET_FLOAT(oDrawingDistance, 8000),
+    CALL_NATIVE(bhv_init_room),
+    CALL_NATIVE(bhv_wing_hero_init),
+    BREAK(),
+};
+
+const BehaviorScript bhvWingFountain[] = {
+    BEGIN(OBJ_LIST_DEFAULT),
+    OR_INT(oFlags, OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE),
+    CALL_NATIVE(bhv_init_room),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_wing_fountain_loop),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvWingRing[] = {
+    BEGIN(OBJ_LIST_UNIMPORTANT),
+    OR_INT(oFlags, OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_wing_ring_loop),
+    END_LOOP(),
+};

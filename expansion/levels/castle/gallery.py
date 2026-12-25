@@ -240,17 +240,18 @@ def build(L, a):
     r.prop("slipped_sheet", slipped.move(-430, 0, -1290), None)
     r.prop("chair", shroud(260, 240, 250, CHAIR, seed=11, folds=5).rot_y(250).move(500, 0, 1990), cbox(500, -10, 1990, 230, 240, 220))
     # empty frames on the east wall, one of them hanging crooked
-    for i, (z, w, h, y, turn, mat) in enumerate(((1750, 0, 0, 0, 0, None), (-50, 520, 400, 560, 0, "portrait"), (-1850, 380, 470, 530, -7, "canvas_old"))):
+    for i, (z, w, h, y, turn, mat) in enumerate(((1750, 0, 0, 0, 0, None), (-50, 520, 400, 560, 0, "portrait"), (-1830, 340, 380, 625, -7, "canvas_old"))):
         if mat:
             pic = frame(w, h, 46, 34, "gilded") + Mesh().face((-w / 2, -h / 2, 8), (w / 2, -h / 2, 8), (w / 2, h / 2, 8), (-w / 2, h / 2, 8), mat=mat)
-            r.prop(f"frame_{i}", east.put(pic.rot_z(turn), z - mid, y))
+            r.prop(f"frame_{i}", east.put(pic.rot_z(turn), z - mid, y, 12))  # 12: the canvas hangs in front of the dado rail
     oval = frame(300, 380, 40, 30, "gilded") + Mesh().face((-150, -190, 8), (150, -190, 8), (150, 190, 8), (-150, 190, 8), mat="canvas_old")
-    r.prop("frame_s", east.put(oval, 1690 - mid, 600))
+    r.prop("frame_s", east.put(oval, 1690 - mid, 600, 12))
     plaque = cbox(0, 0, 0, 150, 64, 10, "gilded") + cbox(0, 8, 4, 132, 48, 10, "brass_flat")
     for i in range(3):
         plaque += cbox(0, 18 + 11 * i, 9, (60, 104, 88)[i], 4, 2, "brass_dark")
     r.prop("plaque", east.put(plaque, 1690 - mid, 120))
     a.obj("MODEL_NONE", "bhvMessagePanel", (X - 26, 0, 1690), 270, "DIALOG_178 << 16", note="plaque under the oval frame")
+    a.obj("MODEL_WING_HERO", "bhvWingHero", (X - 23, 600, 1690), 270, 0, note="the picture of Mario, when all 35 stars of the wing are found")
     a.obj("MODEL_TOAD", "bhvToadMessage", (-360, 0, 1720), 35, "DIALOG_170 << 24")
     lean = frame(420, 300, 40, 26, "gilded") + Mesh().face((-210, -150, 8), (210, -150, 8), (210, 150, 8), (-210, 150, 8), mat="canvas_old")
     r.prop("frame_floor", lean.rot_x(-14).rot_y(270).move(X - 62, 184, -2060), cbox(X - 45, -10, -2060, 90, 350, 470))

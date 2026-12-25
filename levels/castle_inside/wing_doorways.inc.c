@@ -175,18 +175,21 @@ s32 castle_doorways_init(UNUSED s16 arg, UNUSED s32 unused) {
 
 const LevelScript castle_wing_doors_1[] = {
     OBJECT(/*model*/ MODEL_CASTLE_DOOR_0_STARS, /*pos*/ -2100, 0, 1027, /*angle*/ 0, -45, 0, /*behParam*/ 0x00400000, /*beh*/ bhvDoorWarp),
+    OBJECT(/*model*/ MODEL_WING_MOONLIGHT, /*pos*/ -2100, 0, 1027, /*angle*/ 0, 135, 0, /*behParam*/ 0, /*beh*/ bhvWingDoorLight),
     WARP_NODE(/*id*/ 0x40, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x04, /*destNode*/ 0x00, /*flags*/ WARP_NO_CHECKPOINT),
     RETURN(),
 };
 
 const LevelScript castle_wing_doors_2[] = {
-    OBJECT(/*model*/ MODEL_CASTLE_DOOR_0_STARS, /*pos*/ -2467, 1203, 918, /*angle*/ 0, -120, 0, /*behParam*/ 0x00400000, /*beh*/ bhvDoorWarp),
+    OBJECT(/*model*/ MODEL_WING_DOOR_35_STARS, /*pos*/ -2467, 1203, 918, /*angle*/ 0, -120, 0, /*behParam*/ 0x23400000, /*beh*/ bhvDoorWarp),
+    OBJECT(/*model*/ MODEL_WING_STARLIGHT, /*pos*/ -2467, 1203, 918, /*angle*/ 0, 60, 0, /*behParam*/ 0, /*beh*/ bhvWingDoorLight),
     WARP_NODE(/*id*/ 0x40, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x05, /*destNode*/ 0x00, /*flags*/ WARP_NO_CHECKPOINT),
     RETURN(),
 };
 
 const LevelScript castle_wing_doors_3[] = {
-    OBJECT(/*model*/ MODEL_CASTLE_DOOR_0_STARS, /*pos*/ -814, -1279, 2856, /*angle*/ 0, 0, 0, /*behParam*/ 0x00400000, /*beh*/ bhvDoorWarp),
+    OBJECT(/*model*/ MODEL_WING_DOOR_15_STARS, /*pos*/ -814, -1279, 2856, /*angle*/ 0, 0, 0, /*behParam*/ 0x0F400000, /*beh*/ bhvDoorWarp),
+    OBJECT(/*model*/ MODEL_WING_EMBERLIGHT, /*pos*/ -814, -1279, 2856, /*angle*/ 0, 180, 0, /*behParam*/ 0, /*beh*/ bhvWingDoorLight),
     WARP_NODE(/*id*/ 0x40, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x06, /*destNode*/ 0x00, /*flags*/ WARP_NO_CHECKPOINT),
     RETURN(),
 };

@@ -190,7 +190,7 @@ def build(L, a):
     glow = Mesh()
     for x in (-270, 0, 270):
         glow.face((sx + x - 90, 58, sz + 141), (sx + x + 90, 58, sz + 141), (sx + x + 90, 144, sz + 141), (sx + x - 90, 144, sz + 141), mat="embers")
-        glow.face((sx + x - 190, 5, sz + 380), (sx + x + 190, 5, sz + 380), (sx + x + 190, 5, sz + 110), (sx + x - 190, 5, sz + 110), mat="fire_glow", uv=[(0, 0.1), (1, 0.1), (1, 0.62), (0, 0.62)])
+        a.obj("MODEL_WING_STOVE_GLOW", "bhvWingStove", (sx + x, 5, sz + 150), 0, "0x16000000", note="light of the fire, sparks")
         a.light(sx + x, 90, sz + 230, (1.0, 0.46, 0.14), 640, 1.0, shadow=False)
     r.add("glow", glow, mood=False, ao=False)
     pots, steam = Mesh(), Mesh()

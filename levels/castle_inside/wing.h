@@ -23,6 +23,12 @@ s16 *castle_doorways_get_terrain(s16 area, s8 **rooms);
 /** Where "exit course" leads: changes area and node if the level was entered from the wing. */
 void castle_wing_exit_course(s16 levelNum, s32 *area, s32 *node);
 
+/** TRUE when all 35 stars of the five new courses are found. */
+s32 castle_wing_all_stars(void);
+
+/** What a Toad of the castle says instead of dialogId, depending on the stars. talked: he has just said dialogId. */
+s32 castle_wing_dialog(s32 dialogId, s32 talked);
+
 /** Painting group 3. */
 extern struct Painting *sWingPaintings[];
 

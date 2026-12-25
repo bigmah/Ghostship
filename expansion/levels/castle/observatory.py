@@ -17,6 +17,7 @@ SLIT_W, SLIT_LO, SLIT_R = 190, 905, 330   # half width of the slit, where it sta
 SCOPE = (560, 330)               # middle of the podium
 AIM = 21.4                       # the telescope is turned this much from due east, towards the slit
 NIGHT = (0.94, 0.96, 1.24)
+SCOPE_LIGHT = (1.50, 1.40, 1.36)  # objects get no light from the lamps of the room
 
 
 def materials(L):
@@ -57,6 +58,7 @@ def polygon_up(m):
 
 
 def models(L):
+    scope_models(L)
     m = sphere(0, 0, 0, 74, 14, 10, "sun_ball") + torus(0, 0, 0, 104, 7, 24, 6, "brass_flat") + torus(0, 0, 0, 96, 5, 24, 6, "brass_flat").rot_x(90)
     for k in range(12):
         t = TAU * k / 12
@@ -147,6 +149,48 @@ def dome(r):
     return shell_, frame_ + sill, r0
 
 
+def scope_axis():
+    """Eyepiece and lens of the tube, with the podium's middle at (0, 0) and the tube pointing east."""
+    a0, a1 = (-190, 300), (640, 838)
+    return a0, a1, math.atan2(a1[1] - a0[1], a1[0] - a0[0])
+
+
+def scope_models(L):
+    """The telescope turns on its podium: what's drawn and what Mario walks on are one object, the toothed wheel is another."""
+    a0, a1, ang = scope_axis()
+    length_ = math.dist(a0, a1)
+    prof = [(0, 0), (40, 0), (46, 10), (46, 60), (62, 74), (62, 280), (74, 284), (74, 300), (68, 304), (68, 560), (80, 566), (80, 590), (76, 594), (76, length_ - 60), (94, length_ - 54), (94, length_), (78, length_), (74, length_ - 40), (0, length_ - 40)]
+    mats = ["black", "brass_dark", "brass", "brass", "brass", "brass_flat", "brass_flat", "brass_flat", "brass", "brass_flat", "brass_flat", "brass_flat", "brass", "brass_flat", "brass_flat", "brass_flat", "brass_dark", "sky_glass"]
+    lean = -math.degrees(math.pi / 2 - ang)
+    m = lathe(prof, 16, mats).rot_z(lean).move(a0[0], a0[1], 0)
+    m += lathe([(0, 0), (16, 0), (16, 200), (22, 206), (22, 230), (0, 226)], 8, "brass_flat").rot_z(lean).move(a0[0] + 80, a0[1] + 160, 74)
+    for s in (-1, 1):
+        m += prism([(-90, 0), (90, 0), (30, -330), (-30, -330)], -13, 13, "brass_dark").rot_x(90).move(90, 90, 100 * s)
+        m += sphere(90, 414, 104 * s, 30, 10, 6, "brass_flat")
+    m += cylinder(90, 90, 0, 120, 24, 12, "brass_flat") + lathe([(30, 114), (22, 160), (22, 330)], 8, "brass_flat", 90, 0)
+    m += tube([(90, 300, 100), (90, 300, 134)], 16, 8, "brass_flat")
+    # to walk on: a flat strip along the top, and the sides
+    n = (-math.sin(ang), math.cos(ang))
+    c = lambda t, up, z: (lerp(a0[0], a1[0], t) + n[0] * up, lerp(a0[1], a1[1], t) + n[1] * up, z)
+    walk = Mesh()
+    for z0, z1, u0, u1 in ((-62, -34, 20, 66), (-34, 34, 66, 66), (34, 62, 66, 20)):
+        walk.face(c(0, u0, z0), c(0, u1, z1), c(1, u1 + 12, z1), c(1, u0 + 12, z0))
+    walk = walk if polygon_up(Mesh([walk.faces[1]])) else walk.flip()
+    sides = Mesh()
+    for z in (-62, 62):
+        sides += Mesh().face(c(0, -50, z), c(1, -50, z), c(1, 30, z), c(0, 20, z)).two_sided()
+    scope = L.model("telescope", lit=False, cull=1500)
+    scope.add("scope", tint(m, SCOPE_LIGHT), col=False)
+    scope.collision("walk", walk, "SURFACE_NOT_SLIPPERY")
+    scope.collision("side", sides + cylinder(90, 80, 0, 100, 250, 8), "SURFACE_DEFAULT")
+    wheel = cylinder(0, -8, 0, 116, 16, 20, "brass_flat")
+    for k in range(20):
+        wheel += cbox(0, -8, 122, 18, 16, 18, "brass_flat").rot_y(18 * k)
+    for k in range(5):  # spokes, so that one sees it turn
+        wheel += cbox(0, -11, 52, 14, 22, 84, "brass_dark").rot_y(72 * k)
+    L.model("scope_wheel", lit=False, cull=300).add("wheel", tint(wheel.rot_x(90), SCOPE_LIGHT), col=False)
+
+
 def telescope(L, a, r):
     px, pz = SCOPE
     pod = cylinder(px, 0, pz, 300, 90, 12, {"top": "walnut_plain", "side": "walnut", "bottom": None}, bottom=False) + lathe([(312, 0), (312, 14), (300, 20)], 12, "brass_flat", px, pz) + lathe([(300, 78), (312, 82), (312, 92), (296, 92)], 12, "brass_flat", px, pz)
@@ -155,44 +199,13 @@ def telescope(L, a, r):
         steps_ += box(px - 420 + i * 42, 0, pz - 90, px - 250, 26 + 26 * i, pz + 90, "walnut_plain", skip=("bottom",))
     turn = lambda m: m.move(-px, 0, -pz).rot_y(AIM).move(px, 0, pz)  # so that it looks out through the slit
     r.add("podium", pod + turn(steps_))
-    # tube from the eyepiece up to the slit
-    a0, a1 = (px - 190, 300), (px + 640, 838)
-    ang = math.atan2(a1[1] - a0[1], a1[0] - a0[0])
-    length_ = math.dist(a0, a1)
-    prof = [(0, 0), (40, 0), (46, 10), (46, 60), (62, 74), (62, 280), (74, 284), (74, 300), (68, 304), (68, 560), (80, 566), (80, 590), (76, 594), (76, length_ - 60), (94, length_ - 54), (94, length_), (78, length_), (74, length_ - 40), (0, length_ - 40)]
-    mats = ["black", "brass_dark", "brass", "brass", "brass", "brass_flat", "brass_flat", "brass_flat", "brass", "brass_flat", "brass_flat", "brass_flat", "brass", "brass_flat", "brass_flat", "brass_flat", "brass_dark", "sky_glass"]
-    tube_ = lathe(prof, 16, mats).rot_z(-math.degrees(math.pi / 2 - ang)).move(a0[0], a0[1], pz)
-    finder = lathe([(0, 0), (16, 0), (16, 200), (22, 206), (22, 230), (0, 226)], 8, "brass_flat").rot_z(-math.degrees(math.pi / 2 - ang)).move(a0[0] + 70 + 10, a0[1] + 96 + 64, pz + 74)
-    mount = Mesh()
-    for s in (-1, 1):
-        mount += prism([(-90, 0), (90, 0), (30, -330), (-30, -330)], -13, 13, "brass_dark").rot_x(90).scale(1, 1, 1).move(px + 90, 90, pz + 100 * s)
-        mount += sphere(px + 90, 414, pz + 104 * s, 30, 10, 6, "brass_flat")
-    mount += cylinder(px + 90, 90, pz, 120, 24, 12, "brass_flat") + lathe([(30, 114), (22, 160), (22, 330)], 8, "brass_flat", px + 90, pz)
-    # a big toothed wheel to turn it with
-    wheel = cylinder(0, -8, 0, 116, 16, 20, "brass_flat")
-    for k in range(20):
-        t = TAU * k / 20
-        wheel += cbox(0, -8, 122, 18, 16, 18, "brass_flat").rot_y(math.degrees(t))
-    mount += wheel.rot_x(90).move(px + 90, 300, pz + 136)
-    r.prop("scope", turn(tube_ + finder + mount), None)
-    # to walk on: a flat strip along the top, and the sides
-    walk = Mesh()
-    n = (-math.sin(ang), math.cos(ang))
-    prev = None
-    c = lambda t, up, z: (lerp(a0[0], a1[0], t) + n[0] * up, lerp(a0[1], a1[1], t) + n[1] * up, pz + z)
-    for z0, z1, u0, u1 in ((-62, -34, 20, 66), (-34, 34, 66, 66), (34, 62, 66, 20)):
-        walk.face(c(0, u0, z0), c(0, u1, z1), c(1, u1 + 12, z1), c(1, u0 + 12, z0))
-    walk = walk if polygon_up(Mesh([walk.faces[1]])) else walk.flip()
-    r.a.collision("scope_walk", turn(walk), "SURFACE_NOT_SLIPPERY", room=1)
-    r.a.collision("scope_side", turn(Mesh().face(c(0, -50, -62), c(1, -50, -62), c(1, 30, -62), c(0, 20, -62)).two_sided() + Mesh().face(c(0, -50, 62), c(1, -50, 62), c(1, 30, 62), c(0, 20, 62)).two_sided()), room=1)
-    r.a.collision("scope_foot", turn(cylinder(px + 90, 80, pz, 100, 250, 8)), room=1)
+    a.obj("MODEL_WING_TELESCOPE", "bhvWingTelescope", (px, 0, pz), round(AIM), 0, note="turns with the sky, tooth by tooth")
     # steps up to the eyepiece
     stool = Mesh()
     for i in range(3):
         stool += box(px - 292 + 0, 90, pz - 200 + i * 60, px - 180, 160 + i * 70, pz - 140 + i * 60, "walnut_plain", skip=("bottom",))
     r.add("ladder", turn(stool))
     r.a.obj("MODEL_1UP", "bhv1Up", (CORNER - 60, SLIT_LO + 8, 0), 0, 0, note="balcony in the slit")
-    return a1
 
 
 def bookcase(h=620, w=640, d=96):

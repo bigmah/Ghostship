@@ -19,13 +19,13 @@ FLOOR = (160, -10, 260)  # extra floor: half width, from, to (behind the face)
 # corners: (x, y, z, s, t) of the wall's rectangle; normals at its ends; tris: the two triangle commands in the child list;
 # end: the index of the parent list's G_ENDDL; centre: of the door on the wall's face
 WALLS = {
-    "lobby": dict(area=1, room=1, node=0x40, dest=(4, 0x00), centre=(-2072, 999), floor=0, top=512, tex="inside_09000000",
+    "lobby": dict(area=1, room=1, node=0x40, dest=(4, 0x00), stars=0, light="MOONLIGHT", centre=(-2072, 999), floor=0, top=512, tex="inside_09000000",
                   size=(64, 32), a=(-1535, 1536, -2076, (32, 0, -122), (41, 0, -119)), b=(-3071, 0, 2012, (89, 0, -89), (117, 0, -48)),
                   t=(990, 0), child="0702A548", tris=(21, 22), parent="0702A650", end=21),
-    "upstairs": dict(area=2, room=2, node=0x40, dest=(5, 0x00), centre=(-2432, 938), floor=1203, top=2022, tex="inside_0900B800",
+    "upstairs": dict(area=2, room=2, node=0x40, dest=(5, 0x00), stars=35, light="STARLIGHT", centre=(-2432, 938), floor=1203, top=2022, tex="inside_0900B800",
                      size=(64, 32), a=(-2644, 1305, 11720, (109, 0, 63), (109, 0, 63)), b=(-2226, 581, 10912, (109, 0, 63), (109, 0, 63)),
                      t=(990, 0), child="07042DC8", tris=(36, 37), parent="07043028", end=34),
-    "basement": dict(area=3, room=1, node=0x40, dest=(6, 0x00), centre=(-814, 2816), floor=-1279, top=-357, tex="inside_09003000",
+    "basement": dict(area=3, room=1, node=0x40, dest=(6, 0x00), stars=15, light="EMBERLIGHT", centre=(-814, 2816), floor=-1279, top=-357, tex="inside_09003000",
                      size=(32, 32), a=(-50, 2816, -5140, (0, 0, -127), (0, 0, -127)), b=(-1177, 2816, 6100, (0, 0, -127), (0, 0, -127)),
                      t=(5076, -4120), child="0705D550", tris=(26, 38), parent="0705E088", end=29),
 }
@@ -116,8 +116,10 @@ def main():
     }}""")
         x, y, z = (round(v) for v in door)
         area, node = w["dest"]
+        sign = f"MODEL_WING_DOOR_{w['stars']}_STARS" if w["stars"] else "MODEL_CASTLE_DOOR_0_STARS"
         scripts.append(f"const LevelScript castle_wing_doors_{w['area']}[] = {{\n"
-                       f"    OBJECT(/*model*/ MODEL_CASTLE_DOOR_0_STARS, /*pos*/ {x}, {y}, {z}, /*angle*/ 0, {round(yaw)}, 0, /*behParam*/ 0x00{w['node']:02X}0000, /*beh*/ bhvDoorWarp),\n"
+                       f"    OBJECT(/*model*/ {sign}, /*pos*/ {x}, {y}, {z}, /*angle*/ 0, {round(yaw)}, 0, /*behParam*/ 0x{w['stars']:02X}{w['node']:02X}0000, /*beh*/ bhvDoorWarp),\n"
+                       f"    OBJECT(/*model*/ MODEL_WING_{w['light']}, /*pos*/ {x}, {y}, {z}, /*angle*/ 0, {round(yaw) + 180}, 0, /*behParam*/ 0, /*beh*/ bhvWingDoorLight),\n"
                        f"    WARP_NODE(/*id*/ 0x{w['node']:02X}, /*destLevel*/ LEVEL_CASTLE, /*destArea*/ 0x{area:02X}, /*destNode*/ 0x{node:02X}, /*flags*/ WARP_NO_CHECKPOINT),\n"
                        f"    RETURN(),\n}};\n")
         floors.append((w["area"], w["room"], [tuple(round(v) for v in p) for p in floor]))
