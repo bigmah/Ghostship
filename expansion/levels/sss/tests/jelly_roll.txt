@@ -1,0 +1,37 @@
+# the jelly on the far bank: a ground pound on it reaches the 1-up on top of the Swiss roll
+boot sss 1
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+tp -5950 60 3950 0
+wait 20
+aim -5850 4380
+wait 3
+hold A
+wait 14
+release A
+landon bhvSssJelly 0
+until vy < -10 60
+until vy > 10 60
+until vy < 0 60
+until vy < -20 60
+press Z 3
+until vy < -60 60
+aim -4900 4950
+hold A
+until vy > 10 90
+until vy < 0 90
+release A
+until grounded == 1 90
+stop
+wait 10
+expect y > 800
+goto -4950 5250 80 100
+goto -4611 5680 60 120
+stop
+wait 10
+expect lives == 5

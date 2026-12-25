@@ -1,0 +1,31 @@
+# the jelly throws higher the harder Mario lands: a hop, the bounce after it, a ground pound
+boot sss 1
+wait 60
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+tp -1900 60 5000 150
+wait 20
+aim -1677 4583
+wait 6
+hold A
+wait 14
+release A
+landon bhvSssJelly 2
+until vy < -10 60
+until vy > 10 60
+until vy < 0 60
+expect y > 480
+expect y < 620
+until vy > 10 60
+until vy < 0 60
+expect y > 680
+expect y < 860
+press Z 3
+until vy > 10 90
+until vy < 0 60
+expect y > 1040
+expect y < 1200

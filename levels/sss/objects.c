@@ -444,7 +444,9 @@ void bhv_sss_jelly_loop(void) {
         case JELLY_SQUASHES:
             o->oWobble = -o->oJellyFlat * sins(0x4000 * MIN(o->oTimer + 1, JELLY_FRAMES) / JELLY_FRAMES);
             o->oWobbleVel = 0.0f;
-            if (o->oTimer + 1 < JELLY_FRAMES + 2) {
+            if (distance > 400.0f || (m->action & ACT_FLAG_INTANGIBLE)) { // something else has taken him away
+                o->oAction = JELLY_WAITS;
+            } else if (o->oTimer + 1 < JELLY_FRAMES + 2) {
                 m->pos[0] += (o->oPosX - m->pos[0]) * 0.1f;
                 m->pos[1] = o->oPosY + JELLY_HEIGHT * (1.0f + o->oWobble);
                 m->pos[2] += (o->oPosZ - m->pos[2]) * 0.1f;

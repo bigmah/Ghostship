@@ -110,7 +110,7 @@ def place(L, a, info):
     foe("MODEL_KOOPA_WITH_SHELL", "bhvKoopa", -2850, 1000, param="0x00010000")       # his shell floats on fudge
     foe("MODEL_BLACK_BOBOMB", "bhvBobomb", -3500, -2500)
     foe("MODEL_BLACK_BOBOMB", "bhvBobomb", -2900, -5700)
-    for x, z in ((-1980, 4560), (-2950, 4560), (-2180, 6300)):
+    for x, z in ((-2950, 3350), (-2950, 4560), (-2180, 6300)):
         foe("MODEL_PIRANHA_PLANT", "bhvPiranhaPlant", x, z)
     x, _, z = W.in_house(760, 0, 720)
     foe("MODEL_PIRANHA_PLANT", "bhvPiranhaPlant", x, z)
