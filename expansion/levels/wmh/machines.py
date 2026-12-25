@@ -108,12 +108,10 @@ def balloon_at(s):
     return sum(k * w[0] for k, w in zip(q, way)), 1476 + (2350 - 1476) * ease(s * 1.6) + 640 * ease(s * 4.5) * ease((1 - s) * 3), sum(k * w[1] for k, w in zip(q, way))
 
 
-for k in range(7):  # a row at the height of the basket, and one that takes a tug at the burner (BOOST_HIGH in objects.c)
-    x, y, z = balloon_at(.2 + .1 * k)
-    a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, y + 60, z), note="on the balloon's way")
-for k in range(4):
-    x, y, z = balloon_at(.25 + .15 * k)
-    a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, y + 60 + 235, z), note="above the balloon's way")
+# a wave: the lower ones are met by whoever just stands there, the upper ones take a tug at the burner (BOOST_HIGH in objects.c)
+for s_, up_ in ((.13, 0), (.18, 0), (.23, 0), (.36, 1), (.40, 1), (.53, 0), (.57, 0), (.68, 1), (.72, 1), (.84, 0), (.89, 0)):
+    x, y, z = balloon_at(s_)
+    a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, y + 60 + 235 * up_, z), note="on the balloon's way" + (", high" if up_ else ""))
 thing(a, "stage_gate", "bhvWmhStageGate", (P.BALLOON[0], P.BALLOON[1], P.BALLOON[2] + 206), "bar of the landing stage, down while the balloon is there")
 
 # -- hay

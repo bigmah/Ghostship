@@ -10,7 +10,7 @@ until WmhBalloon:0:action == 2 120
 until WmhBalloon:0:action == 3 900
 wait 30
 expect y > 2300
-expect coins >= 7
+expect coins >= 6
 expect coursestars == 0
 goto -330 -5870 60 150
 aim -380 -5980

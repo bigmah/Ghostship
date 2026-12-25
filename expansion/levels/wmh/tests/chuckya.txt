@@ -1,0 +1,58 @@
+boot wmh 3
+fast on
+wait 20
+god on
+echo == lured to 700 -6640
+tp 700 420 -6640 0
+until grounded == 1 30
+until grounded == 0 500
+until grounded == 1 200
+wait 40
+state
+expect y > 150
+expect floory > -500
+echo == lured to 1500 -6620
+tp 1500 420 -6620 0
+until grounded == 1 30
+until grounded == 0 500
+until grounded == 1 200
+wait 40
+state
+expect y > 150
+expect floory > -500
+echo == lured to 300 -6640
+tp 300 420 -6640 0
+until grounded == 1 30
+until grounded == 0 500
+until grounded == 1 200
+wait 40
+state
+expect y > 150
+expect floory > -500
+echo == lured to 900 -4560
+tp 900 420 -4560 0
+until grounded == 1 30
+until grounded == 0 500
+until grounded == 1 200
+wait 40
+state
+expect y > 150
+expect floory > -500
+echo == lured to 1700 -5600
+tp 1700 420 -5600 0
+until grounded == 1 30
+until grounded == 0 500
+until grounded == 1 200
+wait 40
+state
+expect y > 150
+expect floory > -500
+echo == lured to 1100 -6640
+tp 1100 420 -6640 0
+until grounded == 1 30
+until grounded == 0 500
+until grounded == 1 200
+wait 40
+state
+expect y > 150
+expect floory > -500

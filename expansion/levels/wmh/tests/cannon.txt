@@ -40,4 +40,4 @@ until grounded == 1 300
 wait 20
 state
 shot cannon_landed.png
-expect y > 1500
+expect x > 5500

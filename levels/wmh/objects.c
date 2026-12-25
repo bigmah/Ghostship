@@ -307,13 +307,13 @@ void bhv_wmh_stage_gate_loop(void) {
     s32 open = b != NULL && b->oS < 0.004f && b->oDoor < 0.5f;
 
     if (o->oTimer == 0) {
-        o->oPosY = o->oHomeY - 116.0f;
+        o->oPosY = o->oHomeY - 178.0f;
     }
     if (o->oAction != open && o->oDistanceToMario < 3000.0f) {
         cur_obj_play_sound_2(open ? SOUND_GENERAL_OPEN_WOOD_DOOR : SOUND_GENERAL_CLOSE_WOOD_DOOR);
     }
     o->oAction = open;
-    o->oPosY = approach_f32_symmetric(o->oPosY, o->oHomeY - (open ? 116.0f : 0.0f), 12.0f);
+    o->oPosY = approach_f32_symmetric(o->oPosY, o->oHomeY - (open ? 178.0f : 0.0f), 18.0f);
 }
 
 static f32 ease(f32 t) {
@@ -367,6 +367,23 @@ static void balloon_fly(s32 outward) {
     o->oSpeed = MIN(o->oSpeed + 0.22f, top);
     o->oS += (outward ? 1.0f : -1.0f) * o->oSpeed / l;
     o->oS = CLAMP(o->oS, 0.0f, 1.0f);
+}
+
+/* Whoever jumps in the basket goes on flying with it: otherwise its back wall would run into him and leave him behind in the air. */
+static void keep_aboard(void) {
+    f32 *p = gMarioState->pos;
+    f32 s = sins(o->oFaceAngleYaw), c = coss(o->oFaceAngleYaw);
+    f32 dx = p[0] + o->oVelX - o->oPosX, dz = p[2] + o->oVelZ - o->oPosZ;
+    f32 x = dx * c - dz * s, z = dx * s + dz * c;
+
+    if (absf(x) > 260.0f || absf(z) > 260.0f || p[1] < o->oPosY - 80.0f || p[1] > o->oPosY + 700.0f) {
+        return;
+    }
+    x = CLAMP(x, -118.0f, 118.0f);
+    z = CLAMP(z, -118.0f, 118.0f);
+    p[0] = o->oPosX + x * c + z * s;
+    p[1] = MAX(p[1] + o->oVelY, o->oPosY);
+    p[2] = o->oPosZ - x * s + z * c;
 }
 
 void bhv_wmh_balloon_loop(void) {
@@ -482,6 +499,9 @@ void bhv_wmh_balloon_loop(void) {
     yaw = DEG(BALLOON_TURN * ease((o->oS - 0.08f) / 0.84f));
     o->oAngleVelYaw = (s16) (yaw - o->oFaceAngleYaw);
     o->oFaceAngleYaw = yaw;
+    if ((o->oAction == BALLOON_OUT || o->oAction == BALLOON_BACK) && o->oAway > 0 && o->oAway < 60) {
+        keep_aboard();
+    }
     if (o->oDistanceToMario < 5000.0f) {
         if (o->oBurn) {
             cur_obj_play_sound_1(SOUND_AIR_BLOW_FIRE);

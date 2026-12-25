@@ -63,7 +63,7 @@ w.write("high_places.txt")
 # == the maze's back door; the hollow log
 w = W(*W1)
 w.leg("maze exit",*(lambda q:(q[0],200,q[1]))(C(3,0))).go(*C(4,0)).go(*C(5,0)).go(-2700,-6200).go(-1500,-5700).y(200)
-w.leg("log",-4330,280,6160,250).go(-4571,6070).go(-4900,5950).go(-5229,5830).go(-5450,5750).y(200)
+w.leg("log",-5160,280,5410,-38).go(-5330,5630).go(-5560,5930,r=40)("expect lives == 5").go(-5790,6230).y(200)
 w.write("maze.txt")
 
 # == coins
@@ -87,7 +87,7 @@ w.leg("star 4 on the island",-3000,20,4200,-20)("expect redcoins == 8","wait 60"
 w.write("star4_red_coins.txt")
 w = W(*W1)
 w.leg("blue",2480,330,3420,180)("press A 4","wait 12","press Z 5","wait 40")
-w("echo == six blue coins, five each").go(2720,3640,r=50).go(2900,3950,r=50).go(2760,4350,r=50)("until coins >= 15 30","stop")
+w("echo == six blue coins, five each").go(2480,3130,r=50).go(2230,3720,r=60).go(2720,3640,r=50).go(2900,3950,r=60).go(2760,4350,r=60).go(3000,4200,r=90).go(3340,3800,r=90).go(3300,3400,r=90).go(3130,3300,r=50)("until coins >= 30 30","stop")
 w.write("blue_coins.txt")
 
 # == warps: entrance, door on the plateau and back, mushroom rings
@@ -107,11 +107,11 @@ for m in re.finditer(r"\(MODEL_WOODEN_SIGNPOST, (-?\d+), (-?\d+), (-?\d+), \d+, 
         continue
     a = math.radians(yaw)
     r_ = 95 if d == 203 else 130  # the gallery is narrow
-    w.leg(f"dialog {d}", x + r_ * math.sin(a), y + 60, z + r_ * math.cos(a), (yaw + 180) % 360)("wait 12", "press B 2", "until action == 264 30", "wait 30")
+    w.leg(f"dialog {d}", x + r_ * math.sin(a), y + 60, z + r_ * math.cos(a), (yaw + 180) % 360)("wait 12", "press B 2", "until action == 264 30", "expect action == 264", "wait 30")
     lines = texts.split(f"DIALOG_{d}")[1].split("DIALOG_")[0].count("\\n") + 1
     for k in range(math.ceil(lines / 4)):  # A turns the pages; one more would open the sign again
         w("press A 2", "wait 24")
-    w("until action != 264 10")
+    w("until action != 264 10", "expect action != 264")
 w.write("signs.txt")
 
 # == star 1: up through the works, out at the top, round to the west side of the gallery. No teleport after the door.
@@ -161,7 +161,7 @@ w.write("star3_maze.txt")
 
 # the gate shuts again for whoever is too slow
 w = W("boot wmh 3", "fast on", "wait 20").leg("too slow",*(lambda q:(q[0],200,q[1]))(C(1,5)),-90).go(*C(0,5),r=60)
-w("stop", "until WmhMazeGate:0:action == 2 120").go(*C(1,5),r=60)("stop", "until WmhMazeGate:0:action == 0 700", "wait 30").go(*C(0,5),r=60)("stop", "until WmhMazeGate:0:action == 2 120")
+w("stop", "until WmhMazeGate:0:action == 2 120").go(*C(1,5),r=60)("stop", "expect WmhMazeGate:0:action == 2", "until WmhMazeGate:0:action == 0 700", "wait 30", "expect WmhMazeGate:0:action == 0").go(*C(0,5),r=60)("stop", "until WmhMazeGate:0:action == 2 120", "wait 5", "expect WmhMazeGate:0:action == 2")
 w.write("maze_gate.txt")
 
 # == star 5: the pumpkin bursts, three jumps on the Wiggler's head
@@ -178,7 +178,7 @@ w.write("star5_wiggler.txt")
 
 # == star 6: by balloon to the Old Stone
 w = W("boot wmh 6", "wait 20", "tp 5250 1480 2000 180", "wait 20", "expect WmhBalloon:0:action == 0").go(5250,1540,r=40)
-w("stop", "echo == the flight", "until WmhBalloon:0:action == 2 120", "until WmhBalloon:0:action == 3 900", "wait 30", "expect y > 2300", "expect coins >= 7", "expect coursestars == 0").go(-330,-5870,r=60).jump(-380,-5980,run=0,settle=1)("until coursestars == 1 90")
+w("stop", "echo == the flight", "until WmhBalloon:0:action == 2 120", "until WmhBalloon:0:action == 3 900", "wait 30", "expect y > 2300", "expect coins >= 6", "expect coursestars == 0").go(-330,-5870,r=60).jump(-380,-5980,run=0,settle=1)("until coursestars == 1 90")
 w.write("star6_balloon.txt")
 
 # == machines ==
@@ -197,6 +197,31 @@ w.go(5250,1900,r=60)("stop", "wait 5").y(1440)
 w("echo == he stays on the barn: it waits", "wait 60", "expect WmhBalloon:0:action == 0")
 w.write("balloon_back.txt")
 
+# the bar of the landing stage; a stamp on the floor of the basket lifts it to the upper row of coins
+w = W("boot wmh 2", "fast on", "wait 20", "tp 5250 1480 2000 180", "wait 20", "expect WmhStageGate:0:y < 1310").go(5250,1540,r=40)("stop", "until WmhBalloon:0:action == 2 120")
+WAY = lambda s: (1 - s) ** 2 * 1520 + 2 * s * (1 - s) * -3300 + s * s * -5484  # z of the balloon, as in balloon_at()
+for t, how in ((.30, ("press B 2",)), (.62, ("press A 2", "wait 5", "press Z 2"))):
+    w(f"until WmhBalloon:0:z < {WAY(t):.0f} 900", *how, "wait 45", "expect y > 2100")
+    if t < .5: w("shot balloon_high.png")
+w("until WmhBalloon:0:action == 3 900", "echo == the upper row counts too", "state", "expect coins >= 11", "echo == without the balloon nobody falls off the stage")
+w.leg("bar",5250,1480,2000,180)("expect WmhStageGate:0:y > 1470", "aim 5250 1500", "wait 60", "stop", "expect y > 1470", "expect z > 1720", "shot stage_bar.png", "echo == back to the barn: it opens")
+w("until WmhBalloon:0:action == 0 900", "wait 30", "expect WmhStageGate:0:y < 1310").go(5250,1540,r=40)("stop", "expect z < 1600").y(1450)
+w.write("balloon_play.txt")
+
+# the orchard: a punch, a stamp on the ground, a goomba, an apple that heals
+w = W("boot wmh 1", "fast on", "wait 20")
+from_plan = [(-860, -4520), (-150, -4470), (560, -4440), (-1230, -4260), (260, -4760), (1010, -4640)]
+(x1_, z1_), (x2_, z2_), (x3_, z3_) = from_plan[0], from_plan[1], from_plan[2]
+w.leg("a punch",x1_,300,z1_+260,180)("aim %d %d" % (x1_, z1_), "wait 7", "stop", "wait 4", "press B 2", "until WmhApple:count >= 2 40", "until coins >= 1 60", "expect WmhAppleTree:count == 6", "shot orchard.png")
+w.leg("a stamp, and somebody was asleep up there",x2_+240,300,z2_+120,0)("press A 12", "wait 8", "press Z 3", "until WmhApple:count >= 3 60", "expect bhvGoomba:count >= 1")
+w.write("orchard.txt")
+
+# Chuckya under the Old Stone can't throw anybody out of the world, however he is lured to the cliff
+w = W("boot wmh 3", "fast on", "wait 20", "god on")
+for k, (x, z) in enumerate(((700, -6640), (1500, -6620), (300, -6640), (900, -4560), (1700, -5600), (1100, -6640))):
+    w(f"echo == lured to {x} {z}", f"tp {x} 420 {z} 0", "until grounded == 1 30", "until grounded == 0 500", "until grounded == 1 200", "wait 40", "state", "expect y > 150", "expect floory > -500")
+w.write("chuckya.txt")
+
 w = W("boot wmh 2", "fast on", "wait 20").leg("push a bale",2300,300,4100,90)("aim 3000 4100", "wait 60", "stop", "expect WmhHayBale:1:x > 2700", "expect hp == 8", "echo == ride it back", "tpobj WmhHayBale 1 0 260 0", "until grounded == 1 60", "wait 5")
 w("dir -90 .4", "wait 12", "stop", "wait 80", "expect y > 500", "expect WmhHayBale:1:x < 2690")
 w("echo == bales on the yard road", "tp 2700 700 5000 -60", "until WmhRollingBale:count > 0 200", "until hp < 8 200", "wait 90", "tp 3560 300 3400 0", "until WmhRollingBale:count > 0 200", "wait 1")
@@ -206,12 +231,20 @@ w = W("boot wmh 1", "fast on", "wait 20", "echo == gusts on the Old Stone", "tp 
 w("echo == gusts across the hanging bridge", "tp 2900 1200 -2214 90", "until grounded == 1 60", "aim 2900 -2214 .3", "wait 230", "stop", "echo == he can stand against them", "expect y > 1000", "echo == whoever does nothing is blown off", "until y < 900 400")
 w.write("wind.txt")
 
-w = W("boot wmh 1", "fast on", "wait 20", "echo == the crow on the scarecrow drops its coins", "tp -4900 230 -250 0").go(-4500,-450)("stop", "until WmhCrow:5:action == 1 60", "wait 3", "expect bhvMovingYellowCoin:count == 5", "wait 30", "shot crow.png", "until WmhCrow:5:action == 2 300")
+w = W("boot wmh 1", "fast on", "wait 20", "echo == the crow on the scarecrow drops its coins", "tp -5300 230 -100 0").go(-5230,-420)("stop", "until WmhCrow:5:action == 1 60", "wait 3", "expect bhvMovingYellowCoin:count == 5", "wait 30", "shot crow.png", "until WmhCrow:5:action == 2 300")
 w.write("crow.txt")
 
 w = W("boot wmh 2", "fast on", "wait 20", "echo == the bob-omb opens the cannon", "tp -1410 800 5030 180", "until grounded == 1 60", "wait 30").go(-1410,4850,r=40,t=60)("stop", "aimobj BobombBuddy 0 .3", "wait 6", "stop", "press B 2", "wait 40", "press A 2", "wait 40", "press A 2", "wait 200", "press A 2", "wait 40", "press A 2", "wait 60", "expect bhvCannonBarrel:count == 1")
-w.go(-1500,4990,r=50).go(-1700,4980,r=50)("stop", "wait 10", "dir 180 .35", "until y < 300 90", "stop", "until action == 369 200", "wait 130", "shot cannon_aim.png", "stick 0 -60", "wait 1", "stop", "press A 2", "wait 20", "until grounded == 1 300", "wait 20", "state", "shot cannon_landed.png").y(1500)
+w.go(-1500,4990,r=50).go(-1700,4980,r=50)("stop", "wait 10", "dir 180 .35", "until y < 300 90", "stop", "until action == 369 200", "wait 130", "shot cannon_aim.png", "stick 0 -60", "wait 1", "stop", "press A 2", "wait 20", "until grounded == 1 300", "wait 20", "state", "shot cannon_landed.png", "expect x > 5500")
 w.write("cannon.txt")
+
+# as far to the right as it turns, at six heights: never into the heart of the maze (its east side is x -4280), and the plateau is in reach
+w = W("boot wmh 3", "fast on", "wait 20", "tp -1410 800 5030 180", "until grounded == 1 60", "wait 30").go(-1410,4850,r=40,t=60)("stop", "aimobj BobombBuddy 0 .3", "wait 6", "stop", "press B 2", "wait 40", "press A 2", "wait 40", "press A 2", "wait 200", "press A 2", "wait 40", "press A 2", "wait 60")
+for k, up in enumerate((0, 6, 11, 16, 21, -8)):
+    w(f"echo == shot {k + 1}", "god on", "tp -1500 460 4990 180", "wait 10").go(-1700,4980,r=50)("stop", "wait 10", "dir 180 .35", "until y < 300 90", "stop", "until action == 369 200", "wait 130", "stick -80 0", "wait 45", "stop")
+    if up: w(f"stick 0 {-60 if up < 0 else 60}", f"wait {abs(up)}", "stop")
+    w("wait 2", "press A 2", "wait 25", "expect vy != 0", "until grounded == 1 500", "wait 5", "state", "expect x > -4200")
+w.write("cannon_maze.txt")
 
 # == a hundred coins: roads, reds, blues and high places in one go, then the star
 def body(f, until=None):

@@ -1,0 +1,44 @@
+boot wmh 2
+fast on
+wait 20
+tp 5250 1480 2000 180
+wait 20
+expect WmhStageGate:0:y < 1310
+goto 5250 1540 40 150
+stop
+until WmhBalloon:0:action == 2 120
+until WmhBalloon:0:z < -1135 900
+press B 2
+wait 45
+expect y > 2100
+shot balloon_high.png
+until WmhBalloon:0:z < -3444 900
+press A 2
+wait 5
+press Z 2
+wait 45
+expect y > 2100
+until WmhBalloon:0:action == 3 900
+echo == the upper row counts too
+state
+expect coins >= 11
+echo == without the balloon nobody falls off the stage
+echo == bar
+stop
+tp 5250 1480 2000 180
+wait 12
+expect WmhStageGate:0:y > 1470
+aim 5250 1500
+wait 60
+stop
+expect y > 1470
+expect z > 1720
+shot stage_bar.png
+echo == back to the barn: it opens
+until WmhBalloon:0:action == 0 900
+wait 30
+expect WmhStageGate:0:y < 1310
+goto 5250 1540 40 150
+stop
+expect z < 1600
+expect y > 1450
