@@ -1,7 +1,7 @@
 # Toybox Tumble (course 16, `tbt`)
 
 A child's room at night, Mario the size of a toy. Area 1 is the room, area 2 the inside of the doll's house.
-**State: finished and playable, one round of critics worked in** (see "After the critics"). All six stars can be won by real input,
+**State: finished and playable, two rounds of critics worked in** (see "After the critics"). All six stars can be won by real input,
 every machine moves, foes and secrets are in (see "Tests" for what was tried and "What is left" for what wasn't).
 
 Everything seen is made by `expansion/levels/tbt/build.py` (`blender -b --python expansion/levels/tbt/build.py`, `-- --stats`
@@ -99,12 +99,14 @@ aquarium.
 x within 2050, z within 1400, floors at 0, 800, 1600. Everything there is dimmed by vertex colour (0.62, 0.55, 0.74) and has one
 lamp per room. Hall in the middle with the front door (0, 0, 1380) and the stairs; ground floor: kitchen west, parlour east;
 upper floor: bathroom west, bedroom east. The eye in the bedroom window is the teddy's button eye. The attic is only reached by
-the hidden stair behind the parlour's fireplace (z -1900..-1500, from (1200, 0) up to (-1000, 1600)); the back of the fireplace is the object
+the hidden stair behind the parlour's fireplace (z -1900..-1500, from (1200, 0) up to (-1000, 1600), 36 degrees with
+`SURFACE_NOT_SLIPPERY`: on an ordinary floor Mario crawls up at a quarter of his speed; four nightlights show the way); the back of the fireplace is the object
 `bhvTbtFirePanel`. From the attic a hatch (1200..1600, 700..1100) drops back into the bedroom.
 Upper hall: runner, telephone table (520, 960), rocking horse (-330, 880), a portrait on the south wall (240, 1240) whose eyes follow Mario.
 
 **Puzzle** (sign 188): three dolls sit at the tea table (1380, 420); the fourth chair, yellow, stands empty at (860, 420),
-seat at y 114. When Mario has stood on it for half a second, the camera shows the fireplace and the panel sinks by 366. It stays open until the course is entered anew (`sFireOpen`), and the
+seat at y 114. When Mario has stood on it for half a second, the camera shows the fireplace: the fire (`bhvTbtFire`) hops out in three
+hops and stays beside it at (1880, 0, -1190), then the panel sinks by 366. The fire burns whoever touches it, before and after. It stays open until the course is entered anew (`sFireOpen`), and the
 chimney outside smokes from then on. In the attic: ten
 coins and three 1-ups on the trunk. The dolls' heads turn to Mario only while he looks the other way.
 
@@ -123,15 +125,15 @@ Numbers as on the select screen; the star's parameter is `(number - 1) << 24`.
 
 **What changes with the act:** 1: a fourth guard on the castle's north wall; 1 and 2: a guard before the gate; 2 to 6: the cannon's buddy is
 there; 4: five marbles instead of three (running up blindly there costs lives); 5: six flying books instead of three. No star depends on the act; each was won in
-its own act, star 5 in act 1.
+its own act, from the painting on (`pass_act1` ... `pass_act6`).
 
 ## Machines (`levels/tbt/machines.c`)
 
-Model ids are in `tbt_models.h` (40 used, 0x35-0x53 and 0x03-0x0B; free: 0x0C-0x16), `TBT_LOAD_MODELS()` is in the script. Collision data is named `tbt_<model>_collision`.
+Model ids are in `tbt_models.h` (all 51 used, 0x35-0x53 and 0x03-0x16: **the next model needs an old one to go**, `build.py` stops with an IndexError), `TBT_LOAD_MODELS()` is in the script. Collision data is named `tbt_<model>_collision`.
 
 | Behavior | Parameters | What it does |
 |---|---|---|
-| `bhvTbtTrain` | byte 2: 0 engine, 1-3 cars; byte 1 (engine): the star | Follows `tbt_track_path` (281 points, closed, 28063 long) at 25 on the floor, 18 uphill, 16 on the bridge, 26 downhill. Whistles and halts 150 frames at the station. Cars 640 apart. Carries Mario round the curves, also when he jumps straight up (`sTrain.under`). Who stands on the rails is tossed aside, 1 damage. A car that the camera is in isn't drawn while Mario rides |
+| `bhvTbtTrain` | byte 2: 0 engine, 1-3 cars; byte 1 (engine): the star | Follows `tbt_track_path` (281 points, closed, 28063 long) at 25 on the floor, 18 uphill, 16 on the bridge, 26 downhill. Whistles and halts 150 frames at the station. Cars 640 apart. Carries Mario round the curves, also when he jumps straight up (`sTrain.under`). Who stands on the rails is tossed aside, 1 damage. A car that the camera is in isn't drawn while Mario rides. On a slope the cars' collision is sheared, not turned (`load_upright_collision`): walls stay upright, or the leaning cargo is a ceiling and squashes who stands at it |
 | `bhvTbtYoyo` | byte 2: number 0-2 | Hang from the bed at 8000, 9300, 10600 on the track (`tbt_yoyo_places`), 1 damage, pull up for the higher cars |
 | `bhvTbtDomino` | byte 2: place, 0 the smallest | 15, 240 to 1700 high, `tbt_domino_chain` has pivot x, z, yaw, height. Number 0 falls when hit, dived or pounded, or when pushed for 12 frames; the others only rock, and so does number 0 if Mario comes from its front (`mario_before_domino`). A standing one that hides Mario from the camera is drawn as glass (`..._CLEAR`). Each strikes a higher note of a toy piano. How far one can fall is computed from the one after it |
 | `bhvTbtChestLid` | byte 1: the star | Opened by the last domino, lets the star rise |
@@ -141,9 +143,11 @@ Model ids are in `tbt_models.h` (40 used, 0x35-0x53 and 0x03-0x0B; free: 0x0C-0x
 | `bhvTbtPianoKey` | byte 2: note 0-12, byte 4: 1 for black | Sinks by 42 and plays. Scale walked from 1 to 8: five coins. 1 1 5 5 6 6 5 hopped: a 1-up at (3950, 560, 1370). Once each |
 | `bhvTbtMarble` | byte 2: place 0-4 | r 125, 17 a frame down `tbt_marble_path`, from wall to wall. 1 damage with a knock back. Drops into the hopper again at the top |
 | `bhvTbtDoll`, `bhvTbtDollHead`, `bhvTbtFirePanel` | | see the puzzle |
-| `bhvTbtPlane` | | Paper plane on the bookshelf. 18 frames after Mario stands on it, it sails along `tbt_plane_path` (`track.plane_path`) at 42 past the window to the quilt near (-4080, 1720, 900), through three lines of coins; who stands still gets all 15. Camera behind it. Goes back when Mario has left. He can jump off at any time |
+| `bhvTbtPlane` | | Paper plane on the bookshelf. 18 frames after Mario stands on it, it sails along `tbt_plane_path` (`track.plane_path`) at 42 past the window to the quilt near (-4080, 1720, 900), through three lines of coins; who stands still gets all 15. Camera behind it. Goes back when Mario has left. He can jump off at any time. If the hundredth coin was one of his, the star flies along (`plane_takes_star`), otherwise it would hang in the air |
 | `bhvTbtCannonRest` | byte 2: degrees to each side, 38 | Keeps the cannon within 166 +- 38 degrees: balloon and stacking rings, but not the bookshelf (star 4) |
-| `bhvTbtGate` | | The castle's gate, drawn as glass while it hides Mario |
+| `bhvTbtGlass` | byte 2: number in `GLASS` | Gate, the blocks O and Y beside it, ruin and rim of the tank, stacking rings: drawn as glass while one of its boxes hides Mario. Place, models and boxes come from the dict `GLASS` in `machines.py`; for the next big thing add a line there (and two models, see above) |
+| `bhvTbtFire` | | The parlour's fire, see the puzzle |
+| `bhvTbtAirStone` | | Bubbles in the tank |
 | `bhvTbtArrival` | | Camera of the first 2 seconds, ends 24 frames after landing or on any input |
 | `bhvTbtTeddyHead` | | Turns to Mario, up to 62 degrees, when he is on the bed or higher and within 3400 |
 | `bhvTbtChimney` | | Smokes once the fireplace is open |
@@ -152,13 +156,15 @@ Model ids are in `tbt_models.h` (40 used, 0x35-0x53 and 0x03-0x0B; free: 0x0C-0x
 Sounds are vanilla effects, except two in the shared sequence table: `SEQ_TBT_NOTE` (one toy piano note, `cc_play_note(seq, semitones)`),
 `SEQ_TBT_WHISTLE`, made by `expansion/music/tbt_toys.py`. Scenes use `cc_watch()` from `include/cc_objects.h`: call it every frame with a camera
 position and focus; the camera returns to Mario when the calls stop. A star's scene can't start while it runs.
+`cc_dive_camera(depth)`, called every frame (here by fish number 0), says how deep below the surface Mario has to be for the camera to go under water with him:
+the game's 800 is more than the tank is deep.
 `hides_mario()` in `machines.c` tells whether a box is between camera and Mario; use it for the next big thing that gets in the way.
 
 ## Foes
 
 | | Where | |
 |---|---|---|
-| `bhvTbtSoldier` | castle: east wall and yard always, gate, north wall by act | byte 2: half of the beat in 100 units. Marches, salutes, charges, runs down. 3 coins |
+| `bhvTbtSoldier` | castle: east wall and yard always, gate, north wall by act | byte 2: half of the beat in 100 units. Marches, salutes, charges, runs down, walks back. Never further than 520 from his beat (`SOLDIER_LEASH`), so that the one before the gate doesn't come up to those who wait for the train. The one in the yard walks in its east, (750, -150): in the south the way up begins. 3 coins |
 | `bhvTbtDustBunny` | five under the bed, two on top of the bookshelf | sit until Mario comes near. 1 coin |
 | goombas | three on the rug (2000, -500), two single, five tiny ones before the drawers (3050, -2300) | |
 | Koopa (-300, -3600), two bob-ombs in the yard, two fly guys over the bed, flying books on the shelf, a Bub in the tank | | |
@@ -195,7 +201,11 @@ LEVEL_CASTLE area 4 (nodes 0x32, 0x64), **which doesn't exist on this branch: a 
 | `star1_block_castle` ... `star6_jack` | one per star, each ends with taking it. Star 4 is run in act 4 with all marbles, star 6 needs the turning mobile |
 | `warp_dolls_house`, `warp_fading` | |
 | `yoyos`, `train_bump`, `top_basket`, `piano_scale`, `marble_hit` | machines; train, dominoes, chest, Jack and mobile are in the stars' tests |
-| `soldier`, `dust_bunny` | own foes |
+| `pass_act1` ... `pass_act6` | each act from the painting to its star on foot, without `tp` |
+| `soldier`, `soldier_leash`, `dust_bunny` | own foes; the guard leaves the platform alone |
+| `train_slope` | down the bridge between cab and cargo without being squashed |
+| `fire_burns` | the parlour's fire |
+| `coins100_plane` | the hundredth coin on the paper plane, its star is taken at the bed |
 | `arrival` | the way in through the painting, up to walking |
 | `paper_plane`, `domino_front`, `cannon_limit` | the ride with its 15 coins; the first domino holds from the front; the cannon turned as far as it goes doesn't bring star 4 |
 | `stuck_teddy`, `stuck_books`, `top_side`, `kitchen_ceiling` | places where Mario once got stuck, squashed or through a ceiling |
@@ -222,8 +232,11 @@ bot runs without looking, the `wait` after `tp` decides whether it meets a marbl
   That was so on the doll's roof, on the skirting board behind tank and toy chest, between the folds of the hanging quilt and at the corner of the bookshelf.
 - Of two floors within reach the game takes the first in its list, sorted by the highest corner: a slope that begins higher up beats the flat floor that
   lies above it here. So a slope's collision has to stop where the flat part begins.
-- Triangles: area 1 28927 (7512 collision), area 2 12202 (1089). In act 4 the game reports 202 objects. At normal speed about 1000 frames of act 4 took
-  as long as the same in Bob-omb Battlefield (39 s, so both ran at the frame limit), with two to three times the processor time. Measured on one Mac only.
+- A thin rim counts as a wall for foes, not for Mario: the rug's collision has no side, or a guard who left it could not come back.
+- `tp` puts the camera behind Mario even if a wall is there. A dark picture right after `tp` says nothing; walk there.
+- Random play that takes a star or falls out of the world ends in a crash on this branch (see "Warps"): that is no fault of the course.
+- Triangles: area 1 27917 (7416 collision), area 2 12314 (1089), without the objects. In act 4 the game reports 209 objects. At normal speed about 1000 frames of act 4 took
+  as long as the same in Bob-omb Battlefield (45 s, so both ran at the frame limit), with two and a half times the processor time. Measured on one Mac only.
 
 ## After the critics
 
@@ -233,12 +246,17 @@ A play-tester and an art director went through the course. What they found is ch
   can't even jump (tried). It would need a flat place up there, and from 2700 a backflip of about 500 would come close to the moon's seat at 3204 and
   star 6 without Jack (reckoned, not tried). Instead the attic pays with its 1-ups, the fireplace stays open, the chimney smokes, and the roof got its
   gutter and drainpipe.
-- **Camera behind big things that don't move** (stacking rings): only dominoes and gate turn to glass. The others are static geometry.
+- **Camera behind big things that don't move**: dominoes, castle front, tank and stacking rings turn to glass. The others are static geometry; the camera's own
+  dodging has to do there. In the yard C-buttons still turn it only as the close camera allows.
+
+The second round changed the castle's south wall (thinner, glass), the yard, the train's collision, the tank's camera, the hidden stair and the fire.
 
 ## What is left
 
 1. Exits, death and star select after the merge: LEVEL_CASTLE area 4 doesn't exist on this branch.
 2. Nobody has heard the sounds yet. They were chosen by where the original uses them; the toy piano and the whistle were only looked at as data.
-3. The stacking rings can stand between camera and Mario.
-4. Played by scripts, and searched for traps with the game's own movement code outside the game (hundreds of thousands of random runs, against the static
-   collision only: nobody searched for places where a moving machine wedges Mario in). No person with a controller has played it since.
+3. Who stands still on a wagon may be hit by one or two of the yoyos under the bed and pushed off, by where he stands: of 14 moments to get on, tried 15 frames apart,
+   2 brought a Mario who never touched the stick to the star. Dodging the yoyos with the stick wasn't tried.
+4. Played by scripts only. Searched for traps in two ways: with the game's own movement code outside the game (hundreds of thousands of random runs, against the static
+   collision), and with about a thousand short random plays in the real game around the machines, which found no place without a way out. No person with a controller
+   has played it since.

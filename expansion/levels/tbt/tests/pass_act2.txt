@@ -1,0 +1,33 @@
+# Act 2 from the painting on: up the steps of the station, one round of waiting for the train, bed, bridge, window seat. No tp.
+boot tbt 2
+wait 40
+until grounded == 1 300
+wait 70
+goto -2300 4000 70 400
+goto -900 3850 70 400
+goto -500 2500 60 400
+goto 650 2300 50 300
+goto 700 2960 40 300 0.4
+stop
+wait 1190
+wait 200
+goto 540 3480 40 120
+stop
+until x < -4000 400
+until x > -2620 700
+aim 0 -4400
+wait 3
+until x > -2620 100
+dir 180
+wait 7
+press A 20
+wait 9
+until grounded == 1 80
+stop
+expect floory == 1000
+goto -1660 -5700 40 200
+aim -1500 -5850
+wait 3
+press A 20
+until coursestars == 1 60
+expect coursestars == 1

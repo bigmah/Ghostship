@@ -1,0 +1,299 @@
+# Act 5 from the painting on: over the crayon to coin 1, piano, book, all three boards, the gap, eight red coins. The longest way of the course. No tp.
+boot tbt 5
+wait 60
+until grounded == 1 300
+wait 70
+goto -2300 4000 70 400
+goto 0 3900 70 400
+goto 2600 4000 70 400
+goto 3000 2700 70 400
+goto 2900 0 70 400
+goto 3250 -900 70 400
+aim 4560 -1850
+wait 3
+press A 20
+wait 9
+until grounded == 1 120
+goto 4560 -1850 40 200
+stop
+wait 10
+wait 5
+aim 4960 -2350
+wait 2
+press A 15
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 4960 -2350
+wait 4
+stop
+until action < 16 200
+expect floory > 140
+goto 4960 -2350 40 250
+expect redcoins == 1
+stop
+wait 10
+goto 4560 -1900 70 400
+aim 3250 -900
+wait 3
+press A 20
+wait 9
+until grounded == 1 120
+goto 2900 0 70 400
+goto 3000 900 40 300
+stop
+wait 14
+aim 3450 900
+wait 3
+press A 20
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 3450 900
+wait 4
+stop
+until action < 16 200
+expect floory > 150
+stop
+wait 14
+aim 3900 1100
+wait 3
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 3900 1100
+wait 4
+stop
+until action < 16 200
+expect floory > 250
+stop
+wait 14
+aim 4400 1100
+wait 3
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 4400 1100
+wait 4
+stop
+until action < 16 200
+expect floory > 600
+goto 4470 1250 40 200
+stop
+wait 14
+aim 4470 1600
+wait 3
+press A 20
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 4470 1600
+wait 4
+stop
+until action < 16 200
+expect floory > 760
+stop
+wait 14
+aim 5014 1682
+wait 3
+press A 20
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 5014 1682
+wait 4
+stop
+until action < 16 200
+expect floory > 900
+goto 5014 1682 40 200
+stop
+face 180
+wait 10
+wait 5
+aim 5080 960
+wait 7
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 5080 960
+wait 4
+stop
+until action < 16 200
+expect floory > 1180
+goto 5080 960 30 250
+expect redcoins == 2
+stop
+wait 10
+goto 5060 -1050 40 300
+stop
+wait 15
+wait 5
+aim 5190 -1700
+wait 5
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 5190 -1700
+wait 4
+stop
+until action < 16 200
+expect floory > 1200
+goto 5190 -1700 30 250
+expect redcoins == 3
+stop
+wait 25
+wait 5
+aim 5000 -2420
+wait 9
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 5000 -2420
+wait 4
+stop
+until action < 16 200
+expect floory > 1420
+aim 4980 -2420
+wait 2
+press A 8
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 4980 -2420
+wait 4
+stop
+until action < 16 200
+expect floory > 1530
+stop
+wait 25
+aim 5450 -2430
+wait 3
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 5450 -2430
+wait 4
+stop
+until action < 16 200
+expect floory > 1740
+goto 5480 -2560 40 250
+expect redcoins == 4
+goto 5350 -2100 60 250
+goto 5350 -1060 40 250
+stop
+wait 25
+aim 5400 -420
+wait 9
+press A 3
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 5400 -420
+wait 4
+stop
+until action < 16 200
+expect floory > 1700
+goto 5080 -420 30 250
+expect redcoins == 5
+goto 5500 -430 40 200
+stop
+wait 25
+aim 5300 300
+wait 5
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 10
+goto 5350 480 40 300
+stop
+wait 15
+wait 5
+aim 5400 1000
+wait 9
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 5400 1000
+wait 4
+stop
+until action < 16 200
+expect floory > 2000
+goto 5200 1080 30 250
+stop
+wait 25
+aim 5225 1720
+wait 4
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 5225 1720
+wait 4
+stop
+until action < 16 200
+expect floory > 2320
+goto 5235 1720 30 250
+expect redcoins == 6
+stop
+wait 25
+aim 5600 1720
+wait 3
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 5600 1720
+wait 4
+stop
+until action < 16 200
+expect floory > 2540
+goto 5560 300 60 250
+goto 5560 -300 40 250
+expect redcoins == 7
+goto 5560 -1900 60 250
+stop
+wait 25
+aim 5860 -2350
+wait 3
+press A 25
+wait 9
+until grounded == 1 120
+stop
+wait 12
+aim 5860 -2350
+wait 4
+stop
+until action < 16 200
+expect floory > 2640
+goto 5900 -2350 40 250
+wait 200
+expect stars == 0
+goto 5620 -1700 25 300
+stop
+wait 8
+press A 25
+until coursestars == 1 200
+expect coursestars == 1
