@@ -1,0 +1,21 @@
+boot wmh 1
+fast on
+wait 20
+echo == maze exit
+stop
+tp -4570 200 -6210 0
+wait 12
+goto -3990 -6210 70 150
+goto -3410 -6210 70 150
+goto -2700 -6200 70 150
+goto -1500 -5700 70 150
+expect y > 200
+echo == log
+stop
+tp -4330 280 6160 250
+wait 12
+goto -4571 6070 70 150
+goto -4900 5950 70 150
+goto -5229 5830 70 150
+goto -5450 5750 70 150
+expect y > 200

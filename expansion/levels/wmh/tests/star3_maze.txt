@@ -1,0 +1,55 @@
+boot wmh 3
+fast on
+wait 20
+echo == into the maze
+stop
+tp -3410 200 -2750 180
+wait 12
+goto -3410 -3310 70 150
+goto -3410 -3890 70 150
+goto -3410 -4470 70 150
+goto -3990 -4470 70 150
+goto -3990 -5050 70 150
+goto -3990 -5630 70 150
+goto -4570 -5630 70 150
+goto -4570 -6210 70 150
+goto -5150 -6210 70 150
+goto -5150 -5630 70 150
+goto -5730 -5630 70 150
+goto -5730 -6210 70 150
+goto -6310 -6210 70 150
+goto -6310 -5630 70 150
+goto -6310 -5050 70 150
+goto -5730 -5050 70 150
+goto -5730 -4470 70 150
+goto -6310 -4470 70 150
+goto -6310 -3890 70 150
+goto -5730 -3890 70 150
+goto -5150 -3890 70 150
+goto -5150 -3310 70 150
+goto -5730 -3310 70 150
+echo == the switch
+expect WmhMazeGate:0:action == 0
+goto -6310 -3310 60 150
+stop
+until WmhMazeGate:0:action == 2 120
+goto -5730 -3310 70 150
+goto -5150 -3310 70 150
+goto -5150 -3890 70 150
+goto -5730 -3890 70 150
+goto -6310 -3890 70 150
+goto -6310 -4470 70 150
+goto -5730 -4470 70 150
+goto -5730 -5050 70 150
+expect WmhMazeGate:0:action == 2
+goto -5150 -5050 70 150
+until WmhMazeGate:0:action == 4 20
+goto -4860 -4700 60 150
+expect coursestars == 0
+aim -4860 -4760
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 1
+until coursestars == 1 60

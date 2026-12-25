@@ -1,0 +1,17 @@
+boot wmh 3
+fast on
+wait 20
+echo == too slow
+stop
+tp -5730 200 -3310 -90
+wait 12
+goto -6310 -3310 60 150
+stop
+until WmhMazeGate:0:action == 2 120
+goto -5730 -3310 60 150
+stop
+until WmhMazeGate:0:action == 0 700
+wait 30
+goto -6310 -3310 60 150
+stop
+until WmhMazeGate:0:action == 2 120

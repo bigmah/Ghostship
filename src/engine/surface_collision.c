@@ -502,6 +502,11 @@ struct Surface *find_floor_from_list(struct SurfaceNode *surfaceNode, s32 x, s32
         if (y - (height + -78.0f) < 0.0f) {
             continue;
         }
+        // The list is sorted by each triangle's first vertex only, so a steep slope can come before a platform
+        // that stands higher at this point: look at all of them and keep the highest.
+        if (floor != NULL && height <= *pheight) {
+            continue;
+        }
 
         *pheight = height;
         if (interpolate) {
@@ -511,14 +516,12 @@ struct Surface *find_floor_from_list(struct SurfaceNode *surfaceNode, s32 x, s32
             s.normal.y = ny;
             s.normal.z = nz;
             s.originOffset = oo;
-            return &s;
+            floor = &s;
+            continue;
         }
         floor = surf;
-        break;
     }
 
-    //! (Surface Cucking) Since only the first floor is returned and not the highest,
-    //  higher floors can be "cucked" by lower floors.
     return floor;
 }
 

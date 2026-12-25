@@ -1,0 +1,17 @@
+boot wmh 1
+fast on
+wait 20
+echo == blue
+stop
+tp 2480 330 3420 180
+wait 12
+press A 4
+wait 12
+press Z 5
+wait 40
+echo == six blue coins, five each
+goto 2720 3640 50 150
+goto 2900 3950 50 150
+goto 2760 4350 50 150
+until coins >= 15 30
+stop

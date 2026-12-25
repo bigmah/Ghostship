@@ -1,0 +1,43 @@
+boot wmh 2
+fast on
+wait 20
+echo == the bob-omb opens the cannon
+tp -1410 800 5030 180
+until grounded == 1 60
+wait 30
+goto -1410 4850 40 60
+stop
+aimobj BobombBuddy 0 .3
+wait 6
+stop
+press B 2
+wait 40
+press A 2
+wait 40
+press A 2
+wait 200
+press A 2
+wait 40
+press A 2
+wait 60
+expect bhvCannonBarrel:count == 1
+goto -1500 4990 50 150
+goto -1700 4980 50 150
+stop
+wait 10
+dir 180 .35
+until y < 300 90
+stop
+until action == 369 200
+wait 130
+shot cannon_aim.png
+stick 0 -60
+wait 1
+stop
+press A 2
+wait 20
+until grounded == 1 300
+wait 20
+state
+shot cannon_landed.png
+expect y > 1500

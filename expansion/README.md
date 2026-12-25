@@ -104,5 +104,7 @@ picture spline helix`, methods `move scale rot_x rot_y rot_z flip two_sided pain
 - `geo_scroll_material`: used by `scroll`.
 - Camera in the added courses follows the floor type: `SURFACE_CLOSE_CAMERA` and `SURFACE_NO_CAM_COL_SLIPPERY` close, `SURFACE_CAMERA_FREE_ROAM` free roam,
   `SURFACE_CAMERA_8_DIR` 8 directions, `SURFACE_BOSS_FIGHT_CAMERA` boss; any other floor returns to the area's own mode.
+- `cc_camera_hold(x, y, z, focusX, focusY, focusZ, blend)`: an object holds the camera as long as it calls this every frame; it glides there and back in
+  `blend` frames (0 cuts), and Mario's stick follows the new view. For rides and for showing what a switch did.
 - Music: `SEQ_LEVEL_<NAME>`.
 - A level's behaviors need two files: the scripts in one that starts with `#define OBJECT_FIELDS_INDEX_DIRECTLY`, the functions in another.

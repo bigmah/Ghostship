@@ -1,0 +1,110 @@
+boot wmh 5
+fast on
+wait 20
+tp -3500 230 330 270
+wait 10
+expect WmhPumpkin:0:action == 0
+aim -5150 330
+until WmhPumpkin:0:action == 1 60
+stop
+until WmhPumpkin:0:action == 3 250
+wait 60
+press A 2
+wait 40
+press A 2
+wait 40
+press A 2
+until WmhPumpkin:0:action == 4 90
+wait 70
+echo == hit 1
+aimobj WigglerHead
+until WigglerHead:0:dist < 820 600
+press A 9
+until vy < 0 40
+until WigglerHead:0:action == 3 60
+aim -5150 330
+until action == 262 200
+stop
+wait 30
+press A 2
+wait 26
+press A 2
+wait 26
+press A 2
+wait 26
+press A 2
+wait 26
+press A 2
+wait 26
+aim -4500 700
+wait 25
+until grounded == 1 60
+stop
+echo == hit 2
+goto -4500 700 90 90
+goto -4500 100 90 90
+stop
+until WigglerHead:0:dist < 540 600
+press A 9
+until vy < 0 40
+until WigglerHead:0:action == 3 60
+aim -5150 330
+until action == 262 200
+stop
+wait 30
+press A 2
+wait 26
+press A 2
+wait 26
+press A 2
+wait 26
+press A 2
+wait 26
+press A 2
+wait 26
+aim -4500 700
+wait 25
+until grounded == 1 60
+stop
+echo == hit 3
+goto -5800 700 90 90
+stop
+until WigglerHead:0:dist < 640 600
+press A 9
+until vy < 0 40
+until WigglerHead:0:action == 3 60
+aim -5150 330
+until action == 262 200
+stop
+wait 30
+press A 2
+wait 26
+press A 2
+wait 26
+press A 2
+wait 26
+press A 2
+wait 26
+press A 2
+wait 26
+aim -4500 700
+wait 25
+until grounded == 1 60
+stop
+echo == the star
+until bhvStar:count >= 4 400
+wait 150
+aim -5150 330
+until near -5150 210 330 260 400
+stop
+expect WmhPumpkin:0:action == 5
+expect WigglerHead:count == 0
+expect coursestars == 0
+aim -5150 330
+wait 2
+press A 14
+wait 4
+until grounded == 1 90
+stop
+wait 1
+until coursestars == 1 90

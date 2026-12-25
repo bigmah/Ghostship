@@ -1,0 +1,76 @@
+boot wmh 1
+fast on
+wait 20
+tp 690 2760 -1300 -90
+wait 10
+aim 300 -1300
+until area == 2 200
+stop
+wait 60
+expect y > 2950
+goto 1015 369 50 150
+goto 764 764 22 200 .5
+goto 636 636 22 200 .5
+goto 495 495 22 200 .5
+goto 354 354 22 200 .5
+goto 177 177 22 200 .5
+goto 120 120 22 200 .5
+goto 170 0 22 200 .5
+goto 120 -120 22 200 .5
+goto 0 -170 22 200 .5
+goto -134 -134 22 200 .5
+goto -283 -283 22 200 .5
+goto -495 -495 22 200 .5
+goto -672 -672 22 200 .5
+expect y > 2900
+aim -849 -849 .5
+until lives == 5 90
+stop
+expect y > 2900
+goto -636 -636 22 200 .5
+goto -424 -424 22 200 .5
+goto -212 -212 22 200 .5
+goto -120 -120 22 200 .5
+goto -170 -0 22 200 .5
+goto -120 120 22 200 .5
+goto 0 170 22 200 .5
+goto 134 134 22 200 .5
+goto 283 283 22 200 .5
+goto 424 424 22 200 .5
+aim 707 707
+wait 2
+press A 12
+wait 4
+until grounded == 1 90
+stop
+wait 8
+expect y > 2950
+goto 1015 369 50 150
+goto 1080 0 40 150
+aim 1500 0
+until area == 1 200
+stop
+wait 30
+expect y > 2730
+echo == the lift's sign
+tp 0 1570 -300 180
+wait 10
+aim 0 -700
+until area == 2 150
+stop
+wait 40
+echo == dialog 201
+stop
+tp -366 60 954 330
+wait 12
+wait 12
+press B 2
+until action == 264 30
+wait 30
+press A 2
+wait 24
+press A 2
+wait 24
+press A 2
+wait 24
+until action != 264 30
