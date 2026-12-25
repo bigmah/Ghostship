@@ -1,0 +1,24 @@
+# The humming top winds up under Mario and throws him where the stick points: into the balloon's basket.
+boot tbt
+wait 40
+tp 1500 5 2900 135
+wait 10
+goto 1900 2500 60 60
+aim 2200 2200
+press A 20
+wait 10
+until grounded == 1 60
+stop
+wait 20
+until vy > 60 200
+aim 2500 1250
+until near 2500 1250 1250 420 60
+aim 2500 4000
+wait 16
+until fvel < 5 60
+aim 2500 1250 0.2
+until grounded == 1 90
+stop
+wait 5
+expect floory == 940
+expect coins > 0

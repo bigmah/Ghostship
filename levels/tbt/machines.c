@@ -334,6 +334,12 @@ void bhv_tbt_train_loop(void) {
     }
     load_object_collision_model();
 
+    // while Mario rides, the camera often sits in the cargo of the car behind him: that one isn't drawn then
+    if (sTrain.under != NULL && sTrain.under != o && sqr(gLakituState.pos[0] - o->oPosX) + sqr(gLakituState.pos[2] - o->oPosZ) < sqr(430.0f)) {
+        cur_obj_hide();
+    } else {
+        cur_obj_unhide();
+    }
     if (number == 0) {
         sTrain.chug += sTrain.speed;
         if (sTrain.chug > 190.0f) {
