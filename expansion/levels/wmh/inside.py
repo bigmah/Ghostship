@@ -194,7 +194,7 @@ for deg, y in ((0, 0), (90, 2960)):
 b.camera("CAMERA_MODE_RADIAL", focus=(0, 0, 0), far=16000).sky(BACK)
 b.fog = False
 
-# == machines: places and models
+# == machines: models; machines.py has the objects
 GEARS = {"mid": (pol(285, 940), 1390, 390), "great": ((0, 0, 0), 1570, 610), "pinion": (pol(58, 880), 1750, 235)}
 for name, (r_, h_, teeth_, tooth_, hub_) in dict(gear_mid=(390, 100, 14, 70, 80), gear_great=(610, 110, 22, 75, 130), gear_pinion=(235, 100, 9, 65, 60)).items():
     pic, col_ = H.gear(r_, h_, teeth_, tooth_, hub=hub_)
@@ -205,15 +205,6 @@ pic, col_ = H.runner_stone()
 L.model("runner_stone", lit=True, cull=700).add("stone", pic, col=False).collision("stone", col_)
 pic, col_ = H.hoist()
 L.model("hoist", cull=2300).add("hoist", pic, col=False).collision("pallet", col_)
-HOIST = [(pol(307, 1010), 2640), (pol(335, 950), 2800)]
-STILL = lambda model, k, pos, note: b.obj("MODEL_WMH_" + model.upper(), "bhvWmhStill", pos, param=f"0x00{k:02X}0000", note=note)
-STILL("gear_mid", 1, (GEARS["mid"][0][0], GEARS["mid"][1], GEARS["mid"][0][2]), "gear, turns about y")
-STILL("gear_great", 2, (0, GEARS["great"][1], 0), "great wheel on the axle, turns about y")
-STILL("gear_pinion", 3, (GEARS["pinion"][0][0], GEARS["pinion"][1], GEARS["pinion"][0][2]), "pinion, turns about y the other way")
-STILL("brake_wheel", 4, (0, 3790, 260), "brake wheel on the windshaft, turns about z with the sails")
-STILL("runner_stone", 5, (0, 180, 0), "upper millstone, turns about y")
-for k, (p_, y) in enumerate(HOIST):
-    STILL("hoist", 6, (p_[0], y, p_[2]), f"sack hoist {k}, up and down")
 shaft = H.beam((0, 3790, -APO), (0, 3790, APO), 150, "beam", 150)
 b.add("windshaft", shaft, max_edge=900)
 post = lathe([(56, 0), (56, 1290)], 8, "bark").move(GEARS["mid"][0][0], 0, GEARS["mid"][0][2]) + H.beam((GEARS["pinion"][0][0], 1580, GEARS["pinion"][0][2]), pol(58, APO, 1380), 90, "beam") + cbox(GEARS["pinion"][0][0], 1530, GEARS["pinion"][0][2], 110, 90, 110, "beam")

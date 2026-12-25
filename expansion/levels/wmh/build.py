@@ -130,6 +130,16 @@ M("glow", L.texture("glow", tg.glow(32, 32, "#ffc860", 2.2)), fit=True, layer="t
 M("wicker", "wicker", 160)
 M("balloon", "balloon", (1, 1))
 M("balloon_band", tint=(1.0, .74, .26))
+M("hat", tint=(.17, .13, .27), **LOOK)
+M("burner", L.texture("burner", art.burner()), fit=True, clamp=True, layer="transparent", alpha=.9, shade=False, two_sided=True, fog=False, **LOOK)
+# machines and animals
+M("canvas", "sack", 240, tint=(1.0, .95, .86), **LOOK)
+M("brass_bell", "brass", 120, tint=(1.0, .92, .66), **LOOK)
+M("pumpkin_flesh", tint=(1.0, .68, .24), **LOOK)
+M("crow", tint=(.17, .15, .27), **LOOK)
+M("crow_wing", tint=(.11, .10, .20), **LOOK)
+M("beak", tint=(1.0, .62, .14), **LOOK)
+M("dark_floor", tint=(.34, .24, .30))
 
 a = L.area(1)
 
@@ -222,6 +232,7 @@ for i, (r, y) in enumerate(P.TERRACES):
     land.region(f"terrace{i}", P.terrace(i), y, "meadow", "drystone", longest=420)
 for i, (_, a0, a1, a2) in enumerate(P.RAMPS):
     land.region(f"ramp{i}", P.ramp_poly(i, a0, a2), P.ramp_height(i), "dirt", "drystone", longest=420)
+land.region("cannon", [(P.CANNON[0] + 135 * math.sin(TAU * i / 10), P.CANNON[1] + 135 * math.cos(TAU * i / 10)) for i in range(10)], P.CANNON[2] - 345, "dark_floor", "drystone", False)
 land.region("race", box4(*P.RACE), -430, "shore", "drystone", False)
 x0, z0, x1, z1 = P.WATERMILL
 land.region("millyard", box4(x0, z0 - 60, x1 + 60, z1 + 60), 215, "dirt", "drystone", False)
@@ -310,6 +321,7 @@ a.water_boxes[0] = (0, -8100, -8100, 8100, 8100, 0)
 
 exec(compile((HERE / "things.py").read_text(), str(HERE / "things.py"), "exec"))
 exec(compile((HERE / "inside.py").read_text(), str(HERE / "inside.py"), "exec"))
+exec(compile((HERE / "machines.py").read_text(), str(HERE / "machines.py"), "exec"))
 exec(compile((HERE / "populate.py").read_text(), str(HERE / "populate.py"), "exec"))
 
 import exporter  # noqa: E402

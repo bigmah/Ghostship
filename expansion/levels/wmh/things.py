@@ -90,7 +90,7 @@ shade.hull(box(wx - 165, 0, wz0, wx + 165, wy + 60, wz1))
 
 # == the watermill, its deck, the flume and the hanging bridge
 x0, z0, x1, z1 = P.WATERMILL
-put(H.watermill(x0, z0, x1, z1, 215, P.LOFT_Y), name="watermill")
+put(H.watermill(x0, z0, x1, z1, 215, P.LOFT_Y, P.WHEEL), name="watermill")
 shade.hull(box(x0, 100, z0, x1, P.LOFT_Y, z1)).hull(box(x0 + 270, P.LOFT_Y, z0, x1, P.LOFT_Y + 560, z1)).hull(prism([(x0 + 170, z0), (x0 + 170, z1), (x1 + 80, z1), (x1 + 80, z0)], P.LOFT_Y + 500, lambda x, z: P.LOFT_Y + 520))
 hx0, hz0, hx1, hz1, hy = P.HEAD
 put(H.head_deck(*P.HEAD), name="head_deck")
@@ -295,19 +295,20 @@ for c_, r_, sx_, sz_ in ((0, 0, -1, -1), (3, 5, 1, 1), (4, 2, 1, -1)):  # things
 # == the pumpkin patch
 cx, cz, rx, rz = P.PATCH
 y = P.PATCH_Y
-GIANTS = [(-6330, -760, 330), (-5700, -880, 230), (-4900, -900, 260), (-4060, -720, 300), (-6460, -80, 240), (-6440, 700, 300), (-6330, 1370, 340), (-5820, 1500, 200), (-4640, 1500, 250), (-3990, 1390, 330), (-3840, 760, 200), (-3850, -220, 210)]
+GIANTS = [(-6330, -760, 330), (-5700, -880, 230), (-4900, -900, 260), (-6460, -80, 240), (-6440, 700, 300), (-6330, 1370, 340), (-5820, 1500, 200), (-4640, 1500, 250), (-3990, 1390, 330), (-3840, 760, 200), (-3850, -220, 210)]
 giants = Mesh()
 for x, z, r in GIANTS:
     look += H.pumpkin(x, y - 20, z, r, x % 90)
     giants += H.pumpkin_hull(x, y - 20, z, r)
     shade.hull(sphere(x, y + r * .68, z, r * .95, 8, 4, ry=r * .72))
 a.collision("giants", giants)
+shade.hull(sphere(P.LODGE[0], y + P.LODGE[2] * .68, P.LODGE[1], P.LODGE[2] * .95, 8, 4, ry=P.LODGE[2] * .72))
 r2 = random.Random(5)
 for i in range(34):  # small ones along the edges, the middle stays free for the fight
     t = r2.random() * TAU
     k = .80 + .17 * r2.random()
     x, z = cx + rx * k * max(-1, min(1, 1.3 * math.sin(t))), cz + rz * k * max(-1, min(1, 1.3 * math.cos(t)))
-    if math.hypot(x + 3700, z - 330) < 380 or math.hypot(x + 5300, z - 1700) < 380 or any(math.hypot(x - q[0], z - q[1]) < q[2] + 60 for q in GIANTS):
+    if math.hypot(x + 3700, z - 330) < 380 or math.hypot(x + 5300, z - 1700) < 380 or any(math.hypot(x - q[0], z - q[1]) < q[2] + 60 for q in GIANTS + [P.LODGE]):
         continue
     look += H.pumpkin(x, y - 6, z, 42 + 36 * r2.random(), i * 31, ribs=7, rows=3, stem=i % 3 == 0)
 vines = Mesh()
@@ -369,7 +370,7 @@ for run_ in ([(1080, 4900), (1130, 4350), (1330, 4000)], [(230, 4950), (330, 430
     fence_run(run_)
 for x, z, yaw in ((1010, 3960, 180), (330, 2010, 0), (-1900, 1680, 60), (-3080, -900, 180), (-3130, -2500, 200), (3080, -650, 0), (-5250, 4900, 160), (-2300, -3650, 0), (2850, -4300, 180), (3300, 380, 180)):
     lamp(x, z, yaw)
-HAY = [(1900, 3560, 30), (2760, 3260, 75), (3050, 3620, 10), (2430, 4230, 120), (2960, 2920, 50), (2050, 4020, 80)]
+HAY = [(1900, 3560, 30), (2760, 3260, 75), (3050, 3620, 10), (2960, 2920, 50), (2050, 4020, 80)]
 for x, z, yaw in HAY:
     put(H.bale(x, G(x, z) - 8, z, 165, 250, yaw))
     shade.hull(H.bale(x, G(x, z) - 8, z, 165, 250, yaw)[2])
@@ -546,44 +547,10 @@ if unseen.faces:
 a.add("shadows", shade.cast(floors, skip={f"bed{k}" for k in range(16)}), col=False, ao=False, max_edge=1e9)
 a.add("shadows_walls", shade.cast(walls), col=False, ao=False, max_edge=1e9)
 
-# == models for objects
+# == models of the trees; machines.py has the others, and what stands where
 for kind, (w_, h_) in SIZE.items():
     m_ = L.model(kind, billboard=True, cull=1400)
     m_.add("tree", picture(0, h_ / 2 - 12, 0, w_, h_, kind))
-sm, sc = H.sails()
-m_ = L.model("sails", lit=True, cull=1700)
-m_.add("sails", sm, col=False).collision("arms", sc)
-pm, pc = H.sail_plank()
-m_ = L.model("sail_plank", cull=600)
-m_.add("plank", pm, col=False).collision("board", pc)
-wm, wc = H.water_wheel(P.WHEEL[3], P.WHEEL[4])
-m_ = L.model("wheel", lit=True, cull=1100)
-m_.add("wheel", wm, col=False).collision("paddles", wc)
-bm, bc = H.balloon()
-m_ = L.model("balloon", cull=2200)
-m_.add("balloon", bm, col=False).collision("basket", bc)
-
-m_ = L.model("maze_gate", cull=700)
-gp, gc = H.maze_gate()
-m_.add("gate", gp, col=False).collision("gate", gc)
-bp = H.bale(0, -190, 0, 190, 330, 90)
-m_ = L.model("hay_bale", lit=True, cull=500)
-m_.add("bale", bp[1], col=False).collision("bale", bp[2])
-L.model("leaf", cull=200, shadow=None).add("leaf", H.leaf())
-
-# == where the machines stand (solid, but still, until they get their behaviors)
-def still(model, shape, pos, note, yaw=0):
-    a.obj("MODEL_WMH_" + model.upper(), "bhvWmhStill", pos, yaw, f"0x00{shape:02X}0000", note=note)
-
-
-still("sails", 7, P.HUB, "sails, turn about z")
-for k in range(4):
-    t = math.radians(90 * k)
-    still("sail_plank", 8, (P.HUB[0] + 1060 * math.sin(t), P.HUB[1] + 1060 * math.cos(t), P.HUB[2] + 170), f"plank {k} of the sails")
-still("wheel", 9, P.WHEEL[:3], "water wheel, turns about x")
-still("balloon", 10, P.BALLOON, "balloon, at its landing stage")
-gx, gz = (centre(*GATE[0])[0] + centre(*GATE[1])[0]) / 2, centre(*GATE[0])[1]
-still("maze_gate", 11, (gx + 220, P.MAZE_Y, gz - 180), f"gate of the maze, stands open; closed it belongs to ({gx:.0f}, {P.MAZE_Y}, {gz:.0f}) with yaw 90", 0)
 a.obj("MODEL_CASTLE_WOODEN_DOOR", "bhvDoorWarp", (mx0, P.TOP, mz0 + 668), 0, "0x00010000", note="into the windmill")
 a.obj("MODEL_CASTLE_WOODEN_DOOR", "bhvDoorWarp", (mx0 + 462, P.TOP + 1180, mz0), 90, "0x00020000", note="from the gallery into the windmill")
 print("maze: gate between", GATE, "way", {k: v for k, v in sorted(dist(maze_open, (5, 5)).items())})

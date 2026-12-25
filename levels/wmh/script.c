@@ -24,11 +24,17 @@
 #include "levels/scripts.h"
 
 #include "actors/common1.h"
+#include "actors/group1.h"
+#include "actors/group6.h"
+#include "actors/group11.h"
+#include "actors/group14.h"
+#include "actors/group17.h"
 
 #include "make_const_nonconst.h"
 
 #include "wmh_models.h"
 #include "wmh_objects.h"
+#include "cc_objects.h"
 #include "wmh_assets.inc.c"
 
 const LevelScript level_wmh_entry[] = {
@@ -37,12 +43,20 @@ const LevelScript level_wmh_entry[] = {
     MARIO(/*model*/ MODEL_MARIO, /*behParam*/ 0x00000001, /*beh*/ bhvMario),
     JUMP_LINK(script_func_global_1),
     LOAD_MODEL_FROM_GEO(MODEL_CASTLE_WOODEN_DOOR, wooden_door_geo),
+    JUMP_LINK(script_func_global_12), // the Wiggler
+    LOAD_MODEL_FROM_DL( MODEL_DL_MONTY_MOLE_HOLE, monty_mole_hole_seg5_dl_05000840, LAYER_TRANSPARENT_DECAL),
+    LOAD_MODEL_FROM_GEO(MODEL_MONTY_MOLE, monty_mole_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_HEAVE_HO, heave_ho_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_KOOPA_WITH_SHELL, koopa_with_shell_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_KOOPA_WITHOUT_SHELL, koopa_without_shell_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_SCUTTLEBUG, scuttlebug_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_SWOOP, swoop_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_TREE_ORANGE, wmh_tree_orange_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_TREE_CRIMSON, wmh_tree_crimson_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_TREE_GOLD, wmh_tree_gold_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_POPLAR, wmh_poplar_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_SAILS, wmh_sails_geo),
-    LOAD_MODEL_FROM_GEO(MODEL_WMH_SAIL_PLANK, wmh_sail_plank_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_SAIL_BOARD, wmh_sail_board_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_WHEEL, wmh_wheel_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_BALLOON, wmh_balloon_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_GEAR_MID, wmh_gear_mid_geo),
@@ -54,6 +68,19 @@ const LevelScript level_wmh_entry[] = {
     LOAD_MODEL_FROM_GEO(MODEL_WMH_MAZE_GATE, wmh_maze_gate_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_HAY_BALE, wmh_hay_bale_geo),
     LOAD_MODEL_FROM_GEO(MODEL_WMH_LEAF, wmh_leaf_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_LIFT, wmh_lift_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_BELL, wmh_bell_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_WHEEL_BOARD, wmh_wheel_board_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_BALLOON_DOOR, wmh_balloon_door_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_PILOT, wmh_pilot_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_BURNER_FLAME, wmh_burner_flame_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_BIG_PUMPKIN, wmh_big_pumpkin_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_SHELL, wmh_shell_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_CHUNK, wmh_chunk_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_CROW_UP, wmh_crow_up_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_CROW_DOWN, wmh_crow_down_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_STRAW, wmh_straw_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_WMH_ROPE, wmh_rope_geo),
 
     AREA(/*index*/ 1, wmh_area_1_geo),
         JUMP_LINK(wmh_area_1_objects),

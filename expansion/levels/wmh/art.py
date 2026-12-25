@@ -798,6 +798,16 @@ def leaf():
     return bleed(np.clip(img, 0, 1))
 
 
+def burner():
+    """Gas flame: blue at the foot, orange, pale tip; soft."""
+    y, x = np.mgrid[0:64, 0:32]
+    v, u = 1 - (y + .5) / 64, (x + .5) / 16 - 1        # v: 0 foot, 1 tip
+    w = .16 + .74 * np.clip(v / .3, 0, 1) ** .6 * np.clip(1 - v, 0, 1) ** .7
+    m = np.clip((w - np.abs(u) * (1 + .1 * np.sin(v * 19))) / .22, 0, 1)
+    c = ramp(np.clip(v * 1.1 + .25 * np.abs(u), 0, 1), "#7aa6ff", "#ffe9a0", "#ffb838", "#f06018")
+    return np.dstack([c, m * np.clip(v * 7, 0, 1)]).astype(np.float32)
+
+
 def sunbeam():
     """Light that falls in through a window: soft at the sides, fading downwards. Grey + alpha."""
     y, x = np.mgrid[0:32, 0:32] / 31.0

@@ -80,7 +80,7 @@ SHELF = [(3820, -6900), (3780, -6350), (4050, -6000), (4420, -5960), (4650, -620
 HEAD = (4100, -2760, 5000, -2360, 1200) # wooden deck where the flume, the hanging bridge and the mill's terrace meet
 FLUME = [(4560, -2740, 1200), (4640, -3500, 1215), (4600, -4500, 1240), (4380, -5400, 1265), (4260, -6100, 1290)]
 HANGING = ((4110, 1200, -2560), (1720, 1240, -1880))  # the hanging bridge from the deck to the third terrace
-WHEEL = (4565, 470, -1400, 790, 340)    # centre, radius and width (along x) of the water wheel
+WHEEL = (4565, 510, -1400, 740, 340)    # centre, radius of the pins its boards hang on, width (along x) of the water wheel
 RACE = (4365, -2330, 4790, -470)        # deep channel under the wheel (x0, z0, x1, z1)
 
 # -- houses and yards: centre x, z, half sizes, height, softness of the slope around
@@ -97,6 +97,8 @@ PATCH = (-5150, 330, 1480, 1380)        # pumpkin field, half sizes
 PATCH_Y = 210
 MAZE = (-6600, -6500, 580, 6)           # corner, size of a cell, cells
 MAZE_Y = 190
+CANNON = (-1700, 4700, 300)             # x, z, ground
+LODGE = (-4060, -720, 300)              # x, z, radius of the pumpkin in which the Wiggler lives
 STONE = (-380, -5980, 400, 2350)        # the Old Stone: x, z, radius, height
 BRIDGE = (700, 2160, 3740, 270, 560)    # covered bridge: x, z from, z to, deck height, width
 PLANK_BRIDGE = (3420, 5080, -120, 235)  # x from, x to, z, deck height
@@ -104,7 +106,8 @@ WEST_BRIDGE = (-5650, 3310, 4640, 215)  # x, z from, z to, deck height
 
 PADS = [  # x0, z0, x1, z1, y, falloff
     (4800, -2300, 6300, -300, 215, 500), (4400, 1750, 6500, 4000, 235, 700), (PATCH[0] - PATCH[2], PATCH[1] - PATCH[3], PATCH[0] + PATCH[2], PATCH[1] + PATCH[3], PATCH_Y, 330),
-    (-6700, -6600, -3060, -2960, MAZE_Y, 330), (-250, 5420, 1210, 6600, START_Y, 1250), (-1300, -6900, 700, -5100, 330, 900), (-3300, -3300, 3300, 700, BASE_Y, 400)]
+    (-6700, -6600, -3060, -2960, MAZE_Y, 330), (-250, 5420, 1210, 6600, START_Y, 1250), (-1300, -6900, 700, -5100, 330, 900), (-3300, -3300, 3300, 700, BASE_Y, 400),
+    (CANNON[0] - 330, CANNON[1] - 330, CANNON[0] + 430, CANNON[1] + 330, CANNON[2], 420)]
 
 ROADS = {  # x, z, y
     "start": [(480, 7350, START_Y), (480, 6500, START_Y), (480, 5760, START_Y), (470, 5340, START_Y), (330, 4960, 800), (470, 4560, 600), (660, 4200, 410), (700, 3900, 290), (700, 3640, 268)],

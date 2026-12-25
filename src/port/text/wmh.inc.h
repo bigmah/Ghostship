@@ -13,7 +13,7 @@ DIALOG(DIALOG_192, 4, 30, "Welcome to\nWindmill Hollow!\nIt has been ten minutes
 // foot of the hill
 DIALOG(DIALOG_193, 4, 30, "East: Watermill & Barn\nWest: Pumpkins & Maze\nNorth: The Old Stone\nUp: The Windmill\nFollow the ramps round\nthe hill. Goats jump\nfrom wall to wall. Goats\nare no longer allowed.")
 // in front of the windmill
-DIALOG(DIALOG_194, 4, 30, "The way to the gallery\nleads through the works.\nMind the gears!\n\nFrom the railing it is\none good leap to the\nsails. Wait until the\nboard comes level.")
+DIALOG(DIALOG_194, 4, 30, "The way to the gallery\nleads through the works.\nMind the gears!\n\nHigh up on the cap sits\nthe weathercock on his\nnest. The sails go there\nall day, one by one.")
 // maze
 DIALOG(DIALOG_195, 4, 30, "CORN MAZE\nLook at it from the hill\nbefore you go in. The\nscarecrow is no help.\nA purple switch opens\nthe gate to the middle.\nIf you are lost, stay\ncalm and eat corn.")
 // pumpkin patch
@@ -28,3 +28,7 @@ DIALOG(DIALOG_199, 4, 30, "THE OLD STONE\nToo steep for boots, too\nhigh for lad
 DIALOG(DIALOG_200, 4, 30, "Eight red coins fell off\nthe miller's cart, and\nthe river took them from\nthe falls to the grate.\nFind them all, then row,\nswim or paddle to the\nlittle island here in\nthe millpond.")
 // inside the windmill
 DIALOG(DIALOG_201, 4, 30, "Dear guest, the stairs\nare broken. They have\nbeen broken for years.\nThe gears are not!\nStep from wheel to wheel\nwhen they pass close by,\nthen take the hoist like\na sack of flour.")
+// the Wiggler, when his pumpkin has burst
+DIALOG(DIALOG_202, 4, 30, "My pumpkin! My lovely\npumpkin! Do you know how\nlong it takes to chew\nfour rooms and a hall?\nAnd now it draughts from\nall sides! It makes me\nso...so...\nMAD!")
+// at the railing of the gallery
+DIALOG(DIALOG_203, 4, 30, "Four sails, four boards,\nfour bells. Each of them\nwants to be rung by\nsomeone's boots.\nThe weathercock wakes up\nwhen he has heard all\nfour, and he is generous\nin the morning.")

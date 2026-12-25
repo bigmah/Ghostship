@@ -82,8 +82,46 @@ sign(a, on(4980, 60), 30, 197)
 sign(a, (5250 + 190, 1476, 2080), 0, 198)
 sign(a, on(150, -5050), 0, 199)
 sign(a, on(-2640, 5110), 10, 200)
+sign(a, (P.polar(58, 690)[0], P.TOP + 1180, P.polar(58, 690)[1]), 58, 203)
+
+# enemies. Every act has its own mixture
+def foe(model, behavior, x, z, acts="ALL_ACTS", dy=0, byte=0, y=None, yaw=0, area=None):
+    (area or a).obj("MODEL_" + model, behavior, (x, (G(x, z) if y is None else y) + dy, z), yaw, f"0x00{byte:02X}0000", acts=acts, note="enemy")
+
+
+ODD, EVEN = "ACT_1 | ACT_3 | ACT_5", "ACT_2 | ACT_4 | ACT_6"
+goomba = lambda x, z, acts="ALL_ACTS", **kw: foe("GOOMBA", "bhvGoomba", x, z, acts, **kw)
+for x, z in ((-900, 1900), (-1150, 2120), (-3650, -350), (2050, 1050), (-1750, -5450), (-1250, -5250)):
+    goomba(x, z)
+for x, z in ((-2900, 700), (2750, -4000), (3050, -3650)):
+    goomba(x, z, EVEN)
+for c_, r_ in ((3, 4), (1, 1), (4, 1)):
+    goomba(*centre(c_, r_))
+for deg, r_, ty in ((-95, 2560, 560), (-108, 2620, 560), (165, 1980, 900)):
+    goomba(*P.polar(deg, r_), y=ty)
+for deg, r_, ty, acts in ((-150, 2620, 560, "ALL_ACTS"), (70, 2020, 900, "ALL_ACTS"), (80, 1520, 1240, "ALL_ACTS"), (150, 900, 1560, EVEN)):
+    foe("BLACK_BOBOMB", "bhvBobomb", *P.polar(deg, r_), acts, y=ty)
+foe("KOOPA_WITH_SHELL", "bhvKoopa", 1500, 4100, byte=1)
+foe("KOOPA_WITH_SHELL", "bhvKoopa", -4300, 4750, byte=1)
+foe("KOOPA_WITH_SHELL", "bhvKoopa", 5650, 700, EVEN, byte=1)
+for x, y, z, acts in ((2900, 420, 1750, "ALL_ACTS"), (3950, 420, 300, "ALL_ACTS"), (-1100, 420, 3250, "ALL_ACTS"), (700, 700, -5150, EVEN)):
+    foe("FLYGUY", "bhvFlyGuy", x, z, acts, y=y)
+foe("HEAVE_HO", "bhvHeaveHo", 5000, 1350, "ACT_2 | ACT_3 | ACT_6")
+foe("CHUCKYA", "bhvChuckya", 250, -5600, "ACT_3 | ACT_6")
+# moles in the pumpkin patch, whenever nobody fights there
+MOLES = "ACT_1 | ACT_2 | ACT_3 | ACT_4 | ACT_6"
+for x, z in ((-5500, -250), (-4900, 150), (-5650, 500), (-5050, 850), (-4500, 450), (-5300, 200)):
+    foe("DL_MONTY_MOLE_HOLE", "bhvMontyMoleHole", x, z, MOLES, y=P.PATCH_Y)
+for byte in (0, 1):
+    foe("MONTY_MOLE", "bhvMontyMole", -5150, 330, MOLES if byte == 0 else "ACT_4 | ACT_6", y=P.PATCH_Y, byte=byte)
+for x, z in ((-4200, -500), (-4230, -850), (-4380, -700), (-3950, -470), (-4060, -720)):  # what the lodger left behind
+    a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, P.PATCH_Y + (60 if x != -4060 else 190), z), acts="ACT_6")
 
 # -- area 2
+for deg, r_ in ((60, 760), (150, 900), (285, 480)):
+    foe("SCUTTLEBUG", "bhvScuttlebug", *pol(deg, r_)[::2], y=20, area=b)
+for deg, r_, y in ((160, 700, 2700), (30, 600, 3300)):
+    foe("SWOOP", "bhvSwoop", *pol(deg, r_)[::2], y=y, area=b)
 ring_coins(b, 0, 180 + 60, 0, 300)
 path_coins(b, [pol(t, 1190, lerp(0, 900, (t - 34) / 94)) for t in (50, 70, 90, 112)], 5)
 ring_coins(b, 0, 1570 + 60, 0, 440)

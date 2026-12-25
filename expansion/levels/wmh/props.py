@@ -269,57 +269,8 @@ def weathercock():
     return m + sphere(0, -90, 0, 26, 8, 4, "brass")
 
 
-def sails(r=1240):
-    """Hub at the origin, arms in the x/y plane, facing +z. -> (picture, collision of the four arms)"""
-    m, col = Mesh(), Mesh()
-    for k in range(4):
-        arm = box(-26, 60, -22, 26, r, 22, "beam")
-        w0, w1, y0, y1 = 26, 330, 240, r - 20
-        tilt = lambda x, y: -14 - (x - 26) * .20
-        n = 3
-        cloth = Mesh()
-        for i in range(n):
-            a, b = lerp(y0, y1, i / n), lerp(y0, y1, (i + 1) / n)
-            cloth.face((w0, a, tilt(w0, a)), (w1, a, tilt(w1, a)), (w1, b, tilt(w1, b)), (w0, b, tilt(w0, b)), mat="sailcloth",
-                       uv=[(0, a), (1, a), (1, b), (0, b)])
-        arm += cloth.two_sided()
-        arm += beam((-150, y0 + 40, 0), (26, y0 + 40, -10), 18, "beam") + beam((-150, y1 - 60, 0), (26, y1 - 60, -10), 18, "beam") + beam((-150, y0 + 20, 0), (-150, y1 - 40, 0), 20, "beam")
-        arm += Mesh().face((-150, y0 + 40, 0), (-26, y0 + 40, 0), (-26, y1 - 60, 0), (-150, y1 - 60, 0), mat="lattice").two_sided()
-        m += arm.rot_z(90 * k)
-        col += box(-150, 200, -30, 330, r - 20, 6, "wood").rot_z(90 * k)
-    m += cylinder(0, 0, 0, 120, 90, 12, {"top": "red", "side": "beam"}).rot_x(90).move(0, 0, -40)
-    m += cone(0, 0, 0, 86, 110, 12, "red").rot_x(90).move(0, 0, 48)
-    return m, col
-
-
-def sail_plank(w=430, d=250, drop=170):
-    """Hangs from a pin on a sail arm: the pin is the origin, the board's top lies drop below."""
-    m = box(-w / 2, -drop - 34, -d / 2, w / 2, -drop, d / 2, {"top": "deck", "side": "beam", "bottom": "dark"})
-    for s in (-1, 1):
-        m += beam((s * (w / 2 - 26), -drop, 0), (0, 0, 0), 20, "darkwood")
-    m += cylinder(0, 0, 0, 30, d * .8, 8, "iron").rot_x(90).move(0, 0, -d * .4)
-    return m, box(-w / 2, -drop - 34, -d / 2, w / 2, -drop, d / 2, "wood")
-
-
-def water_wheel(r, w, paddles=12):
-    """Axis along x, centre at the origin. -> (picture, collision: the paddles)"""
-    m, col = Mesh(), Mesh()
-    for s in (-1, 1):
-        x = s * (w / 2 - 22)
-        q = lathe([(r * .80, -16), (r * .94, -16), (r * .94, 16), (r * .80, 16), (r * .80, -16)], 24, "beam", smooth=False)
-        m += q.rot_z(-90).move(x, 0, 0)
-        for k in range(6):
-            m += beam((0, 0, 0), (0, r * .84, 0), 40, "darkwood", 26, (0, 0, 1)).rot_x(60 * k).move(x, 0, 0)
-    for k in range(paddles):
-        p = box(-w / 2, r * .66, -13, w / 2, r, 13, "planks")
-        m += p.rot_x(360 * k / paddles)
-        col += box(-w / 2, r * .60, -15, w / 2, r, 15, "wood").rot_x(360 * k / paddles)
-    m += cylinder(0, 0, 0, 64, w + 230, 10, {"top": "endgrain", "side": "bark"}).rot_z(-90).move(-w / 2 - 80, 0, 0)
-    return m, col
-
-
 # == the watermill ================================================================================================
-def watermill(x0, z0, x1, z1, y0, loft):
+def watermill(x0, z0, x1, z1, y0, loft, wheel):
     """-> (solid, decoration, invisible collision). The river side is x0; the first 270 units are one storey high."""
     m, deco, col = Mesh(), Mesh(), Mesh()
     xm, top = x0 + 270, loft + 560
@@ -355,7 +306,7 @@ def watermill(x0, z0, x1, z1, y0, loft):
     deco += beam((xr, yr - 130, z1 - 60), (xr, yr - 130, z1 + 260), 44, "darkwood") + beam((xr, yr - 150, z1 + 220), (xr, y0 + 640, z1 + 220), 12, "rope")
     deco += sack(xr, y0 + 520, z1 + 220, 1.2)[1]
     # bearing of the wheel
-    m += box(x0 - 40, 250, -1400 - 130, x0 + 10, 470 - 64, -1400 + 130, "stone")
+    m += box(x0 - 40, 250, wheel[2] - 130, x0 + 10, wheel[1] - 64, wheel[2] + 130, "stone")
     # railing along the terrace, open where the wheel comes up
     for path in ([(x0 + 6, loft, z1), (x0 + 6, loft, z1 - 330)], [(x0 + 6, loft, z1), (xm, loft, z1)], [(x0 + 6, loft, z0 + 260), (x0 + 6, loft, z0 + 30)]):
         v, c = rail(path, h=112, t=36)
@@ -621,7 +572,6 @@ def scarecrow(h=1.0, yaw=0):
     m += pumpkin(0, 412, 0, 104, 0, .84, 9, False, 3)
     m += Mesh().face((-74, 425, 99), (74, 425, 99), (74, 556, 92), (-74, 556, 92), mat="scareface", uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
     m += lathe([(210, 552), (196, 566), (92, 580), (78, 650), (16, 706)], 8, ["straw_plain", "straw_plain", "red", "straw_plain"], smooth=False) + lathe([(92, 572), (210, 552)], 8, "straw_dark", smooth=False)
-    m += cbox(150, 402, 0, 60, 46, 90, "black") + cone(185, 440, 0, 20, 40, 5, "brass").rot_z(-60, 185, 440)  # a crow on the arm
     return m.scale(h).rot_y(yaw)
 
 
