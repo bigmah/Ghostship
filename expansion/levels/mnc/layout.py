@@ -156,7 +156,7 @@ BOARDING = WHEEL[1] - WHEEL_R - HANG - 14           # top of the boarding stage,
 HELTER_TOP = 2700                                  # balcony of the helter-skelter
 SLIDE_FROM = 90                                    # degrees, 0 = south, 90 = east: where its slide begins
 HELTER_DOOR = -28                                  # the way the nailed-up door looks
-PLANK_X = 1520                                     # end of the balcony's plank; a gondola passes 30 units from it
+PLANK_X = 1520                                     # end of the balcony's plank; a gondola's roof passes about 120 units from it
 STRIKER_YAW = -78
 SIGNAL = (-2560, 1440, -5830)                      # signal box: where the coaster's star waits
 CANNON = (3480, -1190)

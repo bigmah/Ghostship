@@ -32,6 +32,7 @@ wait 6
 press A 10
 until near -3330 180 -5380 130 60
 stop
+stop
 tp 5400 -60 -5400 0
 wait 60
 press A 2
@@ -41,6 +42,7 @@ wait 20
 aim 5400 -4300
 until z > -4500 200
 expect y > 120
+stop
 tp -6000 -60 -5300 0
 wait 60
 press A 2

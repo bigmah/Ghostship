@@ -602,14 +602,14 @@ def mountain(k):
     for f, zone in k.land.tris:
         if zone.name == "trench":
             q = [k.land.co[i] for i in f]
-            roof.face(*[(x, l.STEP_1, z) for x, z in q], mat="plaster_top").face(*[(x, l.STEP_1 - 100, z) for x, z in q[::-1]], mat="plaster_dark")
+            roof.face(*[(x, l.STEP_1, z) for x, z in q], mat="plaster_top").face(*[(x, l.STEP_1 - 50, z) for x, z in q[::-1]], mat="plaster_dark")
             for i, j in zip(f, f[1:] + f[:1]):
                 if not open_.pop((j, i), None):
                     open_[(i, j)] = (k.land.co[i], k.land.co[j])
     for (xa, za), (xb, zb) in open_.values():        # its two ends
         mx, mz, ln = (xa + xb) / 2, (za + zb) / 2, math.dist((xa, za), (xb, zb))
         if k.land.zone(mx - (zb - za) / ln * 6, mz + (xb - xa) / ln * 6).name not in ("step_1", "trench"):
-            roof.face((xa, l.STEP_1 - 100, za), (xb, l.STEP_1 - 100, zb), (xb, l.STEP_1, zb), (xa, l.STEP_1, za), mat="plaster")
+            roof.face((xa, l.STEP_1 - 50, za), (xb, l.STEP_1 - 50, zb), (xb, l.STEP_1, zb), (xa, l.STEP_1, za), mat="plaster")
     a.add("tunnel_roof", roof, max_edge=420)
     near_ramp = lambda x, z: l.inside(x, z, l.ramp_poly(l.MOUNTAIN_RAMP)) or l.inside(x, z, l.TRENCH)
     outline_bulbs(k, l.STEP_1_POLY, l.STEP_1, "bulbs_blue", near_ramp)
