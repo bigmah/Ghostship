@@ -96,12 +96,26 @@ static void machine_carry_airborne_mario(f32 radius, f32 below, f32 above) {
     }
 }
 
+/** How fast Mario was in the frame before: 0 on the ground, down to -75 in a fall. */
+static f32 mario_last_vel_y(void) {
+    static u32 sFrame;
+    static f32 sNow, sLast;
+
+    if (sFrame != gGlobalTimer) {
+        sFrame = gGlobalTimer;
+        sLast = sNow;
+        sNow = (gMarioState->action & ACT_FLAG_AIR) ? gMarioState->vel[1] : 0.0f;
+    }
+    return sLast;
+}
+
 /** Something hanging or floating dips when Mario lands on it. Returns the offset of the height. */
 static f32 machine_dip(f32 weight, f32 impact) {
     s32 load = mario_stands_here();
+    f32 fall = mario_last_vel_y();
 
-    if (load && !o->oSloLoad) {
-        o->oSloSinkVel -= impact;
+    if (load && !o->oSloLoad && fall < 0.0f) {
+        o->oSloSinkVel += impact * fall / 50.0f;
     }
     o->oSloLoad = load;
     o->oSloSinkVel += ((load ? -weight : 0.0f) - o->oSloSink) * 0.03f - o->oSloSinkVel * 0.12f;
@@ -407,7 +421,7 @@ void bhv_slo_comet_loop(void) {
                 play_sound(SOUND_GENERAL2_RIGHT_ANSWER, gGlobalSoundSource);
                 spawn_sparkles(8, 700.0f, 60.0f);
             }
-            pos[1] += machine_dip(16.0f, 8.0f) + 6.0f * sins(gGlobalTimer * 700);
+            pos[1] += machine_dip(9.0f, 4.0f) + 5.0f * sins(gGlobalTimer * 700);
             if (o->oTimer > 10) { // trembles before it leaves
                 pos[1] += (o->oTimer & 1) ? 3.0f : -3.0f;
                 comet_trail(1);
@@ -464,6 +478,7 @@ void bhv_slo_comet_loop(void) {
         machine_carry_airborne_mario(760.0f, 120.0f, 1000.0f);
         if (o->oSloRider) {
             mario_set_zone_gravity(0.6f);
+            camera_set_zone_view(o->oAction == COMET_FLYING ? 450.0f : 0.0f, DEG(5));
         }
     }
 }
@@ -620,6 +635,7 @@ static void chart_draw(void) {
     if (sChart.count == 0) {
         return;
     }
+    camera_set_zone_view(700.0f, DEG(24)); // from above, so that the lines can be seen
     last = sChart.pad[sChart.order[sChart.count - 1]];
     stretch_line(sChart.pencil, last->oPosX, last->oPosZ, gMarioObject->oPosX, gMarioObject->oPosZ, o->oPosY + 6.0f,
                  0.6f + 0.15f * sins(gGlobalTimer * 0x1200));

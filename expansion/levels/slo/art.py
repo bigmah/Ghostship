@@ -570,6 +570,13 @@ def spark(size=32):
     return tg.with_alpha(ramp(np.clip(r * 1.3, 0, 1), "#ffffff", "#fff2a0", "#ffb040", "#ff7828"), np.clip(al, 0, 1) * (r < 0.99))
 
 
+def beam(w=32, h=8):
+    """Light to both sides of a line that runs from top to bottom."""
+    x, _ = grid(w, h)
+    d = np.abs(x * 2 - 1)
+    return tg.with_alpha(ramp(np.clip(d, 0, 1), "#fff6c0", "#ffd860", "#ff9a40"), np.clip(1 - d * 1.05, 0, 1) ** 1.6)
+
+
 def target_mark(size=64):
     """Hot shadow of a falling meteor: dark disc, glowing ring."""
     x, y = grid(size, size)

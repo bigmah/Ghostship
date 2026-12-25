@@ -85,11 +85,22 @@ def comet():
     M("comet_tail", tex=art.crystal(), tile=(300, 700), layer="transparent", alpha=0.5, shade=False, collide=False, two_sided=True, scroll=(0, -0.8))
     head = sphere(0, -20, 470, 270, 9, 6, "comet", 230, smooth=False)
     m.add("head", head, ao=False)
-    plan_ = [(-250, 300), (-230, -60), (-150, -460), (0, -760), (150, -460), (230, -60), (250, 300)]
+    plan_ = [(-310, 300), (-300, -60), (-210, -460), (0, -760), (210, -460), (300, -60), (310, 300)]
     m.add("deck", prism([(x, z) for x, z in plan_], -56, 0, {"top": "comet_deck", "side": "comet", "bottom": "comet"}), ao=False)
+    # crystal railing; open on the left, towards the dock and the violet world
+    rail = Mesh()
+    line = [(-300, 250), (-290, -60), (-200, -460), (0, -735), (200, -460), (262, -210)]
+    for (x0, z0), (x1, z1) in zip(line, line[1:]):
+        n = max(2, round(math.dist((x0, z0), (x1, z1)) / 85))
+        for i in range(n):
+            h = 118 if i % 2 == 0 else 84
+            x, z = lerp(x0, x1, (i + 0.5) / n), lerp(z0, z1, (i + 0.5) / n)
+            rail += spin([(26, -10), (32, h * 0.6), (0, h)], 4, "comet").rot_y(math.degrees(math.atan2(x1 - x0, z1 - z0))).move(x, 0, z)
+        m.collision("rail", quad((x0, 0, z0), (x1, 0, z1), (x1, 110, z1), (x0, 110, z0)).two_sided())
+    m.add("rail", rail, col=False, ao=False)
     tail = Mesh()
     for s, l, w in ((0, 1700, 260), (-1, 1350, 170), (1, 1350, 170)):
-        tail += strip([(s * 200, -40, 420), (s * 260, -30, -300), (s * 300, 30, -l * 0.6), (s * 420, 120, -l)], [w, w * 1.1, w * 0.6, 10], "comet_tail")
+        tail += strip([(s * 230, -60, 420), (s * 310, -60, -300), (s * 300, 30, -l * 0.6), (s * 420, 120, -l)], [w, w * 1.1, w * 0.6, 10], "comet_tail")
     m.add("tail", tail, col=False, ao=False)
 
 
@@ -105,7 +116,11 @@ def small_machines():
         m = L.model(name, cull=400)
         m.add("star", bevel_star(150, h, mat))
     m = L.model("light_line", cull=3000)                        # one unit = 100 long along +z: scale z by length / 100
-    m.add("line", box(-13, 0, 0, 13, 12, 100, "line"), col=False, ao=False)
+    m.add("line", box(-11, 4, 0, 11, 13, 100, "line"), col=False, ao=False)
+    M("line_glow", tex=art.beam(), fit=True, layer="transparent", alpha=0.75, shade=False, fog=False, collide=False)
+    q = quad((-62, 1, 0), (-62, 1, 100), (62, 1, 100), (62, 1, 0), "line_glow")
+    q.faces[0].uv = [(0, 0), (0, 1), (1, 1), (1, 0)]
+    m.add("glow", q, col=False, ao=False)
     m = L.model("meteor", lit=True, cull=500)
     M("ember_rock", tex="molten", tile=170, shade=False)
     m.add("rock", boulder(110, 190, 31, "rock").move(0, 95, 0), col=False)
@@ -178,7 +193,7 @@ a.obj("MODEL_NONE", "bhvSloConstellation", c5, param="0x04000000", note="star 5"
 for i, p in enumerate(PADS):
     a.obj("MODEL_SLO_STAR_SWITCH", "bhvSloStarSwitch", (c5[0] + p[0], c5[1] + 1, c5[2] + p[2]), yaw=330 + 72 * i, param=BB(i), note="star switch")
 a.obj("MODEL_NONE", "bhvSloMeteorShower", (0, 0, 0), param=BB(int(3100 / 50), dd=66), acts="ACT_3 | ACT_4 | ACT_5 | ACT_6", note="meteors on the dial")
-a.obj("MODEL_NONE", "bhvSloMeteorShower", c5, param=BB(int(1000 / 50), aa=1, dd=40), acts="ACT_5 | ACT_6", note="meteors on the chart")
+a.obj("MODEL_NONE", "bhvSloMeteorShower", c5, param=BB(int(1000 / 50), aa=1, dd=56), acts="ACT_5 | ACT_6", note="meteors on the chart")
 
 # -- the stars ----------------------------------------------------------------------------------------------------
 a.obj("MODEL_STAR", "bhvStar", (0, CROWN_Y + 240, -410), param="0x00000000", note="star 1")
