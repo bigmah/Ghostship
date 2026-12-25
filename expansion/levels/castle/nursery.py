@@ -253,7 +253,7 @@ def build(L, a):
         a.obj(f"MODEL_WING_TRAIN_{'ENGINE' if i == 0 else 'WAGON'}", "bhvWingTrain", (TRACK[0], SHELF, 850), 0, f"0x00{i:02X}0000", note="toy train")
     a.obj("MODEL_WING_ROCKING_HORSE", "bhvWingRockingHorse", (1960, 0, 1430), 200, 0)
     a.obj("MODEL_WING_MOBILE", "bhvWingSpin", (2520, 560, 190), 0, "0x00600000", note="mobile over the cot")
-    a.obj("MODEL_TOAD", "bhvToadMessage", (1500, 0, 1300), 200, "DIALOG_173 << 24")
+    a.obj("MODEL_TOAD", "bhvToadMessage", (1160, 0, 1180), 150, "DIALOG_173 << 24")
     for i in range(3):
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (1250 + i * 160, SHELF, Z0 + 46), 0, 0, note="on the shelf")
     r.painting(east, 0, 0x32, 0x64, 0x1F, "LEVEL_TBT", floor_mat="play_floor")
