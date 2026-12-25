@@ -44,7 +44,7 @@ def sails():
     return m, Mesh()
 
 
-def sail_board(w=430, d=250, drop=DROP):
+def sail_board(w=500, d=280, drop=DROP):
     """Hangs level from a pin on a sail arm: the pin is the origin. A little yoke over the pin holds the bell."""
     m = box(-w / 2, -drop - 34, -d / 2, w / 2, -drop, d / 2, {"top": "deck", "side": "beam", "bottom": "dark"})
     for s in (-1, 1):

@@ -118,7 +118,7 @@ for x, z in ((-4200, -500), (-4230, -850), (-4380, -700), (-3950, -470), (-4060,
     a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (x, P.PATCH_Y + (60 if x != -4060 else 190), z), acts="ACT_6")
 
 # -- area 2
-for deg, r_ in ((60, 760), (150, 900), (285, 480)):
+for deg, r_ in ((112, 960), (170, 820), (262, 1050)):
     foe("SCUTTLEBUG", "bhvScuttlebug", *pol(deg, r_)[::2], y=20, area=b)
 for deg, r_, y in ((160, 700, 2700), (30, 600, 3300)):
     foe("SWOOP", "bhvSwoop", *pol(deg, r_)[::2], y=y, area=b)
