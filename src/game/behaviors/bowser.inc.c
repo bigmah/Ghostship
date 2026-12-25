@@ -1316,11 +1316,11 @@ s32 bowser_dead_final_stage_ending(void) {
     s32 dialogID;
 
     if (o->oBowserTimer < 2) {
-        // Set dialog whenever you have 120 stars or not
-        if (gHudDisplay.stars < 120) {
+        // Set dialog whenever you have all stars or not. DIALOG_163 of the original counts 120 of them.
+        if (gHudDisplay.stars < TOTAL_STAR_COUNT) {
             dialogID = DIALOG_121;
         } else {
-            dialogID = DIALOG_163;
+            dialogID = DIALOG_243;
         }
         CALL_CANCELLABLE_EVENT(BossDefeated, o, BOSS_TYPE_BOWSER_BITS) {
             // Lower music volume

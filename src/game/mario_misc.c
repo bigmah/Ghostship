@@ -26,6 +26,7 @@
 #include "skybox.h"
 #include "sound_init.h"
 #include "port/interpolation/FrameInterpolation.h"
+#include "levels/castle_inside/wing.h"
 
 #define TOAD_STAR_1_REQUIREMENT 12
 #define TOAD_STAR_2_REQUIREMENT 25
@@ -151,6 +152,9 @@ void toad_message_talking(void) {
                 gCurrentObject->oToadMessageDialogId = TOAD_STAR_3_DIALOG_AFTER;
                 bhv_spawn_star_no_level_exit(2);
                 break;
+            default:
+                gCurrentObject->oToadMessageDialogId = castle_wing_dialog(gCurrentObject->oToadMessageDialogId, TRUE);
+                break;
         }
     }
 }
@@ -217,7 +221,7 @@ void bhv_toad_message_init(void) {
             break;
     }
     if (enoughStars) {
-        gCurrentObject->oToadMessageDialogId = dialogId;
+        gCurrentObject->oToadMessageDialogId = castle_wing_dialog(dialogId, FALSE);
         gCurrentObject->oToadMessageRecentlyTalked = FALSE;
         gCurrentObject->oToadMessageState = TOAD_MESSAGE_FADED;
         gCurrentObject->oOpacity = 81;
