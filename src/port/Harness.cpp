@@ -766,6 +766,10 @@ void Harness_Init() {
         if (command.args.empty()) {
             continue;
         }
+        if ((command.args[0] == "boot" || command.args[0] == "warp") && LevelByName(S(command, 1)) <= 0) {
+            fprintf(stderr, "SM64_HARNESS: line %d: there is no level \"%s\"\n", line, S(command, 1).c_str());
+            _exit(2);
+        }
         if (command.args[0] == "boot") {
             sBootLevel = LevelByName(S(command, 1));
             sBootAct = I(command, 2, 1);

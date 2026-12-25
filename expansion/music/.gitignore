@@ -4,3 +4,4 @@ __pycache__/
 *.dylib
 *.o
 flags.txt
+demo_seq.inc.c
