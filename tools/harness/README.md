@@ -15,7 +15,7 @@ Yaw is in degrees: 0 faces +z, 90 faces +x, 180 faces -z.
 
 | Command | Effect |
 |---|---|
-| `boot <level> [act]` | Level to start in: `LEVEL_BOB`, its folder name `bob`, or a number |
+| `boot <level> [act]` | Level to start in: `LEVEL_BOB`, its folder name `bob`, or a number. Without it the game starts at the title screen: `press START`, pick a file, and commands about Mario wait until the game runs |
 | `warp <level> <area> <node> [act]` | Go to a warp node; waits until Mario can move. Nodes for star or death exits need a star collected first |
 | `wait <frames>` | |
 | `tp <x> <y> <z> [yaw]` | Teleport Mario |

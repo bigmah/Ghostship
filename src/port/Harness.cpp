@@ -164,8 +164,13 @@ int LevelByName(const std::string& name) {
     return (int)strtol(name.c_str(), nullptr, 0);
 }
 
+/** Without `boot`, the game starts at the title screen as always, and a file picked there counts as well. */
+bool Started() {
+    return sInLevel || sBootLevel == 0;
+}
+
 bool Playing() {
-    return sInLevel && gCurrentArea != nullptr && gMarioState != nullptr && gMarioState->marioObj != nullptr &&
+    return Started() && gCurrentArea != nullptr && gMarioState != nullptr && gMarioState->marioObj != nullptr &&
            gMarioState->action != ACT_UNINITIALIZED;
 }
 
@@ -548,7 +553,7 @@ void Tick() {
     int guard = 0;
     while (!sCommands.empty() && guard++ < 1000) {
         if (!Playing()) {
-            if (sInLevel && sBlockFrames > 0) {
+            if (Started() && sBlockFrames > 0) {
                 sBlockFrames++;
             }
             const std::string& op = sCommands.front().args[0];
@@ -560,7 +565,7 @@ void Tick() {
                 return;
             }
             if (op != "wait" && op != "shot" && op != "echo" && op != "fast" && op != "exit" && op != "press" &&
-                op != "stick" && op != "cam" && op != "actselect" && op != "hud") {
+                op != "stick" && op != "stop" && op != "cam" && op != "actselect" && op != "hud") {
                 return;
             }
             if (!sInLevel && sBootLevel != 0) {
