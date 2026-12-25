@@ -20,6 +20,7 @@ RIVER_Y = [40, 20, -10, -70, -110, -150, -220, -260, -320, -320, -320]
 ROLL_A, ROLL_YAW, ROLL_L = (-4880, 4800), 17.0, 1990
 SCOOP = (5350, 700)
 CONES = [(6490, 2107, 440, 440), (6743, -275, 470, 440), (3900, 2350, -40, 440)]      # x, z, top of the wafer, radius of the scoop; the last one fell down
+LOST_CONE = (2420, 72, 2790)          # its tip; the open end points to the fallen scoop, with room to walk between them
 HOUSE, HOUSE_YAW = (4000, -4100), 114.0
 CUP = (900, -6450)
 SLICE, SLICE_T, SLICE_R, SLICE_H = (1700, 3700), (62, 107), 1750, 700
@@ -1126,7 +1127,7 @@ def ice_cream(a):
         c, s = Mesh(), Mesh()
         if lying:
             top_ = gy - 60
-            lost_cone(a, kx - 1330, gy + 40, kz + 400, r - 90)
+            lost_cone(a, *LOST_CONE, r - 90)
         else:
             c += spun([(90, gy - 60), (r - 50, top_)], 14, "waffle", 300, kx, kz) + spun([(r - 50, top_ - 40), (r + 6, top_ - 30), (r + 6, top_ + 40), (r - 30, top_ + 62)], 14, "waffle", 300, kx, kz)
             s += lathe([(90, gy - 60), (r - 50, top_ - 38), (r + 6, top_ - 30), (r + 6, top_ + 52)], 12, None, kx, kz)
@@ -1149,7 +1150,12 @@ def lost_cone(a, x, y, z, r):
     line = [put(Mesh().face(*[(k * w, h, 0) for k in (-1, 0, 1)], (0, h, w), (0, h, -w))).faces[0].pts for h, w in ((0, 20), (760, r))]
     (l0, _, r0, *e0), (l1, _, r1, *e1) = line                                    # left and right flank, upper and lower line
     up0, up1 = max(e0, key=lambda p: p[1]), max(e1, key=lambda p: p[1])
-    low = min(height(x, z), height(l1[0], l1[2])) - 60
+    # The slopes have to end above the lawn: the game takes the floor whose first corner is highest, so where they dip into
+    # the ground the lawn wins and one walks through the cone.
+    clear = lambda p, up: next(q for q in (lerp(p, up, k / 40) for k in range(41)) if q[1] >= height(q[0], q[2]) + 8)
+    l0, r0, l1, r1 = clear(l0, up0), clear(r0, up0), clear(l1, up1), clear(r1, up1)
+    up1 = ((l1[0] + r1[0]) / 2, up1[1], (l1[2] + r1[2]) / 2)                       # the open end upright, or it would be a ceiling
+    low = min(height(x, z), height(l1[0], l1[2]), height(r1[0], r1[2])) - 60
     s = Mesh()
     mid = ((l1[0] + r1[0]) / 2, 0, (l1[2] + r1[2]) / 2)
     out = lambda p, q: (lambda d, c: d if dot(d, c) > 0 else (-d[0], 0, -d[2]))((q[2] - p[2], 0, p[0] - q[0]), ((p[0] + q[0]) / 2 - (mid[0] + x) / 2, 0, (p[2] + q[2]) / 2 - (mid[2] + z) / 2))
@@ -1357,7 +1363,7 @@ def props(a):
             w = w[0] if isinstance(w, (list, tuple)) else w
             if any(seg_dist(x, z, s, e) < w / 2 + r + 30 for s, e in zip(p, p[1:])):
                 return False
-        blocks = [(SCOOP, 1500), (HOUSE, 1500), (CUP, 1350), (LAKE, 1750), ((2600, 3900), 1150), (CANNON, 560), (DOUGH, 1000), ((0, 6500), 650), ((1450, 5550), 380), (WARP_A, 330), ((-7150, -2250), 330), ((-3240, 7300), 380), (BLUFF_BIT[:2], 420), ((1700, 3560), 520)] + \
+        blocks = [(SCOOP, 1500), (HOUSE, 1500), (CUP, 1350), (LAKE, 1750), ((2600, 3900), 1150), (CANNON, 560), (DOUGH, 1000), ((0, 6500), 650), ((1450, 5550), 380), (WARP_A, 330), ((-7150, -2250), 330), ((-3240, 7300), 380), (BLUFF_BIT[:2], 420), ((1200, 1400), 330), ((2790, 2670), 480), ((3850, 1450), 480), ((3830, 3000), 380)] + \
             [((c[0], c[1]), 480) for c in CONES] + [((b[0], b[1]), 760) for b in BLUFFS] + [((l[0], l[1]), 130) for l in LOLLIES + CANES + MACARONS]
         return all(math.hypot(x - q[0], z - q[1]) > d + r for q, d in blocks) and not inside_roll(x, z, 1000)
 
@@ -1421,7 +1427,7 @@ def props(a):
                 o += marshmallow(112, 94, ("marsh_w", "marsh_p")[(i + j) % 2]).move(x + dx, y, z + dz)
             soft += prism(circle(x + dx, z + dz, 108, 10), height(x, z) - 40, height(x, z) - 8 + 92 * k, None)
         return o
-    heap = stack(1700, 3560, ((0, 0, 1), (205, -60, 2), (240, 160, 3)))
+    heap = stack(1060, 1370, ((0, 0, 1), (205, -60, 2), (240, 160, 3)))
     a.add("marshmallows", heap + scatter(6, 80, 120, marsh, near=(3800, -6000, 1500)) + scatter(4, 80, 115, marsh, near=(2700, 2000, 1500)), col=False)
     a.collision("marsh_solid", soft, "SURFACE_NOT_SLIPPERY")
 

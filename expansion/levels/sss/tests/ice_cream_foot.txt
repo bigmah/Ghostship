@@ -1,0 +1,34 @@
+# round the big scoop, close to it, below the road of sauce: no crack to slip into, no way inside
+boot sss 4
+wait 60
+tp 4000 300 1500 90
+wait 20
+fast on
+goto 4051 1450 120 200
+aim 5350 700
+wait 40
+expect x < 4500
+goto 4600 1999 120 200
+aim 5350 700
+wait 40
+expect z > 1700
+expect y < 420
+goto 5350 2200 120 200
+aim 5350 700
+wait 40
+expect z > 1950
+expect y < 420
+goto 6100 1999 120 200
+aim 5350 700
+wait 40
+expect z > 1600
+expect y < 420
+goto 6649 1450 120 200
+aim 5350 700
+wait 40
+expect x > 6150
+expect y < 420
+goto 6850 700 120 200
+stop
+expect grounded == 1
+expect y < 420

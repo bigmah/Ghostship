@@ -134,7 +134,7 @@ expect y > 780
 goto 6743 -275 60 100
 stop
 expect redcoins == 7
-tp 3750 60 3300 180
+tp 3930 60 3300 180
 wait 20
 aim 3900 2350
 wait 14
