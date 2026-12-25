@@ -589,15 +589,15 @@ def sugarglass(w=64, h=64):
 def sky(w=504, h=504):
     """Candy-floss dusk: layers of round puffs over a pink to turquoise sky, milky haze at the horizon."""
     x, y = grid(w, h)
-    img = ramp(y, (0, "#3f8fdc"), (.22, "#5fb0ee"), (.36, "#93d4f4"), (.44, "#c9e6f2"), (.49, "#ffdfe0"), (.53, "#ffeed8"), (.62, "#ffc7da"), (1, "#f49ac2"))
+    img = ramp(y, (0, "#2c80d8"), (.24, "#45a2ea"), (.38, "#5cb9f0"), (.45, "#86d2f4"), (.485, "#bfe6f2"), (.51, "#ffe6dc"), (.53, "#ffeed8"), (.62, "#ffc7da"), (1, "#f49ac2"))
     rng = np.random.default_rng(5)
 
-    def puff(cx, cy, r, tones, soft=2.5):
+    def puff(cx, cy, r, tones, soft=2.5, light=0.0):
         nonlocal img
         px, py = (x * w - cx + w / 2) % w - w / 2, y * h - cy
         d = np.hypot(px, py)
         m = np.clip((r - d) / soft, 0, 1)
-        lit = np.clip(.56 - py / r * .40 - px / r * .16, 0, 1)
+        lit = np.clip(.56 + light - py / r * .34 - px / r * .14, 0, 1)
         img = mix(img, ramp(lit, *tones), m)
 
     def bank(cx, cy, width, height, tones, n, soft=2.5):
@@ -606,22 +606,24 @@ def sky(w=504, h=504):
             t = rng.random() * 2 - 1
             top = height * (1 - abs(t) ** 1.7)
             u = rng.random()
-            pts.append((cx + t * width, cy - top * u, (0.34 + .3 * rng.random()) * height * (1 - .45 * u) * (1 - .35 * abs(t))))
-        for p in sorted(pts, key=lambda p: p[1] - .3 * p[2]):
-            puff(*p, tones, soft)
+            pts.append((cx + t * width, cy - top * u, (0.38 + .3 * rng.random()) * height * (1 - .5 * u) * (1 - .45 * abs(t)), u * (1 - abs(t))))
+        for px, py, r, u in sorted(pts, key=lambda p: p[1] - .3 * p[2]):
+            puff(px, py, r, tones, soft, (u - .42) * .55)                  # dark below, bright on top
 
-    haze = np.clip(1 - np.abs(y - .535) / .07, 0, 1)[..., None]
-    img = mix(img, rgb("#ffe6d2"), haze[..., 0] * .35)
     pink, peach = ("#d97fb8", "#ffa9cf", "#ffd9e8", "#fffafa"), ("#f08fb4", "#ffbfcf", "#ffe3d8", "#fffaf0")
-    high = ("#b99ae0", "#f3b6e0", "#ffe2f2", "#ffffff")
-    for cx, cy, a, b, n in ((70, 128, 74, 30, 34), (250, 92, 58, 24, 26), (330, 150, 88, 34, 40), (452, 110, 52, 22, 24), (170, 176, 46, 16, 20)):
-        bank(cx, cy, a, b, high, n)
+    # A quarter of the width fills the screen, so these are small. The rows from 190 to 235 are the ones one sees while playing.
+    high = ("#c094e2", "#f8b0da", "#ffdcee", "#ffffff")
+    for cx, cy, a, b, n in ((30, 60, 34, 14, 40), (170, 96, 40, 17, 50), (300, 48, 30, 13, 36), (420, 104, 42, 18, 54), (85, 140, 30, 13, 40), (250, 150, 26, 11, 34), (490, 152, 28, 12, 36),
+                            (40, 206, 33, 17, 60), (118, 222, 20, 10, 34), (190, 200, 38, 19, 70), (262, 226, 24, 12, 40), (330, 208, 30, 15, 54), (402, 196, 24, 12, 40), (452, 224, 34, 17, 60)):
+        bank(cx, cy, a, b, high, n, 1.4)
     for i in range(7):          # soft towers standing on the horizon
-        bank(i * 72 + rng.integers(-16, 16), 280 + rng.integers(0, 8), rng.integers(30, 52), rng.integers(22, 58), peach, 26, 4)
+        bank(i * 72 + rng.integers(-16, 16), 280 + rng.integers(0, 8), rng.integers(30, 52), rng.integers(22, 52), peach, 26, 4)
     for row, (cy, s) in enumerate(((306, 24), (340, 34), (384, 46), (440, 60), (500, 70))):   # the floss sea underneath
         for i in range(8):
             bank(i * 63 + row * 27 + rng.integers(-10, 10), cy + s * .5, 58, s, pink, 18)
-    return np.clip(img, 0, 1)
+    # the game keeps 32 steps of each colour: a fine pattern hides them
+    k = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 26 - .29
+    return np.clip(img + (np.tile(k, (h // 4 + 1, w // 4 + 1))[:h, :w] / 31)[..., None], 0, 1)
 
 
 TEXTURES = {

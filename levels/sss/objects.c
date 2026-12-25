@@ -5,6 +5,7 @@
 #include "engine/math_util.h"
 #include "engine/surface_collision.h"
 #include "engine/surface_load.h"
+#include "game/area.h"
 #include "game/behavior_actions.h"
 #include "game/camera.h"
 #include "game/interaction.h"
@@ -15,6 +16,7 @@
 #include "game/object_list_processor.h"
 #include "game/spawn_sound.h"
 #include "behavior_data.h"
+#include "dialog_ids.h"
 #include "model_ids.h"
 #include "object_constants.h"
 #include "object_fields.h"
@@ -344,6 +346,18 @@ void bhv_sss_candle_loop(void) {
             break;
 
         case CANDLE_WISHED:
+            if (o->oTimer == 0) { // confetti from all five
+                s32 i;
+
+                for (i = 0; i < 8; i++) {
+                    struct Object *bit = throw_debris(MODEL_SSS_SHARD, i * 0x2000 + random_u16() / 16, 6.0f + 9.0f * random_float(), 24.0f + 16.0f * random_float(),
+                                                      -1.8f, 0.16f + 0.10f * random_float(), 46);
+
+                    bit->oPosY += 310.0f;
+                    bit->oAngleVelPitch = 0x700 + random_u16() / 32;
+                    bit->oAngleVelYaw = random_u16() / 40;
+                }
+            }
             o->oCandleFlame = approach_f32(o->oCandleFlame, 0.0f, 0.25f, 0.25f);
             if (o->oCandleLast && o->oTimer == 20) { // the star stops the time, so first the flame goes out and the smoke rises
                 spawn_default_star(o->oPosX, o->oPosY + 500.0f, o->oPosZ); // flies to the marker in the level
@@ -932,6 +946,16 @@ void bhv_sss_fudge_loop(void) {
         return;
     }
     cur_obj_play_sound_1(o->oFudgeAt > sss_raft_path_count - 20 ? SOUND_ENV_WATERFALL2 : SOUND_ENV_MOVINGSAND);
+    if (o->oTimer % 11 == 0) { // steam
+        i = CLAMP(o->oFudgeAt + (s32) (random_float() * 60.0f) - 30, 0, sss_raft_path_count - 1);
+        {
+            struct Object *steam = throw_debris(MODEL_SMOKE, random_u16(), 1.5f, 4.5f, 0.0f, 1.8f + random_float(), 44);
+
+            vec3f_copy(&steam->oPosX, sss_raft_path[i]);
+            steam->oPosX += (random_float() - 0.5f) * 700.0f;
+            steam->oPosZ += (random_float() - 0.5f) * 700.0f;
+        }
+    }
     if (o->oTimer % 5 == 0) {
         i = o->oFudgeAt + (s32) (random_float() * 50.0f) - 25;
         if (i >= 0 && i < sss_raft_path_count - 1) {
@@ -1019,6 +1043,9 @@ void bhv_sss_lakitu_loop(void) {
     s16 outward = atan2s(pos[2] - gCamera->areaCenZ, pos[0] - gCamera->areaCenX);
     s16 yaw = atan2s(gCamera->pos[2] - pos[2], gCamera->pos[0] - pos[0]); // C buttons and running turn it away from "outward"
 
+    if (o->oTimer > 30 && !(gMarioState->action & ACT_FLAG_INTANGIBLE)) { // greeted once is enough, not each time he comes back from the slide
+        gCurrentArea->dialog[0] = (u8) DIALOG_NONE;
+    }
     if (platform != NULL && platform->behavior == segmented_to_virtual(bhvSssRaft)) {
         o->oLakituRide = MIN(o->oLakituRide + 3, 75);
     } else if (o->oLakituRide > 0) {

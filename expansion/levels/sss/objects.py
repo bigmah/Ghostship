@@ -146,6 +146,8 @@ def place(L, a, info):
     a.coins([C(2290, 214 + 9 * i, lerp(W.Y1, W.Y2, (19 + 9 * i) / 75) + 70) for i in range(5)])
     a.coins([C(1760, 300 + 7 * i, W.Y2 + 60) for i in range(5)])
     a.coins([C(1790, t, W.Y2 + 90) for t in (-9.5, 9.5)])
+    a.coins([C(2000, 15, 275 + 60), C(2120, 0, 548 + 60), C(2230, -15, W.Y1 + 60)])                # up the steps
+    a.coins([(p[0], -160 + 60, p[2]) for p in (W.roll_point(545, 0, z) for z in (440, 680))])       # the first ledge in the Swiss roll
     a.coins([C(1670, 74 + 12 * i, lerp(W.Y2, W.Y3, (14 + 12 * i) / 82.5) + 70) for i in range(5)])
     a.coins([C(1970, 80 + 12 * i, W.Y2 + 60) for i in range(4)])
     a.coins([C(1215, 168 + 8 * i, W.Y3 + 60) for i in range(4)])

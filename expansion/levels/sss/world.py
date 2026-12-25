@@ -1357,7 +1357,7 @@ def props(a):
             w = w[0] if isinstance(w, (list, tuple)) else w
             if any(seg_dist(x, z, s, e) < w / 2 + r + 30 for s, e in zip(p, p[1:])):
                 return False
-        blocks = [(SCOOP, 1500), (HOUSE, 1500), (CUP, 1350), (LAKE, 1750), ((2600, 3900), 1150), (CANNON, 560), (DOUGH, 1000), ((0, 6500), 650), ((1450, 5550), 380), (WARP_A, 330), ((-7150, -2250), 330), ((-3240, 7300), 380), (BLUFF_BIT[:2], 420), ((2800, 2640), 520)] + \
+        blocks = [(SCOOP, 1500), (HOUSE, 1500), (CUP, 1350), (LAKE, 1750), ((2600, 3900), 1150), (CANNON, 560), (DOUGH, 1000), ((0, 6500), 650), ((1450, 5550), 380), (WARP_A, 330), ((-7150, -2250), 330), ((-3240, 7300), 380), (BLUFF_BIT[:2], 420), ((1700, 3560), 520)] + \
             [((c[0], c[1]), 480) for c in CONES] + [((b[0], b[1]), 760) for b in BLUFFS] + [((l[0], l[1]), 130) for l in LOLLIES + CANES + MACARONS]
         return all(math.hypot(x - q[0], z - q[1]) > d + r for q, d in blocks) and not inside_roll(x, z, 1000)
 
@@ -1421,7 +1421,7 @@ def props(a):
                 o += marshmallow(112, 94, ("marsh_w", "marsh_p")[(i + j) % 2]).move(x + dx, y, z + dz)
             soft += prism(circle(x + dx, z + dz, 108, 10), height(x, z) - 40, height(x, z) - 8 + 92 * k, None)
         return o
-    heap = stack(2800, 2640, ((0, 0, 1), (205, -60, 2), (240, 160, 3)))
+    heap = stack(1700, 3560, ((0, 0, 1), (205, -60, 2), (240, 160, 3)))
     a.add("marshmallows", heap + scatter(6, 80, 120, marsh, near=(3800, -6000, 1500)) + scatter(4, 80, 115, marsh, near=(2700, 2000, 1500)), col=False)
     a.collision("marsh_solid", soft, "SURFACE_NOT_SLIPPERY")
 

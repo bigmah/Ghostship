@@ -64,9 +64,10 @@ DIALOG(DIALOG_208, 5, 30,
        "along. Cookies go soft in\n"
        "hot fudge, so don't stand\n"
        "on one for too long.\n"
-       "The last stop is inside\n"
-       "the Swiss roll. If you\n"
-       "miss it, the next stop is\n"
+       "Stand still and duck when\n"
+       "you pass the glass of the\n"
+       "Swiss roll. Get off in\n"
+       "there! The next stop is\n"
        "the kitchen floor.")
 
 // at the foot of the ice cream
