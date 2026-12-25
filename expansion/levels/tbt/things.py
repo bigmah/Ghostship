@@ -157,10 +157,10 @@ def foes(a):
     foe("MODEL_KOOPA_WITH_SHELL", "bhvKoopa", (-300, 0, -3600), 90, "1 << 16")
     # castle: guards of tin, bob-ombs in the yard
     foe(model_id("soldier"), "bhvTbtSoldier", (cx + 1250, 514, cz), 0, "8 << 16")
-    foe(model_id("soldier"), "bhvTbtSoldier", (cx + 200, 14, cz + 740), 90, "3 << 16")
+    foe(model_id("soldier"), "bhvTbtSoldier", (cx + 750, 14, cz - 150), 0, "4 << 16")     # not in the south yard: there the way up begins
     foe(model_id("soldier"), "bhvTbtSoldier", (cx - 800, 1014, cz - 1250), 90, "3 << 16", acts="ACT_1")
     foe(model_id("soldier"), "bhvTbtSoldier", (cx, 14, cz + 2180), 90, "9 << 16", acts="ACT_1 | ACT_2")
-    foe("MODEL_BLACK_BOBOMB", "bhvBobomb", (cx + 800, 14, cz - 300), 0)
+    foe("MODEL_BLACK_BOBOMB", "bhvBobomb", (cx + 150, 14, cz - 750), 0)
     foe("MODEL_BLACK_BOBOMB", "bhvBobomb", (cx - 800, 14, cz - 500), 0)
     # over the bed and in the dark below
     foe("MODEL_FLYGUY", "bhvFlyGuy", (-5400, 2700, 900), 90)

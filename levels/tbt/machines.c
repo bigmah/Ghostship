@@ -209,7 +209,7 @@ static void dust_ring(f32 x, f32 y, f32 z, f32 size, s32 count, f32 speed) {
 #define STATION_WAIT 150
 #define BOGIE 170.0f          // wheels are this far from the middle of a car
 #define TUNNEL_IN 6500.0f     // the bed
-#define CAR_FLOOR 224.0f
+#define CAR_FLOOR 200.0f       // above the rails
 
 static struct {
     f32 s;               // distance of the engine on the track
@@ -334,6 +334,24 @@ static void train_star(void) {
     }
 }
 
+/**
+ * Loads the collision so that walls stay upright on a slope: only the floors tilt. Turned with the car, the ends of cargo and cabins
+ * would lean over whoever stands before them, count as a ceiling and squash him all the way down.
+ */
+static void load_upright_collision(void) {
+    f32 up = 1.0f / coss(o->oFaceAnglePitch);
+    s32 k;
+
+    obj_build_transform_from_pos_and_angle(o, O_POS_INDEX, O_FACE_ANGLE_INDEX);
+    for (k = 0; k < 3; k++) {   // the floor of the car stays where it is
+        o->transform[3][k] += CAR_FLOOR * (o->transform[1][k] - (k == 1 ? up : 0.0f));
+        o->transform[1][k] = k == 1 ? up : 0.0f;
+    }
+    o->header.gfx.throwMatrix = &o->transform;
+    load_object_collision_model();
+    o->header.gfx.throwMatrix = NULL;   // the model itself leans
+}
+
 // byte 1: star, byte 2: 0 engine, 1-3 cars
 void bhv_tbt_train_loop(void) {
     static const Collision *const sCollision[] = { tbt_engine_collision, tbt_wagon_a_collision, tbt_wagon_b_collision, tbt_caboose_collision };
@@ -374,7 +392,7 @@ void bhv_tbt_train_loop(void) {
             sTrain.under = NULL;
         }
     }
-    load_object_collision_model();
+    load_upright_collision();
 
     // while Mario rides, the camera often sits in the cargo of the car behind him: that one isn't drawn then
     if (sTrain.under != NULL && sTrain.under != o && sqr(gLakituState.pos[0] - o->oPosX) + sqr(gLakituState.pos[2] - o->oPosZ) < sqr(430.0f)) {
@@ -1282,15 +1300,24 @@ void bhv_tbt_arrival_loop(void) {
     cc_watch(-2850.0f - 90.0f * t, 850.0f - 390.0f * t, 6300.0f + 60.0f * t, -2350.0f - 130.0f * t, 1030.0f - 730.0f * t, 4800.0f + 400.0f * t, !lands);
 }
 
-/** Gate of the block castle: glass as long as Mario is behind it. */
+/** South front of the block castle, glass as long as Mario is behind it. Byte 2: 0 the gate, 1 and 2 the blocks O and Y beside it. */
 void bhv_tbt_gate_loop(void) {
-    if (hides_mario(-500.0f, -240.0f, 0.0f, 620.0f, -230.0f, 230.0f) || hides_mario(240.0f, 500.0f, 0.0f, 620.0f, -230.0f, 230.0f)
-        || hides_mario(-500.0f, 500.0f, 480.0f, 800.0f, -230.0f, 230.0f)) {
+    static const u8 sSolid[] = { MODEL_TBT_GATE, MODEL_TBT_FRONT_O, MODEL_TBT_FRONT_Y };
+    static const u8 sClear[] = { MODEL_TBT_GATE_CLEAR, MODEL_TBT_FRONT_O_CLEAR, MODEL_TBT_FRONT_Y_CLEAR };
+    s32 part = o->oBehParams2ndByte, hides;
+
+    if (part == 0) {
+        hides = hides_mario(-500.0f, -240.0f, 0.0f, 620.0f, -125.0f, 125.0f) || hides_mario(240.0f, 500.0f, 0.0f, 620.0f, -125.0f, 125.0f)
+             || hides_mario(-500.0f, 500.0f, 480.0f, 800.0f, -125.0f, 125.0f);
+    } else {
+        hides = hides_mario(-250.0f, 250.0f, 0.0f, 620.0f, -125.0f, 125.0f);
+    }
+    if (hides) {
         o->oTbtN = 8;
     } else if (o->oTbtN > 0) {
         o->oTbtN--;
     }
-    cur_obj_set_model(o->oTbtN > 0 ? MODEL_TBT_GATE_CLEAR : MODEL_TBT_GATE);
+    cur_obj_set_model(o->oTbtN > 0 ? sClear[part] : sSolid[part]);
 }
 
 /** Head of the teddy bear. Turns, very slowly, to whoever climbs about on the bed. */

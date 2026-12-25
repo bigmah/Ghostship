@@ -615,7 +615,7 @@ def materials(L):
         m("crayon_" + c, tex=sleeve, tile=(400, 800), tint=tint(c), clamp=False)
         for i, s in enumerate(spines):
             m(f"spine{i}_{c}", tex=s, fit=True, tint=tint(c, 1.1))
-        m("clear_" + c, tint=tint(c, 1.12), layer="transparent", alpha=0.42, collide=False)
+        m("clear_" + c, tint=tuple(0.35 * k + 0.65 for k in tint(c, 1.12)), layer="transparent", alpha=0.2, collide=False)      # a hint of the colour: the whole screen may be behind it
     m("chute", tex=chute(), tile=(420, 600))
     m("light_fan", tex=light_fan(), fit=True, layer="transparent_decal", alpha=0.8, shade=False, collide=False, fog=False)
     m("scribble", tex=scribble(), fit=True, layer="alpha", collide=False)

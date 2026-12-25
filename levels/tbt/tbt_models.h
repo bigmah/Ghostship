@@ -39,10 +39,14 @@
 #define MODEL_TBT_COTTON         0x05
 #define MODEL_TBT_GATE           0x06
 #define MODEL_TBT_GATE_CLEAR     0x07
-#define MODEL_TBT_TEDDY_HEAD     0x08
-#define MODEL_TBT_PAPER_PLANE    0x09
-#define MODEL_TBT_ROCKING_HORSE  0x0A
-#define MODEL_TBT_PORTRAIT_EYES  0x0B
+#define MODEL_TBT_FRONT_O        0x08
+#define MODEL_TBT_FRONT_O_CLEAR  0x09
+#define MODEL_TBT_FRONT_Y        0x0A
+#define MODEL_TBT_FRONT_Y_CLEAR  0x0B
+#define MODEL_TBT_TEDDY_HEAD     0x0C
+#define MODEL_TBT_PAPER_PLANE    0x0D
+#define MODEL_TBT_ROCKING_HORSE  0x0E
+#define MODEL_TBT_PORTRAIT_EYES  0x0F
 
 #define TBT_LOAD_MODELS() \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_ENGINE, tbt_engine_geo), \
@@ -81,6 +85,10 @@
     LOAD_MODEL_FROM_GEO(MODEL_TBT_COTTON, tbt_cotton_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_GATE, tbt_gate_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_GATE_CLEAR, tbt_gate_clear_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_FRONT_O, tbt_front_o_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_FRONT_O_CLEAR, tbt_front_o_clear_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_FRONT_Y, tbt_front_y_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_FRONT_Y_CLEAR, tbt_front_y_clear_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_TEDDY_HEAD, tbt_teddy_head_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_PAPER_PLANE, tbt_paper_plane_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_ROCKING_HORSE, tbt_rocking_horse_geo), \

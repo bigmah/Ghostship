@@ -8,7 +8,7 @@ from mesh import Mesh, TAU, lerp, norm, smoothstep
 import art
 import toys
 import track
-from room import BED_TOP, CASTLE, CHEST, HOUSE, PIANO, JACK, MOBILE, TEDDY, TOP, gate_mesh, quilt_height
+from room import BED_TOP, CASTLE, CHEST, HOUSE, PIANO, JACK, MOBILE, TEDDY, TOP, FRONT, front_mesh, gate_mesh, quilt_height
 
 SPACING = 640            # from the middle of one wagon to the next
 WAGON_TOP = 200          # floor of a wagon above the rails
@@ -448,7 +448,7 @@ def as_glass(mesh):
     """The same thing of clear plastic, for what stands between the camera and Mario."""
     out = Mesh([f.copy() for f in mesh.faces if not f.mat.startswith("block_")])
     for f in out.faces:
-        f.mat = "clear_" + f.mat.split("_", 1)[1] if f.mat.startswith("paint_") else "clear_cream"
+        f.mat = "clear_" + f.mat.split("_", 1)[1] if f.mat.startswith(("paint_", "plastic_")) else "clear_cream"
     return out
 
 
@@ -456,6 +456,12 @@ def gate(L):
     m = gate_mesh(L)
     lamp(L.model("gate", cull=1500)).add("gate", m, col=False)
     lamp(L.model("gate_clear", cull=1500)).add("gate", as_glass(m), col=False)
+    for side, name in ((-1, "front_o"), (1, "front_y")):
+        m = front_mesh(L, side)
+        for n, mesh in ((name, m.paint(col=lambda p: (lerp(0.7, 1, smoothstep(0, 330, p[1])),) * 3)), (name + "_clear", as_glass(m))):
+            # the lantern where it is, seen from here
+            L.model(n, cull=1000).light(-750 * side, 4286, -FRONT[0], (1.0, 0.80, 0.50), 12500, 0.95)
+            L.model(n).add("block", mesh, col=False)
 
 
 def teddy_head(L):
@@ -573,7 +579,9 @@ def build(L):
     a.obj(model_id("teddy_head"), "bhvTbtTeddyHead", (x + nx * c + nz * s, y + ny, z - nx * s + nz * c), TEDDY[1])
     path = track.plane_path(quilt_height)
     a.obj(model_id("paper_plane"), "bhvTbtPlane", path[0], -90)
-    a.obj(model_id("gate"), "bhvTbtGate", (CASTLE[0], 14, CASTLE[1] + 1250), 0)
+    a.obj(model_id("gate"), "bhvTbtGate", (CASTLE[0], 14, CASTLE[1] + FRONT[0]), 0)
+    for i, name in enumerate(("front_o", "front_y")):
+        a.obj(model_id(name), "bhvTbtGate", (CASTLE[0] + (750, -750)[i == 0], 14, CASTLE[1] + FRONT[0]), 0, f"{i + 1} << 16", note="wall beside the gate")
     a.obj("MODEL_NONE", "bhvTbtChimney", (-5900, 3040, 6000))
     a.obj("MODEL_NONE", "bhvTbtArrival", (-2600, 30, 5650))
 

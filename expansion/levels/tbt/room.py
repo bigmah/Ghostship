@@ -1046,11 +1046,25 @@ def dolls_house(L, a):
 
 
 # -- castle -------------------------------------------------------------------------------------------------------
+FRONT = (1375, 250)      # south wall of the castle, only half as thick as a block: middle (from the castle's axis) and thickness
+
+
 def gate_mesh(L):
     """The gate of the block castle, origin in the middle of its threshold. An object, because it turns to glass when it hides Mario."""
-    g = arch(1000, 620, 460, 480, 460, {"side": "paint_blue", "inner": "paint_yellow", "top": "paint_blue"}, n=8)
-    g += prism([(-560, 620), (560, 620), (0, 980)], -250, 250, {"side": "paint_red", "top": "paint_red", "bottom": "paint_red"}).warp(lambda p: (p[0], p[2], p[1])).flip()
-    return g + picture(0, 750, 253, 190, 190, art.letter(L, "star", "yellow"))
+    g = arch(1000, 620, 230, 480, 460, {"side": "paint_blue", "inner": "paint_yellow", "top": "paint_blue"}, n=8)
+    g += prism([(-560, 620), (560, 620), (0, 980)], -150, 150, {"side": "paint_red", "top": "paint_red", "bottom": "paint_red"}).warp(lambda p: (p[0], p[2], p[1])).flip()
+    star = picture(0, 750, 153, 190, 190, art.letter(L, "star", "yellow"))
+    return g + star + star.rot_y(180)
+
+
+def front_mesh(L, side):
+    """The blocks O (side -1) and Y (side 1) beside the gate, with their battlements. Objects for the same reason. Origin: middle of the block on the rug."""
+    sides, color, bricks = ((["O", "moon", "E", "star"], ["blue", "red", "blue", "green"], ("yellow", "blue")),
+                            (["Y", "moon", "F", "star"], ["green", "red", "purple", "green"], ("green", "red")))[side > 0]
+    out = toys.block(L, 500, sides, color, top="shelf", skip=("bottom",), bevel=26).scale(1, 1, FRONT[1] / 500)
+    for x, c in zip((200 * side, -130 * side), bricks):
+        out += toys.brick(1, 1, c, 140).scale(0.85, 1, 0.5).move(x, 490, 60)
+    return out
 
 
 def castle(L, a):
@@ -1077,10 +1091,12 @@ def castle(L, a):
     line = [-1250, -750, -250, 250, 750, 1250]
     base = ("bottom",)
     # south front: T O (gate) Y S
-    put(-1250, E, 0, sides=["T", "star", "A", "ball", "star"], color=["red", "blue", "red", "green", "yellow"], skip=base + ("right", "back"))
-    put(-750, E, 0, sides=["O", "moon", "E", "star", "moon"], color=["blue", "red", "blue", "green", "red"], skip=base + ("left", "right"))
-    put(750, E, 0, sides=["Y", "moon", "F", "star", "ball"], color=["green", "red", "purple", "green", "blue"], skip=base + ("left", "right"))
-    put(1250, E, 0, sides=["S", "ball", "B", "star", "star"], color=["yellow", "purple", "blue", "green", "red"], skip=base + ("left", "back"))
+    put(-1250, E, 0, sides=["T", "star", "A", "ball", "star"], color=["red", "blue", "red", "green", "yellow"], skip=base + ("back",))
+    put(1250, E, 0, sides=["S", "ball", "B", "star", "star"], color=["yellow", "purple", "blue", "green", "red"], skip=base + ("back",))
+    # O and Y between them are objects, see front_mesh()
+    front = Mesh()
+    for s in (-1, 1):
+        front += box(cx + s * 750 - 250, 0, cz + FRONT[0] - 125, cx + s * 750 + 250, y0 + U, cz + FRONT[0] + 125)
     # west and east walls; one block is missing in the west: the first jump
     for x, s in ((-E, 1), (E, -1)):
         for z in (750, 250, -250, -750):
@@ -1134,10 +1150,11 @@ def castle(L, a):
     # gate and corner turrets
     g = Mesh()      # the gate itself is an object, see gate_mesh() and bhvTbtGate
     for s in (-1, 1):
-        col += box(cx + s * 370 - 130, 0, cz + E - 230, cx + s * 370 + 130, y0 + 620, cz + E + 230)
-    col += box(cx - 250, y0 + 460, cz + E - 230, cx + 250, y0 + 620, cz + E + 230)
-    gp = prism([(-560, 620), (560, 620), (0, 980)], -250, 250).warp(lambda p: (p[0], p[2], p[1])).flip()
-    col += gp.move(cx, y0, cz + E)
+        front += box(cx + s * 370 - 130, 0, cz + FRONT[0] - 115, cx + s * 370 + 130, y0 + 620, cz + FRONT[0] + 115)
+    front += box(cx - 250, y0 + 460, cz + FRONT[0] - 115, cx + 250, y0 + 620, cz + FRONT[0] + 115)
+    gp = prism([(-560, 620), (560, 620), (0, 980)], -150, 150).warp(lambda p: (p[0], p[2], p[1])).flip()
+    front += gp.move(cx, y0, cz + FRONT[0])
+    a.collision("castle_front_col", front, "SURFACE_NO_CAM_COLLISION")     # the camera looks through it, so it needn't dodge it
     for x, z, y, c1, c2 in ((-E, E, U, "white", "red"), (E, E, U, "white", "blue"), (E, -E, 2 * U, "cream", "red")):
         g += cylinder(cx + x, y0 + y, cz + z, 210, 420, 12, f"paint_{c1}", smooth=False, bottom=False, top=False)
         g += lathe([(212, y0 + y + 300), (222, y0 + y + 310), (222, y0 + y + 360), (212, y0 + y + 370)], 12, "paint_yellow", cx + x, cz + z, False)
@@ -1149,14 +1166,14 @@ def castle(L, a):
     for sx in (-1, 1):
         if sx > 0:
             core += box(cx + E - 215, y0, cz - 1460, cx + E + 215, y0 + U - 35, cz + 1460, "oak_dark", skip=("bottom",))
-        core += box(cx + sx * 1000 - 460, y0, cz + E - 215, cx + sx * 1000 + 460, y0 + U - 35, cz + E + 215, "oak_dark", skip=("bottom",))
+        core += box(cx + sx * 1250 - 210, y0, cz + E - 215, cx + sx * 1250 + 210, y0 + U - 35, cz + E + 215, "oak_dark", skip=("bottom",))
     core += box(cx - 1460, y0, cz - E - 215, cx + 1460, y0 + 2 * U - 35, cz - E + 215, "oak_dark", skip=("bottom",))
     core += box(cx - E - 215, y0, cz + 515, cx - E + 215, y0 + U - 35, cz + 1460, "oak_dark", skip=("bottom",)) + box(cx - E - 215, y0, cz - 1460, cx - E + 215, y0 + U - 35, cz - 15, "oak_dark", skip=("bottom",))
     a.add("castle_core", core, col=False, max_edge=2600)
     # battlements along the outside: little building bricks, sunk into the blocks a bit
     bt, btc, bts = Mesh(), Mesh(), Mesh()
     spots = [(-E - 185, z, U, 90) for z in (930, 570, -70, -430)] + [(E + 185, z, U, 90) for z in (930, 570, 210, -150, -510, -870)]
-    spots += [(x, E + 185, U, 0) for x in (-950, -620, 620, 950)] + [(x, -E - 185, 2 * U, 0) for x in (-1050, -700, -350, 0, 600, 850)]
+    spots += [(x, -E - 185, 2 * U, 0) for x in (-1050, -700, -350, 0, 600, 850)]
     for i, (x, z, y, yaw) in enumerate(spots):
         bt += toys.brick(1, 1, ("red", "yellow", "blue", "green")[i % 4], 140).scale(0.85, 1, 0.5).rot_y(yaw).move(cx + x, y0 + y - 10, cz + z)
         btc += cbox(cx + x, y0 + y, cz + z, 170, 130, 100, yaw=yaw)
@@ -1188,7 +1205,7 @@ def castle(L, a):
     a.collision("castle_col", col + c2)
     # inside the walls the camera stays close, or it hangs over the gate and looks at roofs
     cam = Mesh()
-    for q0, q1, r0, r1 in ((-1000, 1000, 500, 1000), (-1000, -500, -1000, 500), (500, 1000, -1000, 500), (-500, 500, -1000, -500)):
+    for q0, q1, r0, r1 in ((-1000, 1000, 500, 1250), (-1000, -500, -1000, 500), (500, 1000, -1000, 500), (-500, 500, -1000, -500)):
         cam += quad((cx + q0, y0 + 1, cz + r1), (cx + q1, y0 + 1, cz + r1), (cx + q1, y0 + 1, cz + r0), (cx + q0, y0 + 1, cz + r0), "yard_camera")
     a.collision("yard_camera", cam, "SURFACE_CLOSE_CAMERA")
     # guards
