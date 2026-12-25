@@ -76,7 +76,11 @@ def add(L):
     m("pad_star_flat", t.pad_star(), 320)
     m("crowd", t.crowd(), (640, 154), layer="alpha", shade=False, tint=(0.75, 0.72, 0.85), two_sided=True, collide=False)
     m("beam", tint=(1.0, 0.9, 0.62), layer="transparent", shade=False, two_sided=True, collide=False, alpha=0.075)
-    m("balloon", tint=(0.92, 0.2, 0.24))
+    for k, c in (("red", (0.92, 0.2, 0.24)), ("blue", (0.25, 0.45, 0.95)), ("gold", (1.0, 0.74, 0.16)), ("green", (0.2, 0.75, 0.42)), ("purple", (0.66, 0.3, 0.86))):
+        m(f"balloon_{k}", tint=c)
+    for k, c in (("red", (1.0, 0.3, 0.3)), ("gold", (1.0, 0.82, 0.3)), ("blue", (0.45, 0.7, 1.0))):
+        m(f"confetti_{k}", tint=c, shade=False, two_sided=True, collide=False)
+    m("spot_pool", tg.glow(32, 32, "#ffe8b0", 0.7), fit=True, layer="transparent_decal", shade=False, collide=False, alpha=0.5)
     m("balloon_star", t.balloon_star(), fit=True, layer="alpha", shade=False, collide=False)
     m("sign_exit", t.board("EXIT", paint="#1f5a4c"), fit=True, shade=False)
     m("purple_cloth", t.canvas("#4c2c80", "#d8a838"), 420)

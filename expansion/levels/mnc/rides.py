@@ -8,12 +8,11 @@ import layout as l
 import props as p
 
 WARM, BLUE, GHOST = (1.0, 0.62, 0.3), (0.45, 0.62, 1.0), (0.62, 0.5, 1.0)
-MACHINES = []                                        # (model id, model name, pos, yaw, param), for script.c
 
 
-def machine(k, slot, name, pos, yaw=0, param=0):
-    """An object with a model of this course. Until somebody gives it a behavior of its own it stands still."""
-    k.a.obj(f"MODEL_LEVEL_GEOMETRY_{slot:02X}", "bhvMncScenery", pos, yaw, param if param else f"0x{slot:02X} << 16", note=name)
+def machine(k, model, behavior, pos, yaw=0, param=0, acts="ALL_ACTS", note=""):
+    """One of the course's own objects; model without MODEL_MNC_, behavior without bhvMnc. Both are in levels/mnc/objects.h."""
+    k.a.obj(f"MODEL_MNC_{model}" if model else "MODEL_NONE", f"bhvMnc{behavior}", pos, yaw, param, acts, note=note or behavior.lower())
 
 
 def strut(a, b, r, mat, r2=None, n=4):
@@ -189,7 +188,7 @@ def station(k):
     for z, w in ((-300, 440), (850, 440)):           # railing along the front of the platform
         rail_(k, [(x0 + 12, y1, z - w / 2), (x0 + 12, y1, z + w / 2)])
     rail_(k, [(x0 + 12, y1, z0 + 12), (x1 - 60, y1, z0 + 12)])
-    machine(k, 0x0B, "cart", (4750, 620, 250), 180)
+    machine(k, "CART", "Cart", (4750, 620, 250), 180)
 
 
 def rail_(k, path, h=110, mat="gold", solid=True, posts=340):
@@ -317,7 +316,8 @@ def gondola_model(L, name, cloth, paint):
     g += sphere(0, -132, 0, 26, 6, 4, "lamp") + p.post(0, 0, 14, -112, 30, "iron")
     m.add("gondola", g, col=False)
     m.light(0, -140, 0, WARM, 520, 1.3)
-    m.collision("floor", lathe([(224, f - 72), (224, f), (0, f)], 8, None, smooth=False, start=22.5) + disc(0, f - 72, 0, 224, 8).flip().rot_y(22.5))
+    # a little deeper than it looks: at the bottom it pushes away whoever stands in its way instead of flattening him
+    m.collision("floor", lathe([(224, f - 112), (224, f), (0, f)], 8, None, smooth=False, start=22.5) + disc(0, f - 112, 0, 224, 8).flip().rot_y(22.5))
     m.collision("roof", lathe([(r, -108), (90, -34), (0, 30)], 8, None, smooth=False, start=22.5) + lathe([(0, -110), (r, -110)], 8, None, smooth=False, start=22.5))
 
 
@@ -326,10 +326,7 @@ def wheel(k):
     gondola_model(k.L, "gondola", "red_cloth", "blue_panel")
     gondola_model(k.L, "gondola_blue", "blue_cloth", "red_panel")
     x, y, z = l.WHEEL
-    machine(k, 0x03, "wheel", (x, y, z))
-    for i in range(8):
-        a = TAU * i / 8
-        machine(k, 0x04 + i % 2, "gondola", (x + l.WHEEL_R * math.sin(a), y + l.WHEEL_R * math.cos(a), z), 0)
+    machine(k, "WHEEL", "Wheel", (x, y, z), note="giant wheel, makes its gondolas")
     m, solid = Mesh(), Mesh()
     for s in (-1, 1):                                # two A-frames
         zz = z + s * 450
@@ -408,13 +405,9 @@ def carousel(k):
     x, z = l.CAROUSEL
     y = 150
     k.a.add("carousel_kerb", lathe([(890, 120), (890, y + 12), (820, y + 12)], 24, "kerb", x, z, smooth=False), max_edge=420)
-    machine(k, 0x06, "carousel", (x, y + 14, z))
+    machine(k, "CAROUSEL", "Carousel", (x, y + 14, z), note="carousel, makes its horses")
     horse_model(k.L)
     horse_model(k.L, "horse_dark", "horse_dark", "gold_paint")
-    for i in range(8):
-        inner = i % 2
-        a, rr = TAU * i / 8, 440 if inner else 650
-        machine(k, 0x07 + 0x08 * inner, "horse", (x + rr * math.sin(a), y + 59 + (0, 40, 70, 40)[i % 4], z + rr * math.cos(a)), math.degrees(a) + 90)
     k.glow(x, y + 1345, z, "glow_big", WARM, 1700, 0.5)
     for i in range(6):
         a = TAU * i / 6
@@ -448,9 +441,7 @@ def striker(k):
     pad = k.L.model("pad", cull=400)
     pad.add("pad", lathe([(170, 0), (150, 46), (0, 46)], 12, ["red_paint", "red_paint"]) + picture(0, 48, 0, 190, 190, "pad_star", 0, -90), col=False)
     pad.collision("pad_solid", cylinder(0, 0, 0, 162, 46, 10, None, bottom=False))
-    machine(k, 0x08, "puck", on(0, 200, 44), yaw)
-    machine(k, 0x09, "bell", on(0, h - 90, 90), yaw)
-    machine(k, 0x0A, "pad", on(0, 22, 250), yaw)
+    machine(k, "PAD", "StrikerPad", on(0, 22, 250), yaw, "2 << 24", note="high striker, makes puck and bell")          # games.c counts on 22 and 250
     # diving tower beside the pad: four boards, the highest ends where the pad begins
     tower, solid = Mesh(), Mesh()
     cx, cz = 420, 260                                # in the striker's own axes, to its right

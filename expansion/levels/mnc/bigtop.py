@@ -68,10 +68,23 @@ def disc_fit(y, r, n, mat):
 
 
 def models(L):
-    b = L.model("balloon", cull=400, shadow=("SHADOW_CIRCLE_4_VERTS", 120, 90))
-    b.add("balloon", lathe([(12, -112), (40, -88), (88, -20), (98, 34), (72, 88), (30, 112), (0, 116)], 10, "balloon") + cone(0, -132, 0, 22, 26, 6, "balloon", bottom=False)
-          + tube([(0, -128, 0), (8, -180, 0), (-6, -230, 0), (4, -290, 0)], 3, 3, "cream_paint", caps=False)
-          + picture(0, 22, 97, 80, 80, "balloon_star") + picture(0, 22, -97, 80, 80, "balloon_star", 180), col=False)
+    for colour in ("red", "blue", "gold", "green", "purple"):
+        b, mat = L.model(f"balloon_{colour}", cull=500), f"balloon_{colour}"
+        b.add("balloon", lathe([(12, -112), (40, -88), (88, -20), (98, 34), (72, 88), (30, 112), (0, 116)], 10, mat) + cone(0, -132, 0, 22, 26, 6, mat, bottom=False)
+              + tube([(0, -128, 0), (8, -180, 0), (-6, -230, 0), (4, -290, 0)], 3, 3, "cream_paint", caps=False)
+              + picture(0, 22, 97, 80, 80, "balloon_star") + picture(0, 22, -97, 80, 80, "balloon_star", 180), col=False)
+        b.light(-160, 200, 160, (1.0, 0.85, 0.7), 700, 1.2, shadow=False)
+        b.light(160, 60, -160, (0.6, 0.6, 1.0), 700, 0.9, shadow=False)
+    for colour in ("red", "gold", "blue"):
+        L.model(f"confetti_{colour}", cull=60).add("paper", quad((-11, -7, 0), (11, -7, 0), (11, 7, 0), (-11, 7, 0), f"confetti_{colour}"), col=False, ao=False)
+    L.model("spot_pool", cull=700).add("pool", picture(0, 0, 0, 700, 700, "spot_pool", 0, -90), col=False, ao=False)
+    h = L.model("hoop", cull=300)                    # origin in the middle of the hole; looks along x
+    h.add("hoop", (torus(0, 0, 0, 190, 20, 16, 5, "red_paint").rot_x(90) + p.band(0, 0, 212, -14, 14, 16, "bulbs").rot_x(90)).rot_y(90), col=False)
+    h.light(0, 0, 0, WARM, 500, 1.4, shadow=False)
+    r = L.model("brass_ring", cull=200)
+    r.add("ring", torus(0, 0, 0, 58, 11, 12, 5, "bell").rot_x(90) + p.star_solid(26, 10).move(0, 58, 0), col=False)
+    r.light(0, 0, 160, WARM, 500, 1.3, shadow=False)
+    r.light(0, 0, -160, WARM, 500, 1.3, shadow=False)
     t = L.model("trapeze", cull=1200)
     m = Mesh()
     for s in (-1, 1):
@@ -190,17 +203,17 @@ def interior(L):
         a.add("ball", sphere(x, r - 4, z, r, 10, 6, mat))
     for x, z, t in ((-1500, 260, 20), (1500, 60, -30), (420, 1960, 70), (-430, 1900, 15)):
         a.add("trunk", p.crate(170, 130).rot_y(t).move(x, 0, z))
-    hoop = torus(0, 0, 0, 190, 20, 16, 5, "red_paint").rot_x(90)
     for x in (-700, 700):
-        a.add("hoop", hoop.copy().rot_y(90).move(x, 330, 330) + p.post(x, 330, 14, 0, 145, "gold"))
+        a.add("hoop_stand", lathe([(70, 0), (60, 26), (16, 40)], 8, "gold", x, 330) + p.post(x, 330, 14, 30, 130, "gold", 5), col=False)
+        a.obj("MODEL_MNC_HOOP", "bhvMncHoop", (x, 330, 330), 0, note="hoop: jump through")
     # light: three beams on the ring
     for i, (x, z, c) in enumerate(((0, 0, (1.0, 0.85, 0.6)), (-700, 330, (1.0, 0.45, 0.4)), (700, 330, (0.5, 0.6, 1.0)))):
         a.light(x, 1500, z, c, 2300, 1.5, shadow=False)
-        a.add("spot_pool", Mesh().face((x - 420, 0, z + 420), (x + 420, 0, z + 420), (x + 420, 0, z - 420), (x - 420, 0, z - 420), mat="pool", uv=[(0, 0), (1, 0), (1, 1), (0, 1)]), col=False, ao=False, max_edge=2000)
-    for x, z, t in ((0, 0, 0), (-700, 330, -12), (700, 330, 12)):
-        a.obj("MODEL_LEVEL_GEOMETRY_0E", "bhvMncScenery", (x, 2290, z), param="0x0E << 16", note="spotlight")
-    for x in (-420, 420):
-        a.obj("MODEL_LEVEL_GEOMETRY_0D", "bhvMncScenery", (x, deck + 40, 0), 90, "0x0D << 16", note="trapeze")
+    for i, (x, z) in enumerate(((0, 0), (-700, 330), (700, 330))):
+        a.obj("MODEL_MNC_SPOTLIGHT", "bhvMncSpotlight", (x, 2290, z), param=f"{i} << 16", note="spotlight")
+        a.add("lamp_can", cylinder(x, 2270, z, 62, 110, 8, "iron", r2=40, smooth=False) + p.post(x, z, 8, 2370, 2900, "iron", 3), col=False, ao=False)
+    for i, x in enumerate((-420, 420)):
+        a.obj("MODEL_MNC_TRAPEZE", "bhvMncTrapeze", (x, deck + 40, 0), 90, f"{i} << 16", note="trapeze")
         a.add("rig", strut((x, deck + 930, -160), (x, deck + 930, 160), 16, "iron") + strut((x, deck + 930, -130), (x, 2700, -130), 8, "iron", n=3) + strut((x, deck + 930, 130), (x, 2700, 130), 8, "iron", n=3), col=False)
     a.obj("MODEL_NONE", "bhvCcStarMarker", (0, 320, 300), param="0x01000000", note="star of Big Boo")
     a.obj("MODEL_WOODEN_SIGNPOST", "bhvMessagePanel", (330, 0, 1560), 0, "DIALOG_226 << 16", note="sign 226")

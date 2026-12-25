@@ -145,8 +145,8 @@ def scrapyard(k):
     for x, z, s in ((5650, -2650, 1.1), (5900, -4050, 1.0), (3750, -2850, 0.9), (5150, -4350, 0.95), (6050, -3300, 1.2)):
         fir(k, x, z, s)
     x, z = 5450, -3250
-    k.a.obj("MODEL_LEVEL_GEOMETRY_05", "bhvMncScenery", (x, k.ground(x, z) + 462, z), 30, "0x05 << 16", roll=8, note="worn-out gondola")
-    k.a.obj("MODEL_LEVEL_GEOMETRY_0F", "bhvMncScenery", (4950, k.ground(4950, -3650) + 40, -3650), 210, "0x0F << 16", pitch=-14, roll=12, note="worn-out horse")
+    k.a.obj("MODEL_MNC_GONDOLA_BLUE", "bhvMncScenery", (x, k.ground(x, z) + 462, z), 30, "MODEL_MNC_GONDOLA_BLUE << 16", roll=8, note="worn-out gondola")
+    k.a.obj("MODEL_MNC_HORSE_DARK", "bhvMncScenery", (4950, k.ground(4950, -3650) + 40, -3650), 210, "MODEL_MNC_HORSE_DARK << 16", pitch=-14, roll=12, note="worn-out horse")
     k.put("old_sign", p.sign_board("star_cloth", 420, 300, 30).rot_x(-22) + p.letters("CARN", 330, 24, "cream_paint").rot_x(-22).move(0, 80, 20), 5200, -2550, 200, col=False)
     for x, z, s, t in ((4950, -2650, 180, 10), (5120, -2760, 150, 44), (4300, -3050, 170, 70), (5800, -3650, 170, 25)):
         k.put("crate", p.crate(s), x, z, t)
@@ -157,16 +157,18 @@ def scrapyard(k):
 def teacups(k):
     x, z = l.TEACUPS
     y = k.ground(x, z)
-    m = cylinder(0, -60, 0, 560, 110, 16, {"top": "planks", "side": "blue_panel"}, bottom=False, smooth=False) + p.band(0, 0, 566, -10, 52, 16, "bulbs_blue")
-    m += lathe([(96, 50), (110, 110), (60, 190), (26, 240)], 8, ["gold", "cream_paint", "cream_paint"]) + p.star_solid(80, 24).move(0, 320, 0)
-    solid = cylinder(0, -60, 0, 560, 110, 12, None, bottom=False) + lathe([(96, 50), (26, 300)], 6)
-    for i in range(5):
-        a = TAU * i / 5
-        cup = lathe([(150, 50), (165, 66), (70, 66)], 8, "cream_paint", smooth=False) + lathe([(62, 66), (122, 112), (146, 196)], 8, ["red_paint", "cream_paint"] if i % 2 else ["gold_paint", "cream_paint"])
-        cup += lathe([(146, 196), (108, 104), (0, 104)], 8, "red_paint" if i % 2 else "gold_paint") + torus(0, 0, 0, 38, 11, 6, 3, "cream_paint").rot_x(90).move(170, 140, 0)
-        solid += (cylinder(0, 50, 0, 150, 16, 6, None, bottom=False) + lathe([(66, 66), (146, 196), (108, 104), (0, 104)], 6)).rot_y(77 * i).move(345 * math.sin(a), 0, 345 * math.cos(a))
-        m += cup.rot_y(77 * i).move(345 * math.sin(a), 0, 345 * math.cos(a))
-    k.put("teacups", m, x, z, y=y, solid=solid)
+    dish = k.L.model("teacups", cull=800)
+    dish.add("dish", cylinder(0, -60, 0, 560, 110, 16, {"top": "planks", "side": "blue_panel"}, bottom=False, smooth=False) + p.band(0, 0, 566, -10, 52, 16, "bulbs_blue")
+             + lathe([(96, 50), (110, 110), (60, 190), (26, 240)], 8, ["gold", "cream_paint", "cream_paint"]) + p.star_solid(80, 24).move(0, 320, 0), col=False, max_edge=420)
+    dish.collision("dish_solid", cylinder(0, -60, 0, 560, 110, 12, None, bottom=False) + cylinder(0, 50, 0, 80, 250, 6, None, bottom=False))
+    dish.light(0, 460, 0, WARM, 1100, 1.1, shadow=False)
+    for name, mat in (("cup", "red_paint"), ("cup_gold", "gold_paint")):          # the dish turns, each cup turns by itself on it
+        c = k.L.model(name, cull=300)
+        c.add("cup", lathe([(150, 50), (165, 66), (70, 66)], 8, "cream_paint", smooth=False) + lathe([(62, 66), (122, 112), (146, 196)], 8, [mat, "cream_paint"])
+              + lathe([(146, 196), (108, 104), (0, 104)], 8, mat) + torus(0, 0, 0, 38, 11, 6, 3, "cream_paint").rot_x(90).move(170, 140, 0), col=False)
+        c.light(0, 400, 120, WARM, 800, 1.2, shadow=False)
+        c.collision("cup_solid", cylinder(0, 50, 0, 150, 16, 8, None, bottom=False) + lathe([(140, 66), (146, 196), (112, 104), (0, 104)], 8, None, smooth=False))
+    k.a.obj("MODEL_MNC_TEACUPS", "bhvMncTeacups", (x, y, z), 0, note="teacups, makes its cups")
     k.a.light(x, y + 500, z, WARM, 1100, 1.0, shadow=False)
     k.glow(x, y + 320, z + 40, "glow")
     k.put("cups_sign", p.sign_board("sign_teacups", 380, 150, 18).move(0, 260, 0) + p.post(-160, -10, 12, 0, 270, "gold", 4) + p.post(160, -10, 12, 0, 270, "gold", 4), x - 420, z + 620, -40, col=False)
