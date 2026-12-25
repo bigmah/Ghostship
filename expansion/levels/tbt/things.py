@@ -36,6 +36,12 @@ def build(L):
     sign(a, 185, 4450, 0, 2350, -90)
     sign(a, 186, -3380, 0, 4560, 20)
     sign(a, 189, room.HOUSE_DOOR[0] + 330, 60, 5080, 90)
+    sign(a, 190, 3520, 0, 2180, -90)
+    sign(a, 191, 1640, 0, 2560, -20)
+
+    # stars that lie in plain sight; the others are made by machines
+    a.obj("MODEL_STAR", "bhvStar", (cx - 170, 2010, cz - 130), 0, "0 << 24")
+    a.obj("MODEL_STAR", "bhvStar", (6130, 3680, 1800), 0, "3 << 24")
 
     # the way to the castle, through the gate
     line(a, -1500, 0, 4450, 157)
@@ -47,7 +53,7 @@ def build(L):
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (cx + x, 14 + 1500, cz + z))
     a.obj("MODEL_HEART", "bhvRecoveryHeart", (cx + 760, 100, cz))
     a.obj("MODEL_DL_CANNON_LID", "bhvCannonClosed", (cx + CANNON[0], room.CANNON_TOP, cz + CANNON[1]), 0)
-    a.obj("MODEL_BOBOMB_BUDDY", "bhvBobombBuddyOpensCannon", (cx + 620, 14, cz + 300), 10)
+    a.obj("MODEL_BOBOMB_BUDDY", "bhvBobombBuddyOpensCannon", (cx + 620, 14, cz + 300), 10, acts="ACT_2 | ACT_3 | ACT_4 | ACT_5 | ACT_6")
 
     # rails, station, bench
     line(a, room.STATION_X, 224, 3050, 90)
@@ -104,5 +110,42 @@ def build(L):
     ring(a, 4800, 60, 5700)
     for z in (-300, 0, 300):
         a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (-4530, 960, 5400 + z))
+    # in the basket under the balloon, where the spinning top throws him
+    bx, by, bz = room.BASKET
+    for dx, dz in ((-110, -110), (110, -110), (-110, 110), (110, 110), (0, 0)):
+        a.obj("MODEL_YELLOW_COIN", "bhvYellowCoin", (bx + dx, by + 10, bz + dz))
     # on the stacking rings and high on the lantern
     a.obj("MODEL_1UP", "bhv1Up", (0, room.LANTERN[1] + 600, -300))
+
+    foes(a)
+
+
+def foes(a):
+    cx, cz = room.CASTLE
+
+    def foe(model, bhv, pos, yaw=0, param="0", acts="ALL_ACTS"):
+        a.obj(model, bhv, pos, yaw, param, acts=acts)
+    # rug and floor
+    foe("MODEL_NONE", "bhvGoombaTripletSpawner", (700, 14, 2050))
+    foe("MODEL_GOOMBA", "bhvGoomba", (-1900, 14, 900), 90)
+    foe("MODEL_GOOMBA", "bhvGoomba", (3000, 0, 4300), 180)
+    foe("MODEL_NONE", "bhvGoombaTripletSpawner", (3050, 24, -2300), 0, f"{2 | 2 << 2} << 16")          # five tiny ones before the drawers
+    foe("MODEL_KOOPA_WITH_SHELL", "bhvKoopa", (-300, 0, -3600), 90, "1 << 16")
+    # castle: guards of tin, bob-ombs in the yard
+    foe(model_id("soldier"), "bhvTbtSoldier", (cx + 1250, 514, cz), 0, "8 << 16")
+    foe(model_id("soldier"), "bhvTbtSoldier", (cx, 14, cz + 740), 90, "3 << 16")
+    foe(model_id("soldier"), "bhvTbtSoldier", (cx - 800, 1014, cz - 1250), 90, "3 << 16", acts="ACT_1")
+    foe(model_id("soldier"), "bhvTbtSoldier", (cx, 14, cz + 1900), 90, "9 << 16", acts="ACT_1 | ACT_2")
+    foe("MODEL_BLACK_BOBOMB", "bhvBobomb", (cx + 800, 14, cz - 300), 0)
+    foe("MODEL_BLACK_BOBOMB", "bhvBobomb", (cx - 800, 14, cz - 500), 0)
+    # over the bed and in the dark below
+    foe("MODEL_FLYGUY", "bhvFlyGuy", (-5400, 2700, 900), 90)
+    foe("MODEL_FLYGUY", "bhvFlyGuy", (-4600, 2350, -900), 90, "1 << 16")
+    for i, (x, z) in enumerate(((-5700, -900), (-5900, 500), (-5300, -1900), (-6100, 1500), (-5350, 1300))):
+        foe(model_id("dust_bunny"), "bhvTbtDustBunny", (x, 0, z), 90, f"{i} << 16")
+    # books that fly at Mario, more of them when he is after the red coins
+    for x, y, z, acts in ((5150, 1000, -900, "ALL_ACTS"), (5330, 1800, 250, "ALL_ACTS"), (5600, 2600, 900, "ALL_ACTS"), (4900, 200, 1500, "ACT_5"), (5330, 1800, -1900, "ACT_5"), (5600, 2600, -900, "ACT_5")):
+        foe("MODEL_BOOKEND", "bhvFlyingBookend", (x, y, z), -90, "0", acts)
+    # aquarium
+    foe("MODEL_NONE", "bhvFishGroup", (2400, 600, -5900), 0, "FISH_SPAWNER_BP_FEW_CYAN << 16")
+    foe("MODEL_NONE", "bhvChirpChirp", (2400, 600, -5900))

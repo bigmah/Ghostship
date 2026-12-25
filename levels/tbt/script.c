@@ -24,6 +24,7 @@
 #include "levels/scripts.h"
 
 #include "actors/common1.h"
+#include "actors/group14.h"
 
 #include "cc_objects.h"
 
@@ -37,8 +38,10 @@ const LevelScript level_tbt_entry[] = {
     ALLOC_LEVEL_POOL(),
     MARIO(/*model*/ MODEL_MARIO, /*behParam*/ 0x00000001, /*beh*/ bhvMario),
     JUMP_LINK(script_func_global_1),  // trees, poles, coins, signs, doors, pipes
-    JUMP_LINK(script_func_global_4),  // group3 actors
-    JUMP_LINK(script_func_global_15), // group14 actors
+    JUMP_LINK(script_func_global_10), // boos, haunted chairs, flying books
+    JUMP_LINK(script_func_global_14), // fish
+    LOAD_MODEL_FROM_GEO(MODEL_KOOPA_WITH_SHELL, koopa_with_shell_geo),
+    LOAD_MODEL_FROM_GEO(MODEL_KOOPA_WITHOUT_SHELL, koopa_without_shell_geo),
     LOAD_MODEL_FROM_GEO(MODEL_CASTLE_WOODEN_DOOR, wooden_door_geo),
     TBT_LOAD_MODELS(),
 

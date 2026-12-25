@@ -1,4 +1,4 @@
-"""Models of the things that move, and where they stand. levels/tbt/objects.c brings them to life.
+"""Models of the things that move, and where they stand. levels/tbt/machines.c and foes.c bring them to life.
 
 All of them face +z. Models are lit for the middle of the room."""
 import math
@@ -12,13 +12,13 @@ from room import CHEST, PIANO, JACK, MOBILE, BASKET
 
 SPACING = 640            # from the middle of one wagon to the next
 WAGON_TOP = 200          # floor of a wagon above the rails
-STATION_STOP = 27000     # distance on the track where the engine stands in the static scene
+TRAIN_START = 26000      # distance on the track where the engine is when Mario comes in: on its way to the station
 
 # -- dominoes -----------------------------------------------------------------------------------------------------
 DOMINOES = 15
 D_FIRST, D_LAST = 260, 1450        # heights
 D_WIDTH, D_THICK, D_PITCH = 0.5, 0.15, 0.5   # as parts of the height; pitch: from one pivot to the next
-D_END = (2091, 5700)
+D_END = (2190, 5700)              # the last one comes to rest on the rim of the toy chest
 
 
 def domino_chain():
@@ -49,11 +49,18 @@ def domino_chain():
     return out
 
 
+YOYOS = [(8000, -85), (9300, 85), (10600, 0)]   # under the bed: distance on the track, how far to the right of its middle
+
 # -- models -------------------------------------------------------------------------------------------------------
 def lamp(m, k=0.75):
     """The lantern's light, from above."""
     m.light(400, 3000, 900, (1.0, 0.80, 0.52), 9000, k)
     return m
+
+
+def shell(x, y, z, w, h, d):
+    """Collision of a box that rolls over Mario now and then: without an underside, so that it can't squash him."""
+    return box(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2, skip=("bottom",))
 
 
 def wheels(y, xs, zs, r, color="red"):
@@ -70,6 +77,7 @@ def wagon(color, trim):
     out += box(-150, 40, -230, 150, 72, 230, "oak_dark", skip=("top",))
     out += wheels(62, (-140, 140), (-170, 170), 62, trim)
     out += box(-26, 84, 280, 26, 116, 345, "black", skip=("back",)) + box(-26, 84, -345, 26, 116, -280, "black", skip=("front",))
+    out += box(-85, 180, 270, 85, WAGON_TOP - 1, 325, "shelf", skip=("back",)) + box(-85, 180, -325, 85, WAGON_TOP - 1, -270, "shelf", skip=("front",))   # planks to the next one
     return out
 
 
@@ -93,22 +101,22 @@ def train(L):
     out += wheels(62, (-140, 140), (170, 20), 62, "red") + wheels(84, (-150, 150), (-190,), 84, "red")
     out += box(-26, 84, -375, 26, 116, -310, "black", skip=("front",))
     e.add("engine", out, col=False)
-    e.collision("col", cbox(0, 60, 0, 350, 120, 620) + cbox(0, 180, 110, 240, 245, 400) + cbox(0, 180, -185, 330, 356, 240) + cylinder(0, 425, 200, 80, 150, 6))
+    e.collision("col", shell(0, 0, -10, 350, 180, 640) + shell(0, 180, 110, 240, 245, 400) + shell(0, 180, -185, 330, 356, 240))
     for name, color, trim in (("wagon_a", "red", "yellow"), ("wagon_b", "yellow", "blue"), ("caboose", "green", "red")):
         m = lamp(L.model(name, cull=900))
         body = wagon(color, trim)
-        col = cbox(0, 60, 0, 360, WAGON_TOP - 60, 560)
+        col = shell(0, 0, 0, 360, WAGON_TOP, 640)   # the gaps between the wagons are closed: he would get stuck in them
         if name == "wagon_b":   # carries blocks: a step for higher jumps
             for z, y, ch, c in ((-130, 0, "GO", ["red", "green"]), (110, 0, "ABC", ["blue", "purple"]), (-120, 180, "star moon".split(), ["orange", "blue"])):
                 body += toys.block(L, 180, ch, c, skip=("bottom",)).rot_y(z / 9).move(0, WAGON_TOP + y, z)
-            col += cbox(0, WAGON_TOP, -10, 190, 180, 430) + cbox(0, WAGON_TOP + 180, -120, 180, 180, 180)
+            col += shell(0, WAGON_TOP, -10, 190, 180, 430) + shell(0, WAGON_TOP + 180, -120, 180, 180, 180)
         if name == "caboose":
             body += box(-160, WAGON_TOP, -200, 160, 420, 200, {"side": "paint_green", "front": "paint_green"}, skip=("top", "bottom"))
             for x, yaw in ((-161, -90), (161, 90)):
                 for z in (-95, 95):
                     body += picture(x, 325, z, 110, 110, "house_window", yaw=yaw)
             body += bevel_box(0, 420, 0, 390, 46, 470, 18, "paint_red") + cylinder(-90, 466, 110, 34, 70, 8, "black")
-            col += cbox(0, WAGON_TOP, 0, 320, 220, 400) + cbox(0, 420, 0, 390, 46, 470)
+            col += shell(0, WAGON_TOP, 0, 320, 220, 400) + shell(0, 420, 0, 390, 46, 470)
         m.add("body", body, col=False)
         m.collision("col", col)
 
@@ -131,7 +139,12 @@ def dominoes(L):
             out.face((xb, yb, -d + b), (xa, ya, -d + b), (ia, ja, -d), (ib, jb, -d), mat="ivory")
             out.face((xa, ya, -d + b), (xb, yb, -d + b), (xb, yb, -b), (xa, ya, -b), mat="ivory")
         m.add("tile", out, col=False)
-        m.collision("col", box(-w, 0, -d, w, h, 0))
+        if k == 0:    # standing
+            m.collision("col", box(-w, 0, -d, w, h, 0))
+        elif k == 1:  # falling or lying: no front, which would come down on Mario as a ceiling; the back is the way up
+            m.collision("col", box(-w, 0, -d, w, h, 0, "domino_way", skip=("front",)))
+        else:
+            m.collision("col", quad((w, 0, -d), (-w, 0, -d), (-w, h, -d), (w, h, -d)))
 
 
 def jack(L):
@@ -312,6 +325,79 @@ def doll(L):
         h.add("head", g, col=False)
 
 
+def yoyo(L):
+    """Hangs from the slats of the bed over the track; the origin is the middle of the disc, the string goes up from it."""
+    m = lamp(L.model("yoyo", cull=1100), 0.9)
+    half = [(0, 14), (34, 14), (58, 22), (92, 34), (98, 46), (80, 56), (30, 58), (0, 58)]
+    out = Mesh()
+    for s in (1, -1):
+        d = lathe([(r, y) for r, y in half], 14, ["plastic_cream", "plastic_red", "plastic_red", "plastic_yellow", "plastic_red", "plastic_white", "plastic_white"], smooth=False)
+        out += d.rot_x(90) if s > 0 else d.rot_x(-90)
+    out += cylinder(0, -14, 0, 30, 28, 8, "oak", bottom=False, top=False).rot_x(90)
+    out += box(-5, 24, -5, 5, 590, 5, "cloth_cream", skip=("top", "bottom"))
+    m.add("yoyo", out, col=False)
+
+
+def soldier(L):
+    """Clockwork soldier, 330 high, on tin feet, and the key that turns in his back (origin: where it goes into the back)."""
+    m = lamp(L.model("soldier", cull=600, shadow=(0, 150, 150)), 0.9)
+    out = Mesh()
+    for s in (-1, 1):
+        out += bevel_box(s * 32, 0, 10, 48, 26, 92, 8, "black")
+        out += cylinder(s * 32, 26, 0, 25, 84, 7, "paint_white", bottom=False, top=False)
+        out += cylinder(s * 76, 120, 0, 18, 88, 7, "paint_blue", 22, bottom=True) + sphere(s * 76, 116, 0, 24, 6, 4, "paint_cream")
+        out += sphere(s * 66, 206, 0, 30, 6, 3, "paint_yellow", 14)
+        out += sphere(s * 21, 246, 46, 9, 6, 4, "black", 13)
+        out += box(s * 21 - 15, 264, 44, s * 21 + 15, 270, 54, "black", skip=("back",)).rot_z(0)
+        out += sphere(s * 32, 228, 40, 11, 5, 3, "plastic_pink")
+    out += lathe([(60, 104), (62, 120), (54, 150), (62, 206), (34, 216)], 10, ["paint_white", "paint_blue", "paint_blue", "paint_blue"])
+    out += box(-10, 124, 50, 10, 204, 66, "paint_yellow", skip=("back", "bottom")) + lathe([(63, 122), (66, 126), (66, 138), (62, 142)], 10, "black")
+    out += cylinder(0, 212, 0, 48, 62, 10, "paint_cream", 50)
+    out += box(-22, 224, 44, 22, 231, 56, "black", skip=("back",)) + sphere(0, 240, 52, 11, 6, 4, "plastic_red")
+    out += lathe([(56, 270), (58, 276), (54, 340), (62, 346), (62, 360), (0, 362)], 10, ["paint_yellow", "black", "black", "paint_yellow", "black"])
+    out += box(-13, 292, 50, 13, 326, 62, "brass", skip=("back",)) + sphere(0, 384, 20, 16, 6, 4, "cloth_red", 34)
+    m.add("body", out, col=False)
+    m = lamp(L.model("windup_key", cull=250), 0.9)
+    k = cylinder(0, 0, 0, 11, 56, 7, "brass", bottom=False).rot_x(-90)
+    for s in (-1, 1):
+        k += torus(0, 0, 0, 30, 9, 10, 5, "brass").rot_x(90).move(s * 37, 0, -66)
+    k += box(-12, -12, -74, 12, 12, -52, "brass")
+    m.add("key", k, col=False)
+
+
+def cotton(L):
+    """What the engine puffs: cotton wool."""
+    m = lamp(L.model("cotton", cull=300), 0.8)
+    out = Mesh()
+    for x, y, z, r in ((0, 0, 0, 62), (48, 14, 12, 42), (-44, 20, -8, 46), (6, 44, -20, 44), (-10, -8, 46, 38), (14, 4, -50, 36)):
+        out += sphere(x, y, z, r, 8, 5, "cotton")
+    m.add("cotton", out, col=False)
+
+
+def dust(L):
+    """A dust bunny: fluff with ears and two round eyes, about 150 high."""
+    m = lamp(L.model("dust_bunny", cull=400, shadow=(0, 140, 130)), 0.7)
+    import random
+    rnd = random.Random(5)
+    out = sphere(0, 74, 0, 80, 10, 7, "dust", 70)
+    for i in range(15):   # tufts
+        a, b = rnd.uniform(0, TAU), rnd.uniform(-0.5, 1.1)
+        d = norm((math.sin(a) * math.cos(b), math.sin(b), math.cos(a) * math.cos(b)))
+        if d[2] > 0.55 and abs(d[1]) < 0.75:
+            continue
+        r = rnd.uniform(16, 26)
+        t = cone(0, 0, 0, r, r * 1.9, 5, "dust", smooth=True)
+        yaw, pitch = math.degrees(math.atan2(d[0], d[2])), math.degrees(math.acos(max(-1, min(1, d[1]))))
+        out += t.rot_x(pitch).rot_y(yaw).move(d[0] * 68, 74 + d[1] * 58, d[2] * 68)
+    for s in (-1, 1):
+        out += lathe([(8, 0), (20, 26), (22, 52), (10, 84), (0, 92)], 7, "dust").scale(1, 1, 0.6).rot_z(s * -16).move(s * 30, 128, -10)
+        out += lathe([(4, 8), (12, 30), (13, 52), (3, 76)], 5, "plastic_pink").scale(1, 1, 0.3).rot_z(s * -16).move(s * 30, 128, 2)
+        out += sphere(s * 28, 88, 60, 23, 9, 6, "eye_white", 27) + sphere(s * 25, 88, 78, 11, 7, 5, "black", 15) + sphere(s * 21, 95, 87, 4, 5, 3, "eye_white")
+        out += sphere(s * 34, 8, 30, 24, 7, 4, "dust", 14)
+    out += sphere(0, 66, 78, 9, 6, 4, "plastic_pink", 7)
+    m.add("dust", out, col=False)
+
+
 def panel(L):
     """Back of the fireplace in the doll's house: slides down when the puzzle is solved. 340 x 360, origin at the bottom."""
     m = L.model("fire_panel", cull=500)
@@ -331,7 +417,7 @@ def model_id(name):
 
 
 def build(L):
-    for part in (train, dominoes, jack, spinning_top, keys, small, mobile, doll, panel):
+    for part in (train, dominoes, jack, spinning_top, keys, small, mobile, doll, panel, yoyo, soldier, dust, cotton):
         part(L)
     for name in L.models:
         model_id(name)
@@ -340,8 +426,11 @@ def build(L):
         a.obj(model_id(f"domino_{'abc'[i % 3]}"), "bhvTbtDomino", (x, 0, z), yaw, f"{i} << 16", note="domino")
     order = ["engine", "wagon_a", "wagon_b", "caboose"]
     for i, name in enumerate(order):
-        (x, y, z), (dx, dz) = track.at(STATION_STOP - i * SPACING)
-        a.obj(model_id(name), "bhvTbtTrain", (x, y, z), math.degrees(math.atan2(dx, dz)), f"{i} << 16", note="train")
+        (x, y, z), (dx, dz) = track.at(TRAIN_START - i * SPACING)
+        a.obj(model_id(name), "bhvTbtTrain", (x, y, z), math.degrees(math.atan2(dx, dz)), f"{1 << 24 if i == 0 else 0} | ({i} << 16)", note="train")
+    for i, (d, side) in enumerate(YOYOS):
+        (x, y, z), (dx, dz) = track.at(d)
+        a.obj(model_id("yoyo"), "bhvTbtYoyo", (x - dz * side, 760, z + dx * side), math.degrees(math.atan2(dx, dz)), f"{i} << 16", note="yo-yo")
     x, y, z = JACK
     yaw = 42
     s, c = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
@@ -351,22 +440,27 @@ def build(L):
     a.obj(model_id("jack_lid"), "bhvTbtJackLid", (lx, 540, lz), yaw)
     kx, kz = place(300, 0)
     a.obj(model_id("jack_crank"), "bhvTbtJackCrank", (kx, 300, kz), yaw)
+    a.obj(model_id("jack_clown"), "bhvTbtJackClown", (x, 40, z), yaw)
     a.obj(model_id("top"), "bhvTbtTop", (BASKET[0], 0, BASKET[2]))
     for i, (kx, ky, kz, b) in enumerate(key_places()):
         a.obj(model_id("key_black" if b else "key_white"), "bhvTbtPianoKey", (kx, ky, kz), 0, f"({i} << 16) | {b}", note="piano key")
     x0, x1, z0, z1, rim = CHEST
-    a.obj(model_id("chest_lid"), "bhvTbtChestLid", ((x0 + x1) / 2, rim, z1))
+    a.obj(model_id("chest_lid"), "bhvTbtChestLid", ((x0 + x1) / 2, rim, z1), 0, "2 << 24")
     a.obj(model_id("mobile"), "bhvTbtMobile", MOBILE, 40)
-    for i, s in enumerate((5000, 8200, 11500)):
-        p = track.marble_path()
-        a.obj(model_id("marble"), "bhvTbtMarble", tuple(c + (125 if k == 1 else 0) for k, c in enumerate(p[10 + 18 * i])), 0, f"{i} << 16", note="marble")
+    a.obj("MODEL_STAR", "bhvStar", (MOBILE[0] + 514, MOBILE[1] - 545, MOBILE[2] + 613), 0, "5 << 24")   # these two go round with it
+    a.obj("MODEL_1UP", "bhv1Up", (MOBILE[0] - 514, MOBILE[1] - 470, MOBILE[2] - 613))
+    for i in range(5):   # the fourth act has five of them, the others three
+        x, y, z = track.marble_path()[8 + 13 * i]
+        a.obj(model_id("marble"), "bhvTbtMarble", (x, y + 100, z), 0, f"{i} << 16", acts="ACT_4" if i in (1, 3) else "ALL_ACTS", note="marble")
 
-    # data for objects.c
+    # data for machines.c
     step = 100
     n = round(track.total() / step)
     L.c(track.c_path("tbt_track_path", [track.at(track.total() * i / n)[0] for i in range(n)]))
     L.c(track.c_path("tbt_marble_path", track.marble_path()))
     rows = " ".join(f"{{ {x:.1f}f, {z:.1f}f, {yaw:.2f}f, {h:.1f}f }}," for x, z, yaw, h in domino_chain())
+    ds = [round(d, 1) for d, _ in YOYOS]
+    L.c(f"const f32 tbt_yoyo_places[] = {{ {', '.join(f'{float(d)}f' for d in ds)} }}; // distances on the track\n")
     L.c(f"const f32 tbt_domino_chain[][4] = {{ {rows} }}; // pivot x, z, yaw in degrees, height\n")
 
 
@@ -377,5 +471,8 @@ def write_ids(path):
     lines[-1] = lines[-1][:-3]
     lines += ["", "extern const Vec3f tbt_track_path[];   // closed, points about 100 units apart, on top of the rails", "extern const s32 tbt_track_path_count;",
               "extern const Vec3f tbt_marble_path[];  // from the shelf down to the tray, middle of the chute's floor", "extern const s32 tbt_marble_path_count;",
-              "extern const f32 tbt_domino_chain[][4]; // pivot x, z, yaw in degrees, height", f"#define TBT_DOMINO_COUNT {DOMINOES}", ""]
+              "extern const f32 tbt_domino_chain[][4]; // pivot x, z, yaw in degrees, height", "extern const f32 tbt_yoyo_places[];  // distances on the track",
+              f"#define TBT_TRACK_LENGTH {track.total():.1f}f", f"#define TBT_TRAIN_START {TRAIN_START}.0f", f"#define TBT_TRAIN_SPACING {SPACING}.0f",
+              f"#define TBT_CLIMB {track.CLIMB}.0f       // the track leaves the floor", f"#define TBT_BRIDGE {track.CLIMB + track.RAMP:.1f}f  // the level part of the viaduct",
+              f"#define TBT_FALL {track.FALL}.0f        // the way down begins", f"#define TBT_FLOOR {track.FALL + track.RAMP:.1f}f", f"#define TBT_DOMINO_COUNT {DOMINOES}", ""]
     path.write_text("\n".join(lines))

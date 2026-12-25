@@ -27,6 +27,11 @@
 #define MODEL_TBT_DOLL_C         0x4A
 #define MODEL_TBT_DOLL_C_HEAD    0x4B
 #define MODEL_TBT_FIRE_PANEL     0x4C
+#define MODEL_TBT_YOYO           0x4D
+#define MODEL_TBT_SOLDIER        0x4E
+#define MODEL_TBT_WINDUP_KEY     0x4F
+#define MODEL_TBT_DUST_BUNNY     0x50
+#define MODEL_TBT_COTTON         0x51
 
 #define TBT_LOAD_MODELS() \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_ENGINE, tbt_engine_geo), \
@@ -52,11 +57,24 @@
     LOAD_MODEL_FROM_GEO(MODEL_TBT_DOLL_B_HEAD, tbt_doll_b_head_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_DOLL_C, tbt_doll_c_geo), \
     LOAD_MODEL_FROM_GEO(MODEL_TBT_DOLL_C_HEAD, tbt_doll_c_head_geo), \
-    LOAD_MODEL_FROM_GEO(MODEL_TBT_FIRE_PANEL, tbt_fire_panel_geo)
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_FIRE_PANEL, tbt_fire_panel_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_YOYO, tbt_yoyo_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_SOLDIER, tbt_soldier_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_WINDUP_KEY, tbt_windup_key_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_DUST_BUNNY, tbt_dust_bunny_geo), \
+    LOAD_MODEL_FROM_GEO(MODEL_TBT_COTTON, tbt_cotton_geo)
 
 extern const Vec3f tbt_track_path[];   // closed, points about 100 units apart, on top of the rails
 extern const s32 tbt_track_path_count;
 extern const Vec3f tbt_marble_path[];  // from the shelf down to the tray, middle of the chute's floor
 extern const s32 tbt_marble_path_count;
 extern const f32 tbt_domino_chain[][4]; // pivot x, z, yaw in degrees, height
+extern const f32 tbt_yoyo_places[];  // distances on the track
+#define TBT_TRACK_LENGTH 28063.3f
+#define TBT_TRAIN_START 26000.0f
+#define TBT_TRAIN_SPACING 640.0f
+#define TBT_CLIMB 12200.0f       // the track leaves the floor
+#define TBT_BRIDGE 15443.8f  // the level part of the viaduct
+#define TBT_FALL 17650.0f        // the way down begins
+#define TBT_FLOOR 20893.8f
 #define TBT_DOMINO_COUNT 15

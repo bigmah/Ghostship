@@ -9,72 +9,80 @@
 #include "behavior_macros.h"
 #include "objects.h"
 
-#define SOLID(name, model, distance)                                                                     \
-    const BehaviorScript name[] = {                                                                       \
-        BEGIN(OBJ_LIST_SURFACE),                                                                          \
-        OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),             \
-        LOAD_COLLISION_DATA(model##_collision),                                                           \
-        SET_FLOAT(oCollisionDistance, distance),                                                          \
-        SET_FLOAT(oDrawingDistance, 20000),                                                               \
-        SET_HOME(),                                                                                       \
-        BEGIN_LOOP(),                                                                                     \
-            CALL_NATIVE(load_object_collision_model),                                                     \
-        END_LOOP(),                                                                                       \
+#define FLAGS (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_COMPUTE_ANGLE_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)
+
+// A machine: its function moves it and loads the collision itself
+#define MACHINE(name, list, function, distance)    \
+    const BehaviorScript name[] = {                \
+        BEGIN(list),                               \
+        OR_INT(oFlags, FLAGS),                     \
+        SET_FLOAT(oCollisionDistance, distance),   \
+        SET_FLOAT(oDrawingDistance, 20000),        \
+        SET_HOME(),                                \
+        BEGIN_LOOP(),                              \
+            CALL_NATIVE(function),                 \
+        END_LOOP(),                                \
     }
 
-#define LOOSE(name)                                                                                       \
-    const BehaviorScript name[] = {                                                                       \
-        BEGIN(OBJ_LIST_DEFAULT),                                                                          \
-        OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),             \
-        SET_FLOAT(oDrawingDistance, 20000),                                                               \
-        SET_HOME(),                                                                                       \
-        BEGIN_LOOP(),                                                                                     \
-        END_LOOP(),                                                                                       \
-    }
+MACHINE(bhvTbtTrain, OBJ_LIST_SURFACE, bhv_tbt_train_loop, 1500);
+MACHINE(bhvTbtDomino, OBJ_LIST_SURFACE, bhv_tbt_domino_loop, 2500);
+MACHINE(bhvTbtChestLid, OBJ_LIST_SURFACE, bhv_tbt_chest_lid_loop, 4000);
+MACHINE(bhvTbtJackBox, OBJ_LIST_SURFACE, bhv_tbt_jack_box_loop, 1500);
+MACHINE(bhvTbtJackLid, OBJ_LIST_SURFACE, bhv_tbt_jack_lid_loop, 1500);
+MACHINE(bhvTbtJackCrank, OBJ_LIST_DEFAULT, bhv_tbt_jack_crank_loop, 1500);
+MACHINE(bhvTbtJackClown, OBJ_LIST_DEFAULT, bhv_tbt_jack_clown_loop, 1500);
+MACHINE(bhvTbtMobile, OBJ_LIST_SURFACE, bhv_tbt_mobile_loop, 2500);
+MACHINE(bhvTbtTop, OBJ_LIST_SURFACE, bhv_tbt_top_loop, 1500);
+MACHINE(bhvTbtPianoKey, OBJ_LIST_SURFACE, bhv_tbt_piano_key_loop, 1200);
+MACHINE(bhvTbtMarble, OBJ_LIST_GENACTOR, bhv_tbt_marble_loop, 1000);
+MACHINE(bhvTbtYoyo, OBJ_LIST_GENACTOR, bhv_tbt_yoyo_loop, 1000);
+MACHINE(bhvTbtDoll, OBJ_LIST_SURFACE, bhv_tbt_doll_loop, 800);
+MACHINE(bhvTbtDollHead, OBJ_LIST_DEFAULT, bhv_tbt_doll_head_loop, 800);
+MACHINE(bhvTbtFirePanel, OBJ_LIST_SURFACE, bhv_tbt_fire_panel_loop, 1500);
 
-SOLID(bhvTbtJackBox, tbt_jack_box, 1500);
-SOLID(bhvTbtJackLid, tbt_jack_lid, 1500);
-SOLID(bhvTbtTop, tbt_top, 1500);
-SOLID(bhvTbtChestLid, tbt_chest_lid, 4000);
-SOLID(bhvTbtMobile, tbt_mobile, 2500);
-SOLID(bhvTbtDoll, tbt_doll_a, 800);
-SOLID(bhvTbtFirePanel, tbt_fire_panel, 1500);
-LOOSE(bhvTbtJackCrank);
-LOOSE(bhvTbtMarble);
-LOOSE(bhvTbtDollHead);
-
-const BehaviorScript bhvTbtTrain[] = {
-    BEGIN(OBJ_LIST_SURFACE),
-    OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),
-    SET_FLOAT(oCollisionDistance, 1500),
-    SET_FLOAT(oDrawingDistance, 20000),
-    SET_HOME(),
-    CALL_NATIVE(bhv_tbt_train_init),
+const BehaviorScript bhvTbtPuff[] = {
+    BEGIN(OBJ_LIST_UNIMPORTANT),
+    OR_INT(oFlags, OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE),
+    BILLBOARD(),
     BEGIN_LOOP(),
-        CALL_NATIVE(load_object_collision_model),
+        CALL_NATIVE(bhv_tbt_puff_loop),
     END_LOOP(),
 };
 
-const BehaviorScript bhvTbtDomino[] = {
-    BEGIN(OBJ_LIST_SURFACE),
-    OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),
-    SET_FLOAT(oCollisionDistance, 2500),
-    SET_FLOAT(oDrawingDistance, 20000),
-    SET_HOME(),
-    CALL_NATIVE(bhv_tbt_domino_init),
+const BehaviorScript bhvTbtCotton[] = {
+    BEGIN(OBJ_LIST_UNIMPORTANT),
+    OR_INT(oFlags, OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE),
     BEGIN_LOOP(),
-        CALL_NATIVE(load_object_collision_model),
+        CALL_NATIVE(bhv_tbt_puff_loop),
     END_LOOP(),
 };
 
-const BehaviorScript bhvTbtPianoKey[] = {
-    BEGIN(OBJ_LIST_SURFACE),
-    OR_INT(oFlags, (OBJ_FLAG_COMPUTE_DIST_TO_MARIO | OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE)),
-    SET_FLOAT(oCollisionDistance, 1200),
-    SET_FLOAT(oDrawingDistance, 20000),
+const BehaviorScript bhvTbtDustBunny[] = {
+    BEGIN(OBJ_LIST_PUSHABLE),
+    OR_INT(oFlags, (FLAGS | OBJ_FLAG_SET_FACE_YAW_TO_MOVE_YAW)),
+    DROP_TO_FLOOR(),
     SET_HOME(),
-    CALL_NATIVE(bhv_tbt_piano_key_init),
+    SET_OBJ_PHYSICS(/*Wall hitbox radius*/ 60, /*Gravity*/ -300, /*Bounciness*/ 0, /*Drag strength*/ 1000, /*Friction*/ 1000, /*Buoyancy*/ 0, /*Unused*/ 0, 0),
     BEGIN_LOOP(),
-        CALL_NATIVE(load_object_collision_model),
+        CALL_NATIVE(bhv_tbt_dust_bunny_loop),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvTbtSoldier[] = {
+    BEGIN(OBJ_LIST_PUSHABLE),
+    OR_INT(oFlags, (FLAGS | OBJ_FLAG_SET_FACE_YAW_TO_MOVE_YAW)),
+    DROP_TO_FLOOR(),
+    SET_HOME(),
+    SET_OBJ_PHYSICS(/*Wall hitbox radius*/ 60, /*Gravity*/ -400, /*Bounciness*/ -50, /*Drag strength*/ 1000, /*Friction*/ 1000, /*Buoyancy*/ 0, /*Unused*/ 0, 0),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_tbt_soldier_loop),
+    END_LOOP(),
+};
+
+const BehaviorScript bhvTbtWindupKey[] = {
+    BEGIN(OBJ_LIST_DEFAULT),
+    OR_INT(oFlags, OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE),
+    BEGIN_LOOP(),
+        CALL_NATIVE(bhv_tbt_windup_key_loop),
     END_LOOP(),
 };

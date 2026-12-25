@@ -507,6 +507,10 @@ def materials(L):
     m("sheet", tex=tg.stripes(32, 32, "#eef2ff", "#d4def8", "#eef2ff", "#eef2ff"), tile=400)
     m("fur", tex=fur("#b57c44", 3), tile=300)
     m("fur_light", tex=fur("#e6c08c", 4), tile=300)
+    m("dust", tex=fur("#a298ae", 9), tile=120)
+    m("cotton", tint=(1.0, 0.99, 1.0))
+    m("eye_white", tint=(1, 0.98, 0.9), shade=False)
+    m("domino_way", tint=(1, 1, 1), surface=grip)
     m("black", tint=(0.1, 0.08, 0.09))
     m("white", tint=(1, 1, 1))
     # painted toys: one grey-white wood, tinted

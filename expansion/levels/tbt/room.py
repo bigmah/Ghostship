@@ -197,8 +197,8 @@ def railway(L, a):
     # station
     SX = STATION_X + 550
     st, y = Mesh(), 224
-    st += box(-1250, 0, 2860, 150, y, 3250, {"side": "paint_cream", "top": "shelf"}, skip=("bottom",))
-    st += box(-1250, y - 40, 3250, 150, y, 3262, "paint_red", skip=("back",))
+    st += box(-1250, 0, 2860, 150, y, 3298, {"side": "paint_cream", "top": "shelf"}, skip=("bottom",))
+    st += box(-1250, y - 40, 3298, 150, y, 3308, "paint_red", skip=("back",))
     for x in (-1160, 60):
         st += box(x - 32, y, 2920, x + 32, y + 470, 2984, "paint_red", skip=("bottom", "top"))
     st += box(-1330, y + 470, 2780, 230, y + 520, 3230, {"side": "paint_yellow", "bottom": "under"})
@@ -208,7 +208,7 @@ def railway(L, a):
         st += box(-130, 0, -16, 130, 210, 16, {"side": "shelf", "front": art.letter(L, ch, art.CYCLE[i]), "back": art.letter(L, ch, art.CYCLE[i])}, skip=("bottom",)).move(-970 + i * 280, y + 640, 3000)
     a.add("station", st.move(SX), col=False)
     a.add("station_shadow", toys.shade(-550 + SX, 3040, 1900, 900, 0, 2, True), max_edge=2600)
-    c = box(-1250, 0, 2860, 150, y, 3250, skip=("bottom",)) + box(-1160 - 40, y, 2912, -1160 + 40, y + 470, 2992) + box(20, y, 2912, 100, y + 470, 2992)
+    c = box(-1250, 0, 2860, 150, y, 3303, skip=("bottom",)) + box(-1160 - 40, y, 2912, -1160 + 40, y + 470, 2992) + box(20, y, 2912, 100, y + 470, 2992)
     c += box(-1330, y + 470, 2780, 230, y + 575, 3230)
     # steps up from the rug; Mario walks on a slope over them
     steps = Mesh()
@@ -219,7 +219,7 @@ def railway(L, a):
     a.collision("station_col", c.move(SX))
 
 
-STATION_X = 650      # middle of the platform; its edge is at z 3250, 24 from the rails
+STATION_X = 650      # middle of the platform; its edge is at z 3300, 20 from the wagons
 
 
 # -- bed ----------------------------------------------------------------------------------------------------------
@@ -698,8 +698,8 @@ def piano(L, a):
     out += box(x0, 0, z0, 4270, 390, z0 + 90, "paint_red", skip=("bottom",)) + box(x0, 0, z1 - 90, 4270, 390, z1, "paint_red", skip=("bottom",))
     out += box(x0, 0, z0 + 90, 4270, 220, z1 - 90, "paint_red", skip=("bottom",))
     out += box(4262, 420, z0 + 120, 4272, 600, z1 - 120, "paint_cream", skip=("right",))
-    for i, c in enumerate(("yellow", "blue", "green", "orange", "purple")):
-        out += picture(4260, 510, z0 + 300 + i * 275, 150, 150, art.letter(L, "star", c), yaw=-90)
+    for i in range(8):   # numbers over the white keys, for the songs on the sign
+        out += picture(4260, 510, z1 - 185 - i * 190, 150, 150, art.letter(L, str(i + 1), art.CYCLE[i % 6]), yaw=-90)
     a.add("piano", out, col=False)
     c = box(4270, 0, z0, x1, 650, z1, skip=("bottom",)) + box(x0, 0, z0, 4270, 390, z0 + 90, skip=("bottom",)) + box(x0, 0, z1 - 90, 4270, 390, z1, skip=("bottom",))
     c += box(x0, 0, z0 + 90, 4270, 220, z1 - 90, skip=("bottom",))

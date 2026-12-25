@@ -484,6 +484,12 @@ def things(L, a):
     a.coin_ring((1300, F2, -300), 200, 8)
     a.coin_line((-1700, F2 + 300, 50), (-1700, F2 + 300, 450), 3)
     a.coin_line((900, 230, -1700), (-700, 1400, -1700), 6)
+    # what else lives here
+    a.obj("MODEL_BOO", "bhvBoo", (-1000, F2 + 60, 700), 90)
+    a.obj("MODEL_BOO", "bhvBoo", (1500, F2 + 60, 500), 180)
+    a.obj("MODEL_BOO", "bhvBoo", (0, F3 + 60, -300), 0)
+    a.obj("MODEL_HAUNTED_CHAIR", "bhvHauntedChair", (-1650, 0, 760), 90)
+    a.obj("MODEL_HAUNTED_CHAIR", "bhvHauntedChair", (-1650, 0, 60), 90)
     a.obj("MODEL_1UP", "bhv1Up", (-1850, F2 + 700, -1190))
     for x in (-420, -300, -180):
         a.obj("MODEL_1UP", "bhv1Up", (x, F3 + 280, 1080))

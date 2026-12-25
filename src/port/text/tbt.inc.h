@@ -48,9 +48,9 @@ DIALOG(DIALOG_182, 5, 30,
 DIALOG(DIALOG_183, 5, 30,
        "TOY TOWN STATION\n"
        "The Bedtime Express goes\n"
-       "round and round and never\n"
-       "stops. Just hop on!\n"
-       "\n"
+       "round and round. It halts\n"
+       "here just long enough to\n"
+       "hop on. Mind the yo-yos.\n"
        "Ride to the bridge, then\n"
        "jump to the window seat.\n"
        "Stars are handed out to\n"
@@ -111,3 +111,23 @@ DIALOG(DIALOG_189, 5, 30,
        "Charming little house.\n"
        "Three quiet residents.\n"
        "They don't blink much.")
+
+// piano
+DIALOG(DIALOG_190, 5, 30,
+       "PIANO PRACTICE\n"
+       "First the scale: walk all\n"
+       "eight, from low to high.\n"
+       "Then the one about the\n"
+       "little star:\n"
+       "1 1 5 5 6 6 5\n"
+       "Practice makes perfect,\n"
+       "and perfect gets a treat.")
+
+// spinning top
+DIALOG(DIALOG_191, 4, 30,
+       "HUMMING TOP\n"
+       "Get on. Hold on. Get off.\n"
+       "The top decides when.\n"
+       "PS: Our balloon is stuck.\n"
+       "Whoever can fly up there\n"
+       "may keep what's in it.")
