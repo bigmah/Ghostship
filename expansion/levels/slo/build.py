@@ -143,6 +143,19 @@ def solid(name, look, hull, **kw):
     a.add(name + "_hull", hull, vis=False)
 
 
+def plumb(mesh):
+    """Sides of a hull that lean a little (up to 12 degrees) made upright: the game takes them for steep floors, and Mario walks into them."""
+    for f in mesh.faces:
+        if len(f.pts) == 4 and 0.004 < abs(polygon_normal(f.pts)[1]) < 0.2:
+            p = [tuple(v) for v in f.pts]
+            up = lambda i, j: abs(p[i][1] - p[j][1]) / (length([a_ - b_ for a_, b_ in zip(p[i], p[j])]) or 1)
+            for i, j in (((0, 1), (2, 3)) if up(0, 1) + up(2, 3) > up(1, 2) + up(3, 0) else ((1, 2), (3, 0))):
+                lo, hi = (i, j) if p[i][1] < p[j][1] else (j, i)
+                p[lo] = (p[hi][0], p[lo][1], p[hi][2])
+            f.pts = p
+    return mesh
+
+
 RAIL = 96                                                      # what one sees of a railing; the invisible wall is higher
 
 
@@ -251,7 +264,7 @@ def column():
         clocks += picture(0, 420, 412, 330, 330, "clock").rot_y(d)
     a.add("column_clocks", clocks, col=False)
     # the neck between the hub and the sun
-    a.add("neck", spin([(330, HUB_Y), (330, HUB_Y + 50), (230, HUB_Y + 90), (200, 1150), (300, 1260)], 10, ["plate", "brass", "brass", "brass"]), ao=False)
+    a.add("neck", spin([(330, HUB_Y), (330, HUB_Y + 50), (212, HUB_Y + 90), (212, 1150), (300, 1260)], 10, ["plate", "brass", "brass", "brass"]), ao=False)
 
 
 def hub():
@@ -308,7 +321,8 @@ def sun():
         tall = i % 2 == 0
         q = cone(0, 0, 0, 60, 330 if tall else 200, 4, "ray", smooth=False, bottom=False).paint(col=(1.0, 0.86, 0.5))
         spikes += (q + sphere(0, (330 if tall else 200) + 14, 0, 30, 6, 4, "gold")).rot_x(14).move(0, c - 10, 655).rot_y(18 + 36 * i)
-        thorns += q.rot_x(14).move(0, c - 10, 655).rot_y(18 + 36 * i)
+        t = 330 if tall else 200
+        thorns += spin([(50, 0), (50, t * 0.62), (0, t)], 4, "ray").move(0, c - 10, 655 + t * 0.12).rot_y(18 + 36 * i)      # upright: leaning sides count as floors
     a.add("crown_spikes", spikes, col=False, ao=False)
     a.collision("crown_thorns", thorns, "SURFACE_NO_CAM_COLLISION")
     arches = Mesh()
@@ -388,27 +402,33 @@ def lost_things():
     cup += spin([(80, 18), (92, 40), (150, 90), (186, 180), (196, 262)], 14, ["china", "china", ("china_blue", 1, 0, 1), "china"])
     cup += spin([(196, 262), (184, 262), (172, 190)], 14, "china") + disc(0, 196, 0, 174, 14, "tea")
     cup += tube([(180, 220, 0), (262, 214, 0), (276, 150, 0), (222, 104, 0), (160, 104, 0)], 17, 5, "china", caps=False)
-    solid("teacup", cup.rot_y(50).rot_z(0).move(x, y, z), (spin([(300, 0), (290, 40), (150, 40)], 10, "china") + spin([(170, 36), (190, 262), (172, 262)], 10, "china") + disc(0, 200, 0, 176, 10, "china")).move(x, y, z), max_edge=2000)
+    solid("teacup", cup.rot_y(50).rot_z(0).move(x, y, z), (spin([(300, 0), (290, 40), (150, 40)], 10, "china") + spin([(186, 36), (186, 262), (172, 262)], 10, "china") + disc(0, 200, 0, 176, 10, "china")).move(x, y, z), max_edge=2000)
     x, _, z = P(198, 5150)
     hat = spin([(300, 6), (320, 20), (300, 34), (172, 26), (160, 60), (158, 96), (170, 330), (150, 344), (0, 344)], 14,
                ["felt", "felt", "felt", "ribbon", "ribbon", "felt", "felt", "felt"])
-    solid("top_hat", hat.move(x, y, z), spin([(310, 0), (305, 32), (166, 32), (166, 344), (0, 344)], 10, "felt").move(x, y, z), max_edge=2000)
+    solid("top_hat", hat.move(x, y, z), spin([(308, 0), (308, 32), (166, 32), (166, 344), (0, 344)], 10, "felt").move(x, y, z), max_edge=2000)
 
 
 NET = [(3120, -985), (3420, -1070), (4000, -1084), (WHEEL_R0 + 40, WHEEL_Y + 52)]
 
 
+def netting(name, mesh, max_edge):
+    """A net has no underside: where two nets overlap, the lower face of the upper one would stop Mario like a wall."""
+    a.add(name, mesh, col=False, max_edge=max_edge, ao=False)
+    a.collision(name + "_floor", mesh)
+
+
 def net():
     """Circus net between the dial and the wheel: under the arms without rails and under the mobile."""
     n = 36
-    a.add("net", spin(NET[::-1], n, "net", start=5), max_edge=1200, ao=False)
+    netting("net", spin(NET[::-1], n, "net", start=5), 1200)
     ropes = Mesh()
     for i in range(18):
         ropes += tube([(3105, -200, 0), (3120, -960, 0)], 11, 4, "cream", caps=False).rot_y(20 * i + 5)
-    a.add("inner_net", spin([(NET[0][0], NET[0][1]), (2700, WHEEL_Y - 70), (1000, WHEEL_Y - 70), (815, WHEEL_Y - 8)], n // 2, "net", start=5), max_edge=2400, ao=False)   # between the catwalks
+    netting("inner_net", spin([(NET[0][0] + 45, NET[0][1] - 16), (2880, WHEEL_Y - 4), (2700, WHEEL_Y - 70), (1000, WHEEL_Y - 70), (788, WHEEL_Y - 17)], n, "net", start=5), 2400)   # between the catwalks; both ends lie under their neighbour, so that there is no slit. The second ring starts just below the catwalks: the game takes the first floor in its list
     # and one round the outside, for those who fall off the planets, the little moons and the rings
     m = WHEEL_N
-    a.add("outer_net", spin([(WHEEL_R1 - 30, WHEEL_Y - 30), (6500, WHEEL_Y - 60), (OUTER_NET_R, WHEEL_Y + 130)][::-1], m, "net"), max_edge=1500, ao=False)
+    netting("outer_net", spin([(WHEEL_R1 - 30, WHEEL_Y - 30), (6500, WHEEL_Y - 60), (6818, WHEEL_Y - 5), (7166, WHEEL_Y + 55), (OUTER_NET_R, WHEEL_Y + 130)][::-1], m, "net"), 1500)   # rings end at the heights of the gears
     outer = torus(0, WHEEL_Y + 130, 0, OUTER_NET_R, 26, m, 4, "brass")
     for i in range(18):
         outer += tube([(0, WHEEL_Y - 150, WHEEL_R1 - 60), (0, WHEEL_Y - 74, 6500), (0, WHEEL_Y + 130, OUTER_NET_R)], 17, 4, "brass_dark", caps=False).rot_y(20 * i)
@@ -533,7 +553,7 @@ def moss():
         caps += spin([(38, g + mh - 74), (r * 0.8, g + mh - 96), (r, g + mh - 56), (r * 0.72, g + mh - 4), (0, g + mh + 8)], 12,
                      ["stem", "mushroom", "mushroom", "mushroom"]).move(mx, 0, mz)
         MUSHROOM_TOPS[(mx, mz)] = g + mh + 8
-        hull += spin([(54, g), (44, g + mh - 80), (r * 0.9, g + mh - 90), (r, g + mh - 56), (r * 0.72, g + mh - 4), (0, g + mh + 8)], 8, "mushroom").move(mx, 0, mz)
+        hull += spin([(48, g), (48, g + mh - 80), (r * 0.9, g + mh - 90), (r, g + mh - 56), (r * 0.72, g + mh - 4), (0, g + mh + 8)], 8, "mushroom").move(mx, 0, mz)
     solid("moss_mushrooms", at(caps, q["a"], q["r"]), at(hull, q["a"], q["r"]))
     stones = Mesh()
     for bx, bz, s in ((300, 780, 90), (-150, 880, 60), (-60, 900, 60), (560, 760, 80)):
@@ -584,7 +604,7 @@ def ringed():
         for d0, d1 in arcs:
             rings += ring_piece(r0, r1, d0, d1, m)
     lay = lambda m: at(m.rot_x(-q["tilt"]), q["a"], q["r"], q["ring_y"])
-    solid("rings", lay(rings), lay(rings.remove(lambda n, c: n[1] < -0.9)))
+    solid("rings", lay(rings), plumb(lay(rings.remove(lambda n, c: n[1] < -0.9))))
 
 
 def ring_point(phi, r, lift=0):
@@ -640,11 +660,17 @@ def ice():
     pts = [on(q, -170, -320, 507), s, on(q, -410, -750, 452), lerp(on(q, -640, -1080, 390), P(164, 4100, 300), 0.5), P(162.5, 3850, 235), P(163.5, 3480, 110), e]
     path = CHUTE[:] = spline(pts, 3)
     a.add("chute", road(path, 330, {"top": "chute", "side": "ice_rock", "bottom": "ice_rock", "wall": "snow"}, thick=70, walls=70, wall_thick=46))
+    # a foot of rock under its first part: between the chute and the planet Mario would only fit lying down
+    cx, _, cz = centre(q)
+    foot = [p for p in (lerp(u, v, k / 6) for u, v in zip(path, path[1:]) for k in range(6)) if math.hypot(p[0] - cx, p[2] - cz) < q["R"] + 45]
+    foot = foot[::4] + ([foot[-1]] if (len(foot) - 1) % 4 else [])
+    a.add("chute_foot", road([(x, y - 60, z) for x, y, z in foot], 326, "ice_rock", thick=130), max_edge=1200)
 
 
 def crater(x, z, r, y, hgt):
     n = 14 if r > 150 else 9
-    out = spin([(r * 1.5, y - 40), (r * 1.06, y + hgt), (r * 0.9, y + hgt), (r * 0.6, y + 8)], n, "moon").move(x, 0, z)
+    hgt = min(hgt, 0.21 * r)                                    # Mario runs over the rim
+    out = spin([(r * 1.6, y - 40), (r * 1.5, y), (r * 1.06, y + hgt), (r * 0.9, y + hgt), (r * 0.6, y + 8)], n, "moon").move(x, 0, z)
     f = Mesh().face(*[(x + p[0], y + 8, z + p[1]) for p in circle(0, 0, r * 0.6, n, start=0)], mat="crater",
                     uv=[(0.5 + p[0] / r / 1.2, 0.5 + p[1] / r / 1.2) for p in circle(0, 0, r * 0.6, n, start=0)])
     return out + f
@@ -790,7 +816,8 @@ def crescent():
     pad = boulder(q["R"], 260, 77, "moon_rock", "moon")
     pad = at(pad, q["a"], q["r"], q["y"])
     solid("crescent_pad", pad, pad.remove(lambda n, c: n[1] < -0.45))
-    a.add("crescent", at(body.move(0, -floor_y - 6, 0), q["a"], q["r"], q["y"]))
+    moon = lambda: at(body.move(0, -floor_y - 6, 0), q["a"], q["r"], q["y"])
+    solid("crescent", moon(), plumb(moon()))
     a.light(x, y + 330, z, (1, 0.85, 0.5), 700, 0.6)
 
 
@@ -824,13 +851,13 @@ def towers():
     wood += tube([(-48, 148, -60), (48, 148, -60)], 7, 4, "walnut") + tube([(-54, 88, 36), (54, 88, 36)], 7, 4, "walnut")
     seat = [(0, 146, -60), (0, 96, -36), (0, 58, -8), (0, 54, 14), (0, 88, 38)]
     chair = wood + strip(seat, 88, "canvas")
-    chair = chair.rot_y(200).move(-150, 0, 120)
+    chair = chair.rot_y(200).move(-172, 0, 158)
     glass = Mesh()
     for i in range(3):
         glass += tube([P(120 * i + 20, 62, 0), (0, 128, 0)], 6, 4, "walnut", caps=False)
     glass += spin([(16, -90), (16, -20), (22, -20), (22, 40), (28, 40), (28, 100), (0, 96)], 8, ["gold", "gold", "enamel", "gold", "enamel", "gold"]).rot_x(72).move(0, 140, 0)
-    glass = glass.rot_y(180).move(130, 0, 150)
-    hulls = spin([(60, 0), (60, 90), (0, 90)], 6, "walnut").move(-150, 0, 120) + spin([(34, 0), (34, 130), (0, 130)], 6, "walnut").move(130, 0, 150)
+    glass = glass.rot_y(180).move(158, 0, 200)
+    hulls = spin([(60, 0), (60, 90), (0, 90)], 6, "walnut").move(-172, 0, 158) + spin([(34, 0), (34, 100), (0, 190)], 6, "walnut").move(158, 0, 200)
     solid("lookout_things", at(chair + glass, LOOKOUT["a"], LOOKOUT["r"], y), at(hulls, LOOKOUT["a"], LOOKOUT["r"], y), max_edge=2000)
 
 
@@ -877,7 +904,7 @@ def far_net():
     """Hangs under the violet world; a glowing rose in its middle leads back to the comet's dock."""
     x, y, z = FAR_NET["c"]
     R, n = FAR_NET["R"], 20
-    a.add("far_net", spin([(R, 0), (R * 0.62, -70), (240, -98)], n, "net").move(x, y, z), max_edge=1200, ao=False)
+    netting("far_net", spin([(R, 0), (R * 0.62, -70), (240, -98)], n, "net").move(x, y, z), 1200)
     a.add("far_net_middle", spin([(260, -110), (260, -96), (0, -96)], n, ["brass", "enamel"]).move(x, y, z), ao=False)
     s = quad((-210, -94, 210), (210, -94, 210), (210, -94, -210), (-210, -94, -210), "rose")
     s.faces[0].uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
@@ -973,7 +1000,7 @@ def balcony():
     # telescope: walk up the barrel
     tx, tz = TELESCOPE
     a.add("telescope_foot", (cylinder(0, y, 0, 270, 24, 12, "ivory") + cylinder(0, y + 24, 0, 200, 24, 12, "ivory")   # low enough to run over: the chart's stairs end here
-                             + spin([(130, y + 48), (124, y + 78), (68, y + 130), (55, y + 330), (90, y + 360), (0, y + 370)], 10, "brass")).move(tx, 0, tz))
+                             + spin([(130, y + 48), (124, y + 78), (61, y + 130), (61, y + 330), (90, y + 360), (0, y + 370)], 10, "brass")).move(tx, 0, tz))
     pitch, l0, l1 = 19, -520, 1000
     barrel = Mesh()
     seg = [(l0, 100), (l0 + 90, 100), (l0 + 90, 118), (-120, 118), (-120, 140), (420, 140), (420, 165), (l1 - 90, 165), (l1 - 90, 190), (l1, 190)]

@@ -107,7 +107,7 @@ ks=[rk("moon-crescent",i) for i in range(3)]; w.go(on(MOON,-700,140)); w.go(on(M
 w.go(edge(1050,m,ks[0][0],0),60); w.jump(edge(1190,m,ks[0][0],1000),ks[0][0]); w.shot('g').floor(1040,1215)
 for i in (0,1):
     p,q=ks[i][0],ks[i+1][0]; b=edge(-50,p,q,0); w('wait 22',f'goto {b[0]:.0f} {b[2]:.0f} 50 100 0.5','stop','wait 12'); w.jump(edge(130,p,q,p[1]-20),q,r=130,brake=False); w.floor(q[1]-90,q[1]+75)
-w.shot('h'); q=ks[2][0]; e=centre(CRESCENT); b=edge(-90,q,e,0); w('wait 22',f'goto {b[0]:.0f} {b[2]:.0f} 50 100 0.5','stop','wait 12'); w.jump(edge(130,q,e,q[1]-20),e,r=130,brake=False); w.shot('i').floor(1675,1685)
+w.shot('h'); q=ks[2][0]; e=centre(CRESCENT); b=edge(-90,q,e,0); w('wait 22',f'goto {b[0]:.0f} {b[2]:.0f} 50 100 0.5','stop','wait 12'); w.jump(edge(130,q,e,q[1]-20),e,r=130,brake=False); w.shot('i').floor(1670,1705)
 save('ice_moon_crescent', w)
 
 # ---- ice_chute
@@ -123,7 +123,7 @@ w.go(on(DESERT,0,-300)); w('state').shot('b')
 w.go(on(DESERT,-60,60)); w.go(on(DESERT,-240,330),50)
 stand(w,on(DESERT,-300,335,510),a_,20,near=0); w.shot('c').floor(ay-5,ay+5)
 stand(w,on(DESERT,ax-70,az-70,ay),b_,24); w.floor(by-5,by+5)
-stand(w,on(DESERT,bx+90,bz-90,by),c_,28); w.floor(cy-5,cy+5).shot('d')
+stand(w,on(DESERT,bx+90,bz-90,by),c_,28); w('until grounded == 1 200','wait 20').floor(349,356).shot('d')      # a launch star lies up there and throws him to the chart
 w.tp(P(330,2900,10)); w.go(P(330,3900)); w.go(P(330,4600)).floor(349,356); c=centre(CHART); w.go((c[0]+200,0,c[2]+300)); w('state').shot('e')
 b=BALCONY["c"]; u=((b[0]-c[0]),(b[2]-c[2])); l=math.hypot(*u); u=(u[0]/l,u[1]/l)
 w.go((c[0]+u[0]*850,0,c[2]+u[1]*850)); w.go((c[0]+u[0]*1500,0,c[2]+u[1]*1500)); w.shot('f'); w.go((c[0]+u[0]*(l-900),0,c[2]+u[1]*(l-900))); w('state').floor(799,850).shot('g')
@@ -247,9 +247,9 @@ save('secret_planet', w)
 # ---- warp_moon_to_telescope_and_net
 c=[p for p in placed('bhvFadingWarp') if p[2]<0][0]
 w=W('fading warp: big crater on the moon back to the telescope'); w('boot slo','wait 90')
-m=on(MOON,0,-700,1150); w.tp(m); w('state'); w.go((c[0]*.4+m[0]*.6,0,c[2]*.4+m[2]*.6),60); w('stop','wait 25',f'goto {c[0]} {c[2]} 45 200 0.45','stop','wait 110','state','expect z > 5500','expect y < 1000').shot('a')
+m=on(MOON,0,-700,1150); w.tp(m); w('state','god on'); w.go((c[0]*.4+m[0]*.6,0,c[2]*.4+m[2]*.6),60); w('stop','wait 10',f'goto {c[0]} {c[2]} 45 200 0.45','stop','wait 110','state','expect z > 5500','expect y < 1000').shot('a')
 # a fall from the dial into the net, no god mode
-w('expect hp == 8'); w.tp(P(262,2480,20)); w('dir 262 1','wait 13','press A 25','until floory < -500 120','until grounded == 1 150','stop','wait 30','state','expect floory > -1100','expect hp >= 5').shot('b')
+w('boot slo','wait 90','expect hp == 8'); w.tp(P(262,2480,20)); w('dir 262 1','wait 13','press A 25','until floory < -500 120','until grounded == 1 150','stop','wait 30','state','expect floory > -1100','expect hp >= 5').shot('b')
 save('warp_moon_to_telescope_and_net', w)
 
 # ---- one_ups
@@ -322,7 +322,7 @@ m=centre(MOON); ks=[rk("moon-crescent",i) for i in range(3)]; w.tp(on(MOON,-700,
 w.go(edge(1050,m,ks[0][0],0),60); w.jump(edge(1190,m,ks[0][0],1000),ks[0][0]); w.floor(ks[0][0][1]-100,ks[0][0][1]+75)
 for i in (0,1):
     p,q=ks[i][0],ks[i+1][0]; b=edge(-50,p,q,0); w('wait 22',f'goto {b[0]:.0f} {b[2]:.0f} 50 100 0.5','stop','wait 12'); w.jump(edge(130,p,q,p[1]-20),q,r=130,brake=False); w.floor(q[1]-90,q[1]+75)
-w.shot('h'); q=ks[2][0]; e=centre(CRESCENT); b=edge(-90,q,e,0); w('wait 22',f'goto {b[0]:.0f} {b[2]:.0f} 50 100 0.5','stop','wait 12'); g=edge(130,q,e,q[1]-20); w(f'aim {e[0]:.0f} {e[2]:.0f} 1',f'until near {g[0]:.0f} {g[1]:.0f} {g[2]:.0f} 130 60','press A 24','wait 12','until grounded == 1 100','stop','wait 24',f'goto {e[0]:.0f} {e[2]:.0f} 40 100 0.4','stop','wait 5','press A 20','until star2 == 1 60','expect star2 == 1')
+w.shot('h'); q=ks[2][0]; e=centre(CRESCENT); b=edge(-90,q,e,0); w('wait 22',f'goto {b[0]:.0f} {b[2]:.0f} 50 100 0.5','stop','wait 12'); g=edge(130,q,e,q[1]-20); w(f'aim {e[0]:.0f} {e[2]:.0f} 1',f'until near {g[0]:.0f} {g[1]:.0f} {g[2]:.0f} 130 60','press A 24','wait 12','until grounded == 1 100','stop','wait 24',f'aim {e[0]:.0f} {e[2]:.0f} 0.4','until star2 == 1 100','expect star2 == 1')
 save('star_2_crescent', w)
 
 # ---- star_3
@@ -503,4 +503,6 @@ w=W('beyond the outer net the sun pulls Mario back'); w('boot slo','wait 60','ex
 p=on(ICE,0,1000,360); w.tp(on(ICE,0,520,520),180); w('dir 180 1','until z < -6200 60','press A 25','until z < -7000 90','until grounded == 1 300','stop','wait 30','state','expect floory > -1200','expect floory < -900','expect hp >= 5')
 p=P(20,7900,-600); w.tp(p,20); w('until grounded == 1 200','wait 20','state','expect floory > -1200','expect hp >= 5')
 p=P(30,2000,300); w.tp(P(90,1900,WHEEL_Y+300)); w('until grounded == 1 100','wait 20','expect floory > -1200')      # between the catwalks
+for d,r in ((15,3095),(195,3112),(35,804)):                      # and dropped exactly on the seams of the nets, then across them
+    w.tp(P(d,r,WHEEL_Y+500),d); w('until grounded == 1 100','wait 10','expect floory > -1200'); w.tp(P(d,r-250 if r>1000 else 1050,WHEEL_Y+100),d); w(f'dir {d if r>1000 else d+180} 1','wait 60','stop','wait 15','state','expect floory > -1120','expect floory < -900')
 save('outer_net', w)

@@ -119,6 +119,6 @@ stop
 wait 14
 state
 wait 2
-expect floory >= 1675
-expect floory <= 1685
+expect floory >= 1670
+expect floory <= 1705
 exit

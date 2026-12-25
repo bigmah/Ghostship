@@ -59,10 +59,7 @@ wait 12
 until grounded == 1 100
 stop
 wait 24
-goto -4824 1804 40 100 0.4
-stop
-wait 5
-press A 20
-until star2 == 1 60
+aim -4824 1804 0.4
+until star2 == 1 100
 expect star2 == 1
 exit

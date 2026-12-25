@@ -953,7 +953,7 @@ void bhv_slo_launch_star_loop(void) {
     top->oFaceAngleYaw += 0x300;
     switch (o->oAction) {
         case LAUNCH_READY:
-            if (r < 170.0f && dy > -30.0f && dy < 90.0f && (m->action & ACT_GROUP_MASK) != ACT_GROUP_CUTSCENE
+            if (r < 130.0f && dy > -30.0f && dy < 90.0f && !(m->action & ACT_FLAG_AIR) && (m->action & ACT_GROUP_MASK) != ACT_GROUP_CUTSCENE
                 && !(m->action & (ACT_FLAG_INTANGIBLE | ACT_FLAG_INVULNERABLE)) && m->heldObj == NULL) {
                 m->pos[0] = o->oPosX;
                 m->pos[2] = o->oPosZ;
