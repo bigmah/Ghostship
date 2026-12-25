@@ -64,8 +64,9 @@ stick 0 80
 wait 30
 stop
 wait 20
-stick 60 0
-wait 13
+stick 40 0
+until yaw > 0 60
+until yaw < 167 60
 stop
 wait 5
 press A 12

@@ -68,9 +68,9 @@ def enemies(k):
     for x, z in ((1150, -1900), (-1500, -3300), (3450, 1500)):
         put("MODEL_BLACK_BOBOMB", "bhvBobomb", x, z)
     # the dead staff
-    for x, z in ((-4900, 3000), (-2750, 3900)):
+    for x, z in ((-4900, 3000), (-4700, 4000)):      # both west of the camp fire: the washing poles are quiet except in act 5
         put("MODEL_BOO", "bhvBoo", x, z)
-    for x, z in ((-3500, 4300), (-4700, 4000), (-3100, 2950), (-2100, 3300)):
+    for x, z in ((-3500, 4300), (-2750, 3900), (-3100, 2950), (-2100, 3300)):
         put("MODEL_BOO", "bhvBoo", x, z, acts="ACT_5")
     put("MODEL_BOO", "bhvBoo", 5000, 4300, y=l.STEP_1)
     put("MODEL_BOO", "bhvBoo", 4450, 3000, acts="ACT_1 | ACT_4 | ACT_6", y=l.STEP_1)
