@@ -34,6 +34,7 @@
 #include "save_file.h"
 #include "sound_init.h"
 #include "rumble_init.h"
+#include "cc_objects.h"
 
 #include "port/events/list/PlayerEvent.h"
 #include "port/mods/PortEnhancements.h"
@@ -1430,11 +1431,13 @@ void set_submerged_cam_preset_and_spawn_bubbles(struct MarioState *m) {
                 set_camera_mode(m->area->camera, CAMERA_MODE_CLOSE, 1);
             }
         } else {
-            if ((heightBelowWater > 800.0f) && (camPreset != CAMERA_MODE_BEHIND_MARIO)) {
+            f32 dive = cc_dive_depth();
+
+            if ((heightBelowWater > dive) && (camPreset != CAMERA_MODE_BEHIND_MARIO)) {
                 set_camera_mode(m->area->camera, CAMERA_MODE_BEHIND_MARIO, 1);
             }
 
-            if ((heightBelowWater < 400.0f) && (camPreset != CAMERA_MODE_WATER_SURFACE)) {
+            if ((heightBelowWater < dive / 2.0f) && (camPreset != CAMERA_MODE_WATER_SURFACE)) {
                 set_camera_mode(m->area->camera, CAMERA_MODE_WATER_SURFACE, 1);
             }
 
