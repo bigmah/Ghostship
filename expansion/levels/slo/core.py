@@ -64,6 +64,8 @@ def core_room():
           + spin([(1010, 0), (POOL_R + 90, 0)], n, [("dial", 1, 0, 1)], start=7.5))
     b.add("pool_rim", spin([(POOL_R + 90, 0), (POOL_R + 55, 22), (POOL_R, 14), (POOL_R, -70)], n, ["gold", ("band", 2, 0, 1), "core_brass"], start=7.5))   # low, so that Bullies fall in
     b.add("pool", spin([(POOL_R, -56), (320, -56), (0, -56)], 16, "lava", smooth=False), ao=False)
+    for f in b.parts[-1].mesh.faces:
+        f.uv = None                                             # flat, without a seam
 
 
 def slab(section, d0, d1, k, mats, cap):

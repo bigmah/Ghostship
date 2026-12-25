@@ -345,7 +345,7 @@ def wheel():
         path = [P(d, 510 + (WHEEL_R0 + 10 - 510) * i / 3, y) for i in range(4)]
         a.add(f"spoke_{d}", road(path, 260, {"top": "spoke", "side": "brass", "bottom": "brass_dark"}, thick=60))
         a.add(f"spoke_{d}_tube", tube([(p[0], y - 100, p[2]) for p in path], 48, 4, "brass_dark", caps=False), col=False)
-    a.add("spoke_ring", spin([(400, y - 60), (820, y - 60), (820, y), (400, y)], 16, ["brass_dark", ("mould", 1, 0, 1), ("dial", 1, 0, 1)]))
+    a.add("spoke_ring", spin([(0, y - 60), (820, y - 60), (820, y), (400, y), (330, y), (0, y)], 16, ["brass_dark", ("mould", 1, 0, 1), ("dial", 1, 0, 1), ("band", 1, 0, 1), ("gear", 0.5, 0, 1)]))
     arrows()
     lost_things()
 
@@ -404,6 +404,7 @@ def net():
     ropes = Mesh()
     for i in range(18):
         ropes += tube([(3105, -200, 0), (3120, -960, 0)], 11, 4, "cream", caps=False).rot_y(20 * i + 5)
+    a.add("inner_net", spin([(NET[0][0], NET[0][1]), (2700, WHEEL_Y - 70), (1000, WHEEL_Y - 70), (815, WHEEL_Y - 8)], n // 2, "net", start=5), max_edge=2400, ao=False)   # between the catwalks
     # and one round the outside, for those who fall off the planets, the little moons and the rings
     m = WHEEL_N
     a.add("outer_net", spin([(WHEEL_R1 - 30, WHEEL_Y - 30), (6500, WHEEL_Y - 60), (OUTER_NET_R, WHEEL_Y + 130)][::-1], m, "net"), max_edge=1500, ao=False)
