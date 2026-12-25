@@ -198,12 +198,11 @@ GOLD = ("#6a3d14", "#a86a18", "#dc9f26", "#f6cb48", "#fff0a0")
 OLIVE = ("#2e331c", "#4c5524", "#748030", "#a3a644", "#d2cc70")
 
 
-def tree_shadow():
-    """The same outline as a soft shadow: grey + alpha."""
-    t = blob_tree(ORANGE, 1)
-    a = tg.blur(np.pad(t[..., 3], 4)[..., None], 1)[4:-4, 4:-4, 0]
-    a[:, 0] = a[:, -1] = 0; a[0] = 0
-    return np.dstack([np.ones((64, 64, 3), np.float32), np.clip(a, 0, 1)])
+def shade_edge():
+    """The rim of a shadow: clear on the left, full on the right."""
+    x, _ = np.meshgrid((np.arange(32) + .5) / 32, np.arange(8))
+    t = np.clip((x - .06) / .82, 0, 1)
+    return np.dstack([np.ones((8, 32, 3)), t * t * (3 - 2 * t)]).astype(np.float32)
 
 
 def treeline(seed=1):
@@ -247,6 +246,142 @@ def fringe(top="#b9a43e"):
     m = (y < hang) * 1.0
     img = shade(g, 1.08 - 0.62 * np.clip(y / hang, 0, 1))
     return bleed(np.dstack([img, m]).astype(np.float32))
+
+
+def leaf_fringe(colors, seed, long=.9, n=150, base="#5a4a1e", w=64, h=32):
+    """Creepers that hang over a wall in strands, thick at the top."""
+    k = 4
+    W, H = w * k, h * k
+    x, y = np.meshgrid((np.arange(W) + .5) / W, (np.arange(H) + .5) / H)
+    img, r = np.zeros((H, W, 4), np.float32), rnd(seed)
+    m = (y < .16 + .10 * noise(W, H, 16, seed, cells_y=1)) * 1.0
+    img = draw(img, m, base)
+    strands = [(r.random(), .35 + (long - .35) * r.random() ** 1.2) for _ in range(15)]
+    for i in range(n):
+        if i % 3:
+            cx, end = strands[i % len(strands)]
+            cy = r.random() * end
+            cx += .012 * math.sin(cy * 14 + i % 7) + .012 * (r.random() - .5)
+        else:
+            cx, cy = r.random(), .20 * r.random()
+        s, a = (.022 + .012 * r.random()) * (1.15 - .5 * cy), r.random() * math.pi
+        dx, dy = ((x - cx + .5) % 1 - .5), (y - cy) * h / w
+        u, v = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+        c = rgb(colors[int(r.integers(len(colors)))]) * (1.12 - .45 * cy)
+        img = draw(img, np.clip((1.25 - np.hypot(u / s, v / s / .7)) * 3, 0, 1), np.clip(c * .45, 0, 1))
+        img = draw(img, np.clip((1 - np.hypot(u / s, v / s / .7)) * 3, 0, 1), np.clip(c, 0, 1))
+        img = draw(img, np.clip((.5 - np.hypot((u + s * .3) / s, (v + s * .2) / s / .7)) * 3, 0, 1), np.clip(c * 1.35, 0, 1), .8)
+    return bleed(down(np.clip(img, 0, 1), w, h))
+
+
+def hay_fringe():
+    """Thatch: a combed edge of straw."""
+    w, h, k = 64, 16, 4
+    W, H = w * k, h * k
+    x, y = np.meshgrid((np.arange(W) + .5) / W, (np.arange(H) + .5) / H)
+    comb = noise(W, H, 60, 2, cells_y=2) * .6 + noise(W, H, 24, 5, cells_y=1) * .4
+    hang = .62 + .20 * noise(W, H, 40, 4, cells_y=1) + .16 * np.sin(x * math.tau * 5) * .6
+    img = ramp(np.clip(comb * 1.15 - .1 + .15 * (1 - y), 0, 1), "#7a5418", "#b98a34", "#e2b854", "#f8e09a")
+    img = shade(img, 1.1 - .55 * np.clip(y / hang, 0, 1) ** 2)
+    img = np.where((np.abs(y - .30) < .035)[..., None], rgb("#8a4a26") * (.8 + .4 * noise(W, H, 50, 9, cells_y=1))[..., None], img)
+    return bleed(down(np.dstack([img, (y < hang) * 1.0]).astype(np.float32), w, h))
+
+
+def earthbank():
+    """Second terrace: a cut bank of red earth with stones and roots. v runs once from foot to top."""
+    w, h, k = 64, 64, 3
+    W, H = w * k, h * k
+    x, y = np.meshgrid((np.arange(W) + .5) / W, (np.arange(H) + .5) / H)
+    wob = .05 * noise(W, H, 5, 3, cells_y=2)
+    strata = np.interp(((y + wob) * 1.0) % 1, np.linspace(0, 1, 24), rnd(12).random(24))
+    n = fbm(W, H, 7, 4, 5)
+    img = ramp(np.clip(.26 + .30 * strata + .55 * (n - .3), 0, 1), "#54261c", "#8a4a30", "#b06a42", "#d29562")
+    img = shade(img, 1.06 - .42 * np.clip((.30 - y) / .30, 0, 1) - .18 * np.clip((y - .8) / .2, 0, 1))
+    r = rnd(21)
+    for i in range(22):  # stones stick out of it, bigger ones at the foot
+        cy = .30 + .68 * r.random() ** .7
+        cx, a, b = r.random(), (.030 + .045 * r.random()) * (.6 + .7 * cy), .55 + .3 * r.random()
+        dx, dy = (x - cx + .5) % 1 - .5, y - cy
+        d = np.hypot(dx / a, dy / a / b) + .16 * (noise(W, H, 18, 40 + i) - .5)
+        c = rgb(("#a8988c", "#c2a888", "#8d7f86", "#b99a7c")[i % 4])
+        img = draw(img, np.clip((1.22 - d) * 4, 0, 1), "#3e1d1c", .75)
+        img = draw(img, np.clip((1 - d) * 5, 0, 1), c * .78)
+        img = draw(img, np.clip((.72 - np.hypot((dx + a * .16) / a, (dy + a * b * .22) / a / b)) * 5, 0, 1), np.clip(c * 1.16, 0, 1))
+    for i in range(13):  # roots, hanging from the turf
+        cx, end, amp, f, th = r.random(), .28 + .52 * r.random(), .02 + .03 * r.random(), 5 + 7 * r.random(), .006 + .008 * r.random()
+        c = cx + amp * np.sin(y * f * 2 + i) + (r.random() - .5) * .25 * y
+        t = th * np.clip(1.15 - y / end, 0, 1) ** .6
+        dx = (x - c + .5) % 1 - .5
+        m = (y < end)
+        img = draw(img, m * np.clip((t * 1.7 - np.abs(dx - .006)) * W * .7, 0, 1), "#3a1c18", .8)
+        img = draw(img, m * np.clip((t - np.abs(dx)) * W * .8, 0, 1), "#c08a5a")
+        img = draw(img, m * np.clip((t * .4 - np.abs(dx + t * .4)) * W, 0, 1), "#ecbd84")
+    return np.clip(img, 0, 1).reshape(h, k, w, k, 3).mean((1, 3)).astype(np.float32)
+
+
+def palisade():
+    """Third terrace: upright logs, tied to two rails. v runs once from foot to top."""
+    w, h, k = 64, 64, 3
+    W, H = w * k, h * k
+    x, y = np.meshgrid((np.arange(W) + .5) / W, (np.arange(H) + .5) / H)
+    N = 6
+    img, r = solid(W, H, "#241019"), rnd(8)
+    grain = noise(W, H, 48, 3, cells_y=4) * .6 + noise(W, H, 20, 5, cells_y=9) * .4
+    for i in range(N):
+        cx, half, top = (i + .5) / N + .008 * math.sin(i * 2.1), .5 / N * .93, .05 + .07 * r.random()
+        u = ((x - cx + .5) % 1 - .5) / half
+        edge = top + .055 * np.abs(u) ** 1.4  # cut to a blunt point
+        m = (np.abs(u) < 1) & (y > edge)
+        l = .60 - .34 * u - .30 * u * u + .42 * (grain - .5) - .14 * np.clip((y - .82) / .18, 0, 1)
+        c = ramp(np.clip(l, 0, 1), "#3a1f22", "#7a4a34", "#b57c50", "#e6b57e")
+        c = c * (.86 + .24 * r.random())
+        c = np.where((y < edge + .035)[..., None], rgb("#e9c391") * (1.0 - .25 * u)[..., None], c)
+        img = np.where(m[..., None], c, img)
+        ky, kx = .3 + .55 * r.random(), (r.random() - .5) * .7
+        d = np.hypot((u - kx) / .34, (y - ky) / .032)
+        img = draw(img, np.clip((1 - d) * 3, 0, 1) * m, "#4a2a22", .8)
+        img = draw(img, np.clip((.5 - d) * 4, 0, 1) * m, "#8a5a3c")
+    for ry in (.36, .78):  # the rails and the ropes that hold them
+        q = (y - ry) / .042
+        c = ramp(np.clip(.62 - .5 * q + .3 * (noise(W, H, 8, 14, cells_y=40) - .5), 0, 1), "#4a2a24", "#8f5c3c", "#cf9a66")
+        img = draw(img, np.clip((1 - np.abs(q - 1.3)) * 2, 0, 1), "#241019", .55)
+        img = np.where((np.abs(q) < 1)[..., None], c, img)
+        for i in range(0, N, 2):
+            u = ((x - (i + .5) / N + .5) % 1 - .5) / (.5 / N)
+            m = (np.abs(u) < .55) & (np.abs(q) < 1.5)
+            img = np.where(m[..., None], ramp(.5 + .5 * np.sin((u * 1.2 + q) * 9), "#8a6234", "#ecd08c"), img)
+    return np.clip(img, 0, 1).reshape(h, k, w, k, 3).mean((1, 3)).astype(np.float32)
+
+
+def whitestone():
+    """Fourth terrace, the miller's own: field stones under many coats of whitewash. v runs once from foot to top."""
+    w, h = 64, 64
+    img, r = solid(w, h, "#9c8674"), rnd(14)
+    grain = fbm(w, h, 8, 3, 16)
+    yy = 0
+    rows = (9, 11, 10, 12, 10, 12)
+    for ri, bh in enumerate(rows):
+        x0, off = 0, int(r.integers(64))
+        while x0 < w:
+            bw = int(r.integers(9, 18))
+            bw = w - x0 if w - x0 - bw < 8 else bw
+            xs, ys = (np.arange(bw - 1) + x0 + off) % w, np.arange(bh - 1) + yy
+            c = rgb(("#ead9bc", "#f4e6cc", "#e0cdb0", "#efdfc6")[r.integers(4)]) * (.93 + .1 * r.random())
+            if r.random() < .16:  # here the wash has come off
+                c = rgb(("#b08a6c", "#a3908a")[r.integers(2)])
+            b = solid(bw - 1, bh - 1, c) * (.88 + .2 * grain[np.ix_(ys, xs)])[..., None]
+            b[0] *= 1.07; b[-1] *= .86; b[:, -1] *= .9
+            for cy, cx in ((0, 0), (0, -1), (-1, 0), (-1, -1)):
+                b[cy, cx] = b[cy, cx] * .8
+            img[np.ix_(ys, xs)] = b
+            x0 += bw
+        yy += bh
+    x, y = grid(w, h)
+    img = mix(img, rgb("#fbf0d8"), .30 * noise(w, h, 6, 5))
+    damp = np.clip((y - .78 + .10 * noise(w, h, 9, 7, cells_y=1)) / .16, 0, 1)  # splashed at the foot, streaks from the top
+    img = mix(img, img * np.array([.72, .60, .50], np.float32), damp)
+    streak = np.clip((noise(w, h, 30, 11, cells_y=1) - .62) * 4, 0, 1) * np.clip(1 - y * 1.5, 0, 1)
+    return np.clip(mix(img, img * np.array([.70, .62, .55], np.float32), streak * .8), 0, 1).astype(np.float32)
 
 
 def corn():
@@ -884,6 +1019,8 @@ ALL = dict(meadow=meadow, litter=litter, road=road, dirt=dirt, soil=soil, stubbl
            tree_orange=lambda: blob_tree(ORANGE, 1), tree_crimson=lambda: blob_tree(CRIMSON, 5), tree_gold=lambda: blob_tree(GOLD, 9),
            poplar=poplar,
            treeline=treeline, bush_red=lambda: bush(CRIMSON, 3), bush_gold=lambda: bush(OLIVE, 7), fringe=fringe, corn=corn, tassels=tassels, pumpkin=pumpkin, vine=vine,
+           fringe_red=lambda: leaf_fringe(("#c0361f", "#e2632a", "#f2a13a", "#8f2320", "#d98a2c"), 5), fringe_ivy=lambda: leaf_fringe(("#7f8a34", "#a5a642", "#5f6c2a", "#f0a8b4", "#8f9a3a"), 9, .7),
+           fringe_hay=hay_fringe, earthbank=earthbank, palisade=palisade, whitestone=whitestone,
            reeds=reeds, lily=lily, tuft=tuft, cliff=cliff, drystone=drystone, redboards=lambda: boards("#b23a28", 4, 3), planks=lambda: boards("#a06a40", 4, 1, False),
            darkwood=lambda: boards("#6e4630", 4, 7, True), greyboards=lambda: boards("#8f8078", 4, 5, True), plaster=plaster, halftimber=halftimber, window=window,
            door=door, barn_door=barn_door, roof_red=lambda: roof("#b8492e", 1), roof_blue=lambda: roof("#5f6a94", 2), hay_side=hay_side, hay_end=hay_end,

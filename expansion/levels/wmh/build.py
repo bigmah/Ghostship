@@ -44,8 +44,7 @@ M("cliff", "cliff", 1000)
 M("drystone", "drystone", 560)
 M("fringe", "fringe", (640, 95), **CUT)
 M("water", "water", 760, layer="transparent", alpha=.80, scroll=(.05, .03), two_sided=True, tint=(1.0, .95, .92), shade=False, **LOOK)
-M("shadow", tint=(.20, .11, .30), layer="transparent_decal", alpha=.42, shade=False, **LOOK)
-M("shadow_tree", L.texture("tree_shadow", art.tree_shadow()), fit=True, clamp=True, tint=(.20, .11, .30), layer="transparent_decal", alpha=.46, shade=False, **LOOK)
+M("shadow", L.texture("shade_edge", art.shade_edge()), fit=True, clamp=True, tint=(.20, .11, .30), layer="transparent_decal", alpha=.44, shade=False, **LOOK)
 # stone, wood, metal
 M("stone", L.texture("slab", art.slabstone()), 380)
 M("cobble", L.texture("cobble", tg.cobble(32, 32, "#a89a94", "#5f5560", 18, 3)), 330)
@@ -117,6 +116,8 @@ M("vine", "vine", 210, two_sided=True, **CUT)
 M("treeline", "treeline", (900, 900), two_sided=True, foliage=True, **CUT)
 for k in ("tree_orange", "tree_crimson", "tree_gold", "poplar"):
     M(k, k, fit=True, clamp=True, shade=False, layer="alpha", collide=False, tint=(1, .96, .94))
+    for x_, alpha_ in (("a", .62), ("b", .26)):  # for lookout.c, when they stand in front of Mario
+        M(f"{k}_{x_}", k, fit=True, clamp=True, shade=False, layer="transparent", alpha=alpha_, collide=False, tint=(1, .96, .94))
 M("mush_red", "mushcap", (1, 1), **LOOK)
 M("mush_gold", "mushcap", (1, 1), tint=(1, .95, .35), **LOOK)
 M("mush_stem", tint=(1, .92, .80), **LOOK)

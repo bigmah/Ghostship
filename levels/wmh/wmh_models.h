@@ -31,3 +31,12 @@
 #define MODEL_WMH_CROW_DOWN    0x3C
 #define MODEL_WMH_STRAW        0x3D // a wisp of straw
 #define MODEL_WMH_ROPE         0x3E // of the lift: 1000 long, stands on the origin
+// the trees, half and mostly transparent, for lookout.c
+#define MODEL_WMH_TREE_ORANGE_A  0x3F
+#define MODEL_WMH_TREE_ORANGE_B  0x40
+#define MODEL_WMH_TREE_CRIMSON_A 0x41
+#define MODEL_WMH_TREE_CRIMSON_B 0x42
+#define MODEL_WMH_TREE_GOLD_A    0x43
+#define MODEL_WMH_TREE_GOLD_B    0x44
+#define MODEL_WMH_POPLAR_A       0x45
+#define MODEL_WMH_POPLAR_B       0x46

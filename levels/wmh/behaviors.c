@@ -39,6 +39,7 @@ const BehaviorScript name[] = { \
     END_LOOP(), \
 }
 
+THING(bhvWmhLookout, OBJ_LIST_SPAWNER, 100, bhv_wmh_lookout_loop); // before the machines: their shots win
 THING(bhvWmhSails, OBJ_LIST_SURFACE, 25000, bhv_wmh_sails_loop);
 PLATFORM(bhvWmhSailBoard, wmh_sail_board_collision, 1500, 20000, bhv_wmh_sail_board_loop);
 THING(bhvWmhBell, OBJ_LIST_LEVEL, 9000, bhv_wmh_bell_loop);

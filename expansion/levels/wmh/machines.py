@@ -93,7 +93,9 @@ for k in range(7):
 thing(a, "hay_bale", "bhvWmhHayBale", (2560, G(2560, 4100), 4100), "bale to push and to ride", 90, byte=6)
 thing(a, "hay_bale", "bhvWmhHayBale", (1480, G(1480, -5700), -5700), "bale to push and to ride", 0, byte=8)
 thing(a, None, "bhvWmhBaleCart", (1600, G(1600, 5520) + 150, 5520), "bales come loose here and roll down the yard road", acts=LATER)
-put(H.cart(0, 0, 0, load="hay"), 1530, G(1530, 5850), 5850, yaw=70, name="hay_cart")
+put(H.cart(0, 0, 0, load="hay"), 1480, G(1480, 5190), 5190, yaw=20, name="hay_cart")  # on the hill's side of the road
+
+thing(a, None, "bhvWmhLookout", (0, 0, 0), "the camera's helper: thins out trees, holds shots on some roads")
 
 # -- wind, leaves, crows
 thing(a, None, "bhvWmhWind", (P.STONE[0], P.STONE[3], P.STONE[1]), "gusts on the Old Stone, to the east", 90, byte=10)

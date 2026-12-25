@@ -26,6 +26,9 @@ extern const BehaviorScript bhvWmhLeafFall[];     // leaves in the air round Mar
 extern const BehaviorScript bhvWmhLeaf[];         // spawned
 extern const BehaviorScript bhvWmhCrow[];         // [coins it drops the first time]
 
+extern const BehaviorScript bhvWmhLookout[];      // the camera's helper in area 1: see-through trees, shots, the first picture (lookout.c)
+
+void bhv_wmh_lookout_loop(void);
 void bhv_wmh_sails_loop(void);
 void bhv_wmh_sail_board_loop(void);
 void bhv_wmh_bell_loop(void);

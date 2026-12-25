@@ -283,7 +283,7 @@ a.add("maze", corn, col=False, max_edge=1300, ao=False)
 a.add("maze_top", corn_top, col=False, ao=False, max_edge=1e9)
 a.collision("maze_walls", corn_col, "SURFACE_DEFAULT")
 for xa, za, xb, zb in runs:
-    shade.hull(box(xa, y, za, xb, y + HV + 40, zb))
+    shade.hull(box(xa, y, za, xb, y + 130, zb))  # lower than they are: a strip of shade along each row, not a dark maze
 mc = centre(2.5, 2.5)
 MID = (mc[0], mc[1])
 a.add("maze_mound", lathe([(330, -20), (250, 44), (0, 62)], 10, "straw", smooth=True).move(MID[0], y, MID[1] - 120))
@@ -305,7 +305,7 @@ for c_, r_, sx_, sz_ in ((0, 0, -1, -1), (3, 5, 1, 1), (4, 2, 1, -1)):  # things
 cx, cz, rx, rz = P.PATCH
 y = P.PATCH_Y
 # the big ones on the side of the mill, as a backdrop; those in the south and west are lower than the camera, which stands there
-GIANTS = [(-6420, -850, 190), (-5700, -880, 250), (-4900, -900, 280), (-3850, -220, 230), (-6480, -330, 135), (-6470, 330, 150), (-6500, 610, 110), (-6420, 1440, 190), (-6080, 1540, 130),
+GIANTS = [(-6420, -850, 190), (-5700, -880, 250), (-4900, -900, 280), (-3860, -170, 120), (-6480, -330, 135), (-6470, 330, 150), (-6500, 610, 110), (-6420, 1440, 190), (-6080, 1540, 130),
           (-4640, 1560, 150), (-4330, 1590, 115), (-3920, 1470, 180), (-3800, 780, 130)]
 giants = Mesh()
 for x, z, r in GIANTS:
@@ -379,7 +379,7 @@ def fence_run(pts, h=110):
 for run_ in ([(1080, 4900), (1130, 4350), (1330, 4000)], [(230, 4950), (330, 4300), (180, 3950)], [(1700, 4420), (2350, 4640), (3130, 4330)], [(6300, 3000), (6330, 3900), (5800, 4300), (4900, 4330)],
              [(3640, -2700), (3700, -2000), (3660, -1300)], [(-3730, -1330), (-3700, -1900), (-3640, -2500)], [(-1500, 5560), (-2600, 5560), (-3500, 5620)], [(950, -4680), (2000, -4280)], [(-1800, -4420), (-900, -4720)]):
     fence_run(run_)
-for x, z, yaw in ((1010, 3960, 180), (330, 2010, 0), (-1900, 1680, 60), (-3080, -900, 180), (-3130, -2500, 200), (3080, -650, 0), (-5250, 4900, 160), (-2300, -3650, 0), (2850, -4300, 180), (3300, 380, 180)):
+for x, z, yaw in ((1010, 3960, 180), (330, 2010, 0), (-1900, 1080, 60), (-3080, -900, 180), (-3700, -2790, 0), (3080, -650, 0), (-5250, 4900, 160), (-2300, -3650, 0), (2330, -3930, 180), (3300, 380, 180)):
     lamp(x, z, yaw)
 HAY = [(1900, 3560, 30), (2760, 3260, 75), (3050, 3620, 10), (2960, 2920, 50), (2050, 4020, 80)]
 for x, z, yaw in HAY:
@@ -443,7 +443,7 @@ for kind, x, ty, z, s in trees:
     if kind == PO:
         shade.hull(lathe([(20, 0), (170, 300), (190, 600), (60, 1000)], 8).move(x, ty, z))
     else:
-        shade.picture(x, ty, z, w_ * s, h_ * s, "shadow_tree")
+        shade.tree(x, ty, z, w_ * s, h_ * s)
     a.obj("MODEL_WMH_" + kind.upper(), "bhvTree", (x, ty, z), note="tree")
 
 bushes = Mesh()
@@ -560,8 +560,8 @@ a.add("shadows_walls", shade.cast(walls), col=False, ao=False, max_edge=1e9)
 
 # == models of the trees; machines.py has the others, and what stands where
 for kind, (w_, h_) in SIZE.items():
-    m_ = L.model(kind, billboard=True, cull=1400)
-    m_.add("tree", picture(0, h_ / 2 - 12, 0, w_, h_, kind))
+    for k_ in (kind, kind + "_a", kind + "_b"):
+        L.model(k_, billboard=True, cull=1400).add("tree", picture(0, h_ / 2 - 12, 0, w_, h_, k_))
 a.obj("MODEL_CASTLE_WOODEN_DOOR", "bhvDoorWarp", (mx0, P.TOP, mz0 + 668), 0, "0x00010000", note="into the windmill")
 a.obj("MODEL_CASTLE_WOODEN_DOOR", "bhvDoorWarp", (mx0 + 462, P.TOP + 1180, mz0), 90, "0x00020000", note="from the gallery into the windmill")
 print("maze: gate between", GATE, "way", {k: v for k, v in sorted(dist(maze_open, (5, 5)).items())})
