@@ -77,6 +77,8 @@ def build(L):
     for x, z in ((-4300, 1000), (-4400, 200), (-4300, -600), (-4700, -1300), (-5400, -1350), (-5900, -800)):
         a.obj("MODEL_BLUE_COIN", "bhvHiddenBlueCoin", (x, q(x, z), z))
 
+    ring(a, -5950, 1200, -4250)     # round the lamp on the night table, beside milk and cookies
+
     # aquarium: a ring over the ruin, a line through its gate
     ring(a, 2050, 800, -5980, True)
     line(a, 2050, 330, -5980, -24, True)

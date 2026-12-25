@@ -1,0 +1,11 @@
+# Against the side of the dancing top: it shoves him about, it doesn't squash him.
+boot tbt 1
+wait 40
+tp 2200 5 2950 180
+wait 20
+aim 2200 2200
+wait 40
+stop
+wait 260
+expect hp == 8
+expect y < 5

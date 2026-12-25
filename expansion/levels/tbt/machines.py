@@ -337,7 +337,8 @@ def mobile(L):
     for x, z, r in ((-190, 100, 130), (0, 130, 150), (190, 100, 130), (-190, -100, 130), (0, -130, 150), (190, -100, 130)):
         cl += sphere(x, -52, z, r, 9, 6, "cloth_white", 66)
     cl = cl.paint(col=lambda p: lerp((0.80, 0.76, 0.98), (1, 1, 1), smoothstep(-100, 0, p[1])))
-    out += cl.move(0, y - 160, -R) + strings(0, -R, 0, y - 160)
+    m.add("cloud", cl.move(0, y - 160, -R), col=False, ao=False)
+    out += strings(0, -R, 0, y - 160)
     col += cbox(0, y - 250, -R, 560, 90, 380)
     out += sphere(-R, y - 40, 0, 190, 10, 6, "plastic_blue") + lathe([(330, y - 50), (240, y - 40), (240, y - 40.1), (330, y - 50.1)], 14, "plastic_pink", -R, 0, False) + strings(-R, 0, 0, y + 150)
     col += cylinder(-R, y - 50, 0, 320, 12, 8) + cylinder(-R, y - 38, 0, 170, 150, 6)

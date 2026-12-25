@@ -1,0 +1,17 @@
+# Through the painting: the camera shows the room, Mario falls into it, the first dialog comes over it, then he can walk.
+boot tbt 1
+wait 60
+warp tbt 1 0x0A
+until grounded == 1 120
+shot arrival.png
+wait 60
+press A 3
+wait 30
+press A 3
+wait 60
+press A 3
+wait 60
+goto -2300 5000 60 120
+stop
+wait 40
+state

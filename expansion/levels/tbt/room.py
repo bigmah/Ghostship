@@ -427,6 +427,24 @@ def night_table(L, a):
         out += box(x + 650, 190 + i * 470, z - 600, x + 672, 600 + i * 470, z + 600, f"paint_{c}", skip=("left",))
         out += sphere(x + 720, 395 + i * 470, z, 70, 8, 5, "paint_yellow")
     out += lathe([(260, h), (270, h + 60), (120, h + 130), (170, h + 300), (110, h + 480), (45, h + 560), (45, h + 700)], 12, "paint_blue", x, z)
+    # milk and cookies: one of them is bitten into
+    px, pz = -5570, -3790
+    out += lathe([(120, 0), (232, 26), (226, 34), (110, 12), (0, 12)], 16, ["paint_white", "paint_teal", "paint_white", "paint_white"], px, pz, False).move(0, h, 0)
+    for i, (dx, dz, y, yaw) in enumerate(((-70, 40, 14, 20), (75, 50, 14, 80), (5, -75, 14, 140), (10, 20, 52, 200))):
+        rim_ = [(96 * math.sin(TAU * k / 14), 96 * math.cos(TAU * k / 14)) for k in range(14)]
+        if i == 3:
+            rim_[4:7] = [(60, -5), (38, -28), (50, -52)]
+        ck = prism(rim_, 0, 36, {"side": "cookie_side", "top": "cookie", "bottom": "cookie_side"})
+        for k in range(6):
+            t, r = k * 2.4, 22 + 11 * k
+            if i != 3 or not (math.sin(t) > 0.3 and math.cos(t) < 0.4):
+                ck += sphere(r * math.sin(t) * 0.95, 35, r * math.cos(t) * 0.95, 13, 5, 3, "oak_dark", 9)
+        out += ck.rot_y(yaw).move(px + dx, h + y, pz + dz)
+    mx, mz = -5480, -4700
+    out += lathe([(92, 8), (112, 250), (0, 250)], 14, ["snow", "snow"], mx, mz).move(0, h, 0)
+    a.add("milk_glass", lathe([(0, 0), (100, 0), (124, 350)], 14, "glass", mx, mz).move(0, h, 0), col=False, ao=False)
+    a.collision("milk_col", cylinder(mx, h, mz, 118, 350, 8) + cylinder(px, h, pz, 200, 30, 10, None, 170) + cylinder(px, h + 30, pz, 110, 58, 8))
+    a.add("milk_shadow", toys.shade(mx, mz, 330, y=h + 1.5) + toys.shade(px, pz, 600, y=h + 1.5) + toys.shade(x, z, 760, y=h + 1.5), max_edge=2600)
     a.add("night_table", out, col=False)
     shade_ = lathe([(560, h + 620), (330, h + 1420)], 14, "lampshade", x, z)
     shade_ += lathe([(330, h + 1420), (560, h + 620)], 14, "lampshade", x, z)

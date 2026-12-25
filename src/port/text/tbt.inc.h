@@ -77,7 +77,12 @@ DIALOG(DIALOG_185, 5, 30,
        "bookcase, very far up.\n"
        "Eight red coins are used\n"
        "as bookmarks here. Please\n"
-       "return them.")
+       "return them.\n"
+       "\n"
+       "The paper plane up there\n"
+       "is waiting for a pilot.\n"
+       "It only knows one way:\n"
+       "past the moon, to bed.")
 
 // jack-in-the-box
 DIALOG(DIALOG_186, 5, 30,
