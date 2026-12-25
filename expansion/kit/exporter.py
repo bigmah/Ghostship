@@ -496,7 +496,7 @@ class Writer:
     def collision(self, group, limit=None):
         """Welded integer collision. -> (symbol or None, room bytes)"""
         level, name = self.level, f"{self.level.name}_{group.name}_collision"
-        tris, index, verts, dropped, kept = [], {}, [], 0, []
+        index, verts, dropped, kept = {}, [], 0, []
         inset = self.ceiling_shift(group) if level.ceiling_inset else {}
         for part in group.parts:
             if not part.col:
@@ -528,27 +528,29 @@ class Writer:
                     if m and m["two_sided"] and part.vis and abs(n0[1]) < 0.99:
                         orders += [t[::-1] for t in orders]
                     kept += [(list(o), surface, force, part.room) for o in orders]
+        # Floors that start at the same height are found in the order they are loaded: put the flat ones before the steep ones.
+        def load_order(k):
+            o, surface, force, _ = k
+            ny, ys = norm(polygon_normal(o))[1], [p[1] for p in o]
+            return (0, -max(ys), -min(ys)) if ny > 0.005 else (1, min(ys), max(ys)) if ny < -0.005 else (2, surface, force or 0)
+        kept.sort(key=load_order)
         # Which corner comes first decides which of two floors above each other the game finds, see floor_order.py.
         first, hidden = first_corners([tuple(k[0]) for k in kept])
         if hidden > 20:
             print(f"  {group.name}: {hidden} spots of 16x16 units where a lower floor hides a higher one (split the lower one)")
+        tris = []
         for (o, surface, force, room), k in zip(kept, first):
-            o = o[k:] + o[:k]
             ids = []
-            for p in o:
+            for p in o[k:] + o[:k]:
                 if p not in index:
                     index[p] = len(verts)
                     verts.append(p)
                 ids.append(index[p])
-            n, first, low, high = norm(polygon_normal(o)), o[0][1], min(p[1] for p in o), max(p[1] for p in o)
-            key = (0, -first, -low) if n[1] > 0.005 else (1, first, high) if n[1] < -0.005 else (2, surface, force or 0)
-            tris.append((key, (surface, force), ids, room))
+            tris.append(((surface, force), ids, room))
         for p in verts:
             if max(abs(c) for c in p) > 32767:
                 raise ValueError(f"{group.name}: collision point {p} is out of range")
-        # Floors that start at the same height are found in the order they are loaded: put the flat ones before the steep ones.
-        tris.sort(key=lambda t: t[0])
-        by = [(k, [t[2:] for t in run]) for k, run in groupby(tris, key=lambda t: t[1])]
+        by = [(k, [t[1:] for t in run]) for k, run in groupby(tris, key=lambda t: t[0])]
         if not by and not group.water_boxes:
             return None, []
         if limit and len(verts) > limit:

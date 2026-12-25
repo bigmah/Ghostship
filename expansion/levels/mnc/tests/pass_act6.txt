@@ -152,11 +152,14 @@ goto -1000 -3400 150
 goto -300 -1900 150
 goto 700 -900 150
 goto 700 100 120
-goto 120 330 40 200 0.6
+goto 120 330 30 200 0.6
 stop
 wait 30
+goto 120 120 20 100 0.5
+stop
+wait 10
 aim 120 -150
-wait 8
+wait 4
 press A 12
 until star5 == 1 60
 stop

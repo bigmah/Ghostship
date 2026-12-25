@@ -8,7 +8,9 @@ until z > -820 300
 until grounded == 1 500
 until y > 1130 500
 aim 5200 -900
-wait 14
+wait 1
+press A 8
+wait 22
 stop
 wait 40
 expect y > 1140
