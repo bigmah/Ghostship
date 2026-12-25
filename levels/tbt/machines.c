@@ -850,10 +850,11 @@ void bhv_tbt_top_loop(void) {
             }
             if (o->oTimer >= 50) {
                 if (mario_rides()) {
-                    m->faceAngle[1] = atan2s(m->pos[2] - o->oPosZ, m->pos[0] - o->oPosX);
+                    // away from the middle, or where the player wants to go
+                    m->faceAngle[1] = m->intendedMag > 8.0f ? m->intendedYaw : atan2s(m->pos[2] - o->oPosZ, m->pos[0] - o->oPosX);
                     m->pos[1] += 20.0f;
                     drop_and_set_mario_action(m, ACT_TWIRLING, 0);
-                    mario_set_forward_vel(m, 22.0f);
+                    mario_set_forward_vel(m, 16.0f);
                     m->vel[1] = 94.0f;
                     play_sound(SOUND_MARIO_WAAAOOOW, m->marioObj->header.gfx.cameraToObject);
                 }
@@ -889,19 +890,24 @@ void bhv_tbt_top_loop(void) {
 // -- the piano ---------------------------------------------------------------------------------------------------
 // byte 2: note, 0 is the low C; byte 4: 1 for black keys
 static struct {
-    s32 scale, twinkle;   // how much of the two songs has been played
+    u8 walked[8], hopped[7]; // the last notes, and the last ones he landed on
     s32 reward, rewarded; // bit 0 scale, bit 1 the star song
+    s32 landing;          // Mario was in the air a moment ago
     s32 timer;
 } sPiano;
 
 static const u8 sScaleSong[] = { 0, 2, 4, 5, 7, 9, 11, 12 };
 static const u8 sTwinkleSong[] = { 0, 0, 7, 7, 9, 9, 7 };
 
-static s32 song_progress(const u8 *song, s32 length, s32 at, s32 note) {
-    if (at < length && song[at] == note) {
-        return at + 1;
+/** Adds a note to the last ones; TRUE when they are the song. */
+static s32 song_played(u8 *last, const u8 *song, s32 length, s32 note) {
+    s32 i, same = TRUE;
+
+    for (i = 0; i < length; i++) {
+        last[i] = i + 1 < length ? last[i + 1] : note;
+        same &= last[i] == song[i];
     }
-    return song[0] == note ? 1 : 0;
+    return same;
 }
 
 static void piano_reward(void) {
@@ -915,11 +921,11 @@ static void piano_reward(void) {
         if (sPiano.reward & 2) {
             struct Object *life = spawn_object(o, MODEL_1UP, bhv1Up);
 
-            life->oPosX = 4150.0f;
-            life->oPosY = 700.0f;
-            life->oPosZ = 1180.0f;
+            life->oPosX = 3950.0f;
+            life->oPosY = 560.0f;
+            life->oPosZ = 990.0f;
             for (k = 0; k < 8; k++) {
-                puff(FALSE, 4150.0f, 700.0f, 1180.0f, 2.0f, 4.0f, 24.0f);
+                puff(FALSE, 3950.0f, 560.0f, 990.0f, 2.0f, 4.0f, 24.0f);
             }
         }
         sPiano.rewarded |= sPiano.reward;
@@ -941,16 +947,20 @@ void bhv_tbt_piano_key_loop(void) {
     if (down && !o->oTbtN) {
         cc_play_note(SEQ_TBT_NOTE, note);
         puff(FALSE, o->oPosX + 200.0f, o->oPosY + 150.0f, o->oPosZ, 0.9f, 7.0f, 4.0f);
-        sPiano.scale = song_progress(sScaleSong, ARRAY_COUNT(sScaleSong), sPiano.scale, note);
-        sPiano.twinkle = song_progress(sTwinkleSong, ARRAY_COUNT(sTwinkleSong), sPiano.twinkle, note);
-        if (sPiano.scale == ARRAY_COUNT(sScaleSong) && !(sPiano.rewarded & 1)) sPiano.reward |= 1;
-        if (sPiano.twinkle == ARRAY_COUNT(sTwinkleSong) && !(sPiano.rewarded & 2)) sPiano.reward |= 2;
+        if (song_played(sPiano.walked, sScaleSong, ARRAY_COUNT(sScaleSong), note)) {
+            sPiano.reward |= 1 & ~sPiano.rewarded;
+        }
+        // the star song is hopped, or nobody could get from 1 to 5
+        if (sPiano.landing != 0 && song_played(sPiano.hopped, sTwinkleSong, ARRAY_COUNT(sTwinkleSong), note)) {
+            sPiano.reward |= 2 & ~sPiano.rewarded;
+        }
     }
     if (down || !mario_rides()) {
         o->oTbtN = down;
     }
     o->oPosY = approach_f32_symmetric(o->oPosY, o->oHomeY - (down ? 42.0f : 0.0f), down ? 14.0f : 7.0f);
     if (note == 12) {
+        sPiano.landing = (gMarioState->action & ACT_FLAG_AIR) ? 4 : max(0, sPiano.landing - 1);
         piano_reward();
     }
     load_object_collision_model();

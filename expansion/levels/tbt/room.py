@@ -1066,11 +1066,12 @@ def clutter(L, a):
 PENCILS = ((4450, -500), 1900)      # cup, height of the tall pencil: a pole up to the second board
 RINGS = (1050, -3250)
 TENT = (-1900, -3450)
-BASKET = (2200, 940, 2200)
+BASKET = (2500, 940, 1250)          # beside the spinning top, not above it: Mario would hit his head
+TOP = (2200, 0, 2200)
 
 
 def balloon(L, a):
-    """A balloon holds up a basket, a jump above the rim of the spinning top."""
+    """A balloon holds up a basket, where the spinning top can throw Mario."""
     x, y, z = BASKET
     out = sphere(x, y + 1250, z, 310, 12, 8, "plastic_red", 380) + cone(x, y + 780, z, 50, 60, 6, "plastic_red")
     for sx in (-1, 1):

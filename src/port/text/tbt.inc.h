@@ -115,10 +115,10 @@ DIALOG(DIALOG_189, 5, 30,
 // piano
 DIALOG(DIALOG_190, 5, 30,
        "PIANO PRACTICE\n"
-       "First the scale: walk all\n"
+       "First WALK the scale, all\n"
        "eight, from low to high.\n"
-       "Then the one about the\n"
-       "little star:\n"
+       "Then HOP the one about\n"
+       "the little star:\n"
        "1 1 5 5 6 6 5\n"
        "Practice makes perfect,\n"
        "and perfect gets a treat.")

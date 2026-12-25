@@ -8,7 +8,7 @@ from mesh import Mesh, TAU, lerp
 import art
 import toys
 import track
-from room import CHEST, PIANO, JACK, MOBILE, BASKET
+from room import CHEST, PIANO, JACK, MOBILE, TOP
 
 SPACING = 640            # from the middle of one wagon to the next
 WAGON_TOP = 200          # floor of a wagon above the rails
@@ -204,7 +204,7 @@ def keys(L):
     """One octave. White: 186 x 520, top at y 120 of the model; it goes at y 220 and may sink by 50. Black keys lie on top."""
     m = lamp(L.model("key_white", cull=500))
     m.add("key", bevel_box(0, 0, 0, 518, 120, 186, 12, "ivory"), col=False)
-    m.collision("col", cbox(0, 0, 0, 518, 120, 186))
+    m.collision("col", box(-259, 0, -97, 259, 120, 97, None, skip=("front", "back", "bottom")))   # no walls and no gap to the keys beside it: he walks over sunken ones
     m = lamp(L.model("key_black", cull=400))
     m.add("key", bevel_box(0, 0, 0, 300, 175, 96, 16, "black"), col=False)
     m.collision("col", cbox(0, 0, 0, 300, 175, 96))
@@ -440,7 +440,7 @@ def build(L):
     kx, kz = place(300, 0)
     a.obj(model_id("jack_crank"), "bhvTbtJackCrank", (kx, 300, kz), yaw)
     a.obj(model_id("jack_clown"), "bhvTbtJackClown", (x, 40, z), yaw)
-    a.obj(model_id("top"), "bhvTbtTop", (BASKET[0], 0, BASKET[2]))
+    a.obj(model_id("top"), "bhvTbtTop", TOP)
     for i, (kx, ky, kz, b) in enumerate(key_places()):
         a.obj(model_id("key_black" if b else "key_white"), "bhvTbtPianoKey", (kx, ky, kz), 0, f"({i} << 16) | {b}", note="piano key")
     x0, x1, z0, z1, rim = CHEST
