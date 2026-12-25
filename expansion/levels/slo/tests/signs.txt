@@ -133,7 +133,39 @@ wait 10
 warp slo 1 10
 wait 20
 echo DIALOG_235
-tp 4614 -1080 890 197
+tp 4619 -1080 851 196
+wait 25
+expect action != 264
+press B 3
+wait 35
+expect action == 264
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+wait 10
+warp slo 1 10
+wait 20
+echo DIALOG_235
+tp -2164 -1080 -4175 88
+wait 25
+expect action != 264
+press B 3
+wait 35
+expect action == 264
+press A 3
+wait 30
+press A 3
+wait 30
+press A 3
+wait 30
+wait 10
+warp slo 1 10
+wait 20
+echo DIALOG_235
+tp -1249 -1080 4533 104
 wait 25
 expect action != 264
 press B 3

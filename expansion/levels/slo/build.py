@@ -377,7 +377,7 @@ def arrows():
 
 def lost_things():
     """What fell off the planets before Mario did: a teacup and a top hat."""
-    x, _, z = P(33, 5120)
+    x, _, z = P(33, 5325)
     y = WHEEL_Y
     M("china", tint=(0.98, 0.96, 0.92))
     M("china_blue", tex=tg.stripes(16, 16, "#f4f0ea", "#5078c8", angle=0), tile=1)
@@ -534,10 +534,10 @@ def moss():
         hull += spin([(54, g), (44, g + mh - 80), (r * 0.9, g + mh - 90), (r, g + mh - 56), (r * 0.72, g + mh - 4), (0, g + mh + 8)], 8, "mushroom").move(mx, 0, mz)
     solid("moss_mushrooms", at(caps, q["a"], q["r"]), at(hull, q["a"], q["r"]))
     stones = Mesh()
-    for bx, bz, s in ((300, 780, 90), (-150, 880, 60), (-330, 760, 60), (560, 760, 80)):
+    for bx, bz, s in ((300, 780, 90), (-150, 880, 60), (-60, 900, 60), (560, 760, 80)):
         stones += sphere(0, 0, 0, s, 6, 3, "moon_rock", s * 0.8, smooth=False, lo=-30).rot_y(bx).move(bx, h(bx, bz) + 10, bz)
     a.add("moss_stones", at(stones, q["a"], q["r"]))
-    for d, r in ((70, 930), (112, 900), (131, 940)):
+    for d, r in ((68, 930), (90, 900), (138, 930)):
         p = P(d, r)
         a.obj("MODEL_BOB_BUBBLY_TREE", "bhvTree", on(q, p[0], p[2], h(p[0], p[2]) - 6), note="moss tree")
 
@@ -981,8 +981,8 @@ def balcony():
     barrel = b8.rot_x(-90 + pitch).move(tx, y + 420, tz)          # points at the sun
     barrel = barrel.rot_y(math.degrees(math.atan2(-tx, -tz)) - 180, tx, tz)
     a.add("telescope", barrel, surface=NOT_SLIPPERY)
-    a.add("stool", bevel_box(tx - 235, y, tz + 405, 190, 70, 190, 18, {"top": "carpet_plain", "side": "walnut", "bottom": "walnut"}, yaw=7)
-          + bevel_box(tx - 225, y + 70, tz + 395, 130, 70, 130, 16, {"top": "carpet_plain", "side": "walnut", "bottom": "walnut"}, yaw=7))
+    a.add("stool", bevel_box(tx - 268, y, tz + 408, 190, 70, 190, 18, {"top": "carpet_plain", "side": "walnut", "bottom": "walnut"}, yaw=7)
+          + bevel_box(tx - 262, y + 70, tz + 400, 130, 70, 130, 16, {"top": "carpet_plain", "side": "walnut", "bottom": "walnut"}, yaw=7))
     s, c, d = math.sin(math.radians(pitch)), math.cos(math.radians(pitch)), math.atan2(-tx, -tz)
     TELESCOPE_TIP[:] = [tx + math.sin(d) * (l1 - 150) * c, y + 420 + (l1 - 150) * s + 178, tz + math.cos(d) * (l1 - 150) * c]
     # the pavilion with the copper dome
@@ -1003,10 +1003,13 @@ def balcony():
     a.light(px - 420, y + 260, pz + 420, (1, 0.72, 0.36), 900, 0.6)
     for sx in (-430, 430):                                      # cypresses and lamps at the head of the stairs
         lamp(sx, y, 5110)
-    for sx, sz in ((-1020, 6620), (1020, 6620), (-560, 7170), (560, 7170)):
+    for sx, sz in ((-1110, 6230), (1110, 6230)):                # at the flanks, where they are never between the camera and Mario
         c = spin([(70, y), (95, y + 110), (78, y + 116)], 8, "brass") + disc(0, y + 104, 0, 90, 8, "walnut")
         c += spin([(18, y + 100), (18, y + 160), (92, y + 175), (104, y + 260), (72, y + 400), (0, y + 560)], 7, ["walnut", "cypress", "cypress", "cypress", "cypress"])
         solid("cypress", c.move(x + sx, 0, sz), spin([(98, y), (98, y + 116), (0, y + 330)], 6, "ivory").move(x + sx, 0, sz))
+    for sx, sz in ((-600, 7130), (600, 7130)):                  # and low box trees at the back
+        c = spin([(62, y), (84, y + 80), (70, y + 84)], 8, "brass") + spin([(60, y + 78), (92, y + 110), (96, y + 150), (62, y + 194), (0, y + 208)], 9, "cypress")
+        solid("cypress", c.move(x + sx, 0, sz), spin([(92, y), (92, y + 130), (0, y + 200)], 6, "ivory").move(x + sx, 0, sz))
 
 
 # == everything =================================================================================================

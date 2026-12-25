@@ -4,9 +4,9 @@ boot slo
 wait 90
 state
 expect lives == 4
-tp -1080 820 6110 0
+tp -987 820 5965 0
 wait 12
-aim -915 6085 1
+aim -822 5940 1
 wait 6
 press A 8
 wait 12
@@ -15,7 +15,7 @@ stop
 wait 10
 state
 wait 2
-aim -736 6065 1
+aim -598 5916 1
 wait 3
 press A 25
 wait 10
@@ -24,11 +24,11 @@ stop
 wait 6
 state
 wait 2
-goto -724 5972 45 140
-goto -690 5690 45 140
-goto -656 5408 45 140
-goto -622 5127 45 140
-goto -592 4883 45 140
+goto -589 5822 45 140
+goto -560 5540 45 140
+goto -531 5258 45 140
+goto -503 4976 45 140
+goto -478 4731 45 140
 wait 20
 state
 wait 2

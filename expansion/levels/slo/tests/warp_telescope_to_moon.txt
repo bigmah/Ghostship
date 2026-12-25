@@ -14,16 +14,16 @@ expect floory <= 480
 goto -4330 2500 90 260
 state
 wait 2
-goto -4723 2080 70 260
-state
-goto -4738 2054 45 260
+goto -4672 2628 90 260
+goto -4996 2607 50 260
+goto -5030 2558 45 260
 stop
 wait 32
-aim -4961 2368 1
+aim -5160 2263 1
 wait 3
 press A 20
-until near -4961 840 2368 150 110
-dir 145 1
+until near -5160 840 2263 150 110
+dir 24 1
 wait 7
 stop
 until grounded == 1 110
@@ -32,14 +32,14 @@ state
 wait 2
 expect floory >= 635
 expect floory <= 645
-goto -4957 2354 45 260
+goto -5134 2167 45 260
 stop
 wait 32
-aim -5100 2806 1
+aim -4867 1950 1
 wait 3
 press A 24
-until near -5100 1030 2806 260 110
-dir 162 1
+until near -4867 1030 1950 260 110
+dir -51 1
 wait 7
 stop
 until grounded == 1 110
@@ -47,14 +47,14 @@ wait 14
 state
 expect floory >= 825
 expect floory <= 835
-goto -5053 2848 45 260
+goto -4744 1983 45 260
 stop
 wait 32
-aim -4764 3189 1
+aim -4417 2019 1
 wait 3
 press A 28
-until near -4764 1230 3189 260 110
-dir -140 1
+until near -4417 1230 2019 260 110
+dir -96 1
 wait 7
 stop
 until grounded == 1 110
@@ -82,8 +82,8 @@ expect floory <= 850
 wait 2
 stop
 wait 10
-goto -980 6010 50 200
-goto -757 6250 40 200
+goto -840 6180 50 200
+goto -627 6100 40 200
 stop
 wait 100
 state
