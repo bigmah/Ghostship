@@ -1,7 +1,9 @@
-# Every new door in both directions, with real input. The two star doors are opened with 10 stars.
-boot LEVEL_CASTLE 1
+# Every new door in both directions, with real input, all unlocked (what they ask for is in gates.txt).
+boot LEVEL_CASTLE 0
+fast on
 wait 30
-stars 12
+stars 40
+flags 0x80E00000
 # lobby -> gallery -> lobby
 tp -1900 0 830 -45
 wait 10
@@ -77,12 +79,6 @@ echo nursery ok
 tp 0 0 -2300 180
 wait 5
 dir 180
-wait 300
-stop
-wait 60
-press A
-wait 5
-dir 180
 until room == 3 300
 wait 40
 stop
@@ -93,12 +89,6 @@ wait 40
 stop
 echo conservatory ok
 tp 550 0 -950 90
-wait 5
-dir 90
-wait 300
-stop
-wait 60
-press A
 wait 5
 dir 90
 until room == 4 300

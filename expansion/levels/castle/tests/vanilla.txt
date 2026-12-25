@@ -1,5 +1,6 @@
 # The original castle still works: its doors in both directions (all unlocked), its paintings and warps.
-boot LEVEL_CASTLE 1
+boot LEVEL_CASTLE 0
+fast on
 wait 30
 stars 80
 flags 0x10FEF1

@@ -60,9 +60,13 @@ warp LEVEL_CASTLE {area} {node}
 tp {tp}
 wait 20
 {aim}
-wait 40
+wait 45
 stop
-wait 230
+until action == 0x105 300
+wait 60
+press A
+until action == 1 200
+wait 5
 {aim}
 until {then} 260
 stop
@@ -78,37 +82,144 @@ DOOR = {
 
 
 def script_new():
-    s = "boot LEVEL_CASTLE 1\nwait 40\nstars 35\n" + "".join(UNLOCK.format(name=n, **d) for n, d in DOOR.items())
+    s = "boot LEVEL_CASTLE 0\nfast on\nwait 40\nstars 35\n" + "".join(UNLOCK.format(name=n, **d) for n, d in DOOR.items())
     for i, (name, level, course, area) in enumerate(COURSES):
         s += f"""
 warp {level} 1 0x0A 1
+wait 100
+press A
 wait 40
 expect level == {level}
 tpobj bhvStar 0
 until level == 6 700
-wait 30
-until action == 0x0C400201 400
-expect area == {area}
-wait 60
+until action == 0x127 200
+wait 120
 press A
 wait 60
+press A
+until action == 1 200
+expect area == {area}
 expect stars == {36 + i}
+wait 10
 """
     return s + "press START\nwait 30\nshot 1_pause.png\n"
 
 
-def script_again(stars):
-    s = """wait 200
+START = """wait 220
 press START
-wait 70
+wait 90
 shot {n}_files.png
-stick -60 40
+"""
+
+# the score screen of file A: both pages; back to the files with B twice
+SCORES = """stick 0 -64
+wait 12
+stop
+wait 5
+press START
+wait 60
+stick 0 64
 wait 10
 stop
-press START
 wait 5
+press START
+wait 60
+shot {n}_scores_1.png
+press R
+wait 10
+shot {n}_scores_2.png
 """
+
+PLAY = """press START
+fast on
+until stars == {stars} 600
+wait 60
+echo file loaded
+"""
+
+
+def script_again():
+    """Every door opens at once now, without the star."""
+    s = START.format(n=2) + PLAY.format(stars=40)
+    for name, d in DOOR.items():
+        s += "warp LEVEL_CASTLE {area} {node}\ntp {tp}\nwait 20\n{aim}\nuntil {then} 160\nstop\nwait 90\necho {name} still open\n".format(name=name, **d)
+    s += "press START\nwait 30\nshot 2_pause_castle.png\n"
+    for k in range(4):  # up through the list, to the new courses
+        s += "stick 0 80\nwait 4\nstop\nwait 8\n" * 5 + f"shot 2_pause_castle_{k}.png\n"
+    s += "press START\nwait 20\n"
     return s
 
 
-FILE_SELECT = "wait 220\npress START\nwait 90\nshot {n}_files.png\n"
+def script_courses():
+    """Pause screens of the courses. (A run of its own: the placeholders of the courses draw models that they don't load.)"""
+    s = "boot LEVEL_CASTLE 0\nfast on\nwait 60\nexpect stars == 40\n"
+    for name, level, course, area in COURSES:
+        s += f"warp {level} 1 0x0A 1\nwait 100\npress A\nwait 60\npress START\nwait 30\nshot 2_pause_{name}.png\nexpect coursestars > 0\npress START\nwait 20\n"
+    return s
+
+
+def script_old():
+    return START.format(n=3) + PLAY.format(stars=120) + """warp 39 1 0x0A 1
+wait 100
+press A
+wait 40
+tpobj bhvStar 0
+until level == 6 700
+until action == 0x127 200
+wait 120
+press A
+wait 60
+press A
+until action == 1 200
+expect stars == 121
+"""
+
+
+OLD = "BOB WF JRB CCM BBH HMC LLL SSL DDD SL WDW TTM THI TTC RR BITDW BITFS BITS PSS COTMC TOTWC VCUTM WMOTR SA CAKE_END".split()
+
+
+def old_file(folder):
+    """Version 2, as the original wrote it. Rainbow Ride's cannon was in the byte of Bowser in the Dark World."""
+    stars = {n: 0x7F if i < 15 else 1 for i, n in enumerate(OLD)}
+    stars.update(BITDW=0x81, PSS=3, CAKE_END=0)
+    d = dict(version=2, capLevel=0, capArea=0, capPos=dict(x=0, y=0, z=0), flags=0x1F10FCFF, courseStars=stars,
+             courseCoinScores={n: 100 + i for i, n in enumerate(OLD[:15])}, shipSaveData=dict(features=dict(achievements=False, rando=False)))
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "save_0.json").write_text(json.dumps(d, indent=4))
+    return d
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    first = play("1_new", script_new())
+    d = saved(first)
+    check(total(d) == 40, f"40 stars in the file ({total(d)})")
+    for name, *_ in COURSES:
+        check(d["courseStars"][name] & 0x7F, f"star of {name} in the file ({d['courseStars'][name]:#x})")
+    for name, bit in DOORS.items():
+        check(d["flags"] & bit, f"{name} unlocked in the file")
+
+    play("2_scores", START.format(n=2) + SCORES.format(n=2), first)
+    again = play("2_again", script_again(), first)
+    e = saved(again)
+    play("2_courses", script_courses(), first)
+    check(e["courseStars"] == d["courseStars"] and e["flags"] == d["flags"], "nothing lost by loading")
+
+    old = OUT / "saves_old"
+    o = old_file(old)
+    check(total(o) == 120, "the old file has 120 stars")
+    play("3_scores", START.format(n=3) + SCORES.format(n=3), old)
+    n = saved(play("3_old", script_old(), old))
+    # the cannon of a course is in the byte after it
+    check(n["version"] == 3 and total(n) == 121, f"saved as version {n['version']} with {total(n)} stars")
+    check(n["courseStars"]["TBT"] & 0x80 and n["courseStars"]["BITDW"] == 1, "Rainbow Ride's cannon has moved to the byte after Rainbow Ride")
+    check(n["courseStars"]["TBT"] & 0x7F, "the new star is in Toybox Tumble")
+    check(all(n["courseStars"][k] & 0x7F == o["courseStars"][k] & 0x7F for k in OLD), "all old stars are where they were")
+    check(all(n["courseCoinScores"][k] >= v for k, v in o["courseCoinScores"].items()), "coin scores kept")
+    check((n["flags"] & 0x1F10FCFF) == (o["flags"] & 0x1F10FCFF), f"keys, caps and doors kept ({n['flags']:#x})")
+
+    print(f"{len(FAILED)} failed; pictures in {OUT}")
+    sys.exit(bool(FAILED))
+
+
+main()

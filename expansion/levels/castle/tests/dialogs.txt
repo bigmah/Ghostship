@@ -1,5 +1,6 @@
 # The two locked doors, the plaque and the six Toads. Look at the pictures.
-boot LEVEL_CASTLE 1
+boot LEVEL_CASTLE 0
+fast on
 wait 30
 stars 2
 warp LEVEL_CASTLE 4 0x1F

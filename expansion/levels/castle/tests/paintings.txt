@@ -1,5 +1,7 @@
 # Every painting: in, out by dying, in, out with a star, in, out through the pause menu. Mario must be in the painting's room every time.
+# (act 1: the harness skips the star select, and a loaded file is in act 0, where the courses have no stars)
 boot LEVEL_CASTLE 1
+fast on
 wait 30
 stars 12
 # TBT
