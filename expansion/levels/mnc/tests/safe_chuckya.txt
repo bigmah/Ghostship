@@ -1,0 +1,211 @@
+# Chuckya once threw Mario behind the east cliff, where there is no floor. Now he stays near his place: Mario waits at the cliff for a
+# while, in sight of him, and is left alone. Nearer by, at the terrace wall, he does catch him; Mario wriggles free with A or is
+# thrown, and always lands in the park. Action 368 = in Chuckya's hands.
+boot mnc
+wait 60
+god on
+fast on
+echo == lure him to the cliff
+tp 5500 200 -2700 90
+wait 20
+goto 6000 -2700 60
+goto 6290 -2720 40 120
+stop
+wait 30
+expect x > 6200
+wait 500
+expect action != 368
+expect x > 6200
+expect floory > 0
+echo == wriggle free at the terrace wall
+tp 4850 200 -2230 0
+until action == 368 600
+wait 4
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+until action != 368 200
+wait 8
+expect floory > 0
+until grounded == 1 120
+expect floory > 0
+wait 110
+echo == wriggle free, he looks elsewhere
+tp 4400 200 -2230 45
+until action == 368 600
+wait 14
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+until action != 368 200
+wait 8
+expect floory > 0
+until grounded == 1 120
+expect floory > 0
+wait 110
+echo == wriggle free by the gondola
+tp 5200 200 -2650 90
+until action == 368 600
+wait 24
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+press A 1
+wait 2
+until action != 368 200
+wait 8
+expect floory > 0
+until grounded == 1 120
+expect floory > 0
+wait 110
+echo == thrown at the wall
+tp 4850 200 -2230 0
+until action == 368 600
+until action != 368 200
+wait 8
+expect floory > 0
+until grounded == 1 120
+expect floory > 0
+wait 110
+echo == thrown towards the rocks
+tp 4600 200 -3050 180
+until action == 368 600
+until action != 368 200
+wait 8
+expect floory > 0
+until grounded == 1 120
+expect floory > 0
+wait 110

@@ -434,8 +434,7 @@ def hub(w=32, h=32, paint="#d8a838", spokes=8):
     img = draw(img, np.clip((0.035 - s) * w, 0, 1), paint)
     img = draw(img, np.clip((np.abs(r - 0.43) < 0.075) * 1.0, 0, 1), RED)
     img = draw(img, np.clip((0.12 - r) * w, 0, 1), paint)
-    img[..., 3] = (img[..., 3] > 0.4) * 1.0
-    return img
+    return cut(img)
 
 
 def popcorn(w=32, h=32):

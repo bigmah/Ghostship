@@ -171,7 +171,8 @@ static void cart_update_speed(f32 slope, s32 ridden) {
         v += 0.8f; // empty it hurries home
     }
     o->oCartSpeed = v;
-    if (v > 6.0f) {
+    // Two sounds of one bank from one object cut each other off, so on the chain he only hears the chain.
+    if (v > 6.0f && !(at >= AT_LIFT && at < AT_TOP)) {
         cur_obj_play_sound_1(SOUND_ENV_UNKNOWN2); // rolling
     }
 }
@@ -192,7 +193,6 @@ static void cart_events(f32 before, f32 after, s32 ridden) {
         }
     }
     if (PASSES(AT_LANDING)) {
-        cur_obj_play_sound_2(SOUND_GENERAL_METAL_POUND);
         cur_obj_play_sound_2(SOUND_GENERAL_BIG_POUND);
         cart_sparks(12);
         if (ridden) {

@@ -89,7 +89,6 @@ void bhv_mnc_striker_pad_loop(void) {
                 puck->oAction = 1;
                 o->oPadSquash = 1.0f;
                 o->oAction = 1;
-                cur_obj_play_sound_2(SOUND_GENERAL_METAL_POUND);
                 cur_obj_play_sound_2(SOUND_GENERAL_BOING2);
                 spawn_mist_particles();
                 cur_obj_shake_screen(SHAKE_POS_SMALL);
@@ -172,10 +171,11 @@ void bhv_mnc_bell_loop(void) {
         if (o->oTimer == 0) {
             gMncCheerUntil = gGlobalTimer + 230;
             o->oBellSwing = 1.0f;
-            play_sound(SOUND_GENERAL_RACE_GUN_SHOT, o->header.gfx.cameraToObject);
-            play_sound(SOUND_GENERAL_SHORT_STAR, gGlobalSoundSource);
-            cur_obj_play_sound_2(SOUND_GENERAL_METAL_POUND);
+            play_sound(SOUND_GENERAL_METAL_POUND, o->header.gfx.cameraToObject); // the puck; the bell itself is the highest note
             mnc_confetti(o, 0.0f, 36, 30.0f);
+        }
+        if (o->oTimer < 24 && (o->oTimer % 8) == 0) {
+            play_note(7);
         }
         if (o->oTimer == 24) {
             if (o->oBellRung == 0) {

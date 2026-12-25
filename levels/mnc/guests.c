@@ -173,7 +173,7 @@ void bhv_mnc_searchlight_loop(void) {
 void bhv_mnc_alarm_loop(void) {
     o->oFaceAngleYaw += 0xC00;
     if (o->oBehParams2ndByte == 0 && (o->oTimer % 45) == 0 && o->oDistanceToMario < 2600.0f) {
-        cur_obj_play_sound_2(SOUND_GENERAL2_SWITCH_TICK_SLOW);
+        cur_obj_play_sound_2(SOUND_GENERAL2_ROTATING_BLOCK_ALERT);
     }
 }
 
@@ -198,17 +198,18 @@ void bhv_mnc_keeper_loop(void) {
         }
     }
     if (gMarioState->action == ACT_GRABBED && gMarioState->usedObj == chuckya) { // draw him back towards Chuckya until there is a floor below
+        f32 armX = hand[0] - chuckya->oPosX, armZ = hand[2] - chuckya->oPosZ;
+        f32 past = 60.0f / (sqrtf(armX * armX + armZ * armZ) + 1.0f); // and a little further out: a wall must not come between the two
+
         for (t = 1.0f; t > 0.0f; t -= 0.1f) {
-            f32 x = chuckya->oPosX + (hand[0] - chuckya->oPosX) * t, z = chuckya->oPosZ + (hand[2] - chuckya->oPosZ) * t;
-            // look a little further too: the wall must not stand between the place where he is let go and Chuckya
-            f32 past = 60.0f / (sqrtf(sqr(hand[0] - chuckya->oPosX) + sqr(hand[2] - chuckya->oPosZ)) + 1.0f);
-            if (find_floor(x, hand[1], z, &floor) > FLOOR_LOWER_LIMIT_MISC
-                && find_floor(x + (hand[0] - chuckya->oPosX) * past, hand[1], z + (hand[2] - chuckya->oPosZ) * past, &floor) > FLOOR_LOWER_LIMIT_MISC) {
-                hand[0] = x;
-                hand[2] = z;
+            if (find_floor(chuckya->oPosX + armX * t, hand[1], chuckya->oPosZ + armZ * t, &floor) > FLOOR_LOWER_LIMIT_MISC
+                && find_floor(chuckya->oPosX + armX * (t + past), hand[1], chuckya->oPosZ + armZ * (t + past), &floor) > FLOOR_LOWER_LIMIT_MISC) {
                 break;
             }
         }
+        t = (t > 0.0f) ? t : 0.0f; // right at the edge: over Chuckya's own head, where he stands there is a floor
+        hand[0] = chuckya->oPosX + armX * t;
+        hand[2] = chuckya->oPosZ + armZ * t;
     }
 }
 
