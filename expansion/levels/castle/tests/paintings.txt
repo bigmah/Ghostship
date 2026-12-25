@@ -14,7 +14,15 @@ until level == 39 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 expect level == 39
 echo TBT: death
 tp 9000 3000 9000
@@ -34,7 +42,15 @@ until level == 39 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 echo TBT: star
 tpobj bhvStar 0
 until level == 6 600
@@ -60,7 +76,15 @@ until level == 39 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 echo TBT: pause
 press START
 wait 30
@@ -88,7 +112,15 @@ until level == 40 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 expect level == 40
 echo WMH: death
 tp 9000 3000 9000
@@ -108,7 +140,15 @@ until level == 40 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 echo WMH: star
 tpobj bhvStar 0
 until level == 6 600
@@ -134,7 +174,15 @@ until level == 40 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 echo WMH: pause
 press START
 wait 30
@@ -162,7 +210,15 @@ until level == 41 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 expect level == 41
 echo SSS: death
 tp 9000 3000 9000
@@ -182,7 +238,15 @@ until level == 41 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 echo SSS: star
 tpobj bhvStar 0
 until level == 6 600
@@ -208,7 +272,15 @@ until level == 41 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 echo SSS: pause
 press START
 wait 30
@@ -236,7 +308,15 @@ until level == 42 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 expect level == 42
 echo MNC: death
 tp 9000 3000 9000
@@ -256,7 +336,15 @@ until level == 42 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 echo MNC: star
 tpobj bhvStar 0
 until level == 6 600
@@ -282,7 +370,15 @@ until level == 42 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 echo MNC: pause
 press START
 wait 30
@@ -313,7 +409,15 @@ until level == 43 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 expect level == 43
 echo SLO: death
 tp 9000 3000 9000
@@ -333,7 +437,15 @@ until level == 43 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 echo SLO: star
 tpobj bhvStar 0
 until level == 6 600
@@ -359,7 +471,15 @@ until level == 43 300
 stop
 wait 130
 press A
-wait 40
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
 echo SLO: pause
 press START
 wait 30
