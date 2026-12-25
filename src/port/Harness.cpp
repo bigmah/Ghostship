@@ -87,10 +87,12 @@ struct TimedButton {
 };
 std::vector<TimedButton> sTimed;
 int sStickX = 0, sStickY = 0;
-enum class Aim { None, Yaw, Point } sAim = Aim::None;
+enum class Aim { None, Yaw, Point, Object } sAim = Aim::None;
 float sAimMag = 1.0f;
 s16 sAimYaw = 0;
 float sAimX = 0, sAimZ = 0;
+std::string sAimWho;
+int sAimIndex = 0;
 
 // Camera
 bool sCamOn = false;
@@ -392,6 +394,12 @@ bool Run(const Command& c) {
         sAim = Aim::Point;
         sAimX = F(c, 1);
         sAimZ = F(c, 2);
+        sAimMag = F(c, 3, 1.0f);
+    } else if (op == "aimobj") {
+        // aimobj <behavior> [index] [magnitude]: keep running towards an object
+        sAim = Aim::Object;
+        sAimWho = S(c, 1);
+        sAimIndex = I(c, 2, 0);
         sAimMag = F(c, 3, 1.0f);
     } else if (op == "stop") {
         sAim = Aim::None;
@@ -734,7 +742,13 @@ extern "C" void Harness_ApplyPad(void* data) {
     float x = (float)sStickX, y = (float)sStickY;
     if (sAim != Aim::None && Playing() && gMarioState->area != nullptr) {
         s16 yaw = sAimYaw;
-        if (sAim == Aim::Point) {
+        if (sAim == Aim::Object) {
+            if (Object* o = FindObject(sAimWho, sAimIndex); o != nullptr) {
+                sAimX = o->oPosX;
+                sAimZ = o->oPosZ;
+            }
+        }
+        if (sAim != Aim::Yaw) {
             yaw = atan2s(sAimZ - gMarioState->pos[2], sAimX - gMarioState->pos[0]);
         }
         // Inverse of update_mario_joystick_inputs.
