@@ -237,15 +237,16 @@ void bhv_wmh_wheel_loop(void) {
     if (o->oDistanceToMario < 3000.0f) {
         cur_obj_play_sound_1(SOUND_ENV_WATERFALL2);
     }
-    // from the other bank: the mill's house stands where the camera would be
-    if (board != NULL) {
+    // from the other bank: the mill's house stands where the camera would be. Up on the stick stays more or less up the river
+    if (board != NULL || mario_in(4365, -400, -2300, 4790, 60, -300)) {
         o->oRide = 25;
     } else if (o->oRide > 0) {
         o->oRide--;
     }
     if (o->oRide > 0) {
         f32 y = MAX(gMarioState->pos[1], 0.0f) * 0.7f + 130.0f;
-        cc_camera_hold(o->oPosX - 1500.0f, y + 420.0f, o->oPosZ + 260.0f, o->oPosX, y, o->oPosZ, 30);
+        f32 z = o->oPosZ + (gMarioState->pos[2] - o->oPosZ) * 0.6f;
+        cc_camera_hold(o->oPosX - 1050.0f, y + 480.0f, z + 1000.0f, o->oPosX, y, z - 40.0f, 30);
     }
 }
 
@@ -320,26 +321,31 @@ static f32 balloon_heading(f32 s, f32 *dx, f32 *dz) {
     return l;
 }
 
+/* The camera hangs behind and to the outside of the valley, with the way ahead in view. The valley's own camera would sit in the wicker. */
+static void balloon_camera(s32 outward) {
+    f32 dx, dz, side = outward ? 620.0f : -420.0f;
+    Vec3f p;
+
+    balloon_heading(o->oS, &dx, &dz);
+    if (!outward) {
+        dx = -dx;
+        dz = -dz;
+    }
+    balloon_at(o->oS, p);
+    cc_camera_hold(p[0] - dx * 1500.0f + side, p[1] + 640.0f, p[2] - dz * 1500.0f + 300.0f, p[0] + dx * 260.0f, p[1] + 260.0f, p[2] + dz * 260.0f, 40);
+}
+
 static void balloon_fly(s32 outward) {
     s32 aboard = o->oAway < 40;
     f32 dx, dz, l = balloon_heading(o->oS, &dx, &dz);
     f32 left = (outward ? 1.0f - o->oS : o->oS) * l;
     f32 top = aboard ? 17.0f : 42.0f;
-    Vec3f p;
 
     // starts gently, stops gently
     top = MIN(top, 1.2f + sqrtf(2.0f * 0.22f * MAX(left, 0.0f)));
     o->oSpeed = MIN(o->oSpeed + 0.22f, top);
     o->oS += (outward ? 1.0f : -1.0f) * o->oSpeed / l;
     o->oS = CLAMP(o->oS, 0.0f, 1.0f);
-
-    if (aboard) {
-        f32 s = outward ? 1.0f : -1.0f;
-        balloon_at(o->oS, p);
-        // behind and to the outside of the valley, the way ahead in view
-        cc_camera_hold(p[0] - dx * s * 1500.0f + (outward ? 620.0f : -420.0f), p[1] + 640.0f, p[2] - dz * s * 1500.0f + 300.0f,
-                       p[0] + dx * s * 260.0f, p[1] + 260.0f, p[2] + dz * s * 260.0f, 50);
-    }
 }
 
 void bhv_wmh_balloon_loop(void) {
@@ -433,6 +439,13 @@ void bhv_wmh_balloon_loop(void) {
             break;
     }
 
+    if (o->oAway >= 8 && mario_in(-1000, 2250, -6600, 300, 3400, -5300)) {
+        // on top of the Old Stone the cliffs behind it would be in the way of the valley's camera: seen from the valley instead
+        cc_camera_hold(-1450.0f, 3000.0f, -4350.0f, gMarioState->pos[0] * 0.6f - 100.0f, gMarioState->pos[1] + 130.0f, gMarioState->pos[2] * 0.6f - 2350.0f, 40);
+    }
+    if (o->oAway < (o->oAction == BALLOON_OUT || o->oAction == BALLOON_BACK ? 40 : 8)) {
+        balloon_camera(o->oAction == BALLOON_THERE || o->oAction == BALLOON_OUT || o->oS < 0.5f);
+    }
     balloon_at(o->oS, p);
     bob = 7.0f * sins(gGlobalTimer * 0x1A0);
     wmh_place(p[0], p[1] + bob + o->oDip, p[2]);
