@@ -1082,9 +1082,11 @@ static void sun_lift(f32 r) {
     }
     if (r > 1.0f) {
         f32 step = out > 70.0f ? 70.0f : out < -70.0f ? -70.0f : out;
+        f32 aside = absf(out) > 150.0f ? 45.0f : 0.0f; // in a spiral, so that no post can hold him up
+        f32 x = m->pos[0] / r, z = m->pos[2] / r;
 
-        m->pos[0] += m->pos[0] / r * step;
-        m->pos[2] += m->pos[2] / r * step;
+        m->pos[0] += x * step + z * aside;
+        m->pos[2] += z * step - x * aside;
     }
     mario_set_forward_vel(m, 0.0f);
     m->vel[1] = absf(out) < 200.0f ? 56.0f : m->pos[1] < SLO_WHEEL_Y - 600.0f ? 30.0f : 0.0f;
@@ -1195,26 +1197,26 @@ static void place_coin_star(void) {
 }
 
 /** Behind the foot of a ramp up from the wheel, the ramp and its railing lie between Mario and the camera: look over them. */
-static s32 behind_a_ramp(f32 r, f32 y) {
+static s16 behind_a_ramp(f32 r, f32 y) {
     s32 angle = (u16) atan2s(gMarioObject->oPosZ, gMarioObject->oPosX), i;
 
     if (y > -700.0f) {
-        return FALSE;
+        return 0;
     }
     for (i = 0; i < 2; i++) {
         const s16 *ramp = sRamps[i]; // from this angle and radius to that
         f32 turn = (s16)(angle - DEG(ramp[0])) * 360.0f / 65536.0f;
         f32 t = turn / (ramp[2] - ramp[0]);
 
-        if (t > -0.02f && t < 0.40f) {
+        if (t > -0.02f && t < 0.37f) {
             f32 in = ramp[1] + (ramp[3] - ramp[1]) * t - r; // how far inside of the ramp's middle
 
             if (in > 180.0f && in < 1300.0f) {
-                return TRUE;
+                return t < 0.28f ? DEG(34) : DEG(-9);
             }
         }
     }
-    return FALSE;
+    return 0;
 }
 
 static u8 sSeenHeart; // the camera has shown the heart of the sun during this visit
@@ -1234,8 +1236,8 @@ void bhv_slo_world_loop(void) {
     }
     if (r > 2330.0f && r < 3160.0f && y > -20.0f && y < 160.0f) {
         camera_set_zone_view(0.0f, DEG(9)); // over the railing, so that one can read the hours
-    } else if (behind_a_ramp(r, y)) {
-        camera_set_zone_view(0.0f, DEG(27));
+    } else if (behind_a_ramp(r, y) != 0) {
+        camera_set_zone_view(0.0f, behind_a_ramp(r, y));
     }
 }
 
