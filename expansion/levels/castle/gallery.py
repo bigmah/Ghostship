@@ -240,7 +240,7 @@ def build(L, a):
     r.prop("slipped_sheet", slipped.move(-430, 0, -1290), None)
     r.prop("chair", shroud(260, 240, 250, CHAIR, seed=11, folds=5).rot_y(250).move(500, 0, 1990), cbox(500, -10, 1990, 230, 240, 220))
     # empty frames on the east wall, one of them hanging crooked
-    for i, (z, w, h, y, turn, mat) in enumerate(((1750, 0, 0, 0, 0, None), (-50, 520, 400, 560, 0, "portrait"), (-1830, 340, 380, 625, -7, "canvas_old"))):
+    for i, (z, w, h, y, turn, mat) in enumerate(((1750, 0, 0, 0, 0, None), (-50, 520, 400, 560, 0, "portrait"), (-1800, 340, 380, 640, -7, "canvas_old"))):
         if mat:
             pic = frame(w, h, 46, 34, "gilded") + Mesh().face((-w / 2, -h / 2, 8), (w / 2, -h / 2, 8), (w / 2, h / 2, 8), (-w / 2, h / 2, 8), mat=mat)
             r.prop(f"frame_{i}", east.put(pic.rot_z(turn), z - mid, y, 12))  # 12: the canvas hangs in front of the dado rail
@@ -254,7 +254,7 @@ def build(L, a):
     a.obj("MODEL_WING_HERO", "bhvWingHero", (X - 23, 600, 1690), 270, 0, note="the picture of Mario, when all 35 stars of the wing are found")
     a.obj("MODEL_TOAD", "bhvToadMessage", (-360, 0, 1720), 35, "DIALOG_170 << 24")
     lean = frame(420, 300, 40, 26, "gilded") + Mesh().face((-210, -150, 8), (210, -150, 8), (210, 150, 8), (-210, 150, 8), mat="canvas_old")
-    r.prop("frame_floor", lean.rot_x(-14).rot_y(270).move(X - 62, 184, -2060), cbox(X - 45, -10, -2060, 90, 350, 470))
+    r.prop("frame_floor", lean.rot_x(-14).rot_y(270).move(X - 62, 184, -1955), cbox(X - 45, -10, -1955, 90, 350, 470))
     # webs
     for n, (w, u, y, size, flip) in enumerate(((south, -X, SPRING - 46, 260, 0), (north, -X, SPRING - 46, 300, 0), (west, -SOUTH + mid + 170, SPRING - 46, 220, 0),
                                               (east, 1300 - mid + 62, SPRING - 70, 200, 0), (west, 500 + mid + 62, SPRING - 70, 190, 0))):

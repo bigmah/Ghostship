@@ -8,7 +8,22 @@ Three doorways cut into blank walls of the original castle lead to three new are
 | 5 observatory | 1 | second floor, wall U1, door (-2467, 1203, 918) | 3 Starlight Orrery |
 | 6 old cellar | 1 | basement, wall B1, door (-814, -1279, 2856) | 4 Midnight Carnival |
 
-The conservatory's door asks for 5 stars, the kitchen's for 10; every other door is open from the start.
+## Doors with a number
+
+| Door | Stars | Refusal | Save flag |
+|---|---|---|---|
+| gallery, nursery | 0 | | |
+| conservatory | 5 | dialog 171 | bit 21 |
+| royal kitchen | 10 | 172 | bit 22 |
+| old cellar | 15 | 240 | bit 23 |
+| observatory | 35 | 241 | bit 31 |
+
+The cellar and the observatory also lie behind the original's two key doors. No free bit for a further door is left in the save flags.
+A door opens as in the original: enough stars, the star flies into the door, dialog 38, then it stays open.
+The star that is enough for a door is announced once after the save menu (242 for 5 and 10, 246 for 15, 247 for 35).
+
+What leads to the wing: light under each of the three doors in the original rooms (moon, stars, embers), now and then somebody walks past behind it, and from
+the first star on the Toad next to the lobby door talks about it (179). Asked again he says what he says in the original (133).
 
 ## Files
 
@@ -18,14 +33,14 @@ The conservatory's door asks for 5 stars, the kitchen's for 10; every other door
 | `gallery.py`, `nursery.py`, `conservatory.py`, `kitchen.py`, `observatory.py`, `cellar.py` | one room each: `materials(L)`, `models(L)`, `build(L, area)` |
 | `shell.py` | walls with holes, doorways, rails, picture frames, `Room` (`Room.painting` makes picture strip, wobble and warp floors, exit nodes) |
 | `textures.py` | all painted textures; preview: `python3 textures.py out.png [first]` |
-| `paintings.py` | the five pictures; preview: `blender -b --python paintings.py -- <folder> [names]` |
-| `doorways.py` | the cuts in the original walls |
+| `paintings.py` | the five pictures and the portrait of Mario (`hero`); preview: `blender -b --python paintings.py -- <folder> [names]` |
+| `doorways.py` | the cuts in the original walls, and the light under the doors: `python3 doorways.py` |
 | `levels/castle_inside/wing_{assets,doorways,pictures}.inc.c`, `wing_assets.h` | **generated**, don't edit |
 | `levels/castle_inside/wing.c`, `wing.h` | areas, painting structs, star doors, exit table |
 | `levels/castle_inside/wing_objects.c/.h`, `wing_behaviors.c` | what moves |
 
-A new model `L.model("name")` needs an id `MODEL_WING_NAME` in `wing_objects.h`; the loading code is generated. Ids 0x3A-0x4F are in use except 0x44; 0x44 and
-0x50-0x53 are still free in the castle. Common models of `script_func_global_1` (signposts, trees) are **not** loaded in the castle.
+A new model `L.model("name")` needs an id `MODEL_WING_NAME` in `wing_objects.h`; the loading code is generated. Ids 0x3A-0x5B are in use except 0x44; 0x44 and
+0x5C-0x63 are still free in the castle. Common models of `script_func_global_1` (signposts, trees) are **not** loaded in the castle.
 
 ## Contracts with the courses
 
@@ -43,7 +58,11 @@ original Bob-omb room. "Exit course" needs nothing from the courses: `castle_win
 ## Changes to the engine
 
 - `surface_load.c`: an area can have a second collision stream (floors behind the new doors).
-- `interaction.c`, `save_file.h`: doors for 5 and 10 stars with their own dialogs and save flags (bits 21 and 22).
+- `interaction.c`, `save_file.h`, `SaveEditor.h`: doors for 5, 10, 15 and 35 stars with their own dialogs and save flags, also on doors that lead to another area.
+- `save_file.h`: `TOTAL_STAR_COUNT` (155), used by `bowser.inc.c`: his last words are 121 with fewer, 243 with all of them.
+- `mario_misc.c`: Toads ask `castle_wing_dialog()` in `wing.c` which dialog it is today. `mario_actions_cutscene.c`: the announcements for 5, 10, 15 and 35 stars.
+- `file_select.c`: the score screen says with "R - MORE" and "L - BACK" that there is a second page.
+- The original's other checks for 120 stars are unchanged on purpose: Yoshi, the cannon to the roof and the fat penguin still come with 120 of the 155.
 - `level_update.c`: "Exit course" and the castle jingle for the new areas.
 - `paintings.c`: painting group 3.
 - `camera.c`: fixed cameras in the two hideaways (area 4 and 6), height and distance as in the haunted house.
@@ -62,6 +81,11 @@ First byte = `(params >> 24)`, second byte = `(params >> 16)`.
 | `bhvWingLeaves`, `bhvWingLeaf` | leaves out of the Windmill Hollow picture |
 | `bhvWingDangle` | 1st: swing, 2nd: 1 pan (rings when Mario's head hits it), 2 lamp with its pool of light |
 | `bhvWingFlicker` | 1st: how much, in percent. Flames |
+| `bhvWingStove`, `bhvWingSpark` | 1st: as above. Glow in front of the stove, sparks |
+| `bhvWingFountain`, `bhvWingRing` | sound of the fountain, rings where the water comes down |
+| `bhvWingTelescope`, `bhvWingScopeWheel` | the telescope follows the sky, one tooth of its wheel every 48 frames, six teeth to each side. It is an object with moving collision, not part of the room |
+| `bhvWingDoorLight`, `bhvWingFootsteps` | light under a door, the shadow that walks past every 420 frames |
+| `bhvWingHero` | portrait of Mario in the oval frame, only with all 35 stars of the wing |
 
 ## Secrets
 
@@ -69,8 +93,19 @@ Gallery: the sheet on the third plinth. Nursery: 1-up and five coins behind the 
 bowl, coins on the beam between the palms. Kitchen: 1-up on top of the cake, coins on the rim of the hood. Observatory: up the telescope, 1-up on the balcony in the slit.
 Cellar: a den behind the barrels in the west aisle, at (-1100, 0, 470).
 
-Dialogs (`src/port/text/castle.inc.h`): 170 gallery Toad, 171 and 172 locked doors, 173 nursery, 174 conservatory, 175 kitchen, 176 observatory, 177 cellar,
-178 plaque in the gallery. 179 is free.
+With all 35 stars of the wing a portrait of Mario hangs in the oval frame of the gallery; plaque and Toad know about it.
+
+Dialogs (`src/port/text/castle.inc.h`), all numbers of 170-179 and 240-247 are used:
+
+| | |
+|---|---|
+| 170, 245 | gallery Toad; with all 35 stars |
+| 171, 172, 240, 241 | locked doors: 5, 10, 15, 35 |
+| 173-177 | Toads in nursery, conservatory, kitchen, observatory, cellar |
+| 178, 244 | plaque in the gallery; with all 35 stars |
+| 179 | lobby Toad |
+| 242, 246, 247 | "You now have ... Stars": 5 and 10, 15, 35 |
+| 243 | Bowser, all 155 stars |
 
 ## Tests
 
@@ -78,13 +113,24 @@ Dialogs (`src/port/text/castle.inc.h`): 170 gallery Toad, 171 and 172 locked doo
 
 | Test | |
 |---|---|
+| `gates.txt` | every door with a number: closed with one star less, open with enough, stays open; one star door and one key door of the original |
+| `saves.py` | `python3 expansion/levels/castle/tests/saves.py <folder>`: a star of each new course through the real save menu, quit, load through title and file select, counters, score pages, pause screens, doors stay open; an old save file with 120 stars; Bowser's last words with 120 and 155. Look at the pictures, too |
+| `milestones.txt` | the announcements at 5, 10, 15 and 35 stars. **Needs a `bhvStar` in act 1 of the courses**, like `paintings.txt` and `saves.py` |
+| `toads.txt` | lobby Toad without and with stars; gallery Toad and plaque with all: look at the pictures |
 | `doors.txt` | every new door in both directions, star doors with their ritual |
 | `paintings.txt` | each painting: in, out by dying, by star, by pause menu. **Needs course scripts with the exits above and a `bhvStar` in act 1** |
 | `secrets.txt` | train, dens, horse, sheet, palms and beam, cake, telescope |
-| `dialogs.txt` | locked doors, plaque, six Toads: look at the pictures |
+| `dialogs.txt` | locked doors in the gallery, plaque, six Toads: look at the pictures (the doors with 15 and 35 are in `gates.txt`) |
 | `vanilla.txt` | original castle: 13 doors both ways, 6 warp doors, 14 paintings |
 
-Traps when writing tests: boot with `boot LEVEL_CASTLE 1`; a star door opens only after dialog 38 is closed; Mario has four lives.
+Traps when writing tests:
+
+- Boot with `boot LEVEL_CASTLE 0`. A file that has just been loaded is in act 0, and an object that is only there in acts 1-6 is missing then
+  (that's why everything in the wing has `ALL_ACTS_MACRO`). `paintings.txt` and `milestones.txt` start in act 1, because the harness skips the star select.
+- A star door opens only after dialog 38 is closed; Mario has four lives.
+- `stars` only adds stars, it never takes any away.
+- `action` is compared without its flags: 1 stands still, 0x105 reads, 0x127 save menu.
+- To talk to a Toad: `tp` 130 to 180 in front of him, `dir` towards him for 16 frames, then `press B`.
 
 ## Left to do
 
