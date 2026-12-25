@@ -248,7 +248,7 @@ wait 30
 press A
 wait 30
 echo SSS: star
-tpobj bhvStar 0
+tpobj bhvStar 1
 until level == 6 600
 wait 30
 shot SSS_star.png

@@ -21,6 +21,7 @@ Yaw is in degrees: 0 faces +z, 90 faces +x, 180 faces -z.
 | `tp <x> <y> <z> [yaw]` | Teleport Mario |
 | `tpobj <behavior> [index] [dx dy dz]` | Teleport to an object, e.g. `tpobj bhvStar 0` |
 | `objaction <behavior> <index> <action>` | Set an object's `oAction`, e.g. to see the end of a boss without the fight |
+| `hp <0-8>` | Wedges of health; with 0 Mario dies as soon as he stands |
 | `goto <x> <z> [radius] [timeout] [mag]` | Run to a point, fails on timeout |
 | `swim <x> <z> [y] [radius] [timeout]` | The same in water, with strokes, at the surface or at a depth. `goto` and `aim` steer relative to the camera, which swimming doesn't |
 | `aim <x> <z> [mag]` / `aimobj <behavior> [index] [mag]` / `dir <yaw> [mag]` / `stick <x> <y>` | Keep running towards a point or an object, in a direction, or with a raw stick; doesn't block |

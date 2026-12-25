@@ -91,7 +91,7 @@ def script_new():
         s += f"""
 warp {level} 1 0x0A 1
 {WELCOME}expect level == {level}
-tpobj bhvStar 0
+tpobj bhvStar {1 if name == "SSS" else 0}
 until level == 6 700
 until action == 0x127 200
 wait 120

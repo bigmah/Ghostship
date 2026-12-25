@@ -294,7 +294,9 @@ void Teleport(float x, float y, float z) {
         gMarioCurrentRoom = m->floor->room;
         set_mario_action(m, y > m->floorHeight + 100 ? ACT_FREEFALL : ACT_IDLE, 0);
     }
-    reset_camera(m->area->camera);
+    if (m->area != nullptr && m->area->camera != nullptr) {
+        reset_camera(m->area->camera);
+    }
 }
 
 bool Compare(float value, const std::string& op, float target) {
@@ -421,6 +423,9 @@ bool Run(const Command& c) {
         if (c.args.size() > 4) {
             m->faceAngle[1] = DegToYaw(F(c, 4));
         }
+    } else if (op == "hp") {
+        // hp <0-8>: wedges of health; with 0 he dies as soon as he stands
+        m->health = (s16)(I(c, 1, 8) * 0x100 + (I(c, 1, 8) > 0 ? 0x80 : 0xFF));
     } else if (op == "face") {
         m->faceAngle[1] = DegToYaw(F(c, 1));
     } else if (op == "tpobj") {

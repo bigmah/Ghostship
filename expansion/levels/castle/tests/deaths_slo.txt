@@ -1,0 +1,27 @@
+# See deaths.txt; on its own because a fifth death would be a game over.
+boot LEVEL_CASTLE 1
+fast on
+wait 30
+# SLO
+warp 43 1 0x0A 1
+wait 130
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+press A
+wait 30
+expect level == 43
+hp 0
+until level == 6 600
+wait 200
+expect level == 6
+expect area == 5
+expect room == 1
+state

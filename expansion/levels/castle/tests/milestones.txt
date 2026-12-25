@@ -68,7 +68,7 @@ press A
 wait 30
 press A
 wait 30
-tpobj bhvStar 0
+tpobj bhvStar 1
 until level == 6 700
 until action == 0x127 200
 expect stars == 15

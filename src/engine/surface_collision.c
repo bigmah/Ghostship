@@ -505,7 +505,7 @@ struct Surface *find_floor_from_list(struct SurfaceNode *surfaceNode, s32 x, s32
             continue;
         }
         // The list is sorted by each triangle's first vertex only, so a steep slope can come before a platform
-        // that stands higher at this point: the added courses look at all of them and keep the highest.
+        // that stands higher at this point: Windmill Hollow looks at all of them and keeps the highest.
         if (floor != NULL && height <= *pheight) {
             continue;
         }
@@ -522,8 +522,9 @@ struct Surface *find_floor_from_list(struct SurfaceNode *surfaceNode, s32 x, s32
         } else {
             floor = surf;
         }
-        //! (Surface Cucking) The original levels keep the first floor, as they always did, even if it isn't the highest.
-        if (gCurrLevelNum < LEVEL_TBT) {
+        //! (Surface Cucking) Everywhere else the first floor counts, as it always did, even if it isn't the highest: the
+        //  original levels and the other added courses were built and tested with that.
+        if (gCurrLevelNum != LEVEL_WMH) {
             break;
         }
     }
