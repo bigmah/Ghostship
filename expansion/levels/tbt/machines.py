@@ -16,9 +16,9 @@ TRAIN_START = 26000      # distance on the track where the engine is when Mario 
 
 # -- dominoes -----------------------------------------------------------------------------------------------------
 DOMINOES = 15
-D_FIRST, D_LAST = 260, 1450        # heights
-D_WIDTH, D_THICK, D_PITCH = 0.5, 0.15, 0.5   # as parts of the height; pitch: from one pivot to the next
-D_END = (2190, 5700)              # the last one comes to rest on the rim of the toy chest
+D_FIRST, D_LAST = 240, 1700        # heights
+D_WIDTH, D_THICK, D_PITCH = 0.5, 0.15, 0.44   # as parts of the height; pitch: from one pivot to the next
+D_END = (1840, 5700)              # the last one comes to rest on the rim of the toy chest: less than 30 degrees steep, or he could not jump there
 
 
 def domino_chain():
@@ -34,7 +34,7 @@ def domino_chain():
     lo, hi = 0.0, 1500.0
     for _ in range(40):  # how far it swings so that the length comes out right
         amp = (lo + hi) / 2
-        p = curve(3850, amp)
+        p = curve(3600, amp)
         l = sum(math.dist(a, b) for a, b in zip(p, p[1:]))
         lo, hi = (amp, hi) if l < dist[-1] else (lo, amp)
     out, run, k = [], 0.0, 0
@@ -141,10 +141,9 @@ def dominoes(L):
         m.add("tile", out, col=False)
         if k == 0:    # standing
             m.collision("col", box(-w, 0, -d, w, h, 0))
-        elif k == 1:  # falling or lying: no front, which would come down on Mario as a ceiling; the back is the way up
-            m.collision("col", box(-w, 0, -d, w, h, 0, "domino_way", skip=("front",)))
-        else:
-            m.collision("col", quad((w, 0, -d), (-w, 0, -d), (-w, h, -d), (w, h, -d)))
+        else:  # falling or lying: no front, which would come down on Mario as a ceiling, no upper end, where he would slip. The back is the way up;
+            #    b is only the upper half, because the lower one lies under the one before: of two floors the game would choose the wrong one
+            m.collision("col", box(-w, 490 if k == 1 else 0, -d, w, h, 0, "domino_way", skip=("front", "top") if k == 2 else ("front", "top", "bottom")))
 
 
 def jack(L):

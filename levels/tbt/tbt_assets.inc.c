@@ -108160,11 +108160,10 @@ static const Gfx tbt_domino_b_opaque[] = {
 const Collision tbt_domino_b_collision[] = {
     COL_INIT(),
     COL_VERTEX_INIT(8),
-    COL_VERTEX(-250, 1000, 0), COL_VERTEX(250, 1000, 0), COL_VERTEX(250, 1000, -150), COL_VERTEX(-250, 1000, -150), COL_VERTEX(-250, 0, -150), COL_VERTEX(250, 0, -150),
-    COL_VERTEX(250, 0, 0), COL_VERTEX(-250, 0, 0),
-    COL_TRI_INIT(SURFACE_DEFAULT, 10),
-    COL_TRI(0, 1, 2), COL_TRI(0, 2, 3), COL_TRI(4, 5, 6), COL_TRI(4, 6, 7), COL_TRI(5, 4, 3), COL_TRI(5, 3, 2), COL_TRI(6, 5, 2), COL_TRI(6, 2, 1),
-    COL_TRI(4, 7, 0), COL_TRI(4, 0, 3),
+    COL_VERTEX(250, 490, -150), COL_VERTEX(-250, 490, -150), COL_VERTEX(-250, 1000, -150), COL_VERTEX(250, 1000, -150), COL_VERTEX(250, 490, 0), COL_VERTEX(250, 1000, 0),
+    COL_VERTEX(-250, 490, 0), COL_VERTEX(-250, 1000, 0),
+    COL_TRI_INIT(SURFACE_DEFAULT, 6),
+    COL_TRI(0, 1, 2), COL_TRI(0, 2, 3), COL_TRI(4, 0, 3), COL_TRI(4, 3, 5), COL_TRI(1, 6, 7), COL_TRI(1, 7, 2),
     COL_TRI_STOP(),
     COL_END(),
 };
@@ -108282,10 +108281,11 @@ static const Gfx tbt_domino_c_opaque[] = {
 
 const Collision tbt_domino_c_collision[] = {
     COL_INIT(),
-    COL_VERTEX_INIT(4),
-    COL_VERTEX(250, 0, -150), COL_VERTEX(-250, 0, -150), COL_VERTEX(-250, 1000, -150), COL_VERTEX(250, 1000, -150),
-    COL_TRI_INIT(SURFACE_DEFAULT, 2),
-    COL_TRI(0, 1, 2), COL_TRI(0, 2, 3),
+    COL_VERTEX_INIT(8),
+    COL_VERTEX(-250, 0, -150), COL_VERTEX(250, 0, -150), COL_VERTEX(250, 0, 0), COL_VERTEX(-250, 0, 0), COL_VERTEX(-250, 1000, -150), COL_VERTEX(250, 1000, -150),
+    COL_VERTEX(250, 1000, 0), COL_VERTEX(-250, 1000, 0),
+    COL_TRI_INIT(SURFACE_DEFAULT, 8),
+    COL_TRI(0, 1, 2), COL_TRI(0, 2, 3), COL_TRI(1, 0, 4), COL_TRI(1, 4, 5), COL_TRI(2, 1, 5), COL_TRI(2, 5, 6), COL_TRI(0, 3, 7), COL_TRI(0, 7, 4),
     COL_TRI_STOP(),
     COL_END(),
 };
@@ -123350,7 +123350,7 @@ const s32 tbt_marble_path_count = 74;
 
 const f32 tbt_yoyo_places[] = { 8000.0f, 9300.0f, 10600.0f }; // distances on the track
 
-const f32 tbt_domino_chain[][4] = { { -1660.0f, 5700.0f, 90.41f, 260.0f }, { -1530.8f, 5687.6f, 100.86f, 294.0f }, { -1389.9f, 5646.6f, 111.54f, 332.4f }, { -1240.5f, 5574.1f, 119.92f, 375.8f }, { -1083.8f, 5470.7f, 126.25f, 424.8f }, { -917.9f, 5338.0f, 130.54f, 480.3f }, { -738.3f, 5178.6f, 132.28f, 543.1f }, { -536.8f, 4996.6f, 131.39f, 614.0f }, { -298.7f, 4803.0f, 125.93f, 694.2f }, { 2.8f, 4633.1f, 110.89f, 784.9f }, { 388.3f, 4594.0f, 79.91f, 887.4f }, { 789.6f, 4775.3f, 55.45f, 1003.3f }, { 1176.1f, 5094.5f, 47.75f, 1134.3f }, { 1605.6f, 5464.6f, 53.43f, 1282.5f }, { 2190.0f, 5700.0f, 89.59f, 1450.0f }, }; // pivot x, z, yaw in degrees, height
+const f32 tbt_domino_chain[][4] = { { -1760.0f, 5700.0f, 90.42f, 240.0f }, { -1654.9f, 5691.1f, 99.46f, 276.0f }, { -1537.5f, 5660.4f, 109.20f, 317.4f }, { -1410.0f, 5603.9f, 117.80f, 365.1f }, { -1273.3f, 5519.6f, 125.01f, 419.9f }, { -1126.8f, 5407.2f, 129.68f, 482.9f }, { -966.9f, 5267.2f, 132.37f, 555.4f }, { -787.4f, 5101.5f, 132.59f, 638.7f }, { -576.2f, 4916.1f, 129.22f, 734.6f }, { -310.1f, 4733.4f, 117.80f, 844.9f }, { 44.9f, 4637.3f, 89.58f, 971.7f }, { 447.2f, 4765.9f, 58.71f, 1117.5f }, { 832.8f, 5069.8f, 47.63f, 1285.2f }, { 1254.7f, 5446.1f, 51.53f, 1478.1f }, { 1840.0f, 5700.0f, 89.58f, 1700.0f }, }; // pivot x, z, yaw in degrees, height
 
 const GeoLayout tbt_area_1_geo[] = {
     GEO_NODE_SCREEN_AREA(10, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2),
@@ -123387,21 +123387,21 @@ const GeoLayout tbt_area_1_geo[] = {
 };
 
 static const LevelScript tbt_area_1_objects[] = {
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_A, -1660, 0, 5700, 0, 90, 0, 0 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_B, -1531, 0, 5688, 0, 101, 0, 1 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_C, -1390, 0, 5647, 0, 112, 0, 2 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_A, -1241, 0, 5574, 0, 120, 0, 3 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_B, -1084, 0, 5471, 0, 126, 0, 4 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_C, -918, 0, 5338, 0, 131, 0, 5 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_A, -738, 0, 5179, 0, 132, 0, 6 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_B, -537, 0, 4997, 0, 131, 0, 7 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_C, -299, 0, 4803, 0, 126, 0, 8 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_A, 3, 0, 4633, 0, 111, 0, 9 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_B, 388, 0, 4594, 0, 80, 0, 10 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_C, 790, 0, 4775, 0, 55, 0, 11 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_A, 1176, 0, 5095, 0, 48, 0, 12 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_B, 1606, 0, 5465, 0, 53, 0, 13 << 16, bhvTbtDomino, ALL_ACTS),
-    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_C, 2190, 0, 5700, 0, 90, 0, 14 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_A, -1760, 0, 5700, 0, 90, 0, 0 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_B, -1655, 0, 5691, 0, 99, 0, 1 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_C, -1538, 0, 5660, 0, 109, 0, 2 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_A, -1410, 0, 5604, 0, 118, 0, 3 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_B, -1273, 0, 5520, 0, 125, 0, 4 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_C, -1127, 0, 5407, 0, 130, 0, 5 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_A, -967, 0, 5267, 0, 132, 0, 6 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_B, -787, 0, 5101, 0, 133, 0, 7 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_C, -576, 0, 4916, 0, 129, 0, 8 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_A, -310, 0, 4733, 0, 118, 0, 9 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_B, 45, 0, 4637, 0, 90, 0, 10 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_C, 447, 0, 4766, 0, 59, 0, 11 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_A, 833, 0, 5070, 0, 48, 0, 12 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_B, 1255, 0, 5446, 0, 52, 0, 13 << 16, bhvTbtDomino, ALL_ACTS),
+    OBJECT_WITH_ACTS(MODEL_TBT_DOMINO_C, 1840, 0, 5700, 0, 90, 0, 14 << 16, bhvTbtDomino, ALL_ACTS),
     OBJECT_WITH_ACTS(MODEL_TBT_ENGINE, 3071, 24, 2291, 0, -11, 0, 16777216 | (0 << 16), bhvTbtTrain, ALL_ACTS),
     OBJECT_WITH_ACTS(MODEL_TBT_WAGON_A, 3100, 24, 1653, 0, 0, 0, 0 | (1 << 16), bhvTbtTrain, ALL_ACTS),
     OBJECT_WITH_ACTS(MODEL_TBT_WAGON_B, 3100, 24, 1013, 0, 0, 0, 0 | (2 << 16), bhvTbtTrain, ALL_ACTS),

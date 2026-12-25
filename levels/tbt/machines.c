@@ -462,7 +462,7 @@ static void domino_camera(s32 start) {
     s32 k;
 
     vec3f_set(look, d[0] + 0.5f * h + 80.0f, 0.45f * h, d[1]);
-    vec3f_set(eye, d[0] - 120.0f - 0.55f * h, 230.0f + 0.62f * h, d[1] - 620.0f - 0.95f * h);
+    vec3f_set(eye, d[0] - 120.0f - 0.55f * h, 230.0f + 0.62f * h, max(3790.0f, d[1] - 620.0f - 0.95f * h)); // not onto the rails
     for (k = 0; k < 3; k++) {
         if (start) {
             sDominoes.look[k] = look[k];
@@ -528,7 +528,7 @@ void bhv_tbt_domino_loop(void) {
             break;
 
         case DOMINO_FALLS:
-            o->collisionData = (Collision *) tbt_domino_b_collision;
+            o->collisionData = (Collision *) (i == 0 ? tbt_domino_c_collision : tbt_domino_b_collision); // see machines.py
             {
                 f32 h = tbt_domino_chain[i][3];
                 s16 limit = domino_limit(i);
@@ -581,6 +581,8 @@ void bhv_tbt_domino_loop(void) {
 
 /** Lid of the toy chest: the last domino bangs on the rim, it flies open, and there is the star. Byte 1: star. */
 void bhv_tbt_chest_lid_loop(void) {
+    f32 t;
+
     o->collisionData = (Collision *) tbt_chest_lid_collision;
     not_moving();
     if (!o->oTbtReady) {
@@ -606,11 +608,21 @@ void bhv_tbt_chest_lid_loop(void) {
             }
         }
         o->oFaceAnglePitch = DEG(o->oTbtA);
-        cc_watch(3300.0f, 1500.0f, 3700.0f, 4700.0f, 620.0f, 5700.0f, TRUE);
-        if (o->oTbtN == 78) {
+        t = min(1.0f, o->oTbtN / 90.0f);
+        cc_watch(3250.0f + 850.0f * t, 1500.0f - 220.0f * t, 3790.0f + 760.0f * t, 4700.0f + 80.0f * t, 620.0f - 240.0f * t, 5700.0f, TRUE);
+        if (o->oTbtN == 78) {  // the star rises from among the toys while the camera is still there
+            f32 y = o->oPosY, z = o->oPosZ;
+
+            o->oPosY = 100.0f;
+            o->oPosZ = 5900.0f;
+            spawn_default_star(4800.0f, 350.0f, 5650.0f);
+            o->oPosY = y;
+            o->oPosZ = z;
+            o->activeFlags |= ACTIVE_FLAG_INITIATED_TIME_STOP;
+        } else if (o->oTbtN > 82 && !(gTimeStopState & TIME_STOP_ENABLED)) {
+            o->activeFlags &= ~ACTIVE_FLAG_INITIATED_TIME_STOP;
             sDominoes.chest = 2;
             let_mario_go();
-            spawn_default_star(4800.0f, 350.0f, 5650.0f);
         }
     }
     load_object_collision_model();
