@@ -190,7 +190,7 @@ def arch_trim(wall, u, y, w, h, rise, t=26, d=16, mat="p_red"):
 
 
 def build(L, a):
-    r = Room(L, a, 2, WARM, moods={m: PALE for m in ("starpaper", "frieze", "soft_sky")})
+    r = Room(L, a, 2, WARM, moods={**{m: PALE for m in ("starpaper", "frieze", "soft_sky")}, "column": (1.45, 1.45, 1.5)})
     zc, xc = (Z0 + Z1) / 2, (X0 + X1) / 2
     west, east = Wall(X0, zc, 90, Z1 - Z0), Wall(X1, zc, 270, Z1 - Z0)
     north, south = Wall(xc, Z0, 0, X1 - X0), Wall(xc, Z1, 180, X1 - X0)
@@ -226,8 +226,14 @@ def build(L, a):
     r.add("steps", riser)
     r.add("carpet", slab([DAIS, 2720, X1 - 102], steps(s0, s1, 3), DAIS_Y + 1.5, "carpet") + box(DAIS - 5, DAIS_Y - 8, Z0, DAIS + 8, DAIS_Y + 3, s0, "wood", skip=("bottom",)) + box(DAIS - 5, DAIS_Y - 8, s1, DAIS + 8, DAIS_Y + 3, Z1, "wood", skip=("bottom",)), col=False, ao=False)
     for i, (za, zb, post) in enumerate(((112, s0 - 14, 1), (s1 + 14, Z1 - 112, 0))):
-        see, stop = balustrade([(DAIS + 22, DAIS_Y, za), (DAIS + 22, DAIS_Y, zb)], 92, posts=(post,))
+        see, stop = balustrade([(DAIS + 22, DAIS_Y, za), (DAIS + 22, DAIS_Y, zb)], 92, posts=(post,), post="p_white", knob="p_yellow")
         r.prop(f"balusters_{i}", see, stop, ao=False)
+    # picture books next to the teddy, so that nobody gets lost behind him
+    books = Mesh()
+    for y, w, d_, m, yaw in ((0, 128, 176, "p_red", 4), (38, 118, 160, "p_blue", -9), (72, 108, 150, "p_yellow", 12)):
+        t = 38 if y == 0 else 34
+        books += (cbox(0, y, 0, w, 6, d_, m) + cbox(0, y + t - 6, 0, w, 6, d_, m) + cbox(-w / 2 + 4, y + 6, 0, 8, t - 12, d_, m, skip=("top", "bottom")) + cbox(6, y + 6, 0, w - 16, t - 12, d_ - 12, "p_cream", skip=("top", "bottom"))).rot_y(yaw)
+    r.prop("books", books.move(2648, DAIS_Y, 1586), cbox(2648, DAIS_Y - 10, 1586, 134, 116, 196))
     # grey columns carry the shelf in the corners
     for i, (x, z, y) in enumerate(((X0 + 55, Z0 + 55, 0), (X0 + 55, Z1 - 55, 0), (X1 - 55, Z0 + 55, DAIS_Y), (X1 - 55, Z1 - 55, DAIS_Y))):
         top = SHELF - 26

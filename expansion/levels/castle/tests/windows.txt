@@ -1,0 +1,443 @@
+# Mario flies against every window of the wing, low and high, as fast as a long jump: nobody gets out, and nobody gets into the next room.
+# After 7 frames he has to be at the height of the glass, or the test would only show that there's a wall below it.
+boot LEVEL_CASTLE 0
+fast on
+wait 30
+stars 40
+flags 0x80E00000
+warp LEVEL_CASTLE 4 0
+echo gallery 1
+tp -600 235 1750 270
+dir 270
+vel 45 24
+wait 7
+expect y > 190
+wait 33
+expect x > -760
+expect room == 1
+stop
+wait 5
+tp -600 600 1750 270
+dir 270
+vel 45 24
+wait 7
+expect y > 190
+wait 33
+expect x > -760
+expect room == 1
+stop
+wait 5
+echo gallery 2
+tp -600 235 850 270
+dir 270
+vel 45 24
+wait 7
+expect y > 190
+wait 33
+expect x > -760
+expect room == 1
+stop
+wait 5
+tp -600 600 850 270
+dir 270
+vel 45 24
+wait 7
+expect y > 190
+wait 33
+expect x > -760
+expect room == 1
+stop
+wait 5
+echo gallery 3
+tp -600 235 -50 270
+dir 270
+vel 45 24
+wait 7
+expect y > 190
+wait 33
+expect x > -760
+expect room == 1
+stop
+wait 5
+tp -600 600 -50 270
+dir 270
+vel 45 24
+wait 7
+expect y > 190
+wait 33
+expect x > -760
+expect room == 1
+stop
+wait 5
+echo gallery 4
+tp -600 235 -950 270
+dir 270
+vel 45 24
+wait 7
+expect y > 190
+wait 33
+expect x > -760
+expect room == 1
+stop
+wait 5
+tp -600 600 -950 270
+dir 270
+vel 45 24
+wait 7
+expect y > 190
+wait 33
+expect x > -760
+expect room == 1
+stop
+wait 5
+echo gallery 5
+tp -600 235 -1850 270
+dir 270
+vel 45 24
+wait 7
+expect y > 190
+wait 33
+expect x > -760
+expect room == 1
+stop
+wait 5
+tp -600 600 -1850 270
+dir 270
+vel 45 24
+wait 7
+expect y > 190
+wait 33
+expect x > -760
+expect room == 1
+stop
+wait 5
+warp LEVEL_CASTLE 4 0x1F
+echo nursery, from the shelf
+tp 1902 550 100 180
+dir 180
+vel 45 24
+wait 7
+expect y > 505
+wait 33
+expect z > -30
+expect room == 2
+stop
+wait 5
+tp 1902 565 100 180
+dir 180
+vel 45 24
+wait 7
+expect y > 505
+wait 33
+expect z > -30
+expect room == 2
+stop
+wait 5
+warp LEVEL_CASTLE 4 0x21
+echo kitchen
+tp 1962 343 -190 0
+dir 0
+vel 45 24
+wait 7
+expect y > 298
+wait 33
+expect z < -60
+expect room == 4
+stop
+wait 5
+tp 1962 438 -190 0
+dir 0
+vel 45 24
+wait 7
+expect y > 298
+wait 33
+expect z < -60
+expect room == 4
+stop
+wait 5
+warp LEVEL_CASTLE 4 0x20
+echo conservatory west -2900
+tp -1200 345 -2900 270
+dir 270
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x > -1330
+expect room == 3
+stop
+wait 5
+tp -1200 440 -2900 270
+dir 270
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x > -1330
+expect room == 3
+stop
+wait 5
+echo conservatory west -3480
+tp -1200 345 -3480 270
+dir 270
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x > -1330
+expect room == 3
+stop
+wait 5
+tp -1200 440 -3480 270
+dir 270
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x > -1330
+expect room == 3
+stop
+wait 5
+echo conservatory west -4100
+tp -1200 345 -4100 270
+dir 270
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x > -1330
+expect room == 3
+stop
+wait 5
+tp -1200 440 -4100 270
+dir 270
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x > -1330
+expect room == 3
+stop
+wait 5
+echo conservatory west -4800
+tp -1200 345 -4800 270
+dir 270
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x > -1330
+expect room == 3
+stop
+wait 5
+tp -1200 440 -4800 270
+dir 270
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x > -1330
+expect room == 3
+stop
+wait 5
+echo conservatory east -2900
+tp 1200 345 -2900 90
+dir 90
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x < 1330
+expect room == 3
+stop
+wait 5
+tp 1200 440 -2900 90
+dir 90
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x < 1330
+expect room == 3
+stop
+wait 5
+echo conservatory east -3480
+tp 1200 345 -3480 90
+dir 90
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x < 1330
+expect room == 3
+stop
+wait 5
+tp 1200 440 -3480 90
+dir 90
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x < 1330
+expect room == 3
+stop
+wait 5
+echo conservatory east -4100
+tp 1200 345 -4100 90
+dir 90
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x < 1330
+expect room == 3
+stop
+wait 5
+tp 1200 440 -4100 90
+dir 90
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x < 1330
+expect room == 3
+stop
+wait 5
+echo conservatory east -4800
+tp 1200 345 -4800 90
+dir 90
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x < 1330
+expect room == 3
+stop
+wait 5
+tp 1200 440 -4800 90
+dir 90
+vel 45 24
+wait 7
+expect y > 300
+wait 33
+expect x < 1330
+expect room == 3
+stop
+wait 5
+warp LEVEL_CASTLE 5 0
+echo observatory 30
+tp 655 305 1134 30
+dir 30
+vel 45 24
+wait 7
+expect y > 260
+wait 33
+expect x < 720
+expect z < 1247
+expect y > -10
+stop
+wait 5
+tp 655 500 1134 30
+dir 30
+vel 45 24
+wait 7
+expect y > 260
+wait 33
+expect x < 720
+expect z < 1247
+expect y > -10
+stop
+wait 5
+echo observatory 150
+tp 655 305 -1134 150
+dir 150
+vel 45 24
+wait 7
+expect y > 260
+wait 33
+expect x < 720
+expect z > -1247
+expect y > -10
+stop
+wait 5
+tp 655 500 -1134 150
+dir 150
+vel 45 24
+wait 7
+expect y > 260
+wait 33
+expect x < 720
+expect z > -1247
+expect y > -10
+stop
+wait 5
+echo observatory 210
+tp -655 305 -1134 210
+dir 210
+vel 45 24
+wait 7
+expect y > 260
+wait 33
+expect x > -720
+expect z > -1247
+expect y > -10
+stop
+wait 5
+tp -655 500 -1134 210
+dir 210
+vel 45 24
+wait 7
+expect y > 260
+wait 33
+expect x > -720
+expect z > -1247
+expect y > -10
+stop
+wait 5
+echo observatory 330
+tp -655 305 1134 330
+dir 330
+vel 45 24
+wait 7
+expect y > 260
+wait 33
+expect x > -720
+expect z < 1247
+expect y > -10
+stop
+wait 5
+tp -655 500 1134 330
+dir 330
+vel 45 24
+wait 7
+expect y > 260
+wait 33
+expect x > -720
+expect z < 1247
+expect y > -10
+stop
+wait 5
+warp LEVEL_CASTLE 6 0
+echo cellar
+tp 1010 375 -600 90
+dir 90
+vel 45 24
+wait 7
+expect y > 330
+wait 33
+expect x < 1130
+expect y > -10
+stop
+wait 5
+tp 1010 390 -600 90
+dir 90
+vel 45 24
+wait 7
+expect y > 330
+wait 33
+expect x < 1130
+expect y > -10
+stop
+wait 5
+expect lives == 4
+expect hp == 8

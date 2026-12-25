@@ -334,6 +334,7 @@ def build(L, a):
     for i, (y, m_, yaw) in enumerate(((0, "p_red", 8), (22, "p_blue", -12), (42, "p_green", 20))):
         desk += cbox(-140, 136 + y, -20, 74, 20, 100, m_, yaw=yaw)
     desk += lathe([(26, 0), (28, 6), (8, 14), (8, 26), (12, 30)], 8, "brass_flat").move(132, 136, 10) + cylinder(132, 164, 10, 9, 46, 7, "wax")
+    a.collision("r1_desk_camera", cbox(-1060, 150, 0, 230, 190, 420, skip=("top", "bottom")), "SURFACE_CAMERA_BOUNDARY", room=1)
     r.prop("desk", desk.rot_y(90).move(-1060, 0, 0), cbox(-1060, -10, 0, 200, 148, 390))
     a.obj("MODEL_WING_FLAME", "bhvWingFlicker", (-1050, 210, -132), 0, "0x24000000")
     a.light(-1030, 260, -132, (1.0, 0.62, 0.30), 620, 1.0, shadow=False)

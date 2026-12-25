@@ -6,7 +6,7 @@ Holes, bands and lamps share one grid of vertices per wall, so there are no crac
 import math
 
 from mesh import polygon_normal
-from sm64kit import Mesh, box, cbox, fence, quad, sweep, lerp
+from sm64kit import Mesh, box, cbox, fence, quad, sphere, sweep, lerp
 
 DOOR_W, DOOR_H = 154, 256   # like every door of the castle
 WALL = 102                  # thickness of a wall with a door in it
@@ -185,8 +185,9 @@ def outward(mesh):
     return out
 
 
-def balustrade(path, h=92, posts=(), solid=True):
-    """The castle's white balusters with their wooden rail along a path of (x, y, z). posts: which corners get a post.
+def balustrade(path, h=92, posts=(), post="column", knob=None):
+    """The castle's white balusters with their wooden rail along a path of (x, y, z). posts: which corners get a post (material `post`),
+    with a flat cap or a round `knob`.
     Returns what one sees and what stops Mario."""
     see, stop = fence(path, h, "baluster"), Mesh()
     for (ax, ay, az), (bx, by, bz) in zip(path, path[1:]):
@@ -201,7 +202,7 @@ def balustrade(path, h=92, posts=(), solid=True):
             out += outward(m)
     for i in posts:
         x, y, z = path[i]
-        see += cbox(x, y - 30, z, 30, h + 44, 30, "column", skip=("bottom",)) + cbox(x, y + h + 14, z, 40, 10, 40, "column")
+        see += cbox(x, y - 30, z, 30, h + 44, 30, post, skip=("bottom",)) + (sphere(x, y + h + 32, z, 23, 8, 6, knob) if knob else cbox(x, y + h + 14, z, 40, 10, 40, post))
         stop += cbox(x, y - 30, z, 34, h + 50, 34)
     return see, stop
 
