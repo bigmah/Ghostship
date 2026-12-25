@@ -161,7 +161,7 @@ s32 castle_wing_dialog(s32 dialogId, s32 talked) {
 
 // -- models --------------------------------------------------------------------------------------------------------------
 
-// The castle's polished door with another sign on it.
+// The castle's polished door with another sign on it. The door's animation turns the second part, so the leaf hangs there.
 #define WING_STAR_DOOR(n)                                                                                              \
     static const GeoLayout wing_door_##n##_stars_geo[] = {                                                             \
         GEO_CULLING_RADIUS(400),                                                                                       \
@@ -172,10 +172,12 @@ s32 castle_wing_dialog(s32 dialogId, s32 talked) {
                 GEO_OPEN_NODE(),                                                                                       \
                     GEO_ANIMATED_PART(LAYER_OPAQUE, -300, 0, 0, NULL),                                                 \
                     GEO_OPEN_NODE(),                                                                                   \
-                        GEO_DISPLAY_LIST(LAYER_OPAQUE, door_seg3_dl_03013E28),                                         \
-                        GEO_DISPLAY_LIST(LAYER_ALPHA, wing_door_sign_##n##_alpha),                                     \
-                        GEO_ANIMATED_PART(LAYER_OPAQUE, 0, 0, 0, NULL),                                                \
+                        GEO_ANIMATED_PART(LAYER_OPAQUE, 0, 0, 0, door_seg3_dl_03013E28),                               \
+                        GEO_OPEN_NODE(),                                                                               \
+                            GEO_DISPLAY_LIST(LAYER_ALPHA, wing_door_sign_##n##_alpha),                                 \
+                        GEO_CLOSE_NODE(),                                                                              \
                     GEO_CLOSE_NODE(),                                                                                  \
+                    GEO_ANIMATED_PART(LAYER_OPAQUE, 0, 0, 0, NULL),                                                    \
                     GEO_ANIMATED_PART(LAYER_OPAQUE, 0, 0, 0, NULL),                                                    \
                 GEO_CLOSE_NODE(),                                                                                      \
             GEO_CLOSE_NODE(),                                                                                          \
