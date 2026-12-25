@@ -22,6 +22,7 @@ Yaw is in degrees: 0 faces +z, 90 faces +x, 180 faces -z.
 | `tpobj <behavior> [index] [dx dy dz]` | Teleport to an object, e.g. `tpobj bhvStar 0` |
 | `goto <x> <z> [radius] [timeout] [mag]` | Run to a point, fails on timeout |
 | `aim <x> <z> [mag]` / `aimobj <behavior> [index] [mag]` / `dir <yaw> [mag]` / `stick <x> <y>` | Keep running towards a point or an object, in a direction, or with a raw stick; doesn't block |
+| `landon <behavior> [index]` | Steer towards an object and brake in time to come down on it, e.g. a moving platform; doesn't block |
 | `press <button> [frames]` | A B Z START L R CU CD CL CR DU DD DL DR; doesn't block |
 | `hold <button>` / `release <button>` / `stop` | `stop` lets go of everything |
 | `until <value> <op> <n> [timeout]` | Wait until true. Values: x y z vy fvel floory hp coins stars lives level area act room grounded action redcoins coursestars |
