@@ -1,0 +1,42 @@
+# a punch breaks the helmet of a moon Goomba
+fast on
+boot slo 1
+wait 60
+tp -4746 1160 -3130 0
+wait 12
+expect obj bhvSloMoonGoomba 2 exists
+aim -4746 -3340 0.3
+wait 4
+stop
+press B 2
+wait 14
+press B 2
+wait 14
+press B 2
+wait 14
+press B 2
+wait 14
+press B 2
+wait 14
+press B 2
+wait 14
+press B 2
+wait 14
+press B 2
+wait 14
+press B 2
+wait 14
+press B 2
+wait 14
+press B 2
+wait 14
+press B 2
+wait 14
+press B 2
+wait 14
+press B 2
+wait 14
+expect obj bhvSloMoonGoomba 2 gone
+expect obj bhvSloMoonGoomba 1 exists
+state
+exit

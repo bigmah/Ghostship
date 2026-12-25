@@ -411,3 +411,16 @@ w=W('comet: races past the dock in act 1, the sign says so'); w('boot slo 1','wa
 w.tp((d[0]-150,1370,d[2]+150)); w('until obj bhvSloComet 0 near %d %d %d 80 2000'%k,'wait 30').shot('a'); w('objects bhvSloComet','state')
 q=comet_point(1500); w('until obj bhvSloComet 0 near %d %d %d 200 30'%q)
 save('machine_comet_act_1', w)
+
+# ---- moon Goomba: it comes at Mario, he punches until it is gone; the helmet goes with it
+w=W('a punch breaks the helmet of a moon Goomba'); w('boot slo 1','wait 60')
+w.tp((-4746,1160,-3130)); w('expect obj bhvSloMoonGoomba 2 exists','aim -4746 -3340 0.3','wait 4','stop')
+for _ in range(14): w('press B 2','wait 14')
+w('expect obj bhvSloMoonGoomba 2 gone','expect obj bhvSloMoonGoomba 1 exists','state')
+save('enemy_moon_goomba', w)
+
+# ---- star chart, act 5: meteors as soon as the first line is there
+w=W('meteors fall on the star chart while it is being drawn'); w('boot slo 5','wait 90')
+c=centre(CHART); q=(c[0]+PADS[0][0],c[2]+PADS[0][2])
+w.tp((c[0],370,c[2])); w('wait 200','expect obj bhvSloMeteorMark 0 gone'); w.go((q[0],0,q[1]),50); w('stop','until obj bhvSloMeteorMark 0 exists 300').shot('a')
+save('machine_meteors_on_chart', w)
